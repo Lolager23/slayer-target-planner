@@ -20,6 +20,10 @@ export class DesktopUpdates {
  }
  async action(action:'check'|'restart'|'enabled',value?:boolean):Promise<void>{
   if(!this.bridge)throw Error('Application updates are available in the Windows app.');
-  this.state=await this.bridge.updates(action,value);this.changed();
+  try{this.state=await this.bridge.updates(action,value);this.changed();}
+  catch(error){
+   const message=error instanceof Error?error.message:String(error);
+   throw Error(message.replace(/^Error invoking remote method 'app-update': (?:Error: )?/,''));
+  }
  }
 }

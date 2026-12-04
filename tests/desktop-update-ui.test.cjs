@@ -15,6 +15,10 @@ test('an initial state response cannot overwrite a newer event and update choice
  const controller=new DesktopUpdates(bridge,()=>changes++);callback({...state,phase:'downloading',progress:42});resolveInitial({...state,phase:'idle'});await Promise.resolve();assert.equal(controller.state.phase,'downloading');assert.equal(controller.state.progress,42);
  await controller.action('enabled',false);assert.equal(controller.state.enabled,false);await controller.action('check');await controller.action('restart');assert.deepEqual(calls.map(c=>c[0]),['state','enabled','check','restart']);assert.ok(changes>=4);
 });
+test('update failures keep actionable installer text without the Electron IPC wrapper',async()=>{
+ const bridge={onUpdateState:()=>()=>{},updates:async action=>{if(action==='state')return state;throw Error("Error invoking remote method 'app-update': Error: An update installer is already running. Close this app to let it finish.");}};
+ const controller=new DesktopUpdates(bridge,()=>{});await assert.rejects(controller.action('restart'),{message:'An update installer is already running. Close this app to let it finish.'});
+});
 function mainHarness(options={}){
  const handlers={},events={},windowEvents={},calls=[];let visible=false,minimized=options.minimized===true;
  const window={webContents:{setWindowOpenHandler(){},on(){}},setMenu(){},once:(key,fn)=>windowEvents[key]=fn,on(){},loadFile(){},isDestroyed:()=>false,isMinimized:()=>minimized,isVisible:()=>visible,restore(){calls.push(['restore']);minimized=false;},show(){calls.push(['show']);visible=!options.blockVisibility;},focus(){calls.push(['focus']);}};

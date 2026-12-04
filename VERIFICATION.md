@@ -1,5 +1,24 @@
 # Verification
 
+## Updater attempt recovery — 4 December 2026 (unreleased)
+
+- Reproduced occupied staging/backup retry failures. Used attempts now get fresh
+  job IDs, with recovery copies retained. Active helpers keep their handoff files;
+  a native per-install/session mutex prevents concurrent swaps. Retirement records
+  prevent PID reuse from masquerading as a live installer.
+- Startup timeouts persist cancellation. Late helpers check it before swapping.
+  Results publish atomically, Windows sharing locks are retried, corrupt caches
+  re-download, and UI errors omit the Electron invocation wrapper.
+- All 41 focused updater/IPC/actual-Electron checks passed, including 11 new
+  regressions and real Windows helper retry, mutex, cancellation and rollback
+  fixtures. Build, TypeScript and diff checks passed. Calculation fingerprint
+  unchanged. Full release suite not run; this is an unreleased batch.
+- Read-only local observation confirmed released 4.2.0 installed and acknowledged
+  startup. The agent did not perform that update or edit live character data.
+  New retry code is not deployed or published.
+
+[Behaviour, compatibility and limits](docs/features/updater-attempt-recovery.md).
+
 ## Release 4.2.0 — 4 December 2026
 
 Full release suite passed: 638 Node tests (zero failed/skipped), 17 Python tests,

@@ -3,6 +3,9 @@
 Start with the [project README](../README.md), [domain vocabulary](../CONTEXT.md)
 and [current verification record](../VERIFICATION.md).
 
+Unreleased: [installer retry recovery](features/updater-attempt-recovery.md) isolates
+retry folders, prevents concurrent installs and cancels late startup attempts.
+
 4.2.0: [weapon-audit fixes](features/weapon-audit-fixes.md) correct equipment eligibility,
 passive candidates, spell/set searches and sustained combat assumptions.
 
