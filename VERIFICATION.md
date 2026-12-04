@@ -1,5 +1,20 @@
 # Verification
 
+## Travel confirmation animation — 4 December 2026 (unreleased)
+
+- Build and TypeScript passed; 52 affected travel, onboarding, view-preservation,
+  setup/import-feedback and action-feedback checks passed in bundled Node 24.22.3.
+- An isolated hidden Electron preview verified five-second fades, elapsed-time
+  preservation through a full shell redraw with scroll restoration, independent
+  pending choices and animated grid reflow. Cancellation, consumables staying
+  visible, Show confirmed travel, disabled motion and character changes passed.
+  The rendered midpoint was visually inspected. No live app was controlled.
+- Character choices save immediately. This is temporary UI state; calculation
+  fingerprint unchanged. Full suite and live user acceptance not run. No release,
+  push, Desktop replacement or live character-storage edits performed.
+
+[Behaviour and checks](docs/features/travel-confirmation-feedback.md).
+
 ## DLP Sailing assumption — 4 December 2026 (unreleased)
 
 - Build and TypeScript passed; all 48 focused travel, location, onboarding and

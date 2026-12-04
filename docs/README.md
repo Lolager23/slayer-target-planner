@@ -3,6 +3,9 @@
 Start with the [project README](../README.md), [domain vocabulary](../CONTEXT.md)
 and [current verification record](../VERIFICATION.md).
 
+Unreleased: [travel confirmation feedback](features/travel-confirmation-feedback.md)
+highlights accepted permanent options, fades them for five seconds and animates reflow.
+
 Unreleased: [OSRS fairy-ring corrections](features/osrs-fairy-routes.md) removes
 the RS3-only BJQ route and obsolete paid CIS activation setting.
 DLP now defaults to unlocked at 87 Sailing, with manual overrides preserved.

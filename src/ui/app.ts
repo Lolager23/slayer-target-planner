@@ -50,6 +50,7 @@ import {renderQuestImport,renderAreaAccess,questLabel} from './account-import';
 import {preserveView} from './view';
 import {renderQuestPoints,questPointSummary} from './quest-points';
 import {numberField as input} from './account-fields';
+import {TravelAcceptance} from './travel-acceptance';
 import {configuredMethod} from '../combat/priority';
 import {setTaskExtension} from '../state/task-extensions';
 import {renderTargetExtensions,renderExtensionAdvice} from './task-extensions';
@@ -208,6 +209,8 @@ class AppState{
 }
 installSelectionSurfaces();
 const state=new AppState();
+const travelAcceptance=new TravelAcceptance(()=>renderContent(),()=>state.display.animations&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',()=>{if(document.getElementById('travel-options'))renderContent();});
 const desktopUpdates=new DesktopUpdates(window.slayerDesktop?.updates&&window.slayerDesktop.onUpdateState?window.slayerDesktop as UpdateBridge:undefined,()=>{
  const banner=document.getElementById('desktop-updates');if(banner)banner.innerHTML=renderUpdateBanner(desktopUpdates.state);
  if(state.route==='settings'&&document.getElementById('content'))renderContent();
@@ -228,6 +231,7 @@ const actionNotice=new ActionNotice(()=>({route:state.route,characterId:state.ac
 let renderedRoute='';
 function fieldValue(path:string):unknown{return path.split('.').reduce((v:any,k)=>v?.[k],p());}
 function renderShell():void{
+  travelAcceptance.capture();
   applyDisplay(state.display);
   const restore=preserveView();
   document.body.classList.toggle('compact-hunt',state.compact);document.body.classList.toggle('tutorial-mode',state.route==='tutorial');
@@ -268,15 +272,24 @@ function renderStatus():void{
   if(calculationCache.warning)$('status').insertAdjacentHTML('beforeend','<span class="small muted">'+esc(calculationCache.warning)+'</span>');
 }
 function renderContent():void{
+  travelAcceptance.capture();
+  const acceptedTravel=travelAcceptance.pending(travelScope(),id=>!state.display.showCompletedAccess&&!!TELEPORTS.find(t=>t.id===id&&teleportState(p(),t).enabled));
   const restore=preserveView();
   if(state.route!=='methods')methodPreview.deactivate();
   if(state.route==='guide'){const key=gearSignature(p(),guideState);if(key!==state.gearKey){gearInspector.invalidate();state.gearKey=key;state.gearResults=undefined;state.run('gear','gear',p(),undefined,guideState);renderStatus();}}
-  const renderers:Record<string,()=>string>={setup:()=>renderCharacterSetup(data,p(),state.exportPreview,state.display.showCompletedAccess,state.exportDiscovery,!!window.slayerDesktop?.characterExports),tutorial:()=>renderFirstHunt(data,state.tutorialProfile!,state.tutorialPlans,state.tutorialStep,state.tutorialProfile!.strategy,state.tutorialMaster),plan:renderPlan,guide:()=>renderCreatureGuide(data,p(),state.gearResults),bank:()=>renderBank(p(),state.bankView),settings:()=>renderUpdateSettings(desktopUpdates.state)+renderSettings(p(),state.display,state.theme,locationPoolKeys(data,p()),state.restrictedAreaQuery),account:renderAccount,tasks:renderTasks,methods:renderMethods,compare:renderCompare,data:renderData};
+  const renderers:Record<string,()=>string>={setup:()=>renderCharacterSetup(data,p(),state.exportPreview,state.display.showCompletedAccess,state.exportDiscovery,!!window.slayerDesktop?.characterExports,acceptedTravel),tutorial:()=>renderFirstHunt(data,state.tutorialProfile!,state.tutorialPlans,state.tutorialStep,state.tutorialProfile!.strategy,state.tutorialMaster),plan:renderPlan,guide:()=>renderCreatureGuide(data,p(),state.gearResults),bank:()=>renderBank(p(),state.bankView),settings:()=>renderUpdateSettings(desktopUpdates.state)+renderSettings(p(),state.display,state.theme,locationPoolKeys(data,p()),state.restrictedAreaQuery,acceptedTravel),account:renderAccount,tasks:renderTasks,methods:renderMethods,compare:renderCompare,data:renderData};
   const content=$('content'),routeChanged=renderedRoute!==state.route;renderedRoute=state.route;
   content.innerHTML=renderers[state.route]();content.dataset.view=state.route;gearInspector.refresh(!routeChanged);
-  enhanceCreaturePickers(document.getElementById('app')!);enhanceSelectionSurfaces(document.getElementById('app')!);restore();actionNotice.refresh();
+  enhanceCreaturePickers(document.getElementById('app')!);enhanceSelectionSurfaces(document.getElementById('app')!);restore();travelAcceptance.finishRender();actionNotice.refresh();
   if(state.route==='setup'&&p().setup?.step===1&&window.slayerDesktop?.characterExports&&!state.exportSearched.has(state.activeId)){state.exportSearched.add(state.activeId);queueMicrotask(()=>findAccountExports('auto'));}
   if(routeChanged&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches)content.animate([{opacity:0,transform:'translateY(7px)'},{opacity:1,transform:'translateY(0)'}],{duration:220,easing:'ease-out'});
+}
+function travelScope():string{return state.activeId+':'+(state.route==='setup'?'setup-'+p().setup?.step:state.route);}
+function updateTravel(id:string,mutate:(q:Profile)=>void):void{
+ const teleport=TELEPORTS.find(t=>t.id===id);if(!teleport){reportActionError('Unknown teleport.');return;}
+ if(teleport.kind==='permanent'&&!teleportState(p(),teleport).enabled&&!state.display.showCompletedAccess)travelAcceptance.accept(travelScope(),id);
+ if(!update(mutate)){travelAcceptance.cancel(id);renderContent();return;}
+ if(!teleportState(p(),teleport).enabled)travelAcceptance.cancel(id);
 }
 function head(eyebrow:string,title:string,description:string):string{return `<div class="pagehead"><div><div class="eyebrow">${esc(eyebrow)}</div><h1>${esc(title)}</h1><p>${esc(description)}</p></div></div>`;}
 function renderPlan():string{
@@ -556,8 +569,8 @@ document.addEventListener('click',event=>{
   if(button.dataset.setupStep!==undefined){update(q=>q.setup!.step=Number(button.dataset.setupStep));return;}
   if(button.dataset.tutorialMaster){state.tutorialMaster=button.dataset.tutorialMaster;renderContent();return;}
   if(button.dataset.tutorialStrategy){state.tutorialProfile!.strategy=button.dataset.tutorialStrategy as Profile['strategy'];state.tutorialPlans=practicePlans(data,state.tutorialProfile!);renderContent();return;}
-  if(button.dataset.teleportToggle){update(q=>{const id=button.dataset.teleportToggle!;const t=TELEPORTS.find(t=>t.id===id)!;setTeleport(q,id,!teleportState(q,t).enabled);});return;}
-  if(button.dataset.teleportAuto){update(q=>{if(q.travel)delete q.travel.overrides[button.dataset.teleportAuto!];});return;}
+  if(button.dataset.teleportToggle){const id=button.dataset.teleportToggle;updateTravel(id,q=>{const t=TELEPORTS.find(t=>t.id===id)!;setTeleport(q,id,!teleportState(q,t).enabled);});return;}
+  if(button.dataset.teleportAuto){const id=button.dataset.teleportAuto;updateTravel(id,q=>{if(q.travel)delete q.travel.overrides[id];});return;}
   if(button.dataset.extensionToggle){update(q=>setTaskExtension(q,button.dataset.extensionToggle!,button.dataset.extensionEnabled==='true'));return;}
   if(button.dataset.locationParent){state.restrictedAreaQuery='';state.accessSearch='';renderContent();const target=document.querySelector<HTMLElement>('[data-fact-toggle="access"][data-key="'+CSS.escape(button.dataset.locationParent)+'"]');if(target)focusCorrection(target);return;}
   if(button.dataset.creatureAccessAuto){update(q=>{delete q.access[button.dataset.creatureAccessAuto!];});return;}
