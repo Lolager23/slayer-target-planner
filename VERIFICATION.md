@@ -1,5 +1,16 @@
 # Verification
 
+## Click-only gear comparisons — 4 December 2026 (unreleased)
+
+- Build and TypeScript passed; all 27 affected popup, comparison and selection
+  surface checks passed in bundled Node 24.22.3. Hover and focus do not open or
+  start a worker; clicks toggle/switch the list. Footer interactions, dismissal,
+  restored focus, same-view redraw persistence and late progress remain covered.
+- Calculation fingerprint unchanged. Full suite/native acceptance not run.
+  No release, push, Desktop replacement or live character-data edits performed.
+
+[Behaviour](docs/features/gear-comparison-persistence.md).
+
 ## Sustainable default strategy — 4 December 2026 (unreleased)
 
 - Build and TypeScript passed; 19 affected onboarding, setup/import and Maxed

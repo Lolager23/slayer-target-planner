@@ -3,6 +3,8 @@
 Start with the [project README](../README.md), [domain vocabulary](../CONTEXT.md)
 and [current verification record](../VERIFICATION.md).
 
+Unreleased: [gear comparison lists open only on click](features/gear-comparison-persistence.md#click-only-opening--unreleased-4-december-2026), without hover/focus calculations.
+
 Unreleased: [travel confirmation feedback](features/travel-confirmation-feedback.md)
 highlights accepted permanent options, fades them for five seconds and animates reflow.
 

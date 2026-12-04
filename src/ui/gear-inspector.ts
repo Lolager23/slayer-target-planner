@@ -32,22 +32,14 @@ export function renderGearComparison(comparison:GearComparison,selectable=false)
 }
 
 interface InspectorContext {profile:Profile;guide:GuideState;results?:GuideCombat;key:string}
-/** Lazy, cancellable comparisons avoid adding every owned item to initial work. */
+/** Click-opened, cancellable comparisons avoid work while browsing gear slots. */
 export class GearInspector {
  private panel=document.createElement('section');private anchor:HTMLElement|null=null;
  private worker?:CalculationWorker;private cache=new Map<string,GearComparison>();private contextKey='';private sequence=0;
  private selectionContext?:{context:InspectorContext;result:CombatResult;family:Family;slot:EquipmentSlot;selectable:boolean};
- private closeTimer?:ReturnType<typeof setTimeout>;private pinned=false;private restoringFocus=false;
  constructor(private source:string,private context:()=>InspectorContext,private select?:(choice:GearSelection,context:InspectorContext,result:CombatResult)=>void){
   this.panel.id='gear-comparison';this.panel.className='gear-comparison';this.panel.setAttribute('popover','manual');this.panel.setAttribute('role','dialog');this.panel.setAttribute('aria-label','Why this gear was selected');
   document.body.append(this.panel);
-  document.addEventListener('pointerover',event=>{const anchor=(event.target as HTMLElement).closest<HTMLElement>('[data-gear-slot]');if(anchor&&!this.pinned)this.open(anchor);});
-  document.addEventListener('focusin',event=>{const anchor=(event.target as HTMLElement).closest<HTMLElement>('[data-gear-slot]');if(anchor&&!this.restoringFocus)this.open(anchor);});
-  document.addEventListener('pointerout',event=>{if(this.contains(event.target)&&!this.contains(event.relatedTarget))this.scheduleClose();});
-  // Once entered, this is an interactive comparison, not a transient tooltip.
-  this.panel.addEventListener('pointerenter',()=>this.engage());
-  this.panel.addEventListener('focusin',()=>this.engage());
-  document.addEventListener('focusout',event=>{if(this.contains(event.target)&&!this.contains(event.relatedTarget))this.scheduleClose();});
   document.addEventListener('keydown',event=>{if(event.key==='Escape'){this.close();}});
   document.addEventListener('click',event=>{
    const target=event.target as HTMLElement,info=target.closest('[data-gear-info]');
@@ -55,9 +47,9 @@ export class GearInspector {
    if(pick&&selection&&selection.context.key===this.context().key&&selection.selectable){
     this.select?.({family:selection.family,slot:selection.slot,id:Number(pick.dataset.gearPick),ammoId:pick.dataset.gearAmmo?Number(pick.dataset.gearAmmo):undefined},selection.context,selection.result);return;
    }
-   if(info){const anchor=info.closest<HTMLElement>('[data-gear-slot]')!;if(this.pinned&&this.anchor===anchor){this.close();return;}this.open(anchor);this.pinned=true;return;}
-   if(target.closest('[data-gear-close]')){const anchor=this.anchor;this.close();this.restoringFocus=true;anchor?.querySelector<HTMLElement>('[data-gear-info]')?.focus();this.restoringFocus=false;return;}
-   if(this.pinned&&!this.panel.contains(target)&&!this.anchor?.contains(target))this.close();
+   if(info){const anchor=info.closest<HTMLElement>('[data-gear-slot]')!;if(this.anchor===anchor){this.close();return;}this.open(anchor);return;}
+   if(target.closest('[data-gear-close]')){const anchor=this.anchor;this.close();anchor?.querySelector<HTMLElement>('[data-gear-info]')?.focus();return;}
+   if(this.anchor&&!this.panel.contains(target)&&!this.anchor.contains(target))this.close();
   });
   window.addEventListener('resize',()=>this.position());
   window.addEventListener('scroll',()=>this.position(),{passive:true});
@@ -73,21 +65,13 @@ export class GearInspector {
   previous.querySelector('[data-gear-info]')?.setAttribute('aria-expanded','false');
   this.anchor=replacement;replacement.querySelector('[data-gear-info]')?.setAttribute('aria-expanded','true');this.position();
  }
- private contains(target:EventTarget|null):boolean{return target instanceof Node&&(this.panel.contains(target)||!!this.anchor?.contains(target));}
- private engage():void{if(this.anchor){this.pinned=true;clearTimeout(this.closeTimer);}}
- private scheduleClose():void{
-  clearTimeout(this.closeTimer);this.closeTimer=setTimeout(()=>{
-   const focus=document.activeElement;
-   if(!this.pinned&&!this.panel.matches(':hover')&&!this.anchor?.matches(':hover')&&!this.panel.contains(focus)&&!this.anchor?.contains(focus))this.close();
-  },180);
- }
  private close():void{
-  this.worker?.terminate();this.worker=undefined;this.sequence++;this.pinned=false;
+  this.worker?.terminate();this.worker=undefined;this.sequence++;
   this.anchor?.querySelector('[data-gear-info]')?.setAttribute('aria-expanded','false');this.anchor=null;
-  if(this.panel.matches(':popover-open'))this.panel.hidePopover();clearTimeout(this.closeTimer);
+  if(this.panel.matches(':popover-open'))this.panel.hidePopover();
  }
  private open(anchor:HTMLElement):void{
-  clearTimeout(this.closeTimer);if(anchor===this.anchor)return;
+  if(anchor===this.anchor)return;
   const context=this.context(),family=anchor.dataset.gearFamily as Family,slot=anchor.dataset.gearSlot as EquipmentSlot,tier=anchor.dataset.gearTier as 'mid'|'max'|undefined,result=tier?context.results?.[tier]:context.results?.styles[family];
   if(!result?.supported)return;
   this.close();this.selectionContext={context,result,family,slot,selectable:!tier};this.anchor=anchor;anchor.querySelector('[data-gear-info]')?.setAttribute('aria-expanded','true');
@@ -104,7 +88,7 @@ export class GearInspector {
    if(event.data.kind!=='gear-detail')return;
    this.cache.set(key,event.data.result);this.show(event.data.result);worker.terminate();this.worker=undefined;
   };
-  worker.onerror=()=>this.showError('Comparison failed. Move away and hover again to retry.');
+  worker.onerror=()=>this.showError('Comparison failed. Close and click the gear slot again to retry.');
   worker.postMessage({id,kind:'gear-detail',profile:context.profile,guide:context.guide,combat:result satisfies CombatResult,slot});
  }
  private show(value:GearComparison):void{this.panel.querySelector('.gear-comparison-body')!.innerHTML=renderGearComparison(value,this.selectionContext?.selectable);enhanceSelectionSurfaces(this.panel);this.position();}
