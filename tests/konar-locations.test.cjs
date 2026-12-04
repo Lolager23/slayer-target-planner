@@ -26,7 +26,8 @@ test('all reviewed variant fractions use the full location pool, including areas
  for(const entry of m.tasks){
   const audit=c.KONAR_AUDIT[entry.id];if(audit.mode!=='uniform')continue;
   for(const reviewed of audit.variants){
-   const v=d.variants.find(v=>v.id===reviewed.id),method={...c.defaultMethod(d,p,entry.id),variantId:v.id};
+   const v=d.variants.find(v=>v.id===reviewed.id);if(c.EXCLUDED_CREATURES.has(reviewed.id)){assert.equal(v,undefined);continue;}assert.ok(v,reviewed.id);
+   const method={...c.defaultMethod(d,p,entry.id),variantId:v.id};
    close(c.locationFraction(entry,v,method,m,p).fraction,reviewed.locations.length/audit.locations.length);
    assert.equal(c.variantEligibility(v,p,m,entry.id).eligible,reviewed.locations.length>0,entry.id+'/'+v.id);
   }

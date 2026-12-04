@@ -29,20 +29,23 @@ function fixture(){
  const panel=document.body.children[0],body=new Node({comparisonBody:''}),table=new Node(),footer=new Node(),close=new Node({gearClose:''});panel.append(body);body.append(table);body.append(footer);panel.append(close);
  const anchor=(tier)=>{const a=new Node({gearFamily:'melee',gearSlot:'shield',...(tier?{gearTier:tier}:{})}),info=new Node({gearInfo:''});a.append(info);document.body.append(a);return a;};
  const initial=anchor();
- return {inspector,context,panel,body,table,footer,close,anchor,initial,document,dispatch,workers,picks,timers,Node,open(){dispatch('pointerover',initial.children[0]);assert.equal(panel.open,true);},flush(){for(const [id,fn]of [...timers]){timers.delete(id);fn();}}};
+ return {inspector,context,panel,body,table,footer,close,anchor,initial,document,dispatch,workers,picks,timers,Node,open(){dispatch('click',initial.children[0]);assert.equal(panel.open,true);},flush(){for(const [id,fn]of [...timers]){timers.delete(id);fn();}}};
 }
 
-test('hover previews still close when left without entering the comparison',()=>{
- const f=fixture();f.open();f.dispatch('pointerout',f.initial,f.document.body);f.flush();assert.equal(f.panel.open,false);assert.equal(f.workers[0].terminated,true);
+test('hover and focus never open the swap list or start a comparison worker',()=>{
+ const f=fixture();f.dispatch('pointerover',f.initial.children[0]);f.initial.children[0].focus();f.flush();assert.equal(f.panel.open,false);assert.equal(f.workers.length,0);assert.equal(f.timers.size,0);
+ f.open();assert.equal(f.workers.length,1);assert.equal(f.initial.children[0].attributes['aria-expanded'],'true');
 });
-test('entering the comparison cancels dismissal and keeps footer controls open after leaving the table',()=>{
- const f=fixture();f.open();f.dispatch('pointerout',f.initial,f.document.body);assert.equal(f.timers.size,1);
+test('a clicked comparison stays open across pointer exits and footer interactions until dismissed',()=>{
+ const f=fixture();f.open();f.dispatch('pointerout',f.initial,f.document.body);assert.equal(f.timers.size,0);
  f.dispatch('pointerenter',f.panel);f.dispatch('pointerout',f.table,f.footer);f.flush();assert.equal(f.panel.open,true);assert.equal(f.timers.size,0);
  f.dispatch('click',f.footer);f.dispatch('pointerout',f.footer,f.document.body);f.flush();assert.equal(f.panel.open,true,'interactive content stays open until explicitly dismissed');
  f.dispatch('click',f.document.body);assert.equal(f.panel.open,false);
 });
-test('internal pointer transitions and the bridge from anchor to popup never arm a close timer',()=>{
- const f=fixture();f.open();f.dispatch('pointerout',f.initial,f.panel);assert.equal(f.timers.size,0);f.dispatch('pointerout',f.table,f.footer);assert.equal(f.timers.size,0);
+test('only clicking another slot switches comparisons and clicking it again closes',()=>{
+ const f=fixture();f.open();const other=f.anchor();f.dispatch('pointerover',other.children[0]);other.children[0].focus();assert.equal(f.workers.length,1);assert.equal(f.panel.open,true);
+ f.dispatch('click',other.children[0]);assert.equal(f.workers.length,2);assert.equal(f.workers[0].terminated,true);assert.equal(other.children[0].attributes['aria-expanded'],'true');
+ f.dispatch('click',other.children[0]);assert.equal(f.panel.open,false);assert.equal(f.workers[1].terminated,true);
 });
 test('keyboard entry keeps the popup open while moving focus among its controls',()=>{
  const f=fixture();f.open();f.table.focus();f.footer.focus();f.dispatch('pointerout',f.table,f.document.body);f.flush();assert.equal(f.panel.open,true);
@@ -54,7 +57,7 @@ test('the close button dismisses and restores anchor focus without immediately r
 test('same-view redraw rebinds the matching slot and preserves the popup and in-flight comparison',()=>{
  const f=fixture();f.open();f.dispatch('pointerenter',f.panel);f.initial.remove();const wrong=f.anchor('mid'),replacement=f.anchor();
  f.inspector.refresh(true);assert.equal(f.panel.open,true);assert.equal(f.workers[0].terminated,false);assert.equal(replacement.children[0].attributes['aria-expanded'],'true');assert.equal(wrong.children[0].attributes['aria-expanded'],undefined);
- f.dispatch('click',replacement.children[0]);assert.equal(f.panel.open,false,'the replacement info button still toggles the pinned popup');
+ f.dispatch('click',replacement.children[0]);assert.equal(f.panel.open,false,'the replacement info button still toggles the clicked popup');
 });
 test('navigation, changed setup and absent replacement slots still dismiss stale comparisons',()=>{
  for(const mode of ['navigation','context','missing']){const f=fixture();f.open();f.dispatch('pointerenter',f.panel);f.initial.remove();if(mode!=='missing')f.anchor();if(mode==='context')f.context.key='different-character';f.inspector.refresh(mode!=='navigation');assert.equal(f.panel.open,false,mode);assert.equal(f.workers[0].terminated,true,mode);}

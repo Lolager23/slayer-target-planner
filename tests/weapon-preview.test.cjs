@@ -1,10 +1,10 @@
 const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),{buildSync}=require('esbuild');
 const c=require('../.desktop-build/core.cjs'),g=require('../.desktop-build/guide.cjs'),d=c.catalogue;
 const item=name=>{const i=c.itemForLabel(name);assert.ok(i,name);return i.id;};
-function fixture(names,variant='cerberus',family='melee'){
+function fixture(names,variant='cerberus',family='melee',locationName=''){
  const p=c.maxedProfile(d);p.assumeAllGear=false;p.bank=c.emptyBank();p.combat={...c.defaultCombat(),enabled:true};
  for(const name of names)p.bank.manual[item(name)]=1;
- const record=g.GUIDE.records[variant],state={...g.defaultGuideState(),variantId:variant,formId:record.defaultForm,approach:family+'-prayer'},form=g.guideForm(record,state),location=g.selectedLocation(record,form,state,p);
+ const record=g.GUIDE.records[variant],state={...g.defaultGuideState(),variantId:variant,formId:record.forms.find(f=>f.label===locationName)?.id||record.defaultForm,location:locationName,approach:family+'-prayer'},form=g.guideForm(record,state),location=g.selectedLocation(record,form,state,p);
  const best=()=>c.bestOwnedGear(p,record,form,state,location),compare=r=>c.compareOwnedSlot(p,state,r,'weapon',{rebuildWeapons:true});
  return {p,record,state,form,location,family,best,compare};
 }
@@ -40,7 +40,7 @@ test('rebuilt weapon comparisons still require creature protection and exclude i
  assert.equal(rows.find(r=>r.id===item('Scythe of Vitur')).dps,null);const row=rows.find(r=>r.id===item('Emberlight')),actual=equip(t,r,row);assert.equal(actual.loadout.shield,item('Mirror shield'));assert.equal(row.dps,actual.dps);
 });
 test('magic weapon previews include the spell and multi-target configuration used after equipping',()=>{
- const t=fixture(['Trident of the seas','Ancient staff','Slayer helmet (i)',"Ahrim's robetop"],'dust-devil','magic');t.state.stackSize=8;t.p.gearOverrides={'dust-devil':{magic:{weapon:item('Trident of the seas')}}};
+ const t=fixture(['Trident of the seas','Ancient staff','Slayer helmet (i)',"Ahrim's robetop"],'dust-devil','magic','Catacombs of Kourend');t.state.stackSize=8;t.p.gearOverrides={'dust-devil':{magic:{weapon:item('Trident of the seas')}}};
  const r=t.best(),row=allRows(t.compare(r)).find(r=>r.id===item('Ancient staff')),actual=equip(t,r,row);assert.equal(actual.targets,8);assert.equal(row.dps,actual.dps);assert.equal(row.aggregateDps,actual.aggregateDps);
 });
 test('curated example comparisons keep fixed-loadout semantics',()=>{

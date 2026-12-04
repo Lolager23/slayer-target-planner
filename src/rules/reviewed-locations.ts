@@ -2,7 +2,7 @@ import raw from '../../data/location-access-reviews.json';
 import type {Fact,Profile,Source} from '../domain/types';
 import {questPointAllowance} from './quest-points';
 
-export interface LocationAccessReview {name:string;source:Source;quest?:string;states?:Fact[];skills?:Record<string,number>;anySkills?:Record<string,number>;questPoints?:number;combinedMelee?:number;confirmation?:string;proof?:string[];unsupported?:boolean;cannon?:boolean;multi?:boolean}
+export interface LocationAccessReview {name:string;source:Source;quest?:string;states?:Fact[];skills?:Record<string,number>;anySkills?:Record<string,number>;questPoints?:number;combinedMelee?:number;confirmation?:string;assumePrepared?:boolean;proof?:string[];unsupported?:boolean;cannon?:boolean;multi?:boolean}
 export const LOCATION_REVIEW_VERSION=raw.version;
 export const LOCATION_REVIEWS=raw.records as unknown as Record<string,LocationAccessReview>;
 const normal=(s:string)=>s.replace(/^location:/,'').replaceAll('_',' ').replace(/[’‘]/g,"'").toLowerCase().replace(/\s+/g,' ').trim();
@@ -13,7 +13,7 @@ export function locationReview(name:string,page?:string|null):LocationAccessRevi
 }
 export const hasReviewedGate=(r:LocationAccessReview|undefined):boolean=>!!r&&(!!r.quest||!!r.skills||!!r.anySkills||!!r.confirmation||!!r.questPoints||!!r.combinedMelee||!!r.unsupported);
 export const LOCATION_SKILLS=[...new Set(Object.values(LOCATION_REVIEWS).flatMap(r=>Object.keys(r.skills||{}).concat(Object.keys(r.anySkills||{}))))];
-export const derivedLocationReview=(key:string):boolean=>{const r=locationReview(key);return hasReviewedGate(r)&&!r!.confirmation&&!r!.states?.includes(null);};
+export const derivedLocationReview=(key:string):boolean=>{const r=locationReview(key);return hasReviewedGate(r)&&(!r!.confirmation||r!.assumePrepared===true)&&!r!.states?.includes(null);};
 export function reviewedLocationState(key:string,p:Profile,quest:(name:string)=>Fact):{value:Fact;origin:'quest'|'baseline'|'unknown'|'manual';reason:string;source:Source}|undefined{
  const r=locationReview(key);if(!hasReviewedGate(r)||!r)return;
  const manual=p.access[key]??p.access['location:'+r.name]??(p.id==='builtin-maxed'?1:undefined),checks:{value:Fact;reason:string}[]=[];
@@ -26,9 +26,9 @@ export function reviewedLocationState(key:string,p:Profile,quest:(name:string)=>
  const failed=checks.some(c=>c.value===0),unknown=checks.some(c=>c.value===null);
  let value:Fact=failed?0:unknown?null:1;
  const proof=r.proof?.some(q=>quest(q)===2);
- if(!failed&&r.confirmation&&!proof)value=manual===1?value:manual===0?0:null;
+ if(!failed&&r.confirmation&&!r.assumePrepared&&!proof)value=manual===1?value:manual===0?0:null;
  if(!failed&&!r.confirmation&&r.states?.includes(null)&&value===null&&manual===1)value=1;
  if(p.restrictBasicAccess&&manual===0)value=0;
- const reason=r.name+': '+(checks.filter(c=>c.value!==1).map(c=>c.reason).join(' ')||'Known entrance requirements satisfied.')+(r.confirmation?' '+r.confirmation:'')+(p.restrictBasicAccess&&manual===0?' Disabled by this character’s location restriction.':'');
+ const reason=r.name+': '+(checks.filter(c=>c.value!==1).map(c=>c.reason).join(' ')||'Known entrance requirements satisfied.')+(r.confirmation?(r.assumePrepared?' Planning assumes entry preparation: ':' ')+r.confirmation:'')+(p.restrictBasicAccess&&manual===0?' Disabled by this character’s location restriction.':'');
  return {value,origin:value===null?'unknown':p.restrictBasicAccess&&manual===0?'manual':'quest',reason,source:r.source};
 }

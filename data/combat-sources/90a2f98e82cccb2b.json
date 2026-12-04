@@ -1,0 +1,19 @@
+{
+  "pageid": 697252,
+  "ns": 0,
+  "title": "Slayer task/Infernal Mages",
+  "revisions": [
+    {
+      "revid": 15403364,
+      "parentid": 15395688,
+      "timestamp": "2026-11-15T20:59:12Z",
+      "slots": {
+        "main": {
+          "contentmodel": "wikitext",
+          "contentformat": "text/x-wiki",
+          "content": "{{Infobox Slayer\n|name = Infernal Mage\n|icon = [[File:Infernal Mage icon.png|center]]\n|skillreq = {{SCP|Slayer|45}}\n|combatreq = 40\n|otherreq = [[Priest in Peril]]\n|vannaka = 40-90\n|mortimer = 35-50 (20-80)\n|id = 4140\n}}\n\n[[Infernal Mage]]s can be assigned as a [[Slayer task]] at level 45 [[Slayer]], level 40 [[Combat level|combat]], and completion of [[Priest in Peril]] by [[Vannaka]] or [[Mortimer]].\n\nPlayers who plan on fighting them should be wary of their accurate magic attack, although [[Protect from Magic]] negates this completely.\n\n==Monster Variants==\n{|class = \"wikitable sortable\"\n!Monster\n!Combat level\n!Slayer XP\n!Locations\n!Notes\n|-\n|[[Infernal Mage]]\n|66\n|60\n|\n*[[Slayer Tower]]\n|\n*Standard variant.\n|-\n|[[Malevolent Mage]]\n|162\n|1,750\n|\n*[[Slayer Tower]]\n|\n*[[Superior slayer monster|Superior Slayer monster]] variant, which has a chance of spawning on an infernal mage's death after purchasing the ''Bigger and Badder'' unlock for 50 [[Slayer reward point]]s from any [[Slayer master]].\n|}\n\n==Location Comparisons==\n{|class = \"wikitable sortable align-center-3\"\n!Location\n!Maplink\n!Amount\n!Multicombat\n!Cannonable\n!Safespottable\n!Notes\n|-\n|[[Slayer Tower]] ({{FloorNumber|uk=1}})\n|{{Map|type=maplink\n|name = Infernal Mage\n|location = [[Slayer Tower]]\n|ptype = monster\n|levels = 66\n|mapID = 0\n|plane = 1\n|x:3433,y:3556|x:3434,y:3563|x:3434,y:3570|x:3434,y:3575|x:3435,y:3559|x:3438,y:3555|x:3439,y:3569|x:3439,y:3575|x:3440,y:3564|x:3442,y:3556|x:3443,y:3560|x:3443,y:3572|x:3446,y:3569|x:3446,y:3575|x:3448,y:3573\n|mtype = pin\n}}\n|15\n|{{No}}\n|{{No}}\n|{{No}}\n|\n|}"
+        }
+      }
+    }
+  ]
+}

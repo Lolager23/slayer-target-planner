@@ -2,6 +2,7 @@ const fieldAttributes=[
   'data-setting','data-target','data-target-field',
   'data-method','data-method-field','data-offer','data-offer-field',
   'data-picker-for',
+  'data-teleport-toggle','data-teleport-auto',
 ];
 const rememberedOpen=new Set<string>();
 

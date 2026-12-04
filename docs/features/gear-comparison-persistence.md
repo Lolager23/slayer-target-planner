@@ -1,5 +1,25 @@
 # Stable popups and equipped weapon previews — 4.1.5
 
+## Click-only opening — unreleased, 4 December 2026
+
+Gear comparison/swap lists now open only by clicking the slot's comparison button
+or its selectable surface. Native button activation also supports keyboard users.
+Pointer hover and focus alone neither open the list nor start comparison work.
+Click the same button again to close, or another slot to switch comparisons.
+Outside click, Escape and the close button dismiss; closing restores button focus
+without reopening. Pointer exits and focus movement do not dismiss an open list.
+
+Same-view redraw persistence, in-flight work/progress, item selection and stale
+context cancellation retain their previous behaviour. The old hover preview,
+promotion flags and delayed-dismissal timers were removed, and retry text now
+describes clicking. The interaction description below records the 4.1.5 behaviour.
+
+Build and TypeScript passed; 27 affected popup, comparison and selection-surface
+checks passed. These include no hover/focus worker, click toggling/switching,
+footer interactions, focus restoration, background redraws and late progress.
+Calculation fingerprint unchanged. Full suite/native acceptance not run; no
+release, push, Desktop replacement or live character-data changes performed.
+
 ## Popup interaction
 
 Entering or focusing the gear comparison promotes the initial hover preview to

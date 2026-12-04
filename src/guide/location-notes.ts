@@ -1,3 +1,4 @@
+import extraLocations from '../../data/creature-location-additions.json';
 export interface LocationNote {match:RegExp;travel:string[];fast?:string;requires?:string[];cannon?:boolean;multi?:boolean;convenience?:number;note?:string}
 
 /** Reviewed route summaries. Unknown locations retain their source wording and
@@ -33,13 +34,13 @@ export const LOCATION_NOTES:LocationNote[]=[
   {match:/Lizardman Temple|Molch|Lizardman Caves/i,travel:['Shayzien/Molch area','Relevant cave or temple entrance','Shaman room'],fast:'Xeric’s Lookout or fairy-ring route; requires the relevant unlocked transport.',requires:['Full tier-5 Shayzien armour; hard Kourend & Kebos diary for the Slayer-helmet substitution','Matching task in task-only caves'],cannon:false,convenience:7},
   {match:/Lizardman Canyon/i,travel:['Shayzien','Canyon entrance','Appropriate side of canyon'],fast:'Xeric’s Lookout; requires a charged Xeric’s talisman and the destination.',requires:['Shayzien protection for shamans; prepare for nearby combat'],cannon:true,multi:true,convenience:6},
   {match:/Waterbirth/i,travel:['Rellekka','Boat to Waterbirth Island','Island or dungeon chamber'],fast:'Waterbirth Teleport; requires Lunar spellbook access and the required Magic/runes.',requires:['Boat passage or the teleport','Dungeon doors/route can need another player or a thrownaxe method'],convenience:4},
-  {match:/Ancient Cavern/i,travel:['Baxtorian Falls','Whirlpool entrance','Monster chamber'],fast:'Fairy ring BJQ after repairing/unlocking it; requires fairy-ring access and the repair.',requires:['Barbarian Training entry step','Appropriate dragon protection for the dragon rooms'],cannon:false,convenience:4},
+  {match:/Ancient Cavern/i,travel:['Barbarian Outpost','Run south to Baxtorian Falls','Enter the whirlpool','Monster chamber'],fast:'Games necklace to Barbarian Outpost, then run south to the whirlpool; requires the Barbarian Training entry step.',requires:['Barbarian Training entry step','Appropriate dragon protection for the dragon rooms'],cannon:false,convenience:4},
   {match:/Wyvern Cave/i,travel:['Fossil Island','Wyvern cave entrance','Correct wyvern section'],fast:'Digsite pendant to Fossil Island, then the unlocked mushroom network; requires those destinations.',requires:['Bone Voyage','Appropriate icy-breath shield','Task-only area needs a matching task'],cannon:false,convenience:5},
   {match:/Fossil Island|Mushroom Forest|Underwater|Ammonite/i,travel:['Digsite/Fossil Island transport','Correct island area','Creature spot'],fast:'Unlocked Digsite pendant and mushroom-network destinations.',requires:['Bone Voyage','Underwater locations have oxygen and equipment restrictions'],convenience:6},
-  {match:/Grimstone/i,travel:['Sailing route to Grimstone','Mooring/shore','Grimstone Dungeon'],fast:'Fairy ring DLP after mooring at Grimstone at least once; requires that unlock.',requires:['87 Sailing to first access the island','Dragonfire protection'],cannon:false,convenience:3},
+  {match:/Grimstone/i,travel:['Sailing route to Grimstone','Mooring/shore','Grimstone Dungeon'],fast:'Fairy ring DLP; the first Grimstone visit is assumed at 87 Sailing. Requires fairy-ring network access.',requires:['87 Sailing to first access the island','Dragonfire protection'],cannon:false,convenience:3},
   {match:/Great Conch|Shellbane Gryphon Cave/i,travel:['The Great Conch','Central cave entrance','Shellbane gryphon room'],requires:['Troubled Tortugans and access to the Great Conch','Tortugan shield; check task/off-task unlock'],cannon:false,convenience:4},
   {match:/God Wars|Zamorak.*Fortress|Armadyl.*Eyrie|Saradomin.*Encampment|Bandos.*Stronghold/i,travel:['God Wars access route','Faction kill-count/entry route','Boss or minion room'],fast:'Trollheim/Ghommal’s hilt teleport if unlocked; room entry requirements remain.',requires:['Faction access and kill count or an applicable key','Protection against other God Wars attackers'],convenience:3,note:'A boss-room minion is not generally an isolated Slayer farming spot.'},
-  {match:/Arceuus.*Dark Altar|Dark Altar/i,travel:['Arceuus','Dark Altar reanimation area','Cast the matching reanimation spell'],fast:'Fairy ring CIS if unlocked, or another Arceuus teleport.',requires:['Corresponding ensouled head, Magic level, Arceuus spellbook and runes'],cannon:false,convenience:7},
+  {match:/Arceuus.*Dark Altar|Dark Altar/i,travel:['Arceuus','Dark Altar reanimation area','Cast the matching reanimation spell'],fast:'Fairy ring CIS with fairy-ring network access, or another Arceuus teleport.',requires:['Corresponding ensouled head, Magic level, Arceuus spellbook and runes'],cannon:false,convenience:7},
   {match:/Fight Caves|Inferno/i,travel:['Karamja/Mor Ul Rek','Challenge entrance','Complete the preceding waves'],requires:['Challenge entry and a complete wave strategy','These bosses are not directly farmable world spawns'],cannon:false,convenience:1},
   {match:/Killerwatt plane/i,travel:['Draynor Manor','Top-floor portal machine','Killerwatt plane'],requires:['Ernest the Chicken','Insulated boots'],cannon:false,convenience:5},
   {match:/Lumbridge Swamp Caves/i,travel:['Lumbridge Swamp','Cave entrance','Target chamber'],requires:['A safe light source; a naked flame can ignite gas','Cave-specific equipment and access'],convenience:5},
@@ -59,16 +60,4 @@ export const LOCATION_NOTES:LocationNote[]=[
   {match:/White Wolf|Catherby|Seers/i,travel:['Catherby/Seers’ area','Follow the named route','Creature spot'],fast:'Camelot teleport or another unlocked nearby transport.',convenience:6},
 ];
 
-export const EXTRA_LOCATIONS:Record<string,string[]>={
-  'dark-ankou':['Skotizo’s arena (Catacombs of Kourend; boss summon)'],porazdir:['Wilderness (Mage Arena II roaming encounter)'],
-  'branda-the-fire-queen':["Branda and Eldric's Lair (Asgarnian Ice Dungeon)"],
-  'eldric-the-ice-king':["Branda and Eldric's Lair (Asgarnian Ice Dungeon)"],
-  'shellbane-gryphon':['Shellbane Gryphon Cave (The Great Conch)'],
-  'skeleton-hellhound-vet-ion':["Vet’ion’s Rest / Skeletal Tomb (boss summons)"],
-  'greater-skeleton-hellhound-vet-ion':["Vet’ion’s Rest / Skeletal Tomb (boss summons)"],
-  scarabs:['Ancient Pyramid (random spawns)'],'scarab-swarm':['Pyramid Plunder / Sophanem Dungeon (trap spawns)'],
-  'tztok-jad':['TzHaar Fight Caves (final wave)'],'tzkal-zuk':['Inferno (final wave)'],
-  'scorpia-s-guardian':['Scorpia’s Cave (summoned guardians)'],
-  'calvar-ion':['Skeletal Tomb (level 21 Wilderness)'],spindel:['Web Chasm (level 29 Wilderness)'],
-  'chompy-bird':['Feldip Hills (baited chompy hunting)'],'ice-troll-king':['Ice Troll Caves (The Fremennik Isles quest encounter)'],
-};
+export const EXTRA_LOCATIONS:Record<string,string[]>=extraLocations;

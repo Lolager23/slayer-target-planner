@@ -40,7 +40,7 @@ export function renderSpecialAccess(data:Catalogue,p:Profile,keys:string[],query
   if(key==='boss-pool-method')return 'Mixed boss assignment — location depends on the rolled boss';
   return data.variants.flatMap(v=>v.requirements).find(r=>r.kind==='access'&&r.key===key)?.label||key;
  };
- const candidates=keys.filter(key=>!key.startsWith('location:')&&(!isDerivedCreature(key)||p.restrictBasicAccess));
+ const candidates=keys.filter(key=>!key.startsWith('location:')&&((key==='boss-pool-method'||isDerivedCreature(key))?p.restrictBasicAccess:true));
  const visible=visibleFactKeys(p,'special-access',candidates,key=>resolveAccess(key,p).value===1,showCompleted||p.restrictBasicAccess);
  return visible.filter(key=>(label(key)+' '+key).toLowerCase().includes(query.toLowerCase())).map(key=>{
   const result=resolveAccess(key,p),rule=key.startsWith('variant:')?creatureAccessRule(key):undefined;

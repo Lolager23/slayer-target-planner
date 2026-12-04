@@ -1,5 +1,10 @@
 # Derived creature access — 4.0.2
 
+Current unreleased behaviour: [repeatable methods](repeatable-methods.md) replaces
+the remaining special confirmations with preparation assumptions and derived
+requirements, binds catacomb shades to their quest and excludes three quest-only
+encounters. The counts and confirmation behaviour below record earlier releases.
+
 The reported Konar failure came from a generated `variant:deviant-spectre`
 confirmation, not a purchased game unlock. The catalogue generator added the same
 generic access/method flag to 167 alternatives. Unknown flags could invalidate a

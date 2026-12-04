@@ -1,9 +1,10 @@
 {
-  "calculationVersion": "23419c3be1af1b3f46eac5bcd0b345ba8f5c168f3f2f4624552a1d29be63152a",
-  "locationReviews": "2026-11-22.2",
-  "creatureAccess": "2026-11-22.2",
-  "travelOptions": "2026-11-22.1",
-  "equipmentRequirementReviews": "2026-11-23.1",
+  "calculationVersion": "b761dc418ec63dddfdbf6c369e938a43ffecb628e519fc3fc9ef341616bec54d",
+  "locationCombatReviews": "2026-12-04.2",
+  "locationReviews": "2026-12-04.1",
+  "creatureAccess": "2026-12-04.1",
+  "travelOptions": "2026-12-04.2",
+  "equipmentRequirementReviews": "2026-12-04.1",
   "slayerUnlocks": "2026-11-21.1",
   "slayerExtensions": "2026-11-21.1",
   "konarLocations": "2026-11-21.1",
@@ -16,5 +17,5 @@
   "mortimerRules": "2026-11-19.1",
   "areaRules": "2026-11-21.1",
   "version": "2026-11-19.2",
-  "application": "4.1.5"
+  "application": "4.2.0"
 }

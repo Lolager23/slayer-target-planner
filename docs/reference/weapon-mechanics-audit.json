@@ -1,0 +1,1740 @@
+{
+  "cases": [
+    {
+      "id": "cerberus",
+      "family": "melee",
+      "weapon": "Soulreaper axe",
+      "location": "Cerberus' Lair",
+      "multi": false,
+      "normal": {
+        "supported": true,
+        "reason": "",
+        "dps": 10.317273543236356,
+        "aggregate": 10.317273543236356,
+        "targets": 1,
+        "max": 71,
+        "accuracy": 0.8715412926629068,
+        "style": {
+          "name": "Smash",
+          "type": "crush",
+          "stance": "Aggressive"
+        },
+        "spell": null,
+        "loadout": {
+          "weapon": 33335,
+          "head": 25908,
+          "cape": 21285,
+          "neck": 29804,
+          "ammo": 20220,
+          "body": 24420,
+          "legs": 24421,
+          "hands": 27112,
+          "feet": 31091,
+          "ring": 28307
+        }
+      },
+      "fiveStacks": {
+        "supported": true,
+        "reason": "",
+        "dps": 12.595891485145096,
+        "aggregate": 12.595891485145096,
+        "targets": 1,
+        "max": 87,
+        "accuracy": 0.8684553021881185,
+        "style": {
+          "name": "Smash",
+          "type": "crush",
+          "stance": "Aggressive"
+        },
+        "spell": null,
+        "loadout": {
+          "weapon": 33335,
+          "head": 25908,
+          "cape": 21285,
+          "neck": 29804,
+          "ammo": 20220,
+          "body": 24420,
+          "legs": 24421,
+          "hands": 22981,
+          "feet": 31091,
+          "ring": 28307
+        }
+      }
+    },
+    {
+      "id": "abyssal-demon",
+      "family": "melee",
+      "weapon": "Soulreaper axe",
+      "location": "Catacombs of Kourend",
+      "multi": true,
+      "normal": {
+        "supported": true,
+        "reason": "",
+        "dps": 10.253613604311662,
+        "aggregate": 10.253613604311662,
+        "targets": 1,
+        "max": 71,
+        "accuracy": 0.8661636834303161,
+        "style": {
+          "name": "Hack",
+          "type": "slash",
+          "stance": "Aggressive"
+        },
+        "spell": null,
+        "loadout": {
+          "weapon": 33335,
+          "head": 25904,
+          "cape": 21285,
+          "neck": 29804,
+          "ammo": 20220,
+          "body": 26384,
+          "legs": 30781,
+          "hands": 22981,
+          "feet": 31091,
+          "ring": 28307
+        }
+      },
+      "fiveStacks": {
+        "supported": true,
+        "reason": "",
+        "dps": 12.529592488540047,
+        "aggregate": 12.529592488540047,
+        "targets": 1,
+        "max": 86,
+        "accuracy": 0.8739240084203506,
+        "style": {
+          "name": "Hack",
+          "type": "slash",
+          "stance": "Aggressive"
+        },
+        "spell": null,
+        "loadout": {
+          "weapon": 33335,
+          "head": 25904,
+          "cape": 21285,
+          "neck": 29804,
+          "ammo": 20220,
+          "body": 30779,
+          "legs": 30781,
+          "hands": 22981,
+          "feet": 31091,
+          "ring": 28307
+        }
+      }
+    },
+    {
+      "id": "dust-devil",
+      "family": "ranged",
+      "weapon": "Venator bow",
+      "location": "Catacombs of Kourend",
+      "multi": true,
+      "normal": {
+        "supported": true,
+        "reason": "",
+        "dps": 8.962378335667854,
+        "aggregate": 8.962378335667854,
+        "targets": 1,
+        "max": 44,
+        "accuracy": 0.9718241568796466,
+        "style": {
+          "name": "Rapid",
+          "type": "ranged",
+          "stance": "Rapid"
+        },
+        "spell": null,
+        "loadout": {
+          "head": 25908,
+          "weapon": 27610,
+          "cape": 28902,
+          "neck": 33639,
+          "ammo": 33595,
+          "body": 27238,
+          "legs": 27241,
+          "hands": 27112,
+          "feet": 31092,
+          "ring": 28310
+        }
+      },
+      "override": {
+        "supported": true,
+        "reason": "",
+        "dps": 8.962378335667854,
+        "aggregate": 8.962378335667854,
+        "targets": 1,
+        "max": 44,
+        "accuracy": 0.9718241568796466,
+        "style": {
+          "name": "Rapid",
+          "type": "ranged",
+          "stance": "Rapid"
+        },
+        "spell": null,
+        "loadout": {
+          "head": 25908,
+          "weapon": 27610,
+          "cape": 28902,
+          "neck": 33639,
+          "ammo": 33595,
+          "body": 27238,
+          "legs": 27241,
+          "hands": 27112,
+          "feet": 31092,
+          "ring": 28310
+        }
+      }
+    },
+    {
+      "id": "dust-devil",
+      "family": "ranged",
+      "weapon": "Black chinchompa",
+      "location": "Catacombs of Kourend",
+      "multi": true,
+      "normal": {
+        "supported": true,
+        "reason": "",
+        "dps": 8.906421634811247,
+        "aggregate": 8.906421634811247,
+        "targets": 1,
+        "max": 33,
+        "accuracy": 0.9698807901253528,
+        "style": {
+          "name": "Medium fuse",
+          "type": "ranged",
+          "stance": "Rapid"
+        },
+        "spell": null,
+        "loadout": {
+          "head": 25908,
+          "weapon": 11959,
+          "cape": 28902,
+          "neck": 33639,
+          "ammo": 20220,
+          "body": 27238,
+          "shield": 21000,
+          "legs": 27241,
+          "hands": 27112,
+          "feet": 31092,
+          "ring": 28310
+        }
+      },
+      "override": {
+        "supported": true,
+        "reason": "",
+        "dps": 8.906421634811247,
+        "aggregate": 8.906421634811247,
+        "targets": 1,
+        "max": 33,
+        "accuracy": 0.9698807901253528,
+        "style": {
+          "name": "Medium fuse",
+          "type": "ranged",
+          "stance": "Rapid"
+        },
+        "spell": null,
+        "loadout": {
+          "head": 25908,
+          "weapon": 11959,
+          "cape": 28902,
+          "neck": 33639,
+          "ammo": 20220,
+          "body": 27238,
+          "shield": 21000,
+          "legs": 27241,
+          "hands": 27112,
+          "feet": 31092,
+          "ring": 28310
+        }
+      }
+    },
+    {
+      "id": "dust-devil",
+      "family": "magic",
+      "weapon": "Kodai wand",
+      "location": "Catacombs of Kourend",
+      "multi": true,
+      "normal": {
+        "supported": true,
+        "reason": "",
+        "dps": 8.438714232159485,
+        "aggregate": 67.50971385727588,
+        "targets": 8,
+        "max": 51,
+        "accuracy": 0.9920417635394723,
+        "style": {
+          "name": "Spell",
+          "type": "magic",
+          "stance": "Autocast"
+        },
+        "spell": "Ice Barrage",
+        "loadout": {
+          "head": 25908,
+          "weapon": 21006,
+          "cape": 21776,
+          "neck": 19720,
+          "ammo": 20220,
+          "body": 26243,
+          "shield": 27253,
+          "legs": 26245,
+          "hands": 31106,
+          "feet": 31093,
+          "ring": 28313
+        }
+      },
+      "override": {
+        "supported": true,
+        "reason": "",
+        "dps": 8.438714232159485,
+        "aggregate": 67.50971385727588,
+        "targets": 8,
+        "max": 51,
+        "accuracy": 0.9920417635394723,
+        "style": {
+          "name": "Spell",
+          "type": "magic",
+          "stance": "Autocast"
+        },
+        "spell": "Ice Barrage",
+        "loadout": {
+          "head": 25908,
+          "weapon": 21006,
+          "cape": 21776,
+          "neck": 19720,
+          "ammo": 20220,
+          "body": 26243,
+          "shield": 27253,
+          "legs": 26245,
+          "hands": 31106,
+          "feet": 31093,
+          "ring": 28313
+        }
+      },
+      "saturatedHeart": {
+        "supported": true,
+        "reason": "",
+        "dps": 8.444126839118486,
+        "aggregate": 67.55301471294788,
+        "targets": 8,
+        "max": 51,
+        "accuracy": 0.9926780609664528,
+        "style": {
+          "name": "Spell",
+          "type": "magic",
+          "stance": "Autocast"
+        },
+        "spell": "Ice Barrage",
+        "loadout": {
+          "head": 25908,
+          "weapon": 21006,
+          "cape": 21776,
+          "neck": 19720,
+          "ammo": 20220,
+          "body": 26243,
+          "shield": 27253,
+          "legs": 26245,
+          "hands": 31106,
+          "feet": 31093,
+          "ring": 28313
+        }
+      }
+    },
+    {
+      "id": "abyssal-demon",
+      "family": "magic",
+      "weapon": "Kodai wand",
+      "location": "Catacombs of Kourend",
+      "multi": true,
+      "normal": {
+        "supported": true,
+        "reason": "",
+        "dps": 8.438714232159485,
+        "aggregate": 8.438714232159485,
+        "targets": 1,
+        "max": 51,
+        "accuracy": 0.9920417635394723,
+        "style": {
+          "name": "Spell",
+          "type": "magic",
+          "stance": "Autocast"
+        },
+        "spell": "Ice Barrage",
+        "loadout": {
+          "weapon": 21006,
+          "head": 25908,
+          "cape": 21776,
+          "neck": 19720,
+          "ammo": 20220,
+          "body": 26243,
+          "shield": 27253,
+          "legs": 26245,
+          "hands": 31106,
+          "feet": 31093,
+          "ring": 28313
+        }
+      },
+      "override": {
+        "supported": true,
+        "reason": "",
+        "dps": 8.438714232159485,
+        "aggregate": 67.50971385727588,
+        "targets": 8,
+        "max": 51,
+        "accuracy": 0.9920417635394723,
+        "style": {
+          "name": "Spell",
+          "type": "magic",
+          "stance": "Autocast"
+        },
+        "spell": "Ice Barrage",
+        "loadout": {
+          "weapon": 21006,
+          "head": 25908,
+          "cape": 21776,
+          "neck": 19720,
+          "ammo": 20220,
+          "body": 26243,
+          "shield": 27253,
+          "legs": 26245,
+          "hands": 31106,
+          "feet": 31093,
+          "ring": 28313
+        }
+      },
+      "saturatedHeart": {
+        "supported": true,
+        "reason": "",
+        "dps": 8.444126839118486,
+        "aggregate": 8.444126839118486,
+        "targets": 1,
+        "max": 51,
+        "accuracy": 0.9926780609664528,
+        "style": {
+          "name": "Spell",
+          "type": "magic",
+          "stance": "Autocast"
+        },
+        "spell": "Ice Barrage",
+        "loadout": {
+          "weapon": 21006,
+          "head": 25908,
+          "cape": 21776,
+          "neck": 19720,
+          "ammo": 20220,
+          "body": 26243,
+          "shield": 27253,
+          "legs": 26245,
+          "hands": 31106,
+          "feet": 31093,
+          "ring": 28313
+        }
+      }
+    },
+    {
+      "id": "greater-nechryael",
+      "family": "magic",
+      "weapon": "Kodai wand",
+      "location": "Catacombs of Kourend",
+      "multi": true,
+      "normal": {
+        "supported": true,
+        "reason": "",
+        "dps": 8.438714232159485,
+        "aggregate": 8.438714232159485,
+        "targets": 1,
+        "max": 51,
+        "accuracy": 0.9920417635394723,
+        "style": {
+          "name": "Spell",
+          "type": "magic",
+          "stance": "Autocast"
+        },
+        "spell": "Ice Barrage",
+        "loadout": {
+          "weapon": 21006,
+          "head": 25908,
+          "cape": 21776,
+          "neck": 19720,
+          "ammo": 20220,
+          "body": 26243,
+          "shield": 27253,
+          "legs": 26245,
+          "hands": 31106,
+          "feet": 31093,
+          "ring": 28313
+        }
+      },
+      "override": {
+        "supported": true,
+        "reason": "",
+        "dps": 8.438714232159485,
+        "aggregate": 67.50971385727588,
+        "targets": 8,
+        "max": 51,
+        "accuracy": 0.9920417635394723,
+        "style": {
+          "name": "Spell",
+          "type": "magic",
+          "stance": "Autocast"
+        },
+        "spell": "Ice Barrage",
+        "loadout": {
+          "weapon": 21006,
+          "head": 25908,
+          "cape": 21776,
+          "neck": 19720,
+          "ammo": 20220,
+          "body": 26243,
+          "shield": 27253,
+          "legs": 26245,
+          "hands": 31106,
+          "feet": 31093,
+          "ring": 28313
+        }
+      },
+      "saturatedHeart": {
+        "supported": true,
+        "reason": "",
+        "dps": 8.444126839118486,
+        "aggregate": 8.444126839118486,
+        "targets": 1,
+        "max": 51,
+        "accuracy": 0.9926780609664528,
+        "style": {
+          "name": "Spell",
+          "type": "magic",
+          "stance": "Autocast"
+        },
+        "spell": "Ice Barrage",
+        "loadout": {
+          "weapon": 21006,
+          "head": 25908,
+          "cape": 21776,
+          "neck": 19720,
+          "ammo": 20220,
+          "body": 26243,
+          "shield": 27253,
+          "legs": 26245,
+          "hands": 31106,
+          "feet": 31093,
+          "ring": 28313
+        }
+      }
+    },
+    {
+      "id": "smoke-devil",
+      "family": "magic",
+      "weapon": "Kodai wand",
+      "location": "Smoke Devil Dungeon",
+      "multi": true,
+      "normal": {
+        "supported": true,
+        "reason": "",
+        "dps": 7.849003600391406,
+        "aggregate": 70.64103240352264,
+        "targets": 9,
+        "max": 51,
+        "accuracy": 0.922716323783767,
+        "style": {
+          "name": "Spell",
+          "type": "magic",
+          "stance": "Autocast"
+        },
+        "spell": "Ice Barrage",
+        "loadout": {
+          "head": 25908,
+          "weapon": 21006,
+          "cape": 21776,
+          "neck": 19720,
+          "ammo": 20220,
+          "body": 26243,
+          "shield": 27253,
+          "legs": 26245,
+          "hands": 31106,
+          "feet": 31093,
+          "ring": 28313
+        }
+      },
+      "override": {
+        "supported": true,
+        "reason": "",
+        "dps": 7.849003600391406,
+        "aggregate": 70.64103240352264,
+        "targets": 9,
+        "max": 51,
+        "accuracy": 0.922716323783767,
+        "style": {
+          "name": "Spell",
+          "type": "magic",
+          "stance": "Autocast"
+        },
+        "spell": "Ice Barrage",
+        "loadout": {
+          "head": 25908,
+          "weapon": 21006,
+          "cape": 21776,
+          "neck": 19720,
+          "ammo": 20220,
+          "body": 26243,
+          "shield": 27253,
+          "legs": 26245,
+          "hands": 31106,
+          "feet": 31093,
+          "ring": 28313
+        }
+      },
+      "saturatedHeart": {
+        "supported": true,
+        "reason": "",
+        "dps": 7.898968252367626,
+        "aggregate": 71.09071427130864,
+        "targets": 9,
+        "max": 51,
+        "accuracy": 0.9285900884471362,
+        "style": {
+          "name": "Spell",
+          "type": "magic",
+          "stance": "Autocast"
+        },
+        "spell": "Ice Barrage",
+        "loadout": {
+          "head": 25908,
+          "weapon": 21006,
+          "cape": 21776,
+          "neck": 19720,
+          "ammo": 20220,
+          "body": 26243,
+          "shield": 27253,
+          "legs": 26245,
+          "hands": 31106,
+          "feet": 31093,
+          "ring": 28313
+        }
+      }
+    },
+    {
+      "id": "cerberus",
+      "family": "magic",
+      "weapon": "Purging staff",
+      "location": "Cerberus' Lair",
+      "multi": false,
+      "normal": {
+        "supported": true,
+        "reason": "",
+        "dps": 9.863817069067098,
+        "aggregate": 9.863817069067098,
+        "targets": 1,
+        "max": 72,
+        "accuracy": 0.8271426749303271,
+        "style": {
+          "name": "Spell",
+          "type": "magic",
+          "stance": "Autocast"
+        },
+        "spell": "Dark Demonbane",
+        "loadout": {
+          "weapon": 29594,
+          "head": 25908,
+          "cape": 21776,
+          "neck": 19720,
+          "ammo": 20220,
+          "body": 26243,
+          "shield": 27253,
+          "legs": 26245,
+          "hands": 31106,
+          "feet": 31093,
+          "ring": 28313
+        }
+      },
+      "withoutMark": {
+        "supported": true,
+        "reason": "",
+        "dps": 6.198639049779752,
+        "aggregate": 6.198639049779752,
+        "targets": 1,
+        "max": 48,
+        "accuracy": 0.7741715720625517,
+        "style": {
+          "name": "Spell",
+          "type": "magic",
+          "stance": "Autocast"
+        },
+        "spell": "Water Surge",
+        "loadout": {
+          "weapon": 29594,
+          "head": 25908,
+          "cape": 21776,
+          "neck": 19720,
+          "ammo": 20220,
+          "body": 26243,
+          "shield": 27253,
+          "legs": 24668,
+          "hands": 31106,
+          "feet": 31093,
+          "ring": 28313
+        }
+      },
+      "saturatedHeart": {
+        "supported": true,
+        "reason": "",
+        "dps": 10.016753963603383,
+        "aggregate": 10.016753963603383,
+        "targets": 1,
+        "max": 72,
+        "accuracy": 0.8399673888475168,
+        "style": {
+          "name": "Spell",
+          "type": "magic",
+          "stance": "Autocast"
+        },
+        "spell": "Dark Demonbane",
+        "loadout": {
+          "weapon": 29594,
+          "head": 25908,
+          "cape": 21776,
+          "neck": 19720,
+          "ammo": 20220,
+          "body": 26243,
+          "shield": 27253,
+          "legs": 26245,
+          "hands": 31106,
+          "feet": 31093,
+          "ring": 28313
+        }
+      }
+    },
+    {
+      "id": "kraken",
+      "family": "magic",
+      "weapon": "Tumeken's shadow",
+      "location": "Kraken Cove",
+      "multi": null,
+      "normal": {
+        "supported": true,
+        "reason": "",
+        "dps": 11.549126543023272,
+        "aggregate": 11.549126543023272,
+        "targets": 1,
+        "max": 70,
+        "accuracy": 0.9895269322863861,
+        "style": {
+          "name": "Accurate",
+          "type": "magic",
+          "stance": "Accurate"
+        },
+        "spell": null,
+        "loadout": {
+          "weapon": 27275,
+          "head": 25908,
+          "cape": 21776,
+          "neck": 19720,
+          "ammo": 20220,
+          "body": 24666,
+          "legs": 24668,
+          "hands": 31106,
+          "feet": 31093,
+          "ring": 28313
+        }
+      },
+      "saturatedHeart": {
+        "supported": true,
+        "reason": "",
+        "dps": 12.38383394072664,
+        "aggregate": 12.38383394072664,
+        "targets": 1,
+        "max": 75,
+        "accuracy": 0.9903592207946941,
+        "style": {
+          "name": "Accurate",
+          "type": "magic",
+          "stance": "Accurate"
+        },
+        "spell": null,
+        "loadout": {
+          "weapon": 27275,
+          "head": 25908,
+          "cape": 21776,
+          "neck": 19720,
+          "ammo": 20220,
+          "body": 24666,
+          "legs": 24668,
+          "hands": 31106,
+          "feet": 31093,
+          "ring": 28313
+        }
+      }
+    },
+    {
+      "id": "kurask",
+      "family": "ranged",
+      "weapon": "Rune crossbow",
+      "location": "Fremennik Slayer Dungeon (Slayer task only)",
+      "multi": null,
+      "normal": {
+        "supported": false,
+        "reason": "No compatible usable weapon/ammo setup was found. Check levels, spellbook and required protection.",
+        "dps": 0,
+        "max": 0,
+        "accuracy": 0,
+        "style": {
+          "name": "Unavailable",
+          "type": null,
+          "stance": ""
+        },
+        "spell": null,
+        "loadout": {}
+      },
+      "broadBolts": {
+        "supported": true,
+        "reason": "",
+        "dps": 8.568003955136128,
+        "aggregate": 8.568003955136128,
+        "targets": 1,
+        "max": 55,
+        "accuracy": 0.934084791994075,
+        "style": {
+          "name": "Rapid",
+          "type": "ranged",
+          "stance": "Rapid"
+        },
+        "spell": null,
+        "loadout": {
+          "weapon": 26486,
+          "ammo": 21316,
+          "head": 25908,
+          "cape": 28902,
+          "neck": 33639,
+          "body": 27238,
+          "shield": 21000,
+          "legs": 27241,
+          "hands": 27112,
+          "feet": 31092,
+          "ring": 28310
+        }
+      }
+    },
+    {
+      "id": "turoth",
+      "family": "ranged",
+      "weapon": "Rune crossbow",
+      "location": "Fremennik Slayer Dungeon (Fairy ring AJR)",
+      "multi": null,
+      "normal": {
+        "supported": false,
+        "reason": "No compatible usable weapon/ammo setup was found. Check levels, spellbook and required protection.",
+        "dps": 0,
+        "max": 0,
+        "accuracy": 0,
+        "style": {
+          "name": "Unavailable",
+          "type": null,
+          "stance": ""
+        },
+        "spell": null,
+        "loadout": {}
+      },
+      "broadBolts": {
+        "supported": true,
+        "reason": "",
+        "dps": 8.684652084790278,
+        "aggregate": 8.684652084790278,
+        "targets": 1,
+        "max": 55,
+        "accuracy": 0.9468017847143193,
+        "style": {
+          "name": "Rapid",
+          "type": "ranged",
+          "stance": "Rapid"
+        },
+        "spell": null,
+        "loadout": {
+          "weapon": 26486,
+          "ammo": 21316,
+          "head": 25908,
+          "cape": 28902,
+          "neck": 33639,
+          "body": 27238,
+          "shield": 21000,
+          "legs": 27241,
+          "hands": 27112,
+          "feet": 31092,
+          "ring": 28310
+        }
+      }
+    },
+    {
+      "id": "aberrant-spectre",
+      "family": "magic",
+      "weapon": "Twinflame staff",
+      "location": "Stronghold Slayer Cave",
+      "multi": null,
+      "normal": {
+        "supported": true,
+        "reason": "",
+        "dps": 6.663863630090894,
+        "aggregate": 6.663863630090894,
+        "targets": 1,
+        "max": 51,
+        "accuracy": 0.9400717946895368,
+        "style": {
+          "name": "Spell",
+          "type": "magic",
+          "stance": "Autocast"
+        },
+        "spell": "Wind Surge",
+        "loadout": {
+          "head": 25908,
+          "weapon": 30634,
+          "cape": 21776,
+          "neck": 19720,
+          "ammo": 20220,
+          "body": 26243,
+          "shield": 27253,
+          "legs": 24668,
+          "hands": 31106,
+          "feet": 31093,
+          "ring": 28313
+        }
+      },
+      "manualWave": {
+        "supported": true,
+        "reason": "",
+        "dps": 7.578873383543553,
+        "max": 58,
+        "accuracy": 0.9400717946895368,
+        "style": {
+          "name": "Spell",
+          "type": "magic",
+          "stance": "Autocast"
+        },
+        "spell": "Wind Wave",
+        "loadout": {
+          "head": 25908,
+          "weapon": 30634,
+          "cape": 21776,
+          "neck": 19720,
+          "ammo": 20220,
+          "body": 26243,
+          "shield": 27253,
+          "legs": 24668,
+          "hands": 31106,
+          "feet": 31093,
+          "ring": 28313
+        }
+      },
+      "saturatedHeart": {
+        "supported": true,
+        "reason": "",
+        "dps": 6.696498173414806,
+        "aggregate": 6.696498173414806,
+        "targets": 1,
+        "max": 51,
+        "accuracy": 0.9446755524214406,
+        "style": {
+          "name": "Spell",
+          "type": "magic",
+          "stance": "Autocast"
+        },
+        "spell": "Wind Surge",
+        "loadout": {
+          "head": 25908,
+          "weapon": 30634,
+          "cape": 21776,
+          "neck": 19720,
+          "ammo": 20220,
+          "body": 26243,
+          "shield": 27253,
+          "legs": 24668,
+          "hands": 31106,
+          "feet": 31093,
+          "ring": 28313
+        }
+      }
+    },
+    {
+      "id": "dust-devil",
+      "family": "melee",
+      "weapon": "Hallowfell",
+      "location": "Catacombs of Kourend",
+      "multi": true,
+      "normal": {
+        "supported": true,
+        "reason": "",
+        "dps": 8.816349989614794,
+        "aggregate": 8.816349989614794,
+        "targets": 1,
+        "max": 67,
+        "accuracy": 0.947012934382493,
+        "style": {
+          "name": "Smash",
+          "type": "crush",
+          "stance": "Aggressive"
+        },
+        "spell": null,
+        "loadout": {
+          "head": 25904,
+          "weapon": 34027,
+          "cape": 21285,
+          "neck": 29804,
+          "ammo": 20220,
+          "body": 24420,
+          "legs": 24421,
+          "hands": 22981,
+          "feet": 31091,
+          "ring": 28307
+        }
+      },
+      "override": {
+        "supported": true,
+        "reason": "",
+        "dps": 8.816349989614794,
+        "aggregate": 8.816349989614794,
+        "targets": 1,
+        "max": 67,
+        "accuracy": 0.947012934382493,
+        "style": {
+          "name": "Smash",
+          "type": "crush",
+          "stance": "Aggressive"
+        },
+        "spell": null,
+        "loadout": {
+          "head": 25904,
+          "weapon": 34027,
+          "cape": 21285,
+          "neck": 29804,
+          "ammo": 20220,
+          "body": 24420,
+          "legs": 24421,
+          "hands": 22981,
+          "feet": 31091,
+          "ring": 28307
+        }
+      }
+    },
+    {
+      "id": "aviansie",
+      "family": "melee",
+      "weapon": "Noxious halberd",
+      "location": "God Wars Dungeon",
+      "multi": null,
+      "normal": {
+        "supported": false,
+        "reason": "No compatible usable weapon/ammo setup was found. Check levels, spellbook and required protection.",
+        "dps": 0,
+        "max": 0,
+        "accuracy": 0,
+        "style": {
+          "name": "Unavailable",
+          "type": null,
+          "stance": ""
+        },
+        "spell": null,
+        "loadout": {}
+      },
+      "engineHalberd": {
+        "supported": true,
+        "reason": "",
+        "dps": 11.799289150971074,
+        "max": 75,
+        "accuracy": 0.9436120401337793,
+        "style": {
+          "name": "Swipe",
+          "type": "slash",
+          "stance": "Aggressive"
+        },
+        "spell": null,
+        "loadout": {
+          "head": 25908,
+          "weapon": 29796,
+          "cape": 21285,
+          "neck": 29804,
+          "ammo": 20220,
+          "body": 26384,
+          "legs": 30781,
+          "hands": 22981,
+          "feet": 31091,
+          "ring": 28307
+        }
+      }
+    },
+    {
+      "id": "turoth",
+      "family": "magic",
+      "weapon": "Staff of the Dead",
+      "location": "Fremennik Slayer Dungeon (Fairy ring AJR)",
+      "multi": null,
+      "normal": {
+        "supported": false,
+        "reason": "Saved Weapon choice is no longer usable. Reset this style’s gear choices or update your bank.",
+        "dps": 0,
+        "max": 0,
+        "accuracy": 0,
+        "style": {
+          "name": "Unavailable",
+          "type": null,
+          "stance": ""
+        },
+        "spell": null,
+        "loadout": {}
+      },
+      "engineDart": {
+        "supported": true,
+        "reason": "",
+        "dps": 5.454264518554809,
+        "max": 33,
+        "accuracy": 0.9916844579190561,
+        "style": {
+          "name": "Spell",
+          "type": "magic",
+          "stance": "Defensive Autocast"
+        },
+        "spell": "Magic Dart",
+        "loadout": {
+          "weapon": 11791,
+          "head": 25908,
+          "cape": 21776,
+          "neck": 19720,
+          "ammo": 20220,
+          "body": 26243,
+          "shield": 27253,
+          "legs": 26245,
+          "hands": 31106,
+          "feet": 31093,
+          "ring": 28313
+        }
+      }
+    },
+    {
+      "id": "amoxliatl",
+      "family": "melee",
+      "weapon": "Obligator",
+      "location": "Ruins of Tapoyauik",
+      "multi": null,
+      "normal": {
+        "supported": true,
+        "reason": "",
+        "dps": 15.920517800735226,
+        "aggregate": 15.920517800735226,
+        "targets": 1,
+        "max": 66,
+        "accuracy": 0.8928248940751545,
+        "style": {
+          "name": "Thrust-Agg",
+          "displayNameOverride": "Thrust",
+          "type": "crush",
+          "stance": "Aggressive"
+        },
+        "spell": null,
+        "loadout": {
+          "weapon": 34715,
+          "head": 25908,
+          "cape": 21285,
+          "neck": 29804,
+          "ammo": 20220,
+          "body": 26384,
+          "legs": 24421,
+          "hands": 22981,
+          "feet": 31091,
+          "ring": 28307
+        }
+      },
+      "zeal": {
+        "supported": true,
+        "reason": "",
+        "dps": 16.95134665068606,
+        "aggregate": 16.95134665068606,
+        "targets": 1,
+        "max": 70,
+        "accuracy": 0.8969730692187847,
+        "style": {
+          "name": "Thrust-Agg",
+          "displayNameOverride": "Thrust",
+          "type": "crush",
+          "stance": "Aggressive"
+        },
+        "spell": null,
+        "loadout": {
+          "weapon": 34715,
+          "head": 25908,
+          "cape": 21285,
+          "neck": 29804,
+          "ammo": 20220,
+          "body": 26384,
+          "legs": 24421,
+          "hands": 22981,
+          "feet": 31091,
+          "ring": 28307
+        }
+      }
+    },
+    {
+      "id": "cerberus",
+      "family": "melee",
+      "weapon": "Obligator",
+      "location": "Cerberus' Lair",
+      "multi": false,
+      "normal": {
+        "supported": true,
+        "reason": "",
+        "dps": 15.236875305664274,
+        "aggregate": 15.236875305664274,
+        "targets": 1,
+        "max": 64,
+        "accuracy": 0.8876733578754833,
+        "style": {
+          "name": "Thrust-Agg",
+          "displayNameOverride": "Thrust",
+          "type": "crush",
+          "stance": "Aggressive"
+        },
+        "spell": null,
+        "loadout": {
+          "weapon": 34715,
+          "head": 25908,
+          "cape": 21285,
+          "neck": 29804,
+          "ammo": 20220,
+          "body": 26384,
+          "legs": 24421,
+          "hands": 22981,
+          "feet": 31091,
+          "ring": 28307
+        }
+      },
+      "zeal": {
+        "supported": true,
+        "reason": "",
+        "dps": 16.263078417485033,
+        "aggregate": 16.263078417485033,
+        "targets": 1,
+        "max": 68,
+        "accuracy": 0.8920209214333408,
+        "style": {
+          "name": "Thrust-Agg",
+          "displayNameOverride": "Thrust",
+          "type": "crush",
+          "stance": "Aggressive"
+        },
+        "spell": null,
+        "loadout": {
+          "weapon": 34715,
+          "head": 25908,
+          "cape": 21285,
+          "neck": 29804,
+          "ammo": 20220,
+          "body": 26384,
+          "legs": 24421,
+          "hands": 22981,
+          "feet": 31091,
+          "ring": 28307
+        }
+      }
+    },
+    {
+      "id": "cerberus",
+      "family": "melee",
+      "weapon": "Inquisitor's mace",
+      "location": "Cerberus' Lair",
+      "multi": false,
+      "normal": {
+        "supported": true,
+        "reason": "",
+        "dps": 12.209732338142702,
+        "aggregate": 12.209732338142702,
+        "targets": 1,
+        "max": 65,
+        "accuracy": 0.9012216227221826,
+        "style": {
+          "name": "Pummel",
+          "type": "crush",
+          "stance": "Aggressive"
+        },
+        "spell": null,
+        "loadout": {
+          "weapon": 24417,
+          "head": 25908,
+          "cape": 21285,
+          "neck": 29804,
+          "ammo": 20220,
+          "body": 24420,
+          "shield": 22322,
+          "legs": 24421,
+          "hands": 27112,
+          "feet": 31091,
+          "ring": 28307
+        }
+      },
+      "zeal": {
+        "supported": true,
+        "reason": "",
+        "dps": 12.638449246399805,
+        "aggregate": 12.638449246399805,
+        "targets": 1,
+        "max": 67,
+        "accuracy": 0.9050438424802317,
+        "style": {
+          "name": "Pummel",
+          "type": "crush",
+          "stance": "Aggressive"
+        },
+        "spell": null,
+        "loadout": {
+          "weapon": 24417,
+          "head": 25908,
+          "cape": 21285,
+          "neck": 29804,
+          "ammo": 20220,
+          "body": 24420,
+          "shield": 22322,
+          "legs": 24421,
+          "hands": 27112,
+          "feet": 31091,
+          "ring": 28307
+        }
+      }
+    },
+    {
+      "id": "amoxliatl",
+      "family": "magic",
+      "weapon": "Zorya's tome",
+      "location": "Ruins of Tapoyauik",
+      "multi": null,
+      "normal": {
+        "supported": false,
+        "reason": "No compatible usable weapon/ammo setup was found. Check levels, spellbook and required protection.",
+        "dps": 0,
+        "max": 0,
+        "accuracy": 0,
+        "style": {
+          "name": "Unavailable",
+          "type": null,
+          "stance": ""
+        },
+        "spell": null,
+        "loadout": {}
+      },
+      "normalAttackOnly": {
+        "supported": true,
+        "reason": "",
+        "dps": 6.798133243481508,
+        "aggregate": 6.798133243481508,
+        "targets": 1,
+        "max": 39,
+        "accuracy": 0.626716509002136,
+        "style": {
+          "name": "Accurate",
+          "type": "magic",
+          "stance": "Accurate"
+        },
+        "spell": null,
+        "loadout": {
+          "weapon": 34725,
+          "head": 25908,
+          "cape": 21776,
+          "neck": 19720,
+          "ammo": 20220,
+          "body": 26243,
+          "legs": 24668,
+          "hands": 31106,
+          "feet": 31093,
+          "ring": 28313
+        }
+      }
+    },
+    {
+      "id": "sulphur-nagua",
+      "family": "melee",
+      "weapon": "Dual macuahuitl",
+      "location": "Neypotzli - Ancient Prison",
+      "multi": null,
+      "normal": {
+        "supported": true,
+        "reason": "",
+        "dps": 14.571328746679589,
+        "aggregate": 14.571328746679589,
+        "targets": 1,
+        "max": 66,
+        "accuracy": 0.9618257959973905,
+        "style": {
+          "name": "Pummel",
+          "type": "crush",
+          "stance": "Aggressive"
+        },
+        "spell": null,
+        "loadout": {
+          "weapon": 28997,
+          "head": 25904,
+          "cape": 21285,
+          "neck": 29804,
+          "ammo": 20220,
+          "body": 24420,
+          "legs": 24421,
+          "hands": 27112,
+          "feet": 31091,
+          "ring": 28307
+        }
+      },
+      "bloodMoonSet": {
+        "supported": true,
+        "reason": "",
+        "dps": 14.642473883661982,
+        "aggregate": 14.642473883661982,
+        "targets": 1,
+        "max": 58,
+        "accuracy": 0.94927434915131,
+        "style": {
+          "name": "Pummel",
+          "type": "crush",
+          "stance": "Aggressive"
+        },
+        "spell": null,
+        "loadout": {
+          "weapon": 28997,
+          "head": 29047,
+          "body": 29043,
+          "legs": 29045,
+          "cape": 21285,
+          "neck": 29804,
+          "ammo": 20220,
+          "hands": 27112,
+          "feet": 31091,
+          "ring": 28307
+        }
+      }
+    },
+    {
+      "id": "scorpia",
+      "family": "melee",
+      "weapon": "Ursine chainmace",
+      "location": "Cave in the Scorpion Pit (north-east Wilderness)",
+      "multi": null,
+      "normal": {
+        "supported": true,
+        "reason": "",
+        "dps": 8.985433975543852,
+        "aggregate": 8.985433975543852,
+        "targets": 1,
+        "max": 85,
+        "accuracy": 0.5072739531051015,
+        "style": {
+          "name": "Pound",
+          "type": "crush",
+          "stance": "Accurate"
+        },
+        "spell": null,
+        "loadout": {
+          "weapon": 27660,
+          "head": 25904,
+          "cape": 21285,
+          "neck": 29804,
+          "ammo": 20220,
+          "body": 24420,
+          "shield": 22322,
+          "legs": 24421,
+          "hands": 27112,
+          "feet": 31091,
+          "ring": 28307
+        }
+      },
+      "withoutWilderness": {
+        "supported": true,
+        "reason": "",
+        "dps": 4.019199786936994,
+        "max": 57,
+        "accuracy": 0.33825429887643865,
+        "style": {
+          "name": "Pound",
+          "type": "crush",
+          "stance": "Accurate"
+        },
+        "spell": null,
+        "loadout": {
+          "weapon": 27660,
+          "head": 25904,
+          "cape": 21285,
+          "neck": 29804,
+          "ammo": 20220,
+          "body": 24420,
+          "shield": 22322,
+          "legs": 24421,
+          "hands": 27112,
+          "feet": 31091,
+          "ring": 28307
+        }
+      }
+    },
+    {
+      "id": "lava-dragon",
+      "family": "melee",
+      "weapon": "Ursine chainmace",
+      "location": "Lava Dragon Isle",
+      "multi": null,
+      "normal": {
+        "supported": true,
+        "reason": "",
+        "dps": 14.151681116389966,
+        "aggregate": 14.151681116389966,
+        "targets": 1,
+        "max": 87,
+        "accuracy": 0.7805784935444136,
+        "style": {
+          "name": "Spike",
+          "type": "stab",
+          "stance": "Controlled"
+        },
+        "spell": null,
+        "loadout": {
+          "shield": 11283,
+          "weapon": 27660,
+          "head": 25904,
+          "cape": 21285,
+          "neck": 29804,
+          "ammo": 20220,
+          "body": 26384,
+          "legs": 26386,
+          "hands": 22981,
+          "feet": 31091,
+          "ring": 28307
+        }
+      },
+      "withoutWilderness": {
+        "supported": true,
+        "reason": "",
+        "dps": 8.111147067022209,
+        "max": 58,
+        "accuracy": 0.6708752480667899,
+        "style": {
+          "name": "Spike",
+          "type": "stab",
+          "stance": "Controlled"
+        },
+        "spell": null,
+        "loadout": {
+          "shield": 11283,
+          "weapon": 27660,
+          "head": 25904,
+          "cape": 21285,
+          "neck": 29804,
+          "ammo": 20220,
+          "body": 26384,
+          "legs": 26386,
+          "hands": 22981,
+          "feet": 31091,
+          "ring": 28307
+        }
+      }
+    },
+    {
+      "id": "vampyre-juvinate",
+      "family": "melee",
+      "weapon": "Sunspear",
+      "location": "Darkmeyer",
+      "multi": null,
+      "normal": {
+        "supported": true,
+        "reason": "",
+        "dps": 13.061220821023365,
+        "aggregate": 13.061220821023365,
+        "targets": 1,
+        "max": 81,
+        "accuracy": 0.9729577586766839,
+        "style": {
+          "name": "Pound",
+          "type": "crush",
+          "stance": "Controlled"
+        },
+        "spell": null,
+        "loadout": {
+          "weapon": 33722,
+          "head": 25904,
+          "cape": 21285,
+          "neck": 29804,
+          "ammo": 20220,
+          "body": 24420,
+          "legs": 24421,
+          "hands": 27112,
+          "feet": 31091,
+          "ring": 28307
+        }
+      }
+    },
+    {
+      "id": "porazdir",
+      "family": "magic",
+      "weapon": "Accursed sceptre (a)",
+      "location": "Wilderness (Mage Arena II roaming encounter)",
+      "multi": null,
+      "normal": {
+        "supported": true,
+        "reason": "",
+        "dps": 13.569161991356083,
+        "aggregate": 13.569161991356083,
+        "targets": 1,
+        "max": 82,
+        "accuracy": 0.9954020292929094,
+        "style": {
+          "name": "Spell",
+          "type": "magic",
+          "stance": "Autocast"
+        },
+        "spell": "Dark Demonbane",
+        "loadout": {
+          "weapon": 27679,
+          "head": 25908,
+          "cape": 21776,
+          "neck": 19720,
+          "ammo": 20220,
+          "body": 26243,
+          "shield": 27253,
+          "legs": 26245,
+          "hands": 31106,
+          "feet": 31093,
+          "ring": 28313
+        }
+      },
+      "requiredGodSpell": {
+        "supported": false,
+        "reason": "This weapon cannot autocast Flames of Zamorak. Manual casting is not assumed.",
+        "dps": 0,
+        "max": 0,
+        "accuracy": 0,
+        "style": {
+          "name": "Unavailable",
+          "type": null,
+          "stance": ""
+        },
+        "spell": null,
+        "loadout": {
+          "weapon": 27679,
+          "head": 25908,
+          "cape": 21776,
+          "neck": 19720,
+          "ammo": 20220,
+          "body": 26243,
+          "shield": 27253,
+          "legs": 26245,
+          "hands": 31106,
+          "feet": 31093,
+          "ring": 28313
+        }
+      },
+      "saturatedHeart": {
+        "supported": true,
+        "reason": "",
+        "dps": 13.574188241626093,
+        "aggregate": 13.574188241626093,
+        "targets": 1,
+        "max": 82,
+        "accuracy": 0.995770743272571,
+        "style": {
+          "name": "Spell",
+          "type": "magic",
+          "stance": "Autocast"
+        },
+        "spell": "Dark Demonbane",
+        "loadout": {
+          "weapon": 27679,
+          "head": 25908,
+          "cape": 21776,
+          "neck": 19720,
+          "ammo": 20220,
+          "body": 26243,
+          "shield": 27253,
+          "legs": 26245,
+          "hands": 31106,
+          "feet": 31093,
+          "ring": 28313
+        }
+      }
+    },
+    {
+      "id": "porazdir",
+      "family": "magic",
+      "weapon": "Staff of the Dead",
+      "location": "Wilderness (Mage Arena II roaming encounter)",
+      "multi": null,
+      "normal": {
+        "supported": true,
+        "reason": "",
+        "dps": 10.228322676019504,
+        "aggregate": 10.228322676019504,
+        "targets": 1,
+        "max": 62,
+        "accuracy": 0.9929780262886955,
+        "style": {
+          "name": "Spell",
+          "type": "magic",
+          "stance": "Autocast"
+        },
+        "spell": "Dark Demonbane",
+        "loadout": {
+          "weapon": 11791,
+          "head": 25908,
+          "cape": 21776,
+          "neck": 19720,
+          "ammo": 20220,
+          "body": 26243,
+          "shield": 27253,
+          "legs": 24668,
+          "hands": 31106,
+          "feet": 31093,
+          "ring": 28313
+        }
+      },
+      "requiredGodSpell": {
+        "supported": true,
+        "reason": "",
+        "dps": 5.455787634444089,
+        "max": 33,
+        "accuracy": 0.9901963322300661,
+        "style": {
+          "name": "Spell",
+          "type": "magic",
+          "stance": "Autocast"
+        },
+        "spell": "Flames of Zamorak",
+        "loadout": {
+          "weapon": 11791,
+          "head": 25908,
+          "cape": 21776,
+          "neck": 19720,
+          "ammo": 20220,
+          "body": 26243,
+          "shield": 27253,
+          "legs": 24668,
+          "hands": 31106,
+          "feet": 31093,
+          "ring": 28313
+        }
+      },
+      "saturatedHeart": {
+        "supported": true,
+        "reason": "",
+        "dps": 10.234112490943328,
+        "aggregate": 10.234112490943328,
+        "targets": 1,
+        "max": 62,
+        "accuracy": 0.9935401085750819,
+        "style": {
+          "name": "Spell",
+          "type": "magic",
+          "stance": "Autocast"
+        },
+        "spell": "Dark Demonbane",
+        "loadout": {
+          "weapon": 11791,
+          "head": 25908,
+          "cape": 21776,
+          "neck": 19720,
+          "ammo": 20220,
+          "body": 26243,
+          "shield": 27253,
+          "legs": 24668,
+          "hands": 31106,
+          "feet": 31093,
+          "ring": 28313
+        }
+      }
+    }
+  ],
+  "checks": "30 focused assertions passed; known gaps reproduced, not corrected"
+}

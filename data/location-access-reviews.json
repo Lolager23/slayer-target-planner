@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "2026-11-22.2",
+  "version": "2026-12-04.1",
   "aliases": {
     "Godwars Dungeon": "God Wars Dungeon",
     "Farming guild": "Farming Guild",
@@ -501,6 +501,7 @@
         "revision": 15165439,
         "timestamp": "2026-04-04T19:15:47Z"
       },
+      "assumePrepared": true,
       "confirmation": "Requires medium Wilderness diary OR a specific Callisto boss task, plus the shared 50,000 coin entry fee."
     },
     "canifis": {
@@ -1474,6 +1475,7 @@
         "revision": 15292444,
         "timestamp": "2026-08-11T01:46:39Z"
       },
+      "assumePrepared": true,
       "confirmation": "Requires hard Wilderness diary OR a specific Callisto boss task, plus the shared 50,000 coin entry fee."
     },
     "ice mountain": {
@@ -1542,6 +1544,7 @@
         "timestamp": "2026-11-05T19:35:28Z"
       },
       "cannon": false,
+      "assumePrepared": true,
       "confirmation": "Requires showing a fire cape for Mor Ul Rek and sacrificing one to unlock the Inferno; use a full-wave method."
     },
     "iorwerth camp": {
@@ -2195,6 +2198,13 @@
         "revision": 15366285,
         "timestamp": "2026-10-05T22:27:14Z"
       },
+      "quest": "Dragon Slayer I",
+      "states": [
+        0,
+        1,
+        1
+      ],
+      "assumePrepared": true,
       "confirmation": "Requires the maze key from Dragon Slayer I and the correct coloured-door route."
     },
     "mind altar": {
@@ -3048,6 +3058,7 @@
         "revision": 15165438,
         "timestamp": "2026-04-04T19:15:17Z"
       },
+      "assumePrepared": true,
       "confirmation": "Requires medium Wilderness diary OR a specific Venenatis boss task, plus the shared 50,000 coin entry fee."
     },
     "silvarea": {
@@ -3095,6 +3106,7 @@
         "revision": 15292449,
         "timestamp": "2026-08-11T01:48:47Z"
       },
+      "assumePrepared": true,
       "confirmation": "Requires hard Wilderness diary OR a specific Vet'ion boss task, plus the shared 50,000 coin entry fee."
     },
     "skotizo": {
@@ -3686,6 +3698,7 @@
         "revision": 15360040,
         "timestamp": "2026-10-02T03:42:08Z"
       },
+      "assumePrepared": true,
       "confirmation": "Requires medium Wilderness diary OR a specific Vet'ion boss task, plus the shared 50,000 coin entry fee."
     },
     "virer hunting ground": {
@@ -3763,6 +3776,7 @@
         "revision": 15292447,
         "timestamp": "2026-08-11T01:48:29Z"
       },
+      "assumePrepared": true,
       "confirmation": "Requires hard Wilderness diary OR a specific Venenatis boss task, plus the shared 50,000 coin entry fee."
     },
     "weiss": {

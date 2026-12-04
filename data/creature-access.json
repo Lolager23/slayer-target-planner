@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "2026-11-22.2",
+  "version": "2026-12-04.1",
   "rules": {
     "deviant-spectre": {
       "name": "Deviant spectre",
@@ -31,7 +31,7 @@
     },
     "abyssal-sire": {
       "name": "Abyssal Sire",
-      "mode": "confirmation",
+      "mode": "derived",
       "requirements": [
         {
           "kind": "skill",
@@ -56,7 +56,7 @@
           "label": "Fairytale II - Cure a Queen"
         }
       ],
-      "note": "Completed Fairytale II - Cure a Queen proves the route; otherwise confirm the applicable partial quest stage and repeatable method.",
+      "note": "Access follows the selected area's quest requirements. Completed Fairytale II - Cure a Queen proves applicable quest-stage routes; no separate creature confirmation is needed.",
       "source": {
         "title": "Abyssal Sire",
         "url": "https://oldschool.runescape.wiki/w/Abyssal_Sire",
@@ -65,7 +65,7 @@
     },
     "dark-ankou": {
       "name": "Dark Ankou",
-      "mode": "confirmation",
+      "mode": "derived",
       "requirements": [
         {
           "kind": "skill",
@@ -74,10 +74,16 @@
           "label": "Slayer"
         }
       ],
-      "locations": [],
+      "locations": [
+        {
+          "name": "Skotizo’s arena (Catacombs of Kourend; boss summon)",
+          "area": "Skotizo’s arena (Catacombs of Kourend; boss summon)",
+          "requirements": []
+        }
+      ],
       "proofAreas": [],
       "proof": [],
-      "note": "No repeatable spawn location was reviewed in the retained source. Confirm the creature's location and task-compatible completion method.",
+      "note": "Access follows recorded skills, quests and at least one listed area. Required combat gear and travel supplies remain part of the chosen method.",
       "source": {
         "title": "Dark Ankou",
         "url": "https://oldschool.runescape.wiki/w/Dark_Ankou",
@@ -252,7 +258,7 @@
     },
     "reanimated-aviansie": {
       "name": "Reanimated aviansie",
-      "mode": "confirmation",
+      "mode": "derived",
       "requirements": [
         {
           "kind": "skill",
@@ -261,10 +267,16 @@
           "label": "Slayer"
         }
       ],
-      "locations": [],
+      "locations": [
+        {
+          "name": "Dark Altar",
+          "area": "Dark Altar",
+          "requirements": []
+        }
+      ],
       "proofAreas": [],
       "proof": [],
-      "note": "Confirm the reanimation spellbook/spell, heads and rune supplies, and a task-compatible casting location. Gear imports do not prove these consumables.",
+      "note": "Planning assumes the appropriate Arceuus reanimation spell, ensouled heads and rune supplies. Use the Dark Altar for banked heads; fresh heads have separate casting-location rules.",
       "source": {
         "title": "Reanimated aviansie",
         "url": "https://oldschool.runescape.wiki/w/Reanimated_aviansie",
@@ -306,7 +318,7 @@
     },
     "porazdir": {
       "name": "Porazdir",
-      "mode": "confirmation",
+      "mode": "derived",
       "requirements": [
         {
           "kind": "skill",
@@ -315,10 +327,16 @@
           "label": "Slayer"
         }
       ],
-      "locations": [],
+      "locations": [
+        {
+          "name": "Wilderness (Mage Arena II roaming encounter)",
+          "area": "Wilderness (Mage Arena II roaming encounter)",
+          "requirements": []
+        }
+      ],
       "proofAreas": [],
       "proof": [],
-      "note": "No repeatable spawn location was reviewed in the retained source. Confirm the creature's location and task-compatible completion method.",
+      "note": "Access follows recorded skills, quests and at least one listed area. Required combat gear and travel supplies remain part of the chosen method.",
       "source": {
         "title": "Porazdir",
         "url": "https://oldschool.runescape.wiki/w/Porazdir",
@@ -327,7 +345,7 @@
     },
     "skotizo": {
       "name": "Skotizo",
-      "mode": "confirmation",
+      "mode": "derived",
       "requirements": [
         {
           "kind": "skill",
@@ -345,7 +363,7 @@
       ],
       "proofAreas": [],
       "proof": [],
-      "note": "Confirm the required boss-entry item and a repeatable completion method; stock is not inferred from a gear-only bank import.",
+      "note": "Planning assumes the required boss-entry item and a repeatable completion method; stock is not inferred from a gear-only bank import.",
       "source": {
         "title": "Skotizo",
         "url": "https://oldschool.runescape.wiki/w/Skotizo",
@@ -633,7 +651,7 @@
     },
     "mourner": {
       "name": "Mourner",
-      "mode": "confirmation",
+      "mode": "derived",
       "requirements": [
         {
           "kind": "skill",
@@ -663,7 +681,7 @@
           "label": "Mourning's End Part II"
         }
       ],
-      "note": "Completed Mourning's End Part II proves the route; otherwise confirm the applicable partial quest stage and repeatable method.",
+      "note": "Access follows the selected area's quest requirements. Completed Mourning's End Part II proves applicable quest-stage routes; no separate creature confirmation is needed.",
       "source": {
         "title": "Mourner",
         "url": "https://oldschool.runescape.wiki/w/Mourner",
@@ -704,7 +722,7 @@
     },
     "reanimated-elf": {
       "name": "Reanimated elf",
-      "mode": "confirmation",
+      "mode": "derived",
       "requirements": [
         {
           "kind": "skill",
@@ -713,10 +731,16 @@
           "label": "Slayer"
         }
       ],
-      "locations": [],
+      "locations": [
+        {
+          "name": "Dark Altar",
+          "area": "Dark Altar",
+          "requirements": []
+        }
+      ],
       "proofAreas": [],
       "proof": [],
-      "note": "Confirm the reanimation spellbook/spell, heads and rune supplies, and a task-compatible casting location. Gear imports do not prove these consumables.",
+      "note": "Planning assumes the appropriate Arceuus reanimation spell, ensouled heads and rune supplies. Use the Dark Altar for banked heads; fresh heads have separate casting-location rules.",
       "source": {
         "title": "Reanimated elf",
         "url": "https://oldschool.runescape.wiki/w/Reanimated_elf",
@@ -725,7 +749,7 @@
     },
     "branda-the-fire-queen": {
       "name": "Branda the Fire Queen",
-      "mode": "confirmation",
+      "mode": "derived",
       "requirements": [
         {
           "kind": "skill",
@@ -734,10 +758,16 @@
           "label": "Slayer"
         }
       ],
-      "locations": [],
+      "locations": [
+        {
+          "name": "Branda and Eldric's Lair (Asgarnian Ice Dungeon)",
+          "area": "Branda and Eldric's Lair (Asgarnian Ice Dungeon)",
+          "requirements": []
+        }
+      ],
       "proofAreas": [],
       "proof": [],
-      "note": "No repeatable spawn location was reviewed in the retained source. Confirm the creature's location and task-compatible completion method.",
+      "note": "Access follows recorded skills, quests and at least one listed area. Required combat gear and travel supplies remain part of the chosen method.",
       "source": {
         "title": "Branda the Fire Queen",
         "url": "https://oldschool.runescape.wiki/w/Branda_the_Fire_Queen",
@@ -908,8 +938,20 @@
     },
     "shellbane-gryphon": {
       "name": "Shellbane gryphon",
-      "mode": "confirmation",
+      "mode": "derived",
       "requirements": [
+        {
+          "kind": "skill",
+          "key": "slayer",
+          "min": 51,
+          "label": "Slayer"
+        },
+        {
+          "kind": "quest",
+          "key": "Troubled Tortugans",
+          "min": 2,
+          "label": "Troubled Tortugans"
+        },
         {
           "kind": "skill",
           "key": "slayer",
@@ -917,10 +959,16 @@
           "label": "Slayer"
         }
       ],
-      "locations": [],
+      "locations": [
+        {
+          "name": "Shellbane Gryphon Cave (The Great Conch)",
+          "area": "Shellbane Gryphon Cave (The Great Conch)",
+          "requirements": []
+        }
+      ],
       "proofAreas": [],
       "proof": [],
-      "note": "No repeatable spawn location was reviewed in the retained source. Confirm the creature's location and task-compatible completion method.",
+      "note": "Access follows recorded skills, quests and at least one listed area. Required combat gear and travel supplies remain part of the chosen method.",
       "source": {
         "title": "Shellbane gryphon",
         "url": "https://oldschool.runescape.wiki/w/Shellbane_gryphon",
@@ -929,7 +977,7 @@
     },
     "skeleton-hellhound-vet-ion": {
       "name": "Skeleton Hellhound (Vet'ion)",
-      "mode": "confirmation",
+      "mode": "derived",
       "requirements": [
         {
           "kind": "skill",
@@ -938,10 +986,16 @@
           "label": "Slayer"
         }
       ],
-      "locations": [],
+      "locations": [
+        {
+          "name": "Vet’ion’s Rest / Skeletal Tomb (boss summons)",
+          "area": "Vet’ion’s Rest / Skeletal Tomb (boss summons)",
+          "requirements": []
+        }
+      ],
       "proofAreas": [],
       "proof": [],
-      "note": "No repeatable spawn location was reviewed in the retained source. Confirm the creature's location and task-compatible completion method.",
+      "note": "Access follows recorded skills, quests and at least one listed area. Required combat gear and travel supplies remain part of the chosen method.",
       "source": {
         "title": "Skeleton Hellhound (Vet'ion)",
         "url": "https://oldschool.runescape.wiki/w/Skeleton_Hellhound_%28Vet%27ion%29",
@@ -950,7 +1004,7 @@
     },
     "greater-skeleton-hellhound-vet-ion": {
       "name": "Greater Skeleton Hellhound (Vet'ion)",
-      "mode": "confirmation",
+      "mode": "derived",
       "requirements": [
         {
           "kind": "skill",
@@ -959,10 +1013,16 @@
           "label": "Slayer"
         }
       ],
-      "locations": [],
+      "locations": [
+        {
+          "name": "Vet’ion’s Rest / Skeletal Tomb (boss summons)",
+          "area": "Vet’ion’s Rest / Skeletal Tomb (boss summons)",
+          "requirements": []
+        }
+      ],
       "proofAreas": [],
       "proof": [],
-      "note": "No repeatable spawn location was reviewed in the retained source. Confirm the creature's location and task-compatible completion method.",
+      "note": "Access follows recorded skills, quests and at least one listed area. Required combat gear and travel supplies remain part of the chosen method.",
       "source": {
         "title": "Greater Skeleton Hellhound (Vet'ion)",
         "url": "https://oldschool.runescape.wiki/w/Greater_Skeleton_Hellhound_%28Vet%27ion%29",
@@ -1372,7 +1432,7 @@
     },
     "scarabs": {
       "name": "Scarabs",
-      "mode": "confirmation",
+      "mode": "derived",
       "requirements": [
         {
           "kind": "skill",
@@ -1381,10 +1441,16 @@
           "label": "Slayer"
         }
       ],
-      "locations": [],
+      "locations": [
+        {
+          "name": "Ancient Pyramid (random spawns)",
+          "area": "Ancient Pyramid (random spawns)",
+          "requirements": []
+        }
+      ],
       "proofAreas": [],
       "proof": [],
-      "note": "No repeatable spawn location was reviewed in the retained source. Confirm the creature's location and task-compatible completion method.",
+      "note": "Access follows recorded skills, quests and at least one listed area. Required combat gear and travel supplies remain part of the chosen method.",
       "source": {
         "title": "Scarabs",
         "url": "https://oldschool.runescape.wiki/w/Scarabs",
@@ -1393,7 +1459,7 @@
     },
     "scarab-swarm": {
       "name": "Scarab Swarm",
-      "mode": "confirmation",
+      "mode": "derived",
       "requirements": [
         {
           "kind": "skill",
@@ -1402,10 +1468,16 @@
           "label": "Slayer"
         }
       ],
-      "locations": [],
+      "locations": [
+        {
+          "name": "Pyramid Plunder / Sophanem Dungeon (trap spawns)",
+          "area": "Pyramid Plunder / Sophanem Dungeon (trap spawns)",
+          "requirements": []
+        }
+      ],
       "proofAreas": [],
       "proof": [],
-      "note": "No repeatable spawn location was reviewed in the retained source. Confirm the creature's location and task-compatible completion method.",
+      "note": "Access follows recorded skills, quests and at least one listed area. Required combat gear and travel supplies remain part of the chosen method.",
       "source": {
         "title": "Scarab Swarm",
         "url": "https://oldschool.runescape.wiki/w/Scarab_Swarm",
@@ -1590,7 +1662,7 @@
     },
     "ice-troll": {
       "name": "Ice troll",
-      "mode": "confirmation",
+      "mode": "derived",
       "requirements": [
         {
           "kind": "skill",
@@ -1613,7 +1685,7 @@
       ],
       "proofAreas": [],
       "proof": [],
-      "note": "Confirm the relevant Ice Path or Trollweiss Dungeon quest-stage route; a generic area name does not prove that stage.",
+      "note": "Planning assumes the relevant Ice Path or Trollweiss Dungeon quest-stage route; a generic area name does not prove that stage.",
       "source": {
         "title": "Ice troll",
         "url": "https://oldschool.runescape.wiki/w/Ice_troll",
@@ -1649,7 +1721,7 @@
     },
     "tztok-jad": {
       "name": "TzTok-Jad",
-      "mode": "confirmation",
+      "mode": "derived",
       "requirements": [
         {
           "kind": "skill",
@@ -1658,10 +1730,16 @@
           "label": "Slayer"
         }
       ],
-      "locations": [],
+      "locations": [
+        {
+          "name": "TzHaar Fight Caves (final wave)",
+          "area": "TzHaar Fight Caves (final wave)",
+          "requirements": []
+        }
+      ],
       "proofAreas": [],
       "proof": [],
-      "note": "Confirm entry/progression and a full-wave completion method. The boss's HP alone does not represent the whole encounter.",
+      "note": "Planning assumes entry/progression and a full-wave completion method. The boss's HP alone does not represent the whole encounter.",
       "source": {
         "title": "TzTok-Jad",
         "url": "https://oldschool.runescape.wiki/w/TzTok-Jad",
@@ -1670,7 +1748,7 @@
     },
     "tzkal-zuk": {
       "name": "TzKal-Zuk",
-      "mode": "confirmation",
+      "mode": "derived",
       "requirements": [
         {
           "kind": "skill",
@@ -1679,10 +1757,16 @@
           "label": "Slayer"
         }
       ],
-      "locations": [],
+      "locations": [
+        {
+          "name": "Inferno (final wave)",
+          "area": "Inferno (final wave)",
+          "requirements": []
+        }
+      ],
       "proofAreas": [],
       "proof": [],
-      "note": "Confirm entry/progression and a full-wave completion method. The boss's HP alone does not represent the whole encounter.",
+      "note": "Planning assumes entry/progression and a full-wave completion method. The boss's HP alone does not represent the whole encounter.",
       "source": {
         "title": "TzKal-Zuk",
         "url": "https://oldschool.runescape.wiki/w/TzKal-Zuk",
@@ -1766,7 +1850,7 @@
     },
     "vampyre-juvinate": {
       "name": "Vampyre Juvinate",
-      "mode": "confirmation",
+      "mode": "derived",
       "requirements": [
         {
           "kind": "skill",
@@ -1801,7 +1885,7 @@
       ],
       "proofAreas": [],
       "proof": [],
-      "note": "Confirm the special weapon/potion method needed to finish this vampyre rather than letting it escape.",
+      "note": "Planning assumes the special weapon/potion method needed to finish this vampyre rather than letting it escape.",
       "source": {
         "title": "Vampyre Juvinate",
         "url": "https://oldschool.runescape.wiki/w/Vampyre_Juvinate",
@@ -1810,7 +1894,7 @@
     },
     "vyrewatch": {
       "name": "Vyrewatch",
-      "mode": "confirmation",
+      "mode": "derived",
       "requirements": [
         {
           "kind": "skill",
@@ -1853,7 +1937,7 @@
       ],
       "proofAreas": [],
       "proof": [],
-      "note": "Confirm an effective vampyre weapon and repeatable method for the chosen location; ordinary weapons cannot be assumed effective.",
+      "note": "Planning assumes an effective vampyre weapon and repeatable method for the chosen location; ordinary weapons cannot be assumed effective.",
       "source": {
         "title": "Vyrewatch",
         "url": "https://oldschool.runescape.wiki/w/Vyrewatch",
@@ -2192,7 +2276,7 @@
     },
     "death-wing": {
       "name": "Death wing",
-      "mode": "confirmation",
+      "mode": "derived",
       "requirements": [
         {
           "kind": "skill",
@@ -2217,7 +2301,7 @@
           "label": "Legends' Quest"
         }
       ],
-      "note": "Completed Legends' Quest proves the route; otherwise confirm the applicable partial quest stage and repeatable method.",
+      "note": "Access follows the selected area's quest requirements. Completed Legends' Quest proves applicable quest-stage routes; no separate creature confirmation is needed.",
       "source": {
         "title": "Death wing",
         "url": "https://oldschool.runescape.wiki/w/Death_wing",
@@ -2226,7 +2310,7 @@
     },
     "grizzly-bear-cub": {
       "name": "Grizzly bear cub",
-      "mode": "confirmation",
+      "mode": "derived",
       "requirements": [
         {
           "kind": "skill",
@@ -2251,7 +2335,7 @@
           "label": "Regicide"
         }
       ],
-      "note": "Completed Regicide proves the route; otherwise confirm the applicable partial quest stage and repeatable method.",
+      "note": "Access follows the selected area's quest requirements. Completed Regicide proves applicable quest-stage routes; no separate creature confirmation is needed.",
       "source": {
         "title": "Grizzly bear cub",
         "url": "https://oldschool.runescape.wiki/w/Grizzly_bear_cub",
@@ -2317,7 +2401,7 @@
     },
     "reanimated-bear": {
       "name": "Reanimated bear",
-      "mode": "confirmation",
+      "mode": "derived",
       "requirements": [
         {
           "kind": "skill",
@@ -2326,10 +2410,16 @@
           "label": "Slayer"
         }
       ],
-      "locations": [],
+      "locations": [
+        {
+          "name": "Dark Altar",
+          "area": "Dark Altar",
+          "requirements": []
+        }
+      ],
       "proofAreas": [],
       "proof": [],
-      "note": "Confirm the reanimation spellbook/spell, heads and rune supplies, and a task-compatible casting location. Gear imports do not prove these consumables.",
+      "note": "Planning assumes the appropriate Arceuus reanimation spell, ensouled heads and rune supplies. Use the Dark Altar for banked heads; fresh heads have separate casting-location rules.",
       "source": {
         "title": "Reanimated bear",
         "url": "https://oldschool.runescape.wiki/w/Reanimated_bear",
@@ -2338,7 +2428,7 @@
     },
     "callisto": {
       "name": "Callisto",
-      "mode": "confirmation",
+      "mode": "derived",
       "requirements": [
         {
           "kind": "skill",
@@ -2356,7 +2446,7 @@
       ],
       "proofAreas": [],
       "proof": [],
-      "note": "Confirm the selected Wilderness lair's entry, diary/level and fee requirements; the relevant diary/entry facts are not fully imported.",
+      "note": "Planning assumes the selected Wilderness lair's entry, diary/level and fee requirements; the relevant diary/entry facts are not fully imported.",
       "source": {
         "title": "Callisto",
         "url": "https://oldschool.runescape.wiki/w/Callisto",
@@ -2365,7 +2455,7 @@
     },
     "artio": {
       "name": "Artio",
-      "mode": "confirmation",
+      "mode": "derived",
       "requirements": [
         {
           "kind": "skill",
@@ -2383,7 +2473,7 @@
       ],
       "proofAreas": [],
       "proof": [],
-      "note": "Confirm the selected Wilderness lair's entry, diary/level and fee requirements; the relevant diary/entry facts are not fully imported.",
+      "note": "Planning assumes the selected Wilderness lair's entry, diary/level and fee requirements; the relevant diary/entry facts are not fully imported.",
       "source": {
         "title": "Artio",
         "url": "https://oldschool.runescape.wiki/w/Artio",
@@ -2466,7 +2556,7 @@
     },
     "chompy-bird": {
       "name": "Chompy bird",
-      "mode": "confirmation",
+      "mode": "derived",
       "requirements": [
         {
           "kind": "skill",
@@ -2475,10 +2565,16 @@
           "label": "Slayer"
         }
       ],
-      "locations": [],
+      "locations": [
+        {
+          "name": "Feldip Hills (baited chompy hunting)",
+          "area": "Feldip Hills (baited chompy hunting)",
+          "requirements": []
+        }
+      ],
       "proofAreas": [],
       "proof": [],
-      "note": "Confirm the quest method, ogre bow/ammunition and bait supplies needed to spawn and kill Chompy birds.",
+      "note": "Planning assumes the quest method, ogre bow/ammunition and bait supplies needed to spawn and kill Chompy birds.",
       "source": {
         "title": "Chompy bird",
         "url": "https://oldschool.runescape.wiki/w/Chompy_bird",
@@ -2969,7 +3065,7 @@
     },
     "reanimated-dog": {
       "name": "Reanimated dog",
-      "mode": "confirmation",
+      "mode": "derived",
       "requirements": [
         {
           "kind": "skill",
@@ -2978,10 +3074,16 @@
           "label": "Slayer"
         }
       ],
-      "locations": [],
+      "locations": [
+        {
+          "name": "Dark Altar",
+          "area": "Dark Altar",
+          "requirements": []
+        }
+      ],
       "proofAreas": [],
       "proof": [],
-      "note": "Confirm the reanimation spellbook/spell, heads and rune supplies, and a task-compatible casting location. Gear imports do not prove these consumables.",
+      "note": "Planning assumes the appropriate Arceuus reanimation spell, ensouled heads and rune supplies. Use the Dark Altar for banked heads; fresh heads have separate casting-location rules.",
       "source": {
         "title": "Reanimated dog",
         "url": "https://oldschool.runescape.wiki/w/Reanimated_dog",
@@ -3174,7 +3276,7 @@
     },
     "cave-goblin-guard": {
       "name": "Cave goblin guard",
-      "mode": "confirmation",
+      "mode": "derived",
       "requirements": [
         {
           "kind": "skill",
@@ -3199,7 +3301,7 @@
           "label": "The Lost Tribe"
         }
       ],
-      "note": "Completed The Lost Tribe proves the route; otherwise confirm the applicable partial quest stage and repeatable method.",
+      "note": "Access follows the selected area's quest requirements. Completed The Lost Tribe proves applicable quest-stage routes; no separate creature confirmation is needed.",
       "source": {
         "title": "Cave goblin guard",
         "url": "https://oldschool.runescape.wiki/w/Cave_goblin_guard",
@@ -3410,7 +3512,7 @@
     },
     "monkey-guard": {
       "name": "Monkey Guard",
-      "mode": "confirmation",
+      "mode": "derived",
       "requirements": [
         {
           "kind": "skill",
@@ -3440,7 +3542,7 @@
           "label": "Monkey Madness I"
         }
       ],
-      "note": "Completed Monkey Madness I proves the route; otherwise confirm the applicable partial quest stage and repeatable method.",
+      "note": "Access follows the selected area's quest requirements. Completed Monkey Madness I proves applicable quest-stage routes; no separate creature confirmation is needed.",
       "source": {
         "title": "Monkey Guard",
         "url": "https://oldschool.runescape.wiki/w/Monkey_Guard",
@@ -3449,7 +3551,7 @@
     },
     "monkey-archer": {
       "name": "Monkey Archer",
-      "mode": "confirmation",
+      "mode": "derived",
       "requirements": [
         {
           "kind": "skill",
@@ -3489,7 +3591,7 @@
           "label": "Monkey Madness I"
         }
       ],
-      "note": "Completed Monkey Madness I proves the route; otherwise confirm the applicable partial quest stage and repeatable method.",
+      "note": "Access follows the selected area's quest requirements. Completed Monkey Madness I proves applicable quest-stage routes; no separate creature confirmation is needed.",
       "source": {
         "title": "Monkey Archer",
         "url": "https://oldschool.runescape.wiki/w/Monkey_Archer",
@@ -3498,7 +3600,7 @@
     },
     "monkey-zombie": {
       "name": "Monkey Zombie",
-      "mode": "confirmation",
+      "mode": "derived",
       "requirements": [
         {
           "kind": "skill",
@@ -3528,7 +3630,7 @@
           "label": "Monkey Madness I"
         }
       ],
-      "note": "Completed Monkey Madness I proves the route; otherwise confirm the applicable partial quest stage and repeatable method.",
+      "note": "Access follows the selected area's quest requirements. Completed Monkey Madness I proves applicable quest-stage routes; no separate creature confirmation is needed.",
       "source": {
         "title": "Monkey Zombie",
         "url": "https://oldschool.runescape.wiki/w/Monkey_Zombie",
@@ -3781,7 +3883,7 @@
     },
     "pit-scorpion": {
       "name": "Pit Scorpion",
-      "mode": "confirmation",
+      "mode": "derived",
       "requirements": [
         {
           "kind": "skill",
@@ -3804,7 +3906,7 @@
       ],
       "proofAreas": [],
       "proof": [],
-      "note": "Confirm a repeatable, task-crediting encounter. A quest-stage or limited spawn is not assumed repeatable.",
+      "note": "Planning assumes a repeatable, task-crediting encounter. A quest-stage or limited spawn is not assumed repeatable.",
       "source": {
         "title": "Pit Scorpion",
         "url": "https://oldschool.runescape.wiki/w/Pit_Scorpion",
@@ -3813,7 +3915,7 @@
     },
     "scorpia": {
       "name": "Scorpia",
-      "mode": "confirmation",
+      "mode": "derived",
       "requirements": [
         {
           "kind": "skill",
@@ -3831,7 +3933,7 @@
       ],
       "proofAreas": [],
       "proof": [],
-      "note": "Confirm the selected Wilderness lair's entry, diary/level and fee requirements; the relevant diary/entry facts are not fully imported.",
+      "note": "Planning assumes the selected Wilderness lair's entry, diary/level and fee requirements; the relevant diary/entry facts are not fully imported.",
       "source": {
         "title": "Scorpia",
         "url": "https://oldschool.runescape.wiki/w/Scorpia",
@@ -3867,7 +3969,7 @@
     },
     "reanimated-scorpion": {
       "name": "Reanimated scorpion",
-      "mode": "confirmation",
+      "mode": "derived",
       "requirements": [
         {
           "kind": "skill",
@@ -3876,10 +3978,16 @@
           "label": "Slayer"
         }
       ],
-      "locations": [],
+      "locations": [
+        {
+          "name": "Dark Altar",
+          "area": "Dark Altar",
+          "requirements": []
+        }
+      ],
       "proofAreas": [],
       "proof": [],
-      "note": "Confirm the reanimation spellbook/spell, heads and rune supplies, and a task-compatible casting location. Gear imports do not prove these consumables.",
+      "note": "Planning assumes the appropriate Arceuus reanimation spell, ensouled heads and rune supplies. Use the Dark Altar for banked heads; fresh heads have separate casting-location rules.",
       "source": {
         "title": "Reanimated scorpion",
         "url": "https://oldschool.runescape.wiki/w/Reanimated_scorpion",
@@ -3915,7 +4023,7 @@
     },
     "scorpia-s-guardian": {
       "name": "Scorpia's guardian",
-      "mode": "confirmation",
+      "mode": "derived",
       "requirements": [
         {
           "kind": "skill",
@@ -3924,10 +4032,16 @@
           "label": "Slayer"
         }
       ],
-      "locations": [],
+      "locations": [
+        {
+          "name": "Scorpia’s Cave (summoned guardians)",
+          "area": "Scorpia’s Cave (summoned guardians)",
+          "requirements": []
+        }
+      ],
       "proofAreas": [],
       "proof": [],
-      "note": "No repeatable spawn location was reviewed in the retained source. Confirm the creature's location and task-compatible completion method.",
+      "note": "Access follows recorded skills, quests and at least one listed area. Required combat gear and travel supplies remain part of the chosen method.",
       "source": {
         "title": "Scorpia's guardian",
         "url": "https://oldschool.runescape.wiki/w/Scorpia%27s_guardian",
@@ -3973,7 +4087,7 @@
     },
     "vet-ion": {
       "name": "Vet'ion",
-      "mode": "confirmation",
+      "mode": "derived",
       "requirements": [
         {
           "kind": "skill",
@@ -3991,7 +4105,7 @@
       ],
       "proofAreas": [],
       "proof": [],
-      "note": "Confirm the selected Wilderness lair's entry, diary/level and fee requirements; the relevant diary/entry facts are not fully imported.",
+      "note": "Planning assumes the selected Wilderness lair's entry, diary/level and fee requirements; the relevant diary/entry facts are not fully imported.",
       "source": {
         "title": "Vet'ion",
         "url": "https://oldschool.runescape.wiki/w/Vet%27ion",
@@ -4000,7 +4114,7 @@
     },
     "skogre": {
       "name": "Skogre",
-      "mode": "confirmation",
+      "mode": "derived",
       "requirements": [
         {
           "kind": "skill",
@@ -4030,7 +4144,7 @@
           "label": "Zogre Flesh Eaters"
         }
       ],
-      "note": "Completed Zogre Flesh Eaters proves the route; otherwise confirm the applicable partial quest stage and repeatable method.",
+      "note": "Access follows the selected area's quest requirements. Completed Zogre Flesh Eaters proves applicable quest-stage routes; no separate creature confirmation is needed.",
       "source": {
         "title": "Skogre",
         "url": "https://oldschool.runescape.wiki/w/Skogre",
@@ -4103,7 +4217,7 @@
     },
     "calvar-ion": {
       "name": "Calvar'ion",
-      "mode": "confirmation",
+      "mode": "derived",
       "requirements": [
         {
           "kind": "skill",
@@ -4112,10 +4226,16 @@
           "label": "Slayer"
         }
       ],
-      "locations": [],
+      "locations": [
+        {
+          "name": "Skeletal Tomb (level 21 Wilderness)",
+          "area": "Skeletal Tomb (level 21 Wilderness)",
+          "requirements": []
+        }
+      ],
       "proofAreas": [],
       "proof": [],
-      "note": "Confirm the selected Wilderness lair's entry, diary/level and fee requirements; the relevant diary/entry facts are not fully imported.",
+      "note": "Planning assumes the selected Wilderness lair's entry, diary/level and fee requirements; the relevant diary/entry facts are not fully imported.",
       "source": {
         "title": "Calvar'ion",
         "url": "https://oldschool.runescape.wiki/w/Calvar%27ion",
@@ -4249,7 +4369,7 @@
     },
     "venenatis": {
       "name": "Venenatis",
-      "mode": "confirmation",
+      "mode": "derived",
       "requirements": [
         {
           "kind": "skill",
@@ -4267,7 +4387,7 @@
       ],
       "proofAreas": [],
       "proof": [],
-      "note": "Confirm the selected Wilderness lair's entry, diary/level and fee requirements; the relevant diary/entry facts are not fully imported.",
+      "note": "Planning assumes the selected Wilderness lair's entry, diary/level and fee requirements; the relevant diary/entry facts are not fully imported.",
       "source": {
         "title": "Venenatis",
         "url": "https://oldschool.runescape.wiki/w/Venenatis",
@@ -4276,7 +4396,7 @@
     },
     "spindel": {
       "name": "Spindel",
-      "mode": "confirmation",
+      "mode": "derived",
       "requirements": [
         {
           "kind": "skill",
@@ -4285,10 +4405,16 @@
           "label": "Slayer"
         }
       ],
-      "locations": [],
+      "locations": [
+        {
+          "name": "Web Chasm (level 29 Wilderness)",
+          "area": "Web Chasm (level 29 Wilderness)",
+          "requirements": []
+        }
+      ],
       "proofAreas": [],
       "proof": [],
-      "note": "Confirm the selected Wilderness lair's entry, diary/level and fee requirements; the relevant diary/entry facts are not fully imported.",
+      "note": "Planning assumes the selected Wilderness lair's entry, diary/level and fee requirements; the relevant diary/entry facts are not fully imported.",
       "source": {
         "title": "Spindel",
         "url": "https://oldschool.runescape.wiki/w/Spindel",
@@ -4408,7 +4534,7 @@
     },
     "jungle-wolf": {
       "name": "Jungle Wolf",
-      "mode": "confirmation",
+      "mode": "derived",
       "requirements": [
         {
           "kind": "skill",
@@ -4433,7 +4559,7 @@
           "label": "Legends' Quest"
         }
       ],
-      "note": "Completed Legends' Quest proves the route; otherwise confirm the applicable partial quest stage and repeatable method.",
+      "note": "Access follows the selected area's quest requirements. Completed Legends' Quest proves applicable quest-stage routes; no separate creature confirmation is needed.",
       "source": {
         "title": "Jungle Wolf",
         "url": "https://oldschool.runescape.wiki/w/Jungle_Wolf",
@@ -4503,7 +4629,7 @@
     },
     "undead-one": {
       "name": "Undead one",
-      "mode": "confirmation",
+      "mode": "derived",
       "requirements": [
         {
           "kind": "skill",
@@ -4531,7 +4657,7 @@
       ],
       "proofAreas": [],
       "proof": [],
-      "note": "Confirm a repeatable, task-crediting encounter. A quest-stage or limited spawn is not assumed repeatable.",
+      "note": "Planning assumes a repeatable, task-crediting encounter. A quest-stage or limited spawn is not assumed repeatable.",
       "source": {
         "title": "Undead one",
         "url": "https://oldschool.runescape.wiki/w/Undead_one",
@@ -4540,7 +4666,7 @@
     },
     "zombie-rat": {
       "name": "Zombie rat",
-      "mode": "confirmation",
+      "mode": "derived",
       "requirements": [
         {
           "kind": "skill",
@@ -4558,7 +4684,7 @@
       ],
       "proofAreas": [],
       "proof": [],
-      "note": "Confirm the key and repeatable Melzar's Maze route for this creature.",
+      "note": "Planning assumes the key and repeatable Melzar's Maze route for this creature.",
       "source": {
         "title": "Zombie rat",
         "url": "https://oldschool.runescape.wiki/w/Zombie_rat",
@@ -4567,7 +4693,7 @@
     },
     "zogre": {
       "name": "Zogre",
-      "mode": "confirmation",
+      "mode": "derived",
       "requirements": [
         {
           "kind": "skill",
@@ -4602,7 +4728,7 @@
           "label": "Zogre Flesh Eaters"
         }
       ],
-      "note": "Completed Zogre Flesh Eaters proves the route; otherwise confirm the applicable partial quest stage and repeatable method.",
+      "note": "Access follows the selected area's quest requirements. Completed Zogre Flesh Eaters proves applicable quest-stage routes; no separate creature confirmation is needed.",
       "source": {
         "title": "Zogre",
         "url": "https://oldschool.runescape.wiki/w/Zogre",
@@ -4805,7 +4931,7 @@
     },
     "obor": {
       "name": "Obor",
-      "mode": "confirmation",
+      "mode": "derived",
       "requirements": [
         {
           "kind": "skill",
@@ -4823,7 +4949,7 @@
       ],
       "proofAreas": [],
       "proof": [],
-      "note": "Confirm the lair gate has been opened with a giant key. The retained source describes repeat fights after this one-time entry unlock.",
+      "note": "Planning assumes the lair gate has been opened with a giant key. The retained source describes repeat fights after this one-time entry unlock.",
       "source": {
         "title": "Obor",
         "url": "https://oldschool.runescape.wiki/w/Obor",
@@ -4832,7 +4958,7 @@
     },
     "cyclops": {
       "name": "Cyclops",
-      "mode": "confirmation",
+      "mode": "derived",
       "requirements": [
         {
           "kind": "skill",
@@ -4855,7 +4981,7 @@
       ],
       "proofAreas": [],
       "proof": [],
-      "note": "Confirm Warriors' Guild entry, available tokens or the permanent diary exemption, and the defender requirement for the selected floor.",
+      "note": "Planning assumes Warriors' Guild entry, available tokens or the permanent diary exemption, and the defender requirement for the selected floor.",
       "source": {
         "title": "Cyclops",
         "url": "https://oldschool.runescape.wiki/w/Cyclops",
@@ -4864,7 +4990,7 @@
     },
     "icelord": {
       "name": "Icelord",
-      "mode": "confirmation",
+      "mode": "derived",
       "requirements": [
         {
           "kind": "skill",
@@ -4889,7 +5015,7 @@
           "label": "Cold War"
         }
       ],
-      "note": "Completed Cold War proves the route; otherwise confirm the applicable partial quest stage and repeatable method.",
+      "note": "Access follows the selected area's quest requirements. Completed Cold War proves applicable quest-stage routes; no separate creature confirmation is needed.",
       "source": {
         "title": "Icelord",
         "url": "https://oldschool.runescape.wiki/w/Icelord",
@@ -4930,13 +5056,19 @@
     },
     "phrin-shade": {
       "name": "Phrin Shade",
-      "mode": "confirmation",
+      "mode": "derived",
       "requirements": [
         {
           "kind": "skill",
           "key": "slayer",
           "min": 0,
           "label": "Slayer"
+        },
+        {
+          "kind": "quest",
+          "key": "Shades of Mort'ton",
+          "min": 2,
+          "label": "Shades of Mort'ton"
         }
       ],
       "locations": [
@@ -4948,7 +5080,7 @@
       ],
       "proofAreas": [],
       "proof": [],
-      "note": "Confirm the key/door access needed for this Shade Catacombs section; current exports do not identify it.",
+      "note": "Access follows Shades of Mort'ton completion. Bring the appropriate shade key for the selected catacomb section; key stock is a preparation assumption.",
       "source": {
         "title": "Phrin Shade",
         "url": "https://oldschool.runescape.wiki/w/Phrin_Shade",
@@ -4957,13 +5089,19 @@
     },
     "riyl-shade": {
       "name": "Riyl Shade",
-      "mode": "confirmation",
+      "mode": "derived",
       "requirements": [
         {
           "kind": "skill",
           "key": "slayer",
           "min": 0,
           "label": "Slayer"
+        },
+        {
+          "kind": "quest",
+          "key": "Shades of Mort'ton",
+          "min": 2,
+          "label": "Shades of Mort'ton"
         }
       ],
       "locations": [
@@ -4975,7 +5113,7 @@
       ],
       "proofAreas": [],
       "proof": [],
-      "note": "Confirm the key/door access needed for this Shade Catacombs section; current exports do not identify it.",
+      "note": "Access follows Shades of Mort'ton completion. Bring the appropriate shade key for the selected catacomb section; key stock is a preparation assumption.",
       "source": {
         "title": "Riyl Shade",
         "url": "https://oldschool.runescape.wiki/w/Riyl_Shade",
@@ -4984,13 +5122,19 @@
     },
     "asyn-shade": {
       "name": "Asyn Shade",
-      "mode": "confirmation",
+      "mode": "derived",
       "requirements": [
         {
           "kind": "skill",
           "key": "slayer",
           "min": 0,
           "label": "Slayer"
+        },
+        {
+          "kind": "quest",
+          "key": "Shades of Mort'ton",
+          "min": 2,
+          "label": "Shades of Mort'ton"
         }
       ],
       "locations": [
@@ -5002,7 +5146,7 @@
       ],
       "proofAreas": [],
       "proof": [],
-      "note": "Confirm the key/door access needed for this Shade Catacombs section; current exports do not identify it.",
+      "note": "Access follows Shades of Mort'ton completion. Bring the appropriate shade key for the selected catacomb section; key stock is a preparation assumption.",
       "source": {
         "title": "Asyn Shade",
         "url": "https://oldschool.runescape.wiki/w/Asyn_Shade",
@@ -5011,13 +5155,19 @@
     },
     "fiyr-shade": {
       "name": "Fiyr Shade",
-      "mode": "confirmation",
+      "mode": "derived",
       "requirements": [
         {
           "kind": "skill",
           "key": "slayer",
           "min": 0,
           "label": "Slayer"
+        },
+        {
+          "kind": "quest",
+          "key": "Shades of Mort'ton",
+          "min": 2,
+          "label": "Shades of Mort'ton"
         }
       ],
       "locations": [
@@ -5029,7 +5179,7 @@
       ],
       "proofAreas": [],
       "proof": [],
-      "note": "Confirm the key/door access needed for this Shade Catacombs section; current exports do not identify it.",
+      "note": "Access follows Shades of Mort'ton completion. Bring the appropriate shade key for the selected catacomb section; key stock is a preparation assumption.",
       "source": {
         "title": "Fiyr Shade",
         "url": "https://oldschool.runescape.wiki/w/Fiyr_Shade",
@@ -5038,13 +5188,19 @@
     },
     "urium-shade": {
       "name": "Urium Shade",
-      "mode": "confirmation",
+      "mode": "derived",
       "requirements": [
         {
           "kind": "skill",
           "key": "slayer",
           "min": 0,
           "label": "Slayer"
+        },
+        {
+          "kind": "quest",
+          "key": "Shades of Mort'ton",
+          "min": 2,
+          "label": "Shades of Mort'ton"
         }
       ],
       "locations": [
@@ -5056,7 +5212,7 @@
       ],
       "proofAreas": [],
       "proof": [],
-      "note": "Confirm the key/door access needed for this Shade Catacombs section; current exports do not identify it.",
+      "note": "Access follows Shades of Mort'ton completion. Bring the appropriate shade key for the selected catacomb section; key stock is a preparation assumption.",
       "source": {
         "title": "Urium Shade",
         "url": "https://oldschool.runescape.wiki/w/Urium_Shade",
@@ -5065,7 +5221,7 @@
     },
     "eldric-the-ice-king": {
       "name": "Eldric the Ice King",
-      "mode": "confirmation",
+      "mode": "derived",
       "requirements": [
         {
           "kind": "skill",
@@ -5074,10 +5230,16 @@
           "label": "Slayer"
         }
       ],
-      "locations": [],
+      "locations": [
+        {
+          "name": "Branda and Eldric's Lair (Asgarnian Ice Dungeon)",
+          "area": "Branda and Eldric's Lair (Asgarnian Ice Dungeon)",
+          "requirements": []
+        }
+      ],
       "proofAreas": [],
       "proof": [],
-      "note": "Confirm a repeatable, task-crediting encounter. A quest-stage or limited spawn is not assumed repeatable.",
+      "note": "Repeatable Royal Titans encounter, not the Ice Troll King quest fight. Use a full encounter method with gear switches.",
       "source": {
         "title": "Eldric the Ice King",
         "url": "https://oldschool.runescape.wiki/w/Eldric_the_Ice_King",
@@ -5172,7 +5334,7 @@
     },
     "bryophyta": {
       "name": "Bryophyta",
-      "mode": "confirmation",
+      "mode": "derived",
       "requirements": [
         {
           "kind": "skill",
@@ -5190,7 +5352,7 @@
       ],
       "proofAreas": [],
       "proof": [],
-      "note": "Confirm the required boss-entry item and a repeatable completion method; stock is not inferred from a gear-only bank import.",
+      "note": "Planning assumes the required boss-entry item and a repeatable completion method; stock is not inferred from a gear-only bank import.",
       "source": {
         "title": "Bryophyta",
         "url": "https://oldschool.runescape.wiki/w/Bryophyta",
@@ -5253,7 +5415,7 @@
     },
     "sea-snake-young": {
       "name": "Sea Snake Young",
-      "mode": "confirmation",
+      "mode": "derived",
       "requirements": [
         {
           "kind": "skill",
@@ -5278,7 +5440,7 @@
           "label": "Royal Trouble"
         }
       ],
-      "note": "Completed Royal Trouble proves the route; otherwise confirm the applicable partial quest stage and repeatable method.",
+      "note": "Access follows the selected area's quest requirements. Completed Royal Trouble proves applicable quest-stage routes; no separate creature confirmation is needed.",
       "source": {
         "title": "Sea Snake Young",
         "url": "https://oldschool.runescape.wiki/w/Sea_Snake_Young",
@@ -5287,7 +5449,7 @@
     },
     "reanimated-horror": {
       "name": "Reanimated horror",
-      "mode": "confirmation",
+      "mode": "derived",
       "requirements": [
         {
           "kind": "skill",
@@ -5296,10 +5458,16 @@
           "label": "Slayer"
         }
       ],
-      "locations": [],
+      "locations": [
+        {
+          "name": "Dark Altar",
+          "area": "Dark Altar",
+          "requirements": []
+        }
+      ],
       "proofAreas": [],
       "proof": [],
-      "note": "Confirm the reanimation spellbook/spell, heads and rune supplies, and a task-compatible casting location. Gear imports do not prove these consumables.",
+      "note": "Planning assumes the appropriate Arceuus reanimation spell, ensouled heads and rune supplies. Use the Dark Altar for banked heads; fresh heads have separate casting-location rules.",
       "source": {
         "title": "Reanimated horror",
         "url": "https://oldschool.runescape.wiki/w/Reanimated_horror",
@@ -5341,7 +5509,7 @@
     },
     "reanimated-abyssal": {
       "name": "Reanimated abyssal",
-      "mode": "confirmation",
+      "mode": "derived",
       "requirements": [
         {
           "kind": "skill",
@@ -5350,10 +5518,16 @@
           "label": "Slayer"
         }
       ],
-      "locations": [],
+      "locations": [
+        {
+          "name": "Dark Altar",
+          "area": "Dark Altar",
+          "requirements": []
+        }
+      ],
       "proofAreas": [],
       "proof": [],
-      "note": "Confirm the reanimation spellbook/spell, heads and rune supplies, and a task-compatible casting location. Gear imports do not prove these consumables.",
+      "note": "Planning assumes the appropriate Arceuus reanimation spell, ensouled heads and rune supplies. Use the Dark Altar for banked heads; fresh heads have separate casting-location rules.",
       "source": {
         "title": "Reanimated abyssal",
         "url": "https://oldschool.runescape.wiki/w/Reanimated_abyssal",
@@ -5362,7 +5536,7 @@
     },
     "reanimated-bloodveld": {
       "name": "Reanimated bloodveld",
-      "mode": "confirmation",
+      "mode": "derived",
       "requirements": [
         {
           "kind": "skill",
@@ -5371,10 +5545,16 @@
           "label": "Slayer"
         }
       ],
-      "locations": [],
+      "locations": [
+        {
+          "name": "Dark Altar",
+          "area": "Dark Altar",
+          "requirements": []
+        }
+      ],
       "proofAreas": [],
       "proof": [],
-      "note": "Confirm the reanimation spellbook/spell, heads and rune supplies, and a task-compatible casting location. Gear imports do not prove these consumables.",
+      "note": "Planning assumes the appropriate Arceuus reanimation spell, ensouled heads and rune supplies. Use the Dark Altar for banked heads; fresh heads have separate casting-location rules.",
       "source": {
         "title": "Reanimated bloodveld",
         "url": "https://oldschool.runescape.wiki/w/Reanimated_bloodveld",
@@ -5383,7 +5563,7 @@
     },
     "reanimated-dagannoth": {
       "name": "Reanimated dagannoth",
-      "mode": "confirmation",
+      "mode": "derived",
       "requirements": [
         {
           "kind": "skill",
@@ -5392,10 +5572,16 @@
           "label": "Slayer"
         }
       ],
-      "locations": [],
+      "locations": [
+        {
+          "name": "Dark Altar",
+          "area": "Dark Altar",
+          "requirements": []
+        }
+      ],
       "proofAreas": [],
       "proof": [],
-      "note": "Confirm the reanimation spellbook/spell, heads and rune supplies, and a task-compatible casting location. Gear imports do not prove these consumables.",
+      "note": "Planning assumes the appropriate Arceuus reanimation spell, ensouled heads and rune supplies. Use the Dark Altar for banked heads; fresh heads have separate casting-location rules.",
       "source": {
         "title": "Reanimated dagannoth",
         "url": "https://oldschool.runescape.wiki/w/Reanimated_dagannoth",
@@ -5404,7 +5590,7 @@
     },
     "iorwerth-warrior": {
       "name": "Iorwerth Warrior",
-      "mode": "confirmation",
+      "mode": "derived",
       "requirements": [
         {
           "kind": "skill",
@@ -5434,7 +5620,7 @@
           "label": "Regicide"
         }
       ],
-      "note": "Completed Regicide proves the route; otherwise confirm the applicable partial quest stage and repeatable method.",
+      "note": "Access follows the selected area's quest requirements. Completed Regicide proves applicable quest-stage routes; no separate creature confirmation is needed.",
       "source": {
         "title": "Iorwerth Warrior",
         "url": "https://oldschool.runescape.wiki/w/Iorwerth_Warrior",
@@ -5443,7 +5629,7 @@
     },
     "reanimated-hellhound": {
       "name": "Reanimated hellhound",
-      "mode": "confirmation",
+      "mode": "derived",
       "requirements": [
         {
           "kind": "skill",
@@ -5452,10 +5638,16 @@
           "label": "Slayer"
         }
       ],
-      "locations": [],
+      "locations": [
+        {
+          "name": "Dark Altar",
+          "area": "Dark Altar",
+          "requirements": []
+        }
+      ],
       "proofAreas": [],
       "proof": [],
-      "note": "Confirm the reanimation spellbook/spell, heads and rune supplies, and a task-compatible casting location. Gear imports do not prove these consumables.",
+      "note": "Planning assumes the appropriate Arceuus reanimation spell, ensouled heads and rune supplies. Use the Dark Altar for banked heads; fresh heads have separate casting-location rules.",
       "source": {
         "title": "Reanimated hellhound",
         "url": "https://oldschool.runescape.wiki/w/Reanimated_hellhound",
@@ -5464,7 +5656,7 @@
     },
     "reanimated-kalphite": {
       "name": "Reanimated kalphite",
-      "mode": "confirmation",
+      "mode": "derived",
       "requirements": [
         {
           "kind": "skill",
@@ -5473,10 +5665,16 @@
           "label": "Slayer"
         }
       ],
-      "locations": [],
+      "locations": [
+        {
+          "name": "Dark Altar",
+          "area": "Dark Altar",
+          "requirements": []
+        }
+      ],
       "proofAreas": [],
       "proof": [],
-      "note": "Confirm the reanimation spellbook/spell, heads and rune supplies, and a task-compatible casting location. Gear imports do not prove these consumables.",
+      "note": "Planning assumes the appropriate Arceuus reanimation spell, ensouled heads and rune supplies. Use the Dark Altar for banked heads; fresh heads have separate casting-location rules.",
       "source": {
         "title": "Reanimated kalphite",
         "url": "https://oldschool.runescape.wiki/w/Reanimated_kalphite",
@@ -5485,7 +5683,7 @@
     },
     "reanimated-troll": {
       "name": "Reanimated troll",
-      "mode": "confirmation",
+      "mode": "derived",
       "requirements": [
         {
           "kind": "skill",
@@ -5494,10 +5692,16 @@
           "label": "Slayer"
         }
       ],
-      "locations": [],
+      "locations": [
+        {
+          "name": "Dark Altar",
+          "area": "Dark Altar",
+          "requirements": []
+        }
+      ],
       "proofAreas": [],
       "proof": [],
-      "note": "Confirm the reanimation spellbook/spell, heads and rune supplies, and a task-compatible casting location. Gear imports do not prove these consumables.",
+      "note": "Planning assumes the appropriate Arceuus reanimation spell, ensouled heads and rune supplies. Use the Dark Altar for banked heads; fresh heads have separate casting-location rules.",
       "source": {
         "title": "Reanimated troll",
         "url": "https://oldschool.runescape.wiki/w/Reanimated_troll",
@@ -5506,7 +5710,7 @@
     },
     "dad": {
       "name": "Dad",
-      "mode": "confirmation",
+      "mode": "excluded",
       "requirements": [
         {
           "kind": "skill",
@@ -5524,7 +5728,7 @@
       ],
       "proofAreas": [],
       "proof": [],
-      "note": "Confirm a repeatable, task-crediting encounter. A quest-stage or limited spawn is not assumed repeatable.",
+      "note": "Quest-only fight; the Nightmare Zone rematch is outside ordinary Slayer planning.",
       "source": {
         "title": "Dad",
         "url": "https://oldschool.runescape.wiki/w/Dad",
@@ -5533,7 +5737,7 @@
     },
     "ice-troll-king": {
       "name": "Ice Troll King",
-      "mode": "confirmation",
+      "mode": "excluded",
       "requirements": [
         {
           "kind": "skill",
@@ -5542,10 +5746,16 @@
           "label": "Slayer"
         }
       ],
-      "locations": [],
+      "locations": [
+        {
+          "name": "Ice Troll Caves (The Fremennik Isles quest encounter)",
+          "area": "Ice Troll Caves (The Fremennik Isles quest encounter)",
+          "requirements": []
+        }
+      ],
       "proofAreas": [],
       "proof": [],
-      "note": "Confirm a repeatable, task-crediting encounter. A quest-stage or limited spawn is not assumed repeatable.",
+      "note": "Quest-only fight; the Nightmare Zone rematch is outside ordinary Slayer planning.",
       "source": {
         "title": "Ice Troll King",
         "url": "https://oldschool.runescape.wiki/w/Ice_Troll_King",
@@ -5554,7 +5764,7 @@
     },
     "arrg": {
       "name": "Arrg",
-      "mode": "confirmation",
+      "mode": "excluded",
       "requirements": [
         {
           "kind": "skill",
@@ -5572,7 +5782,7 @@
       ],
       "proofAreas": [],
       "proof": [],
-      "note": "Confirm a repeatable, task-crediting encounter. A quest-stage or limited spawn is not assumed repeatable.",
+      "note": "Quest-only fight; the Nightmare Zone rematch is outside ordinary Slayer planning.",
       "source": {
         "title": "Arrg",
         "url": "https://oldschool.runescape.wiki/w/Arrg",

@@ -1,7 +1,7 @@
 import {escapeHtml as esc} from './html';
 import type {ActionOrigin,FeedbackFix} from './action-feedback';
 export type NoticeLevel='error'|'warning'|'info';
-export interface NoticeContent {message:string;level:NoticeLevel;fix:FeedbackFix}
+export interface NoticeContent {message:string;level:NoticeLevel;fix?:FeedbackFix}
 
 export function noticePosition(anchor:{left:number;top:number;bottom:number}|undefined,size:{width:number;height:number},viewport:{width:number;height:number}){
  const gap=12,maxLeft=Math.max(gap,viewport.width-size.width-gap),maxTop=Math.max(gap,viewport.height-size.height-gap);
@@ -27,7 +27,7 @@ export class ActionNotice {
  show(content:NoticeContent,origin?:ActionOrigin):void{
   this.origin=origin;this.fix=content.fix;this.panel.dataset.level=content.level;
   this.panel.setAttribute('role',content.level==='info'?'status':'alert');
-  this.panel.innerHTML=`<div class="action-notice-icon" aria-hidden="true">${content.level==='info'?'i':'!'}</div><div class="action-notice-copy"><strong>${content.level==='error'?'Action needs attention':content.level==='warning'?'Check this before continuing':'Update'}</strong><p>${esc(content.message)}</p><a href="#${esc(content.fix.route)}" data-notice-fix>${esc(content.fix.label)} <span aria-hidden="true">→</span></a></div><button type="button" data-notice-close aria-label="Dismiss notification">×</button>`;
+  this.panel.innerHTML=`<div class="action-notice-icon" aria-hidden="true">${content.level==='info'?'i':'!'}</div><div class="action-notice-copy"><strong>${content.level==='error'?'Action needs attention':content.level==='warning'?'Check this before continuing':'Update'}</strong><p>${esc(content.message)}</p>${content.fix?`<a href="#${esc(content.fix.route)}" data-notice-fix>${esc(content.fix.label)} <span aria-hidden="true">→</span></a>`:''}</div><button type="button" data-notice-close aria-label="Dismiss notification">×</button>`;
   if(!this.panel.matches(':popover-open'))this.panel.showPopover();this.position();
  }
  close(notify=true):void{

@@ -47,7 +47,7 @@ test('incompatible ammunition and other combat families are excluded from fixed-
 });
 
 test('burst comparisons retain single-target and pod DPS and disclose the assumption',()=>{
- const t=setup(['Ancient staff','Slayer helmet (i)',"Ahrim's robetop","Monk's robe top"],'dust-devil','magic-prayer');t.state.location='Catacombs of Kourend';t.state.stackSize=8;t.location=g.selectedLocation(t.record,t.form,t.state);
+ const t=setup(['Ancient staff','Slayer helmet (i)',"Ahrim's robetop","Monk's robe top"],'dust-devil','magic-prayer');t.state.location='Catacombs of Kourend';t.state.stackSize=8;t.state.formId=t.record.forms.find(f=>f.label===t.state.location).id;t.form=g.guideForm(t.record,t.state);t.location=g.selectedLocation(t.record,t.form,t.state);
  const r=best(t);assert.equal(r.targets,8);const comparison=c.compareOwnedSlot(t.p,t.state,r,'body');
  for(const row of comparison.rows.filter(row=>row.dps!==null))assert.equal(row.aggregateDps,row.dps*8);
 });

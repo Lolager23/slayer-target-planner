@@ -49,6 +49,8 @@ import {History} from '../state/history';
 import {renderQuestImport,renderAreaAccess,questLabel} from './account-import';
 import {preserveView} from './view';
 import {renderQuestPoints,questPointSummary} from './quest-points';
+import {numberField as input} from './account-fields';
+import {TravelAcceptance} from './travel-acceptance';
 import {configuredMethod} from '../combat/priority';
 import {setTaskExtension} from '../state/task-extensions';
 import {renderTargetExtensions,renderExtensionAdvice} from './task-extensions';
@@ -73,14 +75,13 @@ const num=(v:number|null,d=2)=>v===null?'Unavailable':v.toFixed(d);
 const time=(h:number|null)=>{if(h===null||!Number.isFinite(h))return 'Unavailable';const n=Math.round(h*60);return n<60?n+' min':Math.floor(n/60)+'h '+n%60+'m';};
 const options=(values:[string,string][],value:unknown)=>values.map(([key,label])=>`<option value="${esc(key)}" ${String(value)===key?'selected':''}>${esc(label)}</option>`).join('');
 const select=(path:string,label:string,values:[string,string][],value:unknown,kind?:'assignment'|'variant')=>`<label>${esc(label)}<select data-setting="${esc(path)}" ${kind?'data-creature-picker':''}>${kind?creatureOptions(data,kind,values,value):options(values,value)}</select></label>`;
-const input=(path:string,label:string,value:unknown,min=0,max=1e9,step='1')=>`<label>${esc(label)}<input data-setting="${esc(path)}" type="number" min="${min}" max="${max}" step="${step}" value="${value??''}"></label>`;
 const bool=(path:string,label:string,value:boolean)=>`<label class="check toggle-card"><input type="checkbox" data-setting="${esc(path)}" ${value?'checked':''}>${esc(label)}</label>`;
 const gearSignature=(profile:Profile,guide:GuideState)=>JSON.stringify([profile.id,combatIdentity(profile),travelIdentity(profile),profile.gearOverrides?.[guide.variantId],guide]);
 const routes:[string,string][]=[['plan','Hunt planner'],['guide','Creature guide'],['bank','Bank & gear'],['settings','Settings'],['account','Account & access'],['tasks','Tasks & blocks'],['methods','Combat methods'],['compare','Compare characters'],['data','Data & sources']];
 class AppState{
   exportDiscovery:ExportDiscoveryView={busy:false,message:'',folders:[]};exportFolders:Record<string,File[]>={};exportSearched=new Set<string>();
   firstLaunch=false;exportPreview:AccountExportPreview|null=null;exportRequest=0;
-  tutorialStep=0;tutorialProfile:Profile|undefined;tutorialPlans:Plan[]=[];tutorialMaster='duradel';guideBeforeTutorial:GuideState|undefined;
+  tutorialStep=0;tutorialProfile:Profile|undefined;tutorialPlans:Plan[]=[];tutorialMaster='duradel';tutorialStrategy:Profile['strategy']='sustainable';guideBeforeTutorial:GuideState|undefined;
 
   gearPlanOverrides=new Map<string,Plan|undefined>();gearPendingVariants=new Set<string>();
   combatCache=new CombatCacheStore(5000);reusedCombat=false;restoredCalculations=false;
@@ -208,6 +209,8 @@ class AppState{
 }
 installSelectionSurfaces();
 const state=new AppState();
+const travelAcceptance=new TravelAcceptance(()=>renderContent(),()=>state.display.animations&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',()=>{if(document.getElementById('travel-options'))renderContent();});
 const desktopUpdates=new DesktopUpdates(window.slayerDesktop?.updates&&window.slayerDesktop.onUpdateState?window.slayerDesktop as UpdateBridge:undefined,()=>{
  const banner=document.getElementById('desktop-updates');if(banner)banner.innerHTML=renderUpdateBanner(desktopUpdates.state);
  if(state.route==='settings'&&document.getElementById('content'))renderContent();
@@ -228,6 +231,7 @@ const actionNotice=new ActionNotice(()=>({route:state.route,characterId:state.ac
 let renderedRoute='';
 function fieldValue(path:string):unknown{return path.split('.').reduce((v:any,k)=>v?.[k],p());}
 function renderShell():void{
+  travelAcceptance.capture();
   applyDisplay(state.display);
   const restore=preserveView();
   document.body.classList.toggle('compact-hunt',state.compact);document.body.classList.toggle('tutorial-mode',state.route==='tutorial');
@@ -241,7 +245,7 @@ function renderMessage(level:NoticeLevel='info',origin:ActionOrigin|null=lastOri
   if(state.message===displayedMessage)return;
   displayedMessage=state.message;
   if(level==='info'&&/session only|storage.*unavailable|applied for this session/i.test(state.message))level='warning';
-  actionNotice.show({message:state.message,level,fix:feedbackFix(data,p(),state.message,origin||undefined,plan)},origin||undefined);
+  actionNotice.show({message:state.message,level,fix:level==='info'?undefined:feedbackFix(data,p(),state.message,origin||undefined,plan)},origin||undefined);
 }
 function reportActionError(error:unknown,origin:ActionOrigin|null=lastOrigin||null,plan?:Plan):void{
   state.message=error instanceof Error?error.message:String(error);displayedMessage='';renderMessage('error',origin,plan);
@@ -268,15 +272,24 @@ function renderStatus():void{
   if(calculationCache.warning)$('status').insertAdjacentHTML('beforeend','<span class="small muted">'+esc(calculationCache.warning)+'</span>');
 }
 function renderContent():void{
+  travelAcceptance.capture();
+  const acceptedTravel=travelAcceptance.pending(travelScope(),id=>!state.display.showCompletedAccess&&!!TELEPORTS.find(t=>t.id===id&&teleportState(p(),t).enabled));
   const restore=preserveView();
   if(state.route!=='methods')methodPreview.deactivate();
   if(state.route==='guide'){const key=gearSignature(p(),guideState);if(key!==state.gearKey){gearInspector.invalidate();state.gearKey=key;state.gearResults=undefined;state.run('gear','gear',p(),undefined,guideState);renderStatus();}}
-  const renderers:Record<string,()=>string>={setup:()=>renderCharacterSetup(data,p(),state.exportPreview,state.display.showCompletedAccess,state.exportDiscovery,!!window.slayerDesktop?.characterExports),tutorial:()=>renderFirstHunt(data,state.tutorialProfile!,state.tutorialPlans,state.tutorialStep,state.tutorialProfile!.strategy,state.tutorialMaster),plan:renderPlan,guide:()=>renderCreatureGuide(data,p(),state.gearResults),bank:()=>renderBank(p(),state.bankView),settings:()=>renderUpdateSettings(desktopUpdates.state)+renderSettings(p(),state.display,state.theme,locationPoolKeys(data,p()),state.restrictedAreaQuery),account:renderAccount,tasks:renderTasks,methods:renderMethods,compare:renderCompare,data:renderData};
+  const renderers:Record<string,()=>string>={setup:()=>renderCharacterSetup(data,p(),state.exportPreview,state.display.showCompletedAccess,state.exportDiscovery,!!window.slayerDesktop?.characterExports,acceptedTravel),tutorial:()=>renderFirstHunt(data,state.tutorialProfile!,state.tutorialPlans,state.tutorialStep,state.tutorialProfile!.strategy,state.tutorialMaster),plan:renderPlan,guide:()=>renderCreatureGuide(data,p(),state.gearResults),bank:()=>renderBank(p(),state.bankView),settings:()=>renderUpdateSettings(desktopUpdates.state)+renderSettings(p(),state.display,state.theme,locationPoolKeys(data,p()),state.restrictedAreaQuery,acceptedTravel),account:renderAccount,tasks:renderTasks,methods:renderMethods,compare:renderCompare,data:renderData};
   const content=$('content'),routeChanged=renderedRoute!==state.route;renderedRoute=state.route;
   content.innerHTML=renderers[state.route]();content.dataset.view=state.route;gearInspector.refresh(!routeChanged);
-  enhanceCreaturePickers(document.getElementById('app')!);enhanceSelectionSurfaces(document.getElementById('app')!);restore();actionNotice.refresh();
+  enhanceCreaturePickers(document.getElementById('app')!);enhanceSelectionSurfaces(document.getElementById('app')!);restore();travelAcceptance.finishRender();actionNotice.refresh();
   if(state.route==='setup'&&p().setup?.step===1&&window.slayerDesktop?.characterExports&&!state.exportSearched.has(state.activeId)){state.exportSearched.add(state.activeId);queueMicrotask(()=>findAccountExports('auto'));}
   if(routeChanged&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches)content.animate([{opacity:0,transform:'translateY(7px)'},{opacity:1,transform:'translateY(0)'}],{duration:220,easing:'ease-out'});
+}
+function travelScope():string{return state.activeId+':'+(state.route==='setup'?'setup-'+p().setup?.step:state.route);}
+function updateTravel(id:string,mutate:(q:Profile)=>void):void{
+ const teleport=TELEPORTS.find(t=>t.id===id);if(!teleport){reportActionError('Unknown teleport.');return;}
+ if(teleport.kind==='permanent'&&!teleportState(p(),teleport).enabled&&!state.display.showCompletedAccess)travelAcceptance.accept(travelScope(),id);
+ if(!update(mutate)){travelAcceptance.cancel(id);renderContent();return;}
+ if(!teleportState(p(),teleport).enabled)travelAcceptance.cancel(id);
 }
 function head(eyebrow:string,title:string,description:string):string{return `<div class="pagehead"><div><div class="eyebrow">${esc(eyebrow)}</div><h1>${esc(title)}</h1><p>${esc(description)}</p></div></div>`;}
 function renderPlan():string{
@@ -339,9 +352,10 @@ function renderStrategyResults():string{
 }
 function renderAccount():string{
   const query=state.accessSearch.toLowerCase();
+  const special=renderSpecialAccess(data,p(),accessKeys(),query,state.display.showCompletedAccess);
   const quests=visibleQuestNames(p(),relevantQuests(data),state.display.showCompletedAccess);
-  const questField=(key:string)=>`<label>${esc(key)}<select aria-label="Quest state for ${esc(key)}" data-fact="quests" data-key="${esc(key)}">${options([['','Auto: '+questLabel(p().questImport?.states[key]??null)],['0','Not started'],['1','In progress'],['2','Completed']],p().quests[key]??'')}</select><small class="muted">${p().quests[key]!=null?'Manual override':p().questImport?.states[key]!==undefined?'Imported quest state':'Not supplied'}</small></label>`;
-  return head('PLAYER INFORMATION','Account & access','Fill known facts; leave missing information unknown. Requirements are separate from your keep/skip preferences.')+`<section class="card"><h2>Character setup</h2><p>Import levels, gear, quests and supported diaries together, or fill the remaining facts.</p><button data-action="resume-setup">Open Character Setup Wizard</button></section>`+renderQuestImport(p(),state.questPreview,state.preserveQuestOverrides,state.questDraft)+`<section class="card"><div class="inline-form"><label>Optional public hiscores lookup<input id="rsn" type="text" maxlength="12" placeholder="RuneScape name"></label><button data-action="hiscores">Import levels</button></div><p class="small muted">Only public levels are imported. Quests, diaries and purchases remain as you entered them. If the browser blocks lookup, use the Windows app or enter levels below.</p><div class="formgrid">${['slayer','combat','attack','strength','defence','hitpoints','ranged','magic','prayer','agility','firemaking','hunter','sailing','mining','woodcutting','crafting','thieving','fishing','farming'].map(k=>input('levels.'+k,k[0].toUpperCase()+k.slice(1),p().levels[k],k==='combat'?3:1,k==='combat'?126:99)).join('')}${renderQuestPoints(p(),true)}${input('blockLimit','Optional hypothetical block-slot override',p().blockLimit,0,7)}${input('mortimerTasks','Completed Mortimer tasks',p().mortimerTasks,0,1e9)}</div>${bool('assumeUnknown','Assume unknown requirements satisfied for this scenario',p().assumeUnknown)}<p class="small muted">Derived block slots: ${data.masters.map(m=>`${m.name}: ${blockSlots(m,p()).slots}`).join(' · ')}</p><div class="formgrid">${(visibleFactKeys(p(),'diaries',['lumbridge','kourend','western'],k=>p().diaries[k as keyof Profile['diaries']]===1,state.display.showCompletedAccess) as (keyof Profile['diaries'])[]).map(k=>factCard('Elite '+k+' diary',p().diaries[k],`data-diary-toggle="${k}"`)).join('')}</div></section><section class="card"><input id="access-search" class="search" type="search" value="${esc(state.accessSearch)}" placeholder="Filter quests, areas or Slayer rewards…" aria-label="Filter requirements"></section>${renderAreaAccess(p(),p().restrictBasicAccess?locationPoolKeys(data,p()):accessKeys(),query,state.display.showCompletedAccess)}<section class="card"><h2>Quest stages</h2><div class="formgrid">${quests.filter(q=>q.toLowerCase().includes(query)).map(questField).join('')}</div><h2 class="group-title">Purchased task unlocks</h2>${rewardCards(data,p(),query)}${renderExtensionRewards(data,p(),query)}<h2 class="group-title">Other access confirmations</h2><div class="formgrid">${renderSpecialAccess(data,p(),accessKeys(),query,state.display.showCompletedAccess)}</div></section>`;
+  const questField=(key:string)=>`<label${questState(p(),key)===null?' class="unknown-field"':''}>${esc(key)}<select aria-label="Quest state for ${esc(key)}" data-fact="quests" data-key="${esc(key)}">${options([['','Auto: '+questLabel(p().questImport?.states[key]??null)],['0','Not started'],['1','In progress'],['2','Completed']],p().quests[key]??'')}</select><small class="muted">${p().quests[key]!=null?'Manual override':p().questImport?.states[key]!==undefined?'Imported quest state':'Not supplied'}</small></label>`;
+  return head('PLAYER INFORMATION','Account & access','Fill known facts; leave missing information unknown. Requirements are separate from your keep/skip preferences.')+`<section class="card"><h2>Character setup</h2><p>Import levels, gear, quests and supported diaries together, or fill the remaining facts.</p><button data-action="resume-setup">Open Character Setup Wizard</button></section>`+renderQuestImport(p(),state.questPreview,state.preserveQuestOverrides,state.questDraft)+`<section class="card"><div class="inline-form"><label>Optional public hiscores lookup<input id="rsn" type="text" maxlength="12" placeholder="RuneScape name"></label><button data-action="hiscores">Import levels</button></div><p class="small muted">Only public levels are imported. Quests, diaries and purchases remain as you entered them. If the browser blocks lookup, use the Windows app or enter levels below.</p><div class="formgrid">${['slayer','combat','attack','strength','defence','hitpoints','ranged','magic','prayer','agility','firemaking','hunter','sailing','mining','woodcutting','crafting','thieving','fishing','farming'].map(k=>input('levels.'+k,k[0].toUpperCase()+k.slice(1),p().levels[k],k==='combat'?3:1,k==='combat'?126:99)).join('')}${renderQuestPoints(p(),true)}${input('blockLimit','Optional hypothetical block-slot override',p().blockLimit,0,7)}${input('mortimerTasks','Completed Mortimer tasks',p().mortimerTasks,0,1e9)}</div>${bool('assumeUnknown','Assume unknown requirements satisfied for this scenario',p().assumeUnknown)}<p class="small muted">Derived block slots: ${data.masters.map(m=>`${m.name}: ${blockSlots(m,p()).slots}`).join(' · ')}</p><div class="formgrid">${(visibleFactKeys(p(),'diaries',['lumbridge','kourend','western'],k=>p().diaries[k as keyof Profile['diaries']]===1,state.display.showCompletedAccess) as (keyof Profile['diaries'])[]).map(k=>factCard('Elite '+k+' diary',p().diaries[k],`data-diary-toggle="${k}"`)).join('')}</div></section><section class="card"><input id="access-search" class="search" type="search" value="${esc(state.accessSearch)}" placeholder="Filter quests, areas or Slayer rewards…" aria-label="Filter requirements"></section>${renderAreaAccess(p(),p().restrictBasicAccess?locationPoolKeys(data,p()):accessKeys(),query,state.display.showCompletedAccess)}<section class="card"><h2>Quest stages</h2><div class="formgrid">${quests.filter(q=>q.toLowerCase().includes(query)).map(questField).join('')}</div><h2 class="group-title">Purchased task unlocks</h2>${rewardCards(data,p(),query)}${renderExtensionRewards(data,p(),query)}${special?`<h2 class="group-title">Manual creature restrictions</h2><div class="formgrid">${special}</div>`:''}</section>`;
 }
 function accessKeys():string[]{
   return knownAccessKeys(data);
@@ -554,9 +568,9 @@ document.addEventListener('click',event=>{
   }
   if(button.dataset.setupStep!==undefined){update(q=>q.setup!.step=Number(button.dataset.setupStep));return;}
   if(button.dataset.tutorialMaster){state.tutorialMaster=button.dataset.tutorialMaster;renderContent();return;}
-  if(button.dataset.tutorialStrategy){state.tutorialProfile!.strategy=button.dataset.tutorialStrategy as Profile['strategy'];state.tutorialPlans=practicePlans(data,state.tutorialProfile!);renderContent();return;}
-  if(button.dataset.teleportToggle){update(q=>{const id=button.dataset.teleportToggle!;const t=TELEPORTS.find(t=>t.id===id)!;setTeleport(q,id,!teleportState(q,t).enabled);});return;}
-  if(button.dataset.teleportAuto){update(q=>{if(q.travel)delete q.travel.overrides[button.dataset.teleportAuto!];});return;}
+  if(button.dataset.tutorialStrategy){state.tutorialStrategy=button.dataset.tutorialStrategy as Profile['strategy'];state.tutorialProfile!.strategy=state.tutorialStrategy;state.tutorialPlans=practicePlans(data,state.tutorialProfile!);renderContent();return;}
+  if(button.dataset.teleportToggle){const id=button.dataset.teleportToggle;updateTravel(id,q=>{const t=TELEPORTS.find(t=>t.id===id)!;setTeleport(q,id,!teleportState(q,t).enabled);});return;}
+  if(button.dataset.teleportAuto){const id=button.dataset.teleportAuto;updateTravel(id,q=>{if(q.travel)delete q.travel.overrides[id];});return;}
   if(button.dataset.extensionToggle){update(q=>setTaskExtension(q,button.dataset.extensionToggle!,button.dataset.extensionEnabled==='true'));return;}
   if(button.dataset.locationParent){state.restrictedAreaQuery='';state.accessSearch='';renderContent();const target=document.querySelector<HTMLElement>('[data-fact-toggle="access"][data-key="'+CSS.escape(button.dataset.locationParent)+'"]');if(target)focusCorrection(target);return;}
   if(button.dataset.creatureAccessAuto){update(q=>{delete q.access[button.dataset.creatureAccessAuto!];});return;}
@@ -764,7 +778,7 @@ async function readAccountFolder(input:HTMLInputElement):Promise<void>{
 }
 
 function startTutorial():void{
- for(const channel of [...state.workers.keys()])if(channel!=='combat')state.cancel(channel);state.warmCombat();state.guideBeforeTutorial=clone(guideState);state.tutorialProfile=practiceCharacter(data);state.tutorialPlans=practicePlans(data,state.tutorialProfile);state.tutorialStep=0;state.tutorialMaster='duradel';state.route='tutorial';state.message='';renderShell();
+ for(const channel of [...state.workers.keys()])if(channel!=='combat')state.cancel(channel);state.warmCombat();state.guideBeforeTutorial=clone(guideState);state.tutorialProfile=practiceCharacter(data);state.tutorialStrategy=state.tutorialProfile.strategy;state.tutorialPlans=practicePlans(data,state.tutorialProfile);state.tutorialStep=0;state.tutorialMaster='duradel';state.route='tutorial';state.message='';renderShell();
 }
 function endTutorial(status:'complete'|'skipped'):void{
  if(state.guideBeforeTutorial){Object.assign(guideState,state.guideBeforeTutorial);try{localStorage.setItem(GUIDE_KEY,JSON.stringify(guideState));}catch{/* Display persistence is optional. */}state.guideBeforeTutorial=undefined;}
@@ -778,7 +792,16 @@ async function onboardingAction(name:string):Promise<boolean>{
  if(name==='choose-account-folder'){if(window.slayerDesktop?.characterExports)void findAccountExports('choose');else ($('account-folder-import')as HTMLInputElement).click();return true;}
  if(name==='choose-account-exports'){($('account-file-import')as HTMLInputElement).click();return true;}
  if(name==='cancel-account-exports'){resetExportDiscovery();state.exportDiscovery.message='Review cancelled. Choose a folder or search again.';renderContent();return true;}
- if(name==='apply-account-exports'&&state.exportPreview){const preview=state.exportPreview;const applied=update(q=>{Object.assign(q,applyAccountExports(data,q,preview,new Date().toISOString()));if(q.setup)q.setup.imports=[...new Set([...q.setup.imports,...preview.files])];});if(applied){state.exportPreview=null;state.message='Character exports imported. Manual overrides and owned-item edits were preserved.';renderContent();renderMessage();}return true;}
+ if(name==='apply-account-exports'&&state.exportPreview){
+  const preview=state.exportPreview;
+  const applied=update(q=>{Object.assign(q,applyAccountExports(data,q,preview,new Date().toISOString()));if(q.setup)q.setup.imports=[...new Set([...q.setup.imports,...preview.files])];});
+  if(applied){
+   const message='Character exports imported. Manual overrides and owned-item edits were preserved.';
+   state.exportPreview=null;state.exportDiscovery={busy:false,message:message+(state.route==='setup'?' Select Continue to review the remaining account facts.':''),folders:[]};
+   state.message=state.route==='setup'?'':message;renderContent();renderMessage();
+  }
+  return true;
+ }
  if(name==='setup-next'||name==='setup-back'){update(q=>{if(name==='setup-next'){if(q.setup!.step===2)acceptSetupDefaults(data,q,'combat');if(q.setup!.step===3)acceptSetupDefaults(data,q,'rewards');}q.setup!.step=Math.max(0,Math.min(6,q.setup!.step+(name==='setup-next'?1:-1)));});return true;}
  if(name==='finish-setup'){if(update(q=>{q.setup!.complete=true;q.setup!.tutorial='pending';}))startTutorial();return true;}
  if(name==='start-tutorial'){startTutorial();return true;}
@@ -788,7 +811,8 @@ async function onboardingAction(name:string):Promise<boolean>{
  }
  if(name==='tutorial-next'||name==='tutorial-back'){
   state.tutorialStep=Math.max(0,Math.min(7,state.tutorialStep+(name==='tutorial-next'?1:-1)));
-  if(state.tutorialStep>=4){state.tutorialProfile!.strategy='funded';state.tutorialMaster='duradel';state.tutorialPlans=practicePlans(data,state.tutorialProfile!);}
+  const strategy=state.tutorialStep>=4?'funded':state.tutorialStrategy;
+  if(state.tutorialStep>=4||state.tutorialProfile!.strategy!==strategy){state.tutorialProfile!.strategy=strategy;if(state.tutorialStep>=4)state.tutorialMaster='duradel';state.tutorialPlans=practicePlans(data,state.tutorialProfile!);}
   if(state.tutorialStep===7){Object.assign(guideState,{variantId:'basilisk-knight',assignmentId:'basilisks',formId:GUIDE.records['basilisk-knight'].defaultForm,approach:'auto',priority:'balanced',onTask:true,fastTravel:false,location:'',stackSize:undefined});}
   renderContent();window.scrollTo({top:0});return true;
  }

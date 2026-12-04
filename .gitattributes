@@ -1,0 +1,3 @@
+# Retain the exact upstream Git blob used by offline boundary verification.
+# Its one trailing-space line is upstream data, not owned source formatting.
+data/combat-map-sources/multi-lines.json -text whitespace=-blank-at-eol

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "version": "2026-11-22.2",
-  "reviewedOn": "2026-11-22",
+  "version": "2026-12-04.1",
+  "reviewedOn": "2026-12-04",
   "scope": "Listed entrances and published transport; stock, charges, quest stages and encounter supplies are separate.",
   "aliases": {
     "Godwars Dungeon": "God Wars Dungeon",
@@ -943,9 +943,11 @@
         "It is a multi-combat dungeon located in the Wilderness, just south of Demonic Ruins.",
         "In order to peek inside the lair, the player must have at least 20 kills registered in their name."
       ],
+      "assumePrepared": true,
       "confirmation": "Requires medium Wilderness diary OR a specific Callisto boss task, plus the shared 50,000 coin entry fee.",
       "caveats": [
-        "A generic bear, skeleton or spider assignment does not bypass the diary gate. PvP risk applies."
+        "A generic bear, skeleton or spider assignment does not bypass the diary gate. PvP risk applies.",
+        "Planning assumes these encounter prerequisites are prepared; the supported diary import does not establish this diary tier."
       ]
     },
     "canifis": {
@@ -2829,9 +2831,11 @@
         "It is a singles-plus combat dungeon located in the Wilderness, north-west of Ferox Enclave.",
         "While the entrance to Hunter's End is found in level 20 Wilderness, the cave itself is in level 21 Wilderness, meaning items that can teleport players above level 20 Wilderness is recommended in the event of player killers arriving."
       ],
+      "assumePrepared": true,
       "confirmation": "Requires hard Wilderness diary OR a specific Callisto boss task, plus the shared 50,000 coin entry fee.",
       "caveats": [
-        "A generic bear, skeleton or spider assignment does not bypass the diary gate. PvP risk applies."
+        "A generic bear, skeleton or spider assignment does not bypass the diary gate. PvP risk applies.",
+        "Planning assumes these encounter prerequisites are prepared; the supported diary import does not establish this diary tier."
       ]
     },
     "ice mountain": {
@@ -2944,9 +2948,11 @@
         "In order to access the Inferno, players must give TzHaar-Ket-Keh a fire cape."
       ],
       "cannon": false,
+      "assumePrepared": true,
       "confirmation": "Requires showing a fire cape for Mor Ul Rek and sacrificing one to unlock the Inferno; use a full-wave method.",
       "caveats": [
-        "TzKal-Zuk is the final wave, not a repeatable ordinary room spawn."
+        "TzKal-Zuk is the final wave, not a repeatable ordinary room spawn.",
+        "Planning assumes the cape entry unlock is prepared; use measured full-wave timing."
       ]
     },
     "iorwerth camp": {
@@ -4216,6 +4222,13 @@
       "travel": [
         "Melzar's Maze is a large, three-story building with a basement located north-west of Rimmington."
       ],
+      "quest": "Dragon Slayer I",
+      "states": [
+        0,
+        1,
+        1
+      ],
+      "assumePrepared": true,
       "confirmation": "Requires the maze key from Dragon Slayer I and the correct coloured-door route."
     },
     "mind altar": {
@@ -5840,9 +5853,11 @@
         "It is a multi-combat dungeon located in the Wilderness, just south-east of Callisto's Den.",
         "In order to peek inside the lair, the player must have at least 20 kills registered in their name."
       ],
+      "assumePrepared": true,
       "confirmation": "Requires medium Wilderness diary OR a specific Venenatis boss task, plus the shared 50,000 coin entry fee.",
       "caveats": [
-        "A generic bear, skeleton or spider assignment does not bypass the diary gate. PvP risk applies."
+        "A generic bear, skeleton or spider assignment does not bypass the diary gate. PvP risk applies.",
+        "Planning assumes these encounter prerequisites are prepared; the supported diary import does not establish this diary tier."
       ]
     },
     "silvarea": {
@@ -5941,9 +5956,11 @@
         "It is a singles-plus combat dungeon located in the Graveyard of Shadows north of Ferox Enclave.",
         "As the entrance to the Skeletal Tomb and the tomb itself are found in level 21 Wilderness, items that can teleport players above level 20 Wilderness are recommended in the event of encountering a player killer."
       ],
+      "assumePrepared": true,
       "confirmation": "Requires hard Wilderness diary OR a specific Vet'ion boss task, plus the shared 50,000 coin entry fee.",
       "caveats": [
-        "A generic bear, skeleton or spider assignment does not bypass the diary gate. PvP risk applies."
+        "A generic bear, skeleton or spider assignment does not bypass the diary gate. PvP risk applies.",
+        "Planning assumes these encounter prerequisites are prepared; the supported diary import does not establish this diary tier."
       ]
     },
     "skotizo": {
@@ -7075,9 +7092,11 @@
         "It is a multi-combat dungeon located in the Wilderness, just south of Lava Dragon Isle.",
         "In order to peek inside the lair, the player must have at least 20 kills registered in their name."
       ],
+      "assumePrepared": true,
       "confirmation": "Requires medium Wilderness diary OR a specific Vet'ion boss task, plus the shared 50,000 coin entry fee.",
       "caveats": [
-        "A generic bear, skeleton or spider assignment does not bypass the diary gate. PvP risk applies."
+        "A generic bear, skeleton or spider assignment does not bypass the diary gate. PvP risk applies.",
+        "Planning assumes these encounter prerequisites are prepared; the supported diary import does not establish this diary tier."
       ]
     },
     "virer hunting ground": {
@@ -7234,9 +7253,11 @@
         "It is a singles-plus combat dungeon located in the eastern ruins north of the Graveyard of Shadows.",
         "The entrance and lair itself is in level 29 Wilderness, meaning items that can teleport players above level 20 Wilderness are recommended in the event of player killers arriving."
       ],
+      "assumePrepared": true,
       "confirmation": "Requires hard Wilderness diary OR a specific Venenatis boss task, plus the shared 50,000 coin entry fee.",
       "caveats": [
-        "A generic bear, skeleton or spider assignment does not bypass the diary gate. PvP risk applies."
+        "A generic bear, skeleton or spider assignment does not bypass the diary gate. PvP risk applies.",
+        "Planning assumes these encounter prerequisites are prepared; the supported diary import does not establish this diary tier."
       ]
     },
     "weiss": {

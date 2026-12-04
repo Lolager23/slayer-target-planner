@@ -3,11 +3,11 @@ import type {BankKind,BankSnapshot,BankState,CombatSettings} from '../combat/typ
 import {canonicalInventoryId,isPlaceholderId,isGearId} from '../combat/item-ids';
 import type {Profile} from '../domain/types';
 export const emptyBank=():BankState=>({version:1,account:null,snapshots:{},manual:{},groupManual:{},includeGroup:false});
-export const defaultCombat=():CombatSettings=>({enabled:false,potions:'none',prayer:'none',uptime:100,rigour:false,augury:false,piety:false,allowUnknownRequirements:false,spellbook:'auto',markOfDarkness:false,style:'auto'});
+export const defaultCombat=():CombatSettings=>({enabled:false,potions:'none',prayer:'none',uptime:100,rigour:false,augury:false,piety:false,zeal:false,soulreaperStacks:5,allowUnknownRequirements:false,spellbook:'auto',markOfDarkness:false,style:'auto'});
 export function validateCombat(value:unknown):CombatSettings{
- const v={markOfDarkness:false,style:'auto',...(value as Partial<CombatSettings>)} as CombatSettings;if(!v||typeof v!=='object')throw Error('Invalid combat settings.');
- for(const key of ['enabled','rigour','augury','piety','allowUnknownRequirements','markOfDarkness'] as const)if(typeof v[key]!=='boolean')throw Error('Invalid combat switch.');
- if(!['none','standard'].includes(v.potions)||!['none','standard','unlocked'].includes(v.prayer)||!['auto','standard','ancient','arceuus'].includes(v.spellbook)||!['auto','melee','ranged','magic'].includes(v.style)||!Number.isFinite(v.uptime)||v.uptime<10||v.uptime>100)throw Error('Invalid combat assumptions.');
+ const v={markOfDarkness:false,style:'auto',zeal:false,soulreaperStacks:5,...(value as Partial<CombatSettings>)} as CombatSettings;if(!v||typeof v!=='object')throw Error('Invalid combat settings.');
+ for(const key of ['enabled','rigour','augury','piety','zeal','allowUnknownRequirements','markOfDarkness'] as const)if(typeof v[key]!=='boolean')throw Error('Invalid combat switch.');
+ if(!['none','standard','saturated-heart'].includes(v.potions)||!['none','standard','unlocked'].includes(v.prayer)||!['auto','standard','ancient','arceuus'].includes(v.spellbook)||!['auto','melee','ranged','magic'].includes(v.style)||!Number.isFinite(v.uptime)||v.uptime<10||v.uptime>100||!Number.isInteger(v.soulreaperStacks)||v.soulreaperStacks<0||v.soulreaperStacks>5)throw Error('Invalid combat assumptions.');
  return {...v};
 }
 const kinds=['bank','inventory','equipment','group_storage'];

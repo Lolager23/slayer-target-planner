@@ -1,5 +1,220 @@
 # Verification
 
+## Release 4.2.0 — 4 December 2026
+
+Full release suite passed: 638 Node tests (zero failed/skipped), 17 Python tests,
+production build and TypeScript. Actual Electron ASAR and disposable Windows
+updater helper checks passed under Node 24.22.3. Two stale repeatable-variant and
+Catacombs-form fixtures were corrected during release validation. Windows candidate checks passed: clean layout, runtime/source parity,
+licences, 1,944 file checksums and ZIP CRC. The final merged-head package repeats
+artifact checks before publication. Desktop/live character storage remains unchanged. [Release acceptance](docs/verification/4.2.0.md).
+
+## Weapon audit fixes — 4 December 2026 (unreleased)
+
+- Corrected encounter ammo/spell/style/protection gates, retained passive weapons,
+  and seeded mixed crystal/Slayer and Blood Moon equipment with explicit engine
+  alias matching. Six newly reviewed equip requirements work for imported banks
+  without accepting unknown gear. Normal Zorya/Rondache attacks are supported;
+  their unsupported specials remain excluded.
+- Added selectable Soulreaper maintained stacks, gated Zeal and saturated-heart
+  assumptions. Chinchompa stack damage reaches complete-batch hunter timing.
+  Reviewed Catacombs defaults are nine Abyssal demons and seven Greater nechryael.
+  Secondary hits for Venator/Hallowfell/Obligator remain explicitly excluded.
+- Build and TypeScript passed. The broader affected run covered 156 cases: one
+  old location/form fixture was corrected and its complete 11-test file passed.
+  Subsequent affected pod/timing checks passed 66 cases; final fixes/setup UI
+  checks passed 20, including 16 new regressions. Final comparison checks passed
+  27. Counts overlap. No full release
+  suite or native UI acceptance was run. The historical ranking audit was not
+  overwritten with unverified new rankings.
+- No release, push, Desktop replacement or live character-data mutation.
+
+[Changes, sources, tests and remaining limits](docs/features/weapon-audit-fixes.md).
+
+## Additional combat-area confirmations — 4 December 2026 (unreleased)
+
+- Resolved 73 of the remaining 648 visible entries across 32 canonical areas;
+  575 remain explicitly unconfirmed. Eight previously mixed entries also received
+  narrower creature/room facts. Corrected specialist reference titles restored
+  wyvern, cave-slime, dark-beast, lesser-demon and other location tables.
+- Added positive-only, ground-floor spawn checks against a pinned normal-world
+  boundary map. The upstream Git blob is verified; missing coverage, upper/missing
+  planes, moving ships, instanced labels and historical Wilderness data cannot
+  establish multi. The map and source explanations are excluded from the worker.
+- Build and TypeScript passed. All 78 affected Node tests and nine Python tests
+  passed, including the prior guide, bank/combat and persistent-cache checks.
+  Offline generation/checks passed. Full release/native UI acceptance not run.
+- No release, push, Desktop replacement or character-data changes.
+
+[New confirmations and sources](docs/reference/location-combat-follow-up.csv),
+[current behaviour and limits](docs/features/location-combat-reviews.md).
+
+## Combat-area confirmations — 4 December 2026 (unreleased)
+
+- Reviewed all 2,059 visible creature/form/location entries. Sourced classifications
+  increased from 100 to 1,411, including mixed rooms, special rules and singles-plus.
+  There are 648 remaining unconfirmed entries, explicitly retained in the audit;
+  broad location names and missing source evidence were not converted into guesses.
+- Corrected Catacombs brutal dragons, Jormungand dagannoths/basilisks, Tonali named
+  chambers and other room exceptions. The guide exposes source revisions and
+  explanations; only confirmed multi rooms permit a multi-target pod assumption.
+- Build and TypeScript passed. All 74 affected Node tests and three Python parser
+  tests passed. Coverage checks include every visible entry, offline regeneration,
+  room exceptions, source links, escaped UI, compact worker imports, guide/gear
+  calculations and persistent caching. Full release/native UI testing not run.
+- This updates the calculation worker fingerprint once. Character facts, bank
+  data and Desktop copy were not changed. No release or push.
+
+[Behaviour, sources and remaining gaps](docs/features/location-combat-reviews.md),
+[complete combat-area audit](docs/reference/location-combat-audit.csv).
+
+## All-creature weapon comparison — 4 December 2026 (audit only)
+
+- Calculated 298 creatures / 894 style cases: 847 supported and 47 unavailable.
+  Expanded the audit-only optimiser to refine all 23,151 screened weapon candidates;
+  checked 2,884 externally recommended weapons and 246 additional coverage probes
+  through production pinned gear. Authored guides cover 79 creatures / 188 style
+  cases; including RuneTools gives 286 creatures / 845 cases. Twelve creatures
+  explicitly retain source gaps. RuneTools shares Wiki damage maths and is not
+  independent formula validation.
+- Reproduced area-weapon/pod gaps, zero Soulreaper stacks, required broad-ammo
+  pruning, stale flying-enemy style gates, protection item/slot mismatches,
+  Twinflame spell pruning and the Sarachnis Bowfa screening miss. Also confirmed
+  omitted Obligator/Ursine/Sunspear candidates, missing Zeal support, over-broad
+  special-only warnings and invalid Porazdir spell selection/autocast handling.
+  All 34 observed first-place changes have explicit verdicts. Thirty focused
+  mechanics assertions and direct Sarachnis reproduction passed.
+- Nine isolated Electron report interaction/layout checks passed. Screenshot
+  capture failed with UnknownVizError; DOM checks and 420px overflow passed.
+  Full release tests not run. Application source, calculation fingerprint,
+  saved character data and Desktop installation unchanged; no release or push.
+
+[Findings and reproduction](docs/verification/weapon-ranking-audit.md),
+[searchable results](docs/verification/weapon-ranking-audit.html).
+
+## Fang accuracy — 4 December 2026 (read-only check)
+
+- Ordinary/ornament Fang stab accuracy matched an independent enumeration of
+  two attack rolls against one defence roll to 1e-10. Slash retains ordinary
+  accuracy. The distinct ToA probability, attack speed and damage-distribution
+  expectation checks passed. No accuracy defect found; no engine changes.
+
+## Click-only gear comparisons — 4 December 2026 (unreleased)
+
+- Build and TypeScript passed; all 27 affected popup, comparison and selection
+  surface checks passed in bundled Node 24.22.3. Hover and focus do not open or
+  start a worker; clicks toggle/switch the list. Footer interactions, dismissal,
+  restored focus, same-view redraw persistence and late progress remain covered.
+- Calculation fingerprint unchanged. Full suite/native acceptance not run.
+  No release, push, Desktop replacement or live character-data edits performed.
+
+[Behaviour](docs/features/gear-comparison-persistence.md).
+
+## Sustainable default strategy — 4 December 2026 (unreleased)
+
+- Build and TypeScript passed; 19 affected onboarding, setup/import and Maxed
+  checks passed. A direct rendered-card/action-flow check verified Sustainable
+  skips as the new-character/tutorial default, preservation of saved choices,
+  the funded worked example and Back restoring the selected strategy.
+- Calculation fingerprint unchanged. Full suite/live acceptance not run.
+  No release, push, Desktop replacement or live character-data edits performed.
+
+[Behaviour](docs/features/setup-import-feedback.md#default-hunt-strategy).
+
+## Travel confirmation animation — 4 December 2026 (unreleased)
+
+- Build and TypeScript passed; 52 affected travel, onboarding, view-preservation,
+  setup/import-feedback and action-feedback checks passed in bundled Node 24.22.3.
+- An isolated hidden Electron preview verified five-second fades, elapsed-time
+  preservation through a full shell redraw with scroll restoration, independent
+  pending choices and animated grid reflow. Cancellation, consumables staying
+  visible, Show confirmed travel, disabled motion and character changes passed.
+  The rendered midpoint was visually inspected. No live app was controlled.
+- Character choices save immediately. This is temporary UI state; calculation
+  fingerprint unchanged. Full suite and live user acceptance not run. No release,
+  push, Desktop replacement or live character-storage edits performed.
+
+[Behaviour and checks](docs/features/travel-confirmation-feedback.md).
+
+## DLP Sailing assumption — 4 December 2026 (unreleased)
+
+- Build and TypeScript passed; all 48 focused travel, location, onboarding and
+  persistent-calculation checks passed using bundled Node 24.22.3.
+- DLP automatically resolves at 87 Sailing, including imported levels. Unknown
+  levels and 86 do not auto-grant it. Completed automatic options hide in setup;
+  manual No persists through export/import and ordinary fairy-ring access remains
+  required. The threshold matches the existing Grimstone entrance rule.
+- Travel data version 2026-12-04.2 and the calculation fingerprint reflect the
+  rule change. Full suite/native acceptance not run. No release, push, Desktop
+  replacement or live data edits performed.
+
+[Behaviour](docs/features/osrs-fairy-routes.md#dlp-sailing-assumption).
+
+## OSRS fairy-ring routes — 4 December 2026 (unreleased)
+
+- Build and TypeScript passed; 45 focused travel, location, onboarding and
+  persistent-calculation tests passed using bundled Node 24.22.3. Full suite not run.
+- BJQ is absent from active Settings/tutorial choices and every supported guide
+  creature's recommended routes. Ancient Cavern uses the Outpost/whirlpool route,
+  preserving Barbarian Training access. CIS requires only network access.
+- Old BJQ/CIS flags migrate on a copy while preserving valid travel choices, bank
+  and setup state. Invalid unrelated IDs/values are still rejected. Retained OSRS
+  source captures were reused and cross-checked against current Wiki search results.
+- Travel version and calculation fingerprint changed. Native user acceptance not
+  run. No release, push, Desktop replacement or live character-data edits.
+
+[Behaviour and sources](docs/features/osrs-fairy-routes.md).
+
+## Repeatable creature access — 4 December 2026 (unreleased)
+
+- Build and TypeScript passed. All 151 affected tests passed in bundled Node
+  24.22.3: creature/area access, all reviewed alternatives, Konar pools, custom
+  planning, guides/pickers, onboarding, saved characters/hunts/history, manual
+  restrictions and calculation caches. Full suite not run.
+- All 167 original keys were audited: 164 derived, three excluded quest fights,
+  zero independent creature confirmations. A fully known custom character resolves
+  all 164 without manual flags, and all six hellhound masters calculate with the
+  mixed-boss reward enabled and its legacy method flag set to No.
+- Imported shade quest states, genuine quest/skill failures, opt-in manual
+  restrictions and named creature/location warnings passed. Old quest-only
+  selections migrate on a copy, reset incompatible timings, preserve bank/gear,
+  points and recorded history, and round-trip without repeated migration notes.
+- Creature and location data regenerate offline. Calculation fingerprint changed
+  for these eligibility rules; old results will be invalidated. Native user
+  acceptance not run. No release, push, Desktop replacement or live data edits.
+
+[Behaviour, assumptions and audit](docs/features/repeatable-methods.md).
+
+## Unanswered facts and concise quest points — 4 December 2026 (unreleased)
+
+- Build and TypeScript passed; 67 affected feedback, setup/import, onboarding,
+  quest-point, creature-access, extension, unlock-description and editor checks
+  passed in bundled Node 24.22.3. Full suite not run.
+- An isolated hidden Electron render passed computed-style checks for red empty
+  fields, immediate fill/clear updates, normal known zeros, incomplete quest
+  totals, complete automatic totals, manual zero, collapsed details and dark/light
+  colours. The captured form was visually inspected. No running app was controlled.
+- Calculation fingerprint unchanged. No release, push, Desktop replacement or
+  live character-data changes performed.
+
+[Behaviour and checks](docs/features/setup-import-feedback.md#unanswered-account-facts).
+
+## Setup import feedback — 4 December 2026 (unreleased)
+
+- Production build and TypeScript passed. All 36 affected feedback, setup/import,
+  onboarding and export-discovery checks passed using the bundled Electron Node
+  24.22.3 runtime. An initial system Node 20.12.2 run passed 35/36, failing the
+  existing linked-folder discovery check; no discovery implementation or tests
+  were changed. That check passes in the application runtime.
+- Successful wizard imports remain inline on their current step; Continue advances
+  setup. Failed imports preserve state and retain an actionable correction.
+  Ordinary success messages have no inferred fix link, and “preserved” no longer
+  matches a reserve failure. Genuine setup points errors link within setup.
+- Calculation fingerprint unchanged. Full suite and native UI acceptance not run.
+  No release, push, Desktop replacement or live character-data changes performed.
+
+[Behaviour and checks](docs/features/setup-import-feedback.md).
+
 ## 4.1.5 release — 24 November 2026
 
 - Production build and TypeScript checks passed. Complete suite: 585 tests passed,

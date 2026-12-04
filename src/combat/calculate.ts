@@ -9,6 +9,8 @@ import {EQUIPMENT_SLOTS} from './types';
 import {defaultCombat} from '../state/bank';
 import {canAutocast} from './autocast';
 import {expectedKillSeconds} from './kill-time';
+import {specialOnlyIssue} from './engine-issues';
+import type {EquipmentItem} from './types';
 
 const npcList=monsters();
 const normal=(s:string)=>s.toLowerCase().replace(/[’‘]/g,"'").replace(/[^a-z0-9]/g,'');
@@ -46,6 +48,7 @@ export function calculateCombat(p:Profile,record:GuideRecord,form:GuideForm,load
  loadout={...loadout};
  const spell=spellName?spells.find(s=>s.name.toLowerCase()===spellName!.toLowerCase()):undefined;
  spellName=spell?.name??spellName;
+ if(record.id==='porazdir'&&(style.type!=='magic'||spellName!=='Flames of Zamorak'))return emptyCombat('Porazdir can only be harmed by Flames of Zamorak; choose a compatible autocasting staff.',loadout);
  if(spellName&&(!spell||!spellChoices(p.levels.magic??1,spell.spellbook).includes(spellName)))return emptyCombat('The selected spell is unavailable at this Magic level.',loadout);
  const monster=monsterFor(record,form);if(!monster)return emptyCombat('No unambiguous NPC mapping for this source form.',loadout);
  const config=p.combat??defaultCombat();
@@ -64,23 +67,24 @@ export function calculateCombat(p:Profile,record:GuideRecord,form:GuideForm,load
  }
  const skills={atk:p.levels.attack!,str:p.levels.strength!,def:p.levels.defence!,ranged:p.levels.ranged!,magic:p.levels.magic!,prayer:p.levels.prayer!,hp:p.levels.hitpoints!,mining:p.levels.mining??1,herblore:p.levels.herblore??1,farming:p.levels.farming??1};
  const boosts=Object.fromEntries(Object.keys(skills).map(k=>[k,0]));const family=familyOf(style);
- if(config.potions==='standard')Object.assign(boosts,PotionMap[family==='melee'?14:family==='ranged'?7:4].calculateFn(skills));
+ if(config.potions!=='none')Object.assign(boosts,PotionMap[family==='melee'?14:family==='ranged'?7:config.potions==='saturated-heart'?8:4].calculateFn(skills));
  const prayers:number[]=[];
  if(config.prayer!=='none'){
   const level=skills.prayer;
   const highest=(options:[number,number][])=>options.find(([required])=>level>=required)?.[1];
   const add=(id:number|undefined)=>{if(id!==undefined)prayers.push(id);};
-  if(family==='melee'){if(config.prayer==='unlocked'&&config.piety&&level>=70&&skills.def>=70)prayers.push(13);else {add(highest([[31,8],[13,4],[4,0]]));add(highest([[34,9],[16,5],[7,1]]));}}
+  if(family==='melee'){if(config.prayer==='unlocked'&&config.zeal&&level>=84&&skills.atk>=75&&skills.str>=75&&skills.def>=70)prayers.push(21);else if(config.prayer==='unlocked'&&config.piety&&level>=70&&skills.def>=70)prayers.push(13);else {add(highest([[31,8],[13,4],[4,0]]));add(highest([[34,9],[16,5],[7,1]]));}}
   if(family==='ranged'){if(config.prayer==='unlocked'&&config.rigour&&level>=74&&skills.def>=70)prayers.push(14);else add(highest([[44,10],[26,6],[8,2]]));}
   if(family==='magic'){if(config.prayer==='unlocked'&&config.augury&&level>=77&&skills.def>=70)prayers.push(15);else add(highest([[45,11],[27,7],[9,3]]));}
  }
- const player:any={uuid:'planner',name:'Planner',skills,boosts,equipment,style,prayers,spell:spellName?spells.find(s=>s.name===spellName)||null:null,attackSpeed:4,buffs:{potions:[],onSlayerTask:onTask,inWilderness:wilderness,forinthrySurge:false,soulreaperStacks:0,baAttackerLevel:0,chinchompaDistance:4,kandarinDiary:false,chargeSpell:false,markOfDarknessSpell:config.markOfDarkness===true&&skills.magic>=59,usingSunfireRunes:false,fragmentOfWind:false,fragmentOfWater:false,fragmentOfEarth:false,fragmentOfFire:false}};
+ const player:any={uuid:'planner',name:'Planner',skills,boosts,equipment,style,prayers,spell:spellName?spells.find(s=>s.name===spellName)||null:null,attackSpeed:4,buffs:{potions:[],onSlayerTask:onTask,inWilderness:wilderness,forinthrySurge:false,soulreaperStacks:config.soulreaperStacks??5,baAttackerLevel:0,chinchompaDistance:4,kandarinDiary:false,chargeSpell:false,markOfDarknessSpell:config.markOfDarkness===true&&skills.magic>=59,usingSunfireRunes:false,fragmentOfWind:false,fragmentOfWater:false,fragmentOfEarth:false,fragmentOfFire:false}};
  Object.assign(player,bonuses(player,monster));player.attackSpeed=speed(player,monster);
  try{
   const calc=new Calc(player,monster),eclipse=family==='ranged'&&['Eclipse Moon helm','Eclipse Moon chestplate','Eclipse Moon tassets','Eclipse atlatl'].every(name=>Object.values(equipment).some(item=>item?.name===name));
   const immune=[BurnImmunity.NORMAL,BurnImmunity.STRONG].includes(monster.immunities.burn)||burnImmuneIds.includes(monster.id);
   let dps=calc.getDps();
-  const issues=calc.userIssues.filter(issue=>!issue.type.endsWith('_unsupported_spec')&&!(eclipse&&issue.type==='equipment_slot_body_unsupported_set_effect')).map(issue=>issue.type);
+  const specialWarnings=calc.userIssues.filter(issue=>specialOnlyIssue(issue,equipment.weapon?.name,equipment.shield?.name));
+  const issues=calc.userIssues.filter(issue=>!specialOnlyIssue(issue,equipment.weapon?.name,equipment.shield?.name)&&!(eclipse&&issue.type==='equipment_slot_body_unsupported_set_effect')).map(issue=>issue.type);
   const invalid=issues.some(n=>/ammo_missing|ammo_wrong|spell_wrong|weapon_wrong|unsupported_effect|unsupported_set_effect/.test(n));
   if(!Number.isFinite(dps)||dps<=0||invalid)return emptyCombat(invalid?(calc.userIssues.find(issue=>issues.includes(issue.type)&&/ammo_missing|ammo_wrong|spell_wrong|weapon_wrong|unsupported_effect|unsupported_set_effect/.test(issue.type))?.message||'The engine reports incompatible or unsupported equipment/ammunition.'):'This setup cannot damage the selected creature.',loadout);
   if(!Number.isFinite(calc.getHitChance())||calc.getHitChance()<0||calc.getHitChance()>1||!Number.isFinite(calc.getMax())||calc.getMax()<0||!Number.isFinite(calc.getExpectedAttackSpeed())||calc.getExpectedAttackSpeed()<=0)return emptyCombat('DPS sanity check failed: invalid hit chance, max hit or attack speed.',loadout);
@@ -92,6 +96,7 @@ export function calculateCombat(p:Profile,record:GuideRecord,form:GuideForm,load
   }
   if(full&&(!Number.isFinite(ttk)||ttk<=0))return emptyCombat('The engine could not produce a finite kill time.',loadout);
   const notes:string[]=issues.map(code=>/recoil/.test(code)?'Recoil damage is not included.':/monster/.test(code)?'The creature has encounter mechanics beyond a stationary attack calculation.':'The engine reports an additional equipment-effect limitation.');
+  if(specialWarnings.length)notes.push('Normal attacks are calculated. Unsupported special-attack effects are excluded.');
   let burn:CombatResult['burn'];
   if(eclipse){
    const ticks=calc.getExpectedAttackSpeed(),outcomes=calc.getDistribution().dists[0].hits.map(hit=>({damage:hit.getSum(),probability:hit.probability,accurate:hit.anyAccurate()}));
@@ -100,15 +105,19 @@ export function calculateCombat(p:Profile,record:GuideRecord,form:GuideForm,load
    if(estimate)ttk=estimate.seconds;dps+=extra;burn={dps:extra,trials:estimate?2048:0,ttkError:estimate?.error??0};
    notes.push(immune?'Eclipse burn: this target is immune; direct-hit DPS and kill time are retained.':'Eclipse burn included: 20% per accurate attack, up to five independent 40-tick stacks, 1 damage every 4 ticks. Sustained DPS uses the capped steady-state proc rate. Finite-fight kill time uses 2,048 paired seeded trials; burns stop at death and reset for each creature.'+(estimate?' Kill-time standard error: '+estimate.error.toFixed(3)+' s.':''));
   }
+  if(/Soulreaper axe/i.test(weapon?.name||''))notes.push('Soulreaper assumes '+(config.soulreaperStacks??5)+' maintained stacks throughout combat. This sustained estimate excludes stack ramp-up/decay; choose 0 in Combat settings for an unstacked comparison.');
+  if(/chinchompa/i.test(weapon?.name||''))notes.push('Chinchompa accuracy assumes four-tile distance. Area estimates use identical stacked creatures and the same primary-target accuracy; mixed-defence target lures are not modelled.');
   if(hpDependent)notes.push('DPS is measured at full NPC HP. Kill time recalculates HP-dependent effects after every hit.');
   return {dps,ttk,maxHit:calc.getMax(),hitChance:calc.getHitChance(),attackSeconds:calc.getExpectedAttackSpeed()*.6,style,spell:spellName,loadout:{...loadout},notes,supported:true,reason:'',source:'bank',family,hpDependent,...(burn?{burn}:{})};
  }catch(error){return emptyCombat('DPS engine could not evaluate this combination: '+(error instanceof Error?error.message:'invalid inputs'),loadout);}
 }
 
-export function candidateSpells(p:Profile):string[]{
+export function candidateSpells(p:Profile,weapon?:EquipmentItem,record?:GuideRecord):string[]{
  const choices=spellChoices(p.levels.magic??1,(p.combat??defaultCombat()).spellbook,p),groups=new Map<string,string>();
+ if(record?.id==='porazdir')return choices.filter(name=>name==='Flames of Zamorak');
+ if(record&&['turoth','kurask'].includes(record.id))return choices.filter(name=>name==='Magic Dart');
  for(const name of choices){
-  const key=/^(Wind|Water|Earth|Fire) /.test(name)?name.split(' ')[0]:/Burst|Barrage/.test(name)?'ancient-area':/Demonbane/.test(name)?'demonbane':name;
+  const key=weapon?.name==='Twinflame staff'&&/ (Bolt|Blast|Wave)$/.test(name)?name:/^(Wind|Water|Earth|Fire) /.test(name)?name.split(' ')[0]:/Burst|Barrage/.test(name)?'ancient-area':/Demonbane/.test(name)?'demonbane':name;
   const previous=groups.get(key);if(!previous||(spells.find(s=>s.name===name)?.max_hit??0)>(spells.find(s=>s.name===previous)?.max_hit??0))groups.set(key,name);
  }
  return [...groups.values()];

@@ -12,7 +12,7 @@ export function maxedProfile(data:Catalogue):Profile{
   const p=newProfile(data,'Maxed');
   p.id=MAXED_PROFILE_ID;
   p.maxedPresetVersion=1;
-  p.assumeAllGear=true;p.combat={...defaultCombat(),enabled:true};
+  p.assumeAllGear=true;p.combat={...defaultCombat(),enabled:true,piety:true,rigour:true,augury:true,zeal:true};
   p.levels=Object.fromEntries(skills.map(key=>[key,99]));p.levels.combat=126;
   p.quests=Object.fromEntries(relevantQuests(data).map(key=>[key,2]));
   p.unlocks=Object.fromEntries(Object.keys(data.unlocks).map(key=>[key,0]));

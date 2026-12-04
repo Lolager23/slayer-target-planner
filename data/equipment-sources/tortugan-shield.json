@@ -1,0 +1,19 @@
+{
+  "pageid": 589429,
+  "ns": 0,
+  "title": "Tortugan shield",
+  "revisions": [
+    {
+      "revid": 15193827,
+      "parentid": 15138585,
+      "timestamp": "2026-04-22T04:59:14Z",
+      "slots": {
+        "main": {
+          "contentmodel": "wikitext",
+          "contentformat": "text/x-wiki",
+          "content": "{{Infobox Item\n|name = Tortugan shield\n|image = [[File:Tortugan shield.png]]\n|release = [[19 November]] [[2025]]\n|update = Sailing is OUT TODAY!\n|members = Yes\n|quest = [[Troubled Tortugans]]\n|tradeable = No\n|equipable = Yes\n|stackable = No\n|noteable = No\n|options = Wear, Drop\n|examine = A shield designed to replicate a tortugan shell.\n|value = 2500\n|weight = 10.000\n|id = 31398\n|leagueRegion = No\n}}\n[[File:Tortugan shield detail.png|130px|left]]\nThe '''tortugan shield''' is a cape slot item obtained during the [[Troubled Tortugans]] quest, providing some defensive bonuses to melee and ranged. Wearing one will negate the \"devastating\" attacks from the [[dire gryphon]] and [[shellbane gryphon]], allowing [[Protect from Melee]] to fully negate melee attacks.\n\nOne is given to the player for free during the Troubled Tortugans quest. If lost, it can be purchased from [[Elder Blunn's Spear and Shield Stall]] for 2,500 coins.\n\nAccording to [[Elder Blunn]], who crafts the shields, they were created at the suggestion of a human tourist.\n\n==Combat stats==\n{{Infobox Bonuses\n|astab = 0\n|aslash = 0\n|acrush = 0\n|amagic = 0\n|arange = 0\n|dstab = +8\n|dslash = +8\n|dcrush = +6\n|dmagic = 0\n|drange = +8\n|str = 0\n|rstr = 0\n|mdmg = 0\n|prayer = 0\n|slot = cape\n|image = [[File:Tortugan shield equipped male.png]]\n|altimage = [[File:Tortugan shield equipped female.png]]\n}}\n\n==Item sources==\n===Shop locations===\n{{Store locations list|Tortugan shield|leagueRegion = N/A}}\n\n{{Troubled Tortugans}}"
+        }
+      }
+    }
+  ]
+}

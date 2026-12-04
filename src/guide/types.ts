@@ -1,6 +1,7 @@
 import type {TravelRoute} from './travel';
 import type {Requirement,Source} from '../domain/types';
 import type {LocationReview} from './location-reviews';
+import type {LocationCombatReview} from './location-combat';
 
 export interface GuideForm {
   id:string;label:string;name:string|null;combat:number|null;hitpoints:number|null;
@@ -19,7 +20,7 @@ export type Attack='stab'|'slash'|'crush'|'light'|'standard'|'heavy'|'powered'|'
 export interface GuideState {stackSize?:number;variantId:string;assignmentId:string;formId:string;approach:Approach;priority:'balanced'|'cannon'|'barrage'|'access';onTask:boolean;fastTravel:boolean;location:string}
 export interface Encounter {
   family?:Family;defence?:'tank'|'prayer';prayer?:string;attack?:Attack;allowed?:Family[];
-  shield?:[string,string];head?:string;neck?:string;boots?:string;weapon?:[string,string];
+  shield?:[string,string];cape?:string;head?:string;neck?:string;boots?:string;weapon?:[string,string];
   tools?:string[];notes?:string[];switches?:[string,string];boss?:boolean;magicDefenceTank?:boolean;
   dragonfire?:boolean;wyvern?:boolean;shayzien?:boolean;hybrid?:boolean;poison?:boolean;venom?:boolean;
 }
@@ -27,4 +28,4 @@ export interface FightPlan {family:Family;defence:'tank'|'prayer';attack:Attack;
 export interface GearSlot {slot:string;item:string;note?:string}
 export interface GearSet {tier:'mid'|'max';title:string;offence:string;slots:GearSlot[];notes:string[];switches:string[]}
 export interface Supply {item:string;purpose:string;kind:'protection'|'prayer'|'boost'|'utility';essential:boolean}
-export interface LocationPlan extends GuideLocation {review?:LocationReview;accessBlocked?:boolean;travelOptions?:TravelRoute[];score:number;reasons:string[];travel:string[];fastRoute:string|null;requires:string[];cannon:boolean|null;multi:boolean|null;wilderness:boolean;riskKnown:boolean;reviewed:boolean;sourceUrl:string;available:boolean}
+export interface LocationPlan extends GuideLocation {review?:LocationReview;combatReview?:LocationCombatReview;accessBlocked?:boolean;travelOptions?:TravelRoute[];score:number;reasons:string[];travel:string[];fastRoute:string|null;requires:string[];cannon:boolean|null;multi:boolean|null;wilderness:boolean;riskKnown:boolean;reviewed:boolean;sourceUrl:string;available:boolean}

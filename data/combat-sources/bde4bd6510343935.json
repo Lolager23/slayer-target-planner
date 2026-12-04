@@ -1,0 +1,19 @@
+{
+  "pageid": 357207,
+  "ns": 0,
+  "title": "Slayer task/Cave krakens",
+  "revisions": [
+    {
+      "revid": 15414339,
+      "parentid": 15332650,
+      "timestamp": "2026-11-24T16:51:18Z",
+      "slots": {
+        "main": {
+          "contentmodel": "wikitext",
+          "contentformat": "text/x-wiki",
+          "content": "{{Infobox Slayer\n|name = Cave krakens\n|icon = [[File:Cave kraken icon.png]]\n|skillreq = {{SCP|Slayer|87}} {{SCP|Magic|50}}\n|combatreq = {{SCP|Combat|80}}\n|otherreq = None\n|chaeldar = 30-50 (150-200) (Weighting 12)\n|konar = 80-100 (150-200) (Weighting 9)\n|nieve = 100-120 (150-200) (Weighting 6)\n|duradel = 100-120 (150-200) (Weighting 9)\n|id = 3272\n}}\n\n[[Cave kraken]] can be assigned from level 87 Slayer, and are found exclusively within [[Kraken Cove]]. Cave krakens have low value drops and are generally only killed for their [[Trident of the Seas|uncharged trident]] which has a 1/200 drop rate.\n\nPlayers must use a long-range attack to fight them; halberds can reach them, but won't deal any damage. Cave kraken also take reduced damage from ranged attacks, so they should be fought with [[Magic]], using [[earth spells]] due to their [[elemental weakness]]. Damage can be protected against with [[Protect from Magic]].\n\nAlternatively, the [[Kraken]] boss can be fought. Magic is also used, but Kraken's typeless attacks means that the damage cannot be prayed against. The fight is very simple and it has a fairly generous drop table. [[Fishing explosive]]s are recommended to initiate the fight quickly, and can be easily obtained from any [[Slayer Master]]. \n\nFor more information on killing Kraken, see [[Kraken/Strategies]].\n\n==Slayer unlocks==\n{{Main|Slayer Rewards}}\n{|class=\"wikitable lighttable align-center-1 align-center-3\"\n! colspan=\"2\" | Unlock\n! Points cost\n! Notes\n|-\n|[[File:Cave kraken icon.png|link=]]\n|Krack on\n|100\n|Number of [[cave kraken]] assigned is increased to 150-200. \n|}\n\n==Monster Variants==\n{|class = \"wikitable sortable\"\n!Monster\n!Combat level\n!Slayer XP\n!Locations\n!Notes\n|-\n|[[Cave kraken]]\n|127\n|125\n|[[Kraken Cove]]\n|\n|-\n|[[Kraken]]\n|291\n|255\n|[[Kraken Cove]]\n|Boss variant of cave krakens.\n|}"
+        }
+      }
+    }
+  ]
+}

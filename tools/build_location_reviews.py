@@ -133,18 +133,18 @@ review('Glarial\'s Tomb', confirmation='Requires Glarial\'s pebble and an unarme
 review('Ardougne Sewers', confirmation='Confirm the relevant sewer section: Clock Tower valve, Hazeel Cult route or Ratcatchers basement; they are not interchangeable.', caveats=['Three disconnected sewer sections have different entrances and quest steps.'])
 review('Shadow Dungeon', confirmation='Requires an equipped ring of visibility or ring of shadows for the ladder.', travel=['East of Baxtorian Falls, near Rasolo', 'Wear the required visibility ring', 'Descend the visible ladder'])
 review('Skavid caves', confirmation='Bring the skavid map and a light source; the map is obtained during Watchtower.', caveats=['Without the map, entry moves you to another exit instead of the chosen cave.'])
-review('Melzar\'s Maze', confirmation='Requires the maze key from Dragon Slayer I and the correct coloured-door route.')
+review('Melzar\'s Maze', quest='Dragon Slayer I', states=[0, 1, 1], assumePrepared=True, confirmation='Requires the maze key from Dragon Slayer I and the correct coloured-door route.')
 review('Sunbleak Island', skills={'sailing':72}, caveats=['An adamant helm is required for the tangled kelp on the approach.'])
 review('Sunbleak Cave', skills={'sailing':72}, caveats=['The island approach needs an adamant helm. The skeleton behind the barred door cannot be attacked.'])
 review('Entrana|Entrana Dungeon', caveats=['Entrana forbids ordinary weapons and armour. The dungeon is one-way, drains Prayer and needs an exit teleport or the Wilderness exit.'])
 review('Entrana', travel=['Port Sarim monks\' ship', 'Pass the equipment inspection', 'Entrana'])
 review('Revenant Caves', caveats=['100,000 coin entry fee and singles-plus PvP risk; protect only equipment you are prepared to lose.'], cannon=False)
 for name, boss, diary in [("Callisto's Den", 'Callisto', 'medium'), ("Vet'ion's Rest", "Vet'ion", 'medium'), ('Silk Chasm', 'Venenatis', 'medium'), ("Hunter's End", 'Callisto', 'hard'), ('Skeletal Tomb', "Vet'ion", 'hard'), ('Web Chasm', 'Venenatis', 'hard')]:
-    review(name, confirmation=f'Requires {diary} Wilderness diary OR a specific {boss} boss task, plus the shared 50,000 coin entry fee.', caveats=['A generic bear, skeleton or spider assignment does not bypass the diary gate. PvP risk applies.'])
+    review(name, assumePrepared=True, confirmation=f'Requires {diary} Wilderness diary OR a specific {boss} boss task, plus the shared 50,000 coin entry fee.', caveats=['A generic bear, skeleton or spider assignment does not bypass the diary gate. PvP risk applies.', 'Planning assumes these encounter prerequisites are prepared; the supported diary import does not establish this diary tier.'])
 review('Scorpia', travel=['Deep Wilderness: Scorpion Pit', 'Descend the cave entrance', 'Scorpia chamber'], caveats=['Wilderness PvP risk; Scorpia does not inherit the other Wilderness bosses\' diary/50,000 coin entry rule.'])
 review('Brimhaven Dungeon', caveats=['The ordinary entrance is open with its fee. Bring an axe and 10 Woodcutting for the vine routes; deeper stepping stones have their own Agility requirements.'])
 review('TzHaar Fight Cave', cannon=False, caveats=['TzTok-Jad is reached through the full wave sequence, not by walking directly to a normal spawn.'])
-review('Inferno', cannon=False, confirmation='Requires showing a fire cape for Mor Ul Rek and sacrificing one to unlock the Inferno; use a full-wave method.', caveats=['TzKal-Zuk is the final wave, not a repeatable ordinary room spawn.'])
+review('Inferno', cannon=False, assumePrepared=True, confirmation='Requires showing a fire cape for Mor Ul Rek and sacrificing one to unlock the Inferno; use a full-wave method.', caveats=['TzKal-Zuk is the final wave, not a repeatable ordinary room spawn.', 'Planning assumes the cape entry unlock is prepared; use measured full-wave timing.'])
 review('Shaman Caves', **REVIEWS['shaman caves'], cannon=False)
 REVIEWS['gryphon caves']['cannon']=True
 
@@ -211,7 +211,7 @@ def build():
         record=dict(name=title,source=dict(title=page['title'],url='https://oldschool.runescape.wiki/w/'+quote(page['title'].replace(' ','_'),safe='/:'),revision=revision['revid'],timestamp=revision['timestamp']),
                     summary=summary[:1500],transportNotes=notes,travel=approach,**rule)
         records[title.casefold()]=record
-    return dict(schemaVersion=1,version='2026-11-22.2',reviewedOn='2026-11-22',
+    return dict(schemaVersion=1,version='2026-12-04.1',reviewedOn='2026-12-04',
                 scope='Listed entrances and published transport; stock, charges, quest stages and encounter supplies are separate.',
                 aliases={**redirects, 'Godwars Dungeon':'God Wars Dungeon'},records=records)
 

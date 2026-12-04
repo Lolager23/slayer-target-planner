@@ -46,6 +46,7 @@ export function resolveAccess(key:string,p:Profile):AccessResult {
   return result.value===null&&negativeUnknowns(p)?{...result,value:0,reason:result.reason+' Unconfirmed: assumed unavailable until enabled or verified.'}:result;
 }
 function rawAccess(key:string,p:Profile):AccessResult {
+  if(key==='boss-pool-method')return {value:p.restrictBasicAccess&&p.access[key]===0?0:1,origin:p.restrictBasicAccess&&p.access[key]===0?'manual':'baseline',reason:p.restrictBasicAccess&&p.access[key]===0?'Mixed boss assignment: disabled by this character’s manual method restriction.':'Mixed boss assignment: planning assumes a suitable method for each rolled boss. Configure measured full-encounter timing; specific boss secondary rolls are not modelled.'};
   const creature=resolveCreatureAccess(key,p,resolveAccess,questState);if(creature)return creature;
   const reviewed=key.startsWith('location:')?reviewedLocationState(key,p,q=>questState(p,q)):undefined;if(reviewed)return reviewed;
   const baseline=OPEN_AREAS.find(area=>normalArea(area.key)===normalArea(key));

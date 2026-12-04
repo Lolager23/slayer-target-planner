@@ -53,7 +53,8 @@ test('quest names, character names and Slayer reward labels remain plain text',(
   const c=require('../.desktop-build/core.cjs'),p=c.newCharacter(data,'Cerberus');p.setup.step=4;
   const html=m.exports.renderCharacterSetup(data,p,null,false);
   assert.match(html,/CHARACTER SETUP · Cerberus<\/div>/);
-  for(const name of ['Ernest the Chicken','Song of the Elves','The Giant Dwarf','Skippy and the Mogres'])assert.ok(html.includes(`<label>${name}<select`),name);
+  const plainLabels=[...html.matchAll(/<label\b[^>]*>([^<]*)<select\b/g)].map(match=>match[1]);
+  for(const name of ['Ernest the Chicken','Song of the Elves','The Giant Dwarf','Skippy and the Mogres'])assert.ok(plainLabels.includes(name),name);
   assert.doesNotMatch(html,/class="creature-(?:name|icon)"/);
   p.setup.step=3;const rewards=m.exports.renderCharacterSetup(data,p,null,false);
   assert.match(rewards,/<strong>Like a boss<\/strong>/);

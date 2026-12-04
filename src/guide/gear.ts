@@ -74,6 +74,7 @@ export function gearSet(record:GuideRecord,form:GuideForm,plan:FightPlan,state:G
   if(['turoth','kurask'].includes(record.id)&&plan.family==='ranged')slots.Ammo=high?'Amethyst broad bolts':'Broad bolts';
   if(m.head&&!state.onTask)slots.Head=m.head;
   if(m.neck)slots.Neck=m.neck;
+  if(m.cape)slots.Cape=m.cape;
   if(m.shield){slots['Off-hand']=m.shield[high?1:0];twoHanded=false;}
   if(m.dragonfire&&plan.family==='melee')slots['Off-hand']=high?'Dragonfire shield':'Anti-dragon shield';
   if(m.boots)slots.Feet=m.boots;
