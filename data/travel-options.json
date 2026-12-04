@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-04.1",
+  "version": "2026-12-04.2",
   "teleports": [
     {
       "id": "fairy-rings",
@@ -421,7 +421,11 @@
       "name": "Fairy ring DLP unlocked",
       "kind": "permanent",
       "items": [],
-      "note": "Confirm first mooring at Grimstone; general fairy-ring access does not prove the destination.",
+      "note": "At 87 Sailing, assume the first Grimstone visit and DLP unlock. Fairy-ring network access is still required.",
+      "skillGrant": {
+        "skill": "sailing",
+        "min": 87
+      },
       "source": "Grimstone Dungeon",
       "quest": "Fairytale II - Cure a Queen",
       "partialQuest": true

@@ -5,6 +5,7 @@ and [current verification record](../VERIFICATION.md).
 
 Unreleased: [OSRS fairy-ring corrections](features/osrs-fairy-routes.md) removes
 the RS3-only BJQ route and obsolete paid CIS activation setting.
+DLP now defaults to unlocked at 87 Sailing, with manual overrides preserved.
 
 Unreleased: [repeatable Slayer methods](features/repeatable-methods.md) removes
 special creature confirmation blockers, derives shade access and excludes quest fights.

@@ -3,9 +3,37 @@ const c=require('../.desktop-build/core.cjs'),g=require('../.desktop-build/guide
 function ui(file){const code=buildSync({entryPoints:[file],bundle:true,write:false,format:'cjs',platform:'node'}).outputFiles[0].text,m={exports:{}};new Function('module','exports',code)(m,m.exports);return m.exports;}
 const {renderTravelSettings}=ui('src/ui/travel.ts'),{renderCharacterSetup}=ui('src/ui/character-setup.ts');
 const {locationTravel}=ui('src/guide/travel.ts');
+const {travelIdentity}=ui('src/state/travel.ts');
 const teleport=id=>c.TELEPORTS.find(t=>t.id===id);
 const bank=items=>c.parseBankImport(JSON.stringify({kind:'bank',items:items.map(([id,quantity])=>({id,quantity}))}));
 const fresh=()=>c.newCharacter(d,'Travel QA');
+
+test('DLP unlock is assumed at the Sailing threshold, without a separate confirmation',()=>{
+ const p=fresh();p.quests['Fairytale II - Cure a Queen']=2;const dlp=teleport('fairy-dlp');
+ const {HARD_AREAS}=ui('src/rules/hard-areas.ts');assert.equal(dlp.skillGrant.min,HARD_AREAS.find(r=>r.name==='Grimstone').skills.sailing);
+ for(const sailing of [undefined,null,86]){p.levels.sailing=sailing;assert.equal(c.teleportState(p,dlp).enabled,false);}
+ const before=travelIdentity(p);
+ for(const sailing of [87,88,99]){p.levels.sailing=sailing;const state=c.teleportState(p,dlp);assert.equal(state.enabled,true);assert.equal(state.automatic,true);assert.match(state.reason,/assumed from 87 sailing/);}
+ assert.notEqual(travelIdentity(p),before);assert.equal(p.travel,undefined,'derivation does not write a manual or learned unlock');
+ assert.ok(locationTravel('Grimstone Dungeon',p,[]).find(r=>r.name==='Fairy ring DLP').available);
+});
+
+test('a level import automatically resolves DLP and removes its unanswered setup card',()=>{
+ const p=fresh();p.quests['Fairytale II - Cure a Queen']=2;p.setup.step=5;
+ assert.match(renderCharacterSetup(d,p,null),/data-teleport-toggle="fairy-dlp"/);
+ const stats=Object.fromEntries(['attack','strength','defence','hitpoints','ranged','magic','prayer'].map(skill=>[skill,{real_level:80}]));stats.sailing={real_level:87};
+ const preview=c.parseAccountExports(d,[{name:'character.json',text:JSON.stringify({account_name:'DLP QA',stats})}]);
+ const q=c.applyAccountExports(d,p,preview,'2026-12-04T12:00:00Z');assert.equal(q.levels.sailing,87);assert.equal(c.teleportState(q,teleport('fairy-dlp')).enabled,true);
+ assert.doesNotMatch(renderCharacterSetup(d,q,null),/data-teleport-toggle="fairy-dlp"/);assert.match(renderTravelSettings(q,true),/data-teleport-toggle="fairy-dlp"/);
+});
+
+test('DLP derivation respects explicit No and still requires the fairy-ring network',()=>{
+ const p=fresh();p.levels.sailing=87;p.quests['Fairytale II - Cure a Queen']=2;
+ c.setTeleport(p,'fairy-dlp',false);assert.equal(c.teleportState(p,teleport('fairy-dlp')).enabled,false);assert.equal(locationTravel('Grimstone Dungeon',p,[]).find(r=>r.name==='Fairy ring DLP').available,false);
+ const copy=c.importProfiles(d,c.exportProfiles([p],p.id)).profiles[0];assert.equal(copy.travel.overrides['fairy-dlp'],false);
+ delete copy.travel.overrides['fairy-dlp'];assert.equal(c.teleportState(copy,teleport('fairy-dlp')).enabled,true);
+ copy.quests['Fairytale II - Cure a Queen']=0;assert.equal(c.teleportState(copy,teleport('fairy-dlp')).blocked,true);assert.equal(locationTravel('Grimstone Dungeon',copy,[]).find(r=>r.name==='Fairy ring DLP').available,false);
+});
 
 test('BJQ is not a selectable OSRS teleport or a recommended route, even with legacy flags',()=>{
  const p=c.maxedProfile(d);p.travel={overrides:{'fairy-bjq':true},learned:['fairy-bjq']};

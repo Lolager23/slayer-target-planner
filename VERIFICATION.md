@@ -1,5 +1,19 @@
 # Verification
 
+## DLP Sailing assumption — 4 December 2026 (unreleased)
+
+- Build and TypeScript passed; all 48 focused travel, location, onboarding and
+  persistent-calculation checks passed using bundled Node 24.22.3.
+- DLP automatically resolves at 87 Sailing, including imported levels. Unknown
+  levels and 86 do not auto-grant it. Completed automatic options hide in setup;
+  manual No persists through export/import and ordinary fairy-ring access remains
+  required. The threshold matches the existing Grimstone entrance rule.
+- Travel data version 2026-12-04.2 and the calculation fingerprint reflect the
+  rule change. Full suite/native acceptance not run. No release, push, Desktop
+  replacement or live data edits performed.
+
+[Behaviour](docs/features/osrs-fairy-routes.md#dlp-sailing-assumption).
+
 ## OSRS fairy-ring routes — 4 December 2026 (unreleased)
 
 - Build and TypeScript passed; 45 focused travel, location, onboarding and
