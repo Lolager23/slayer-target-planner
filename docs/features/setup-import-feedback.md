@@ -21,3 +21,21 @@ or test expectations were changed.
 The calculation fingerprint is unchanged. The full release suite and native UI
 acceptance were not run. This change is unreleased; the Desktop test copy and its
 character data were not modified.
+
+## Unanswered account facts
+
+Unanswered account numbers show an Unknown placeholder, red label/border and a
+tinted background. The highlight follows the current input without a page redraw.
+Known zero values stay normal; blank optional planning overrides are not flagged.
+Unconfirmed fact cards and unknown quest selectors use the same treatment.
+
+Quest points show a short automatic total (or a lower bound with an incomplete-data
+warning). Detailed reward counts, block-slot rules and provenance are collapsed
+under Details in setup. An empty manual override is not an unknown fact when the
+quest-derived total is complete. Manual totals remain authoritative.
+
+Build, TypeScript and 67 affected checks passed. An isolated hidden Electron
+render verified empty/filled/cleared inputs, known zeros, complete automatic and
+manual-zero quest totals, collapsed details and dark/light theme colours. The
+rendered form was inspected. Calculations and their fingerprint are unchanged;
+no full suite, release or live Desktop modification was performed.

@@ -1,5 +1,19 @@
 # Verification
 
+## Unanswered facts and concise quest points — 4 December 2026 (unreleased)
+
+- Build and TypeScript passed; 67 affected feedback, setup/import, onboarding,
+  quest-point, creature-access, extension, unlock-description and editor checks
+  passed in bundled Node 24.22.3. Full suite not run.
+- An isolated hidden Electron render passed computed-style checks for red empty
+  fields, immediate fill/clear updates, normal known zeros, incomplete quest
+  totals, complete automatic totals, manual zero, collapsed details and dark/light
+  colours. The captured form was visually inspected. No running app was controlled.
+- Calculation fingerprint unchanged. No release, push, Desktop replacement or
+  live character-data changes performed.
+
+[Behaviour and checks](docs/features/setup-import-feedback.md#unanswered-account-facts).
+
 ## Setup import feedback — 4 December 2026 (unreleased)
 
 - Production build and TypeScript passed. All 36 affected feedback, setup/import,

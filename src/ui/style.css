@@ -166,6 +166,11 @@ details>summary{transition:color .15s}details>summary:hover{color:var(--gold)}.p
 .fact-card.enabled,.toggle-card:has(input:checked){background:color-mix(in srgb,var(--gold) 14%,var(--panel));border-color:var(--gold)}
 .fact-card>.fact-copy{flex:1;min-width:0}.fact-card strong,.fact-card small{display:block}.fact-card small{margin-top:5px;font-size:.8rem;color:var(--muted);line-height:1.5}
 .fact-state{font-size:.8rem;font-weight:700;white-space:nowrap;color:var(--muted)}.enabled .fact-state{color:var(--gold)}
+:root{--unknown-color:light-dark(#a72222,#ff9b9b)}
+.unknown-field,.account-number:has(>input:placeholder-shown),.unknown-copy{color:var(--unknown-color)}
+.unknown-field>input,.unknown-field>select,.account-number>input:placeholder-shown,.fact-card.unknown-field{border-color:var(--unknown-color);background-color:var(--error-bg)}
+.unknown-field>input::placeholder,.account-number>input:placeholder-shown::placeholder,.unknown-field .fact-state,.unknown-field .fact-copy small{color:var(--unknown-color);opacity:1}
+.quest-point-setting>p,.quest-point-details{margin:5px 0 0;font-size:13px}.quest-point-details summary{font-size:12px}.quest-point-details p{margin:8px 0}
 .toggle-card{border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-height:52px;cursor:pointer;background:var(--panel);transition:background .15s}
 .toggle-card input{accent-color:var(--gold);flex-shrink:0}.access-fact{display:flex;flex-direction:column;gap:7px}.access-fact .fact-card{flex:1}.text-button{font-size:.8rem;text-align:left;padding:5px 0;background:none;border:0}
 .setup-progress{padding:0;list-style:none;display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:24px 0}.setup-progress li button{width:100%;height:100%;font-size:.8rem;text-align:left;padding:12px}.setup-progress span{display:block;font-size:1.25rem;margin-bottom:8px;color:var(--muted)}.setup-progress .current button{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 13%,var(--panel))}.setup-progress .current span,.setup-progress .done span{color:var(--gold)}

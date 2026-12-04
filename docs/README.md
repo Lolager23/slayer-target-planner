@@ -5,6 +5,7 @@ and [current verification record](../VERIFICATION.md).
 
 Unreleased: [inline setup import feedback](features/setup-import-feedback.md)
 keeps successful imports in the wizard and removes spurious correction links.
+Unanswered account facts are highlighted red, and quest-point details are collapsed.
 
 The 4.1.5 update adds [stable gear popups and equipped weapon previews](features/gear-comparison-persistence.md), with strength and magic-damage comparison columns.
 
