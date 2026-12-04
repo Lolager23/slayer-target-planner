@@ -1,5 +1,20 @@
 # Verification
 
+## OSRS fairy-ring routes — 4 December 2026 (unreleased)
+
+- Build and TypeScript passed; 45 focused travel, location, onboarding and
+  persistent-calculation tests passed using bundled Node 24.22.3. Full suite not run.
+- BJQ is absent from active Settings/tutorial choices and every supported guide
+  creature's recommended routes. Ancient Cavern uses the Outpost/whirlpool route,
+  preserving Barbarian Training access. CIS requires only network access.
+- Old BJQ/CIS flags migrate on a copy while preserving valid travel choices, bank
+  and setup state. Invalid unrelated IDs/values are still rejected. Retained OSRS
+  source captures were reused and cross-checked against current Wiki search results.
+- Travel version and calculation fingerprint changed. Native user acceptance not
+  run. No release, push, Desktop replacement or live character-data edits.
+
+[Behaviour and sources](docs/features/osrs-fairy-routes.md).
+
 ## Repeatable creature access — 4 December 2026 (unreleased)
 
 - Build and TypeScript passed. All 151 affected tests passed in bundled Node

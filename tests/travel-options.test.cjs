@@ -7,6 +7,36 @@ const teleport=id=>c.TELEPORTS.find(t=>t.id===id);
 const bank=items=>c.parseBankImport(JSON.stringify({kind:'bank',items:items.map(([id,quantity])=>({id,quantity}))}));
 const fresh=()=>c.newCharacter(d,'Travel QA');
 
+test('BJQ is not a selectable OSRS teleport or a recommended route, even with legacy flags',()=>{
+ const p=c.maxedProfile(d);p.travel={overrides:{'fairy-bjq':true},learned:['fairy-bjq']};
+ assert.equal(teleport('fairy-bjq'),undefined);assert.throws(()=>c.setTeleport(p,'fairy-bjq',true),/Unknown teleport/);
+ assert.doesNotMatch(renderTravelSettings(p,true),/BJQ|fairy-bjq/);p.setup={version:2,step:5,complete:false,imports:[],tutorial:'pending'};assert.doesNotMatch(renderCharacterSetup(d,p,null,true),/BJQ|fairy-bjq/);
+ for(const record of Object.values(g.GUIDE.records)){
+  const s={...g.defaultGuideState(),variantId:record.id,formId:record.defaultForm};
+  for(const location of g.rankLocations(record,g.guideForm(record,s),s,p))assert.doesNotMatch(JSON.stringify([location.travel,location.fastRoute,location.travelOptions?.map(r=>[r.name,r.steps,r.methods])]),/\bBJQ\b|fairy-bjq/,record.name+' / '+location.name);
+ }
+});
+
+test('Ancient Cavern uses the Outpost and whirlpool, preserving its actual entrance gate',()=>{
+ const p=c.maxedProfile(d);p.id='cavern-travel';p.travel={overrides:{games:false},learned:[]};
+ let routes=locationTravel('Ancient Cavern',p,[]);assert.equal(routes[0].name,'Baxtorian Falls whirlpool');assert.ok(routes[0].available);assert.match(routes[0].steps.join(' '),/whirlpool.*Barbarian Training/);
+ c.setTeleport(p,'games',true);routes=locationTravel('Ancient Cavern',p,[]);assert.match(routes[0].name,/Games necklace.*Barbarian Outpost/);assert.ok(routes[0].available);assert.match(routes[0].steps.join(' '),/south.*whirlpool/);
+ p.quests['Dragon Slayer II']=0;p.quests['Barbarian Training']=0;p.levels.firemaking=34;assert.ok(locationTravel('Ancient Cavern',p,[]).every(r=>!r.available));
+});
+
+test('CIS uses the general fairy-ring network without a second paid unlock',()=>{
+ const p=fresh();p.quests['Fairytale II - Cure a Queen']=2;p.travel={overrides:{'fairy-cis':false},learned:[]};
+ assert.equal(teleport('fairy-cis'),undefined);assert.doesNotMatch(renderTravelSettings(p,true),/fairy-cis|paying to activate/);
+ const route=locationTravel('Dark Altar',p,[]).find(r=>r.name==='Fairy ring CIS');assert.ok(route.available);assert.deepEqual(route.methods,['fairy-rings']);
+});
+
+test('retired fairy choices migrate without losing valid travel settings or other character data',()=>{
+ const p=fresh();p.points=123;p.bank=c.emptyBank();p.bank.manual['4151']=2;p.travel={overrides:{'fairy-bjq':true,'fairy-cis':false,games:false,'slayer-eternal':true},learned:['fairy-bjq','fairy-cis','slayer-eternal']};
+ const before=JSON.stringify(p),copy=c.importProfiles(d,c.exportProfiles([p],p.id)).profiles[0];assert.equal(JSON.stringify(p),before);assert.deepEqual(copy.travel,{overrides:{games:false,'slayer-eternal':true},learned:['slayer-eternal']});assert.equal(copy.points,123);assert.deepEqual(copy.bank,p.bank);assert.deepEqual(copy.setup,p.setup);
+ assert.deepEqual(c.importProfiles(d,c.exportProfiles([copy],copy.id)).profiles[0],copy);
+ p.travel.overrides['not-a-real-teleport']=true;assert.throws(()=>c.validateProfile(d,p),/Invalid travel/);delete p.travel.overrides['not-a-real-teleport'];p.travel.overrides['fairy-bjq']='yes';assert.throws(()=>c.validateProfile(d,p),/Invalid travel/);
+});
+
 test('bank import preserves only allowlisted travel evidence separately from equipment and excludes placeholders',()=>{
  const parsed=c.parseBankImport(JSON.stringify({kind:'bank',items:[{id:19564,quantity:1},{id:6099,quantity:2},{id:4151,quantity:1},{id:995,quantity:999},{id:23946,quantity:0},{id:13249,quantity:5,placeholder:true}]}));
  assert.deepEqual(parsed.snapshot.items,{4151:1});assert.deepEqual(parsed.snapshot.travelItems,{19564:1,6099:2});assert.equal(parsed.snapshot.travelItems[995],undefined);

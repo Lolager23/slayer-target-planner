@@ -4,6 +4,7 @@ import {questState} from '../rules/access';
 
 export interface Teleport {id:string;name:string;kind:'permanent'|'consumable';quest?:string;questGrant?:boolean;partialQuest?:boolean;items:number[];note:string;source:string}
 export const TELEPORTS=raw.teleports as Teleport[];
+const RETIRED_TELEPORTS=new Set(['fairy-bjq','fairy-cis']);
 export const TRAVEL_ITEM_IDS=new Set(TELEPORTS.flatMap(t=>t.items));
 export const TRAVEL_QUESTS=[...new Set(TELEPORTS.flatMap(t=>t.quest?[t.quest]:[]))];
 export interface TeleportState {enabled:boolean;blocked:boolean;reason:string;automatic:boolean}
@@ -40,7 +41,7 @@ export function learnImportedTeleports(p:Profile):void{
 }
 export function validateTravel(p:Profile):void{
  if(p.travel===undefined)return;
- const v=p.travel,ids=new Set(TELEPORTS.map(t=>t.id));
- if(!v||typeof v!=='object'||!v.overrides||Array.isArray(v.overrides)||typeof v.overrides!=='object'||Object.entries(v.overrides).some(([id,n])=>!ids.has(id)||typeof n!=='boolean')||!Array.isArray(v.learned)||v.learned.length>TELEPORTS.length||v.learned.some(id=>!TELEPORTS.some(t=>t.id===id&&t.kind==='permanent')))throw Error('Invalid travel choices.');
- p.travel={overrides:{...v.overrides},learned:[...new Set(v.learned)]};
+ const v=p.travel,ids=new Set([...TELEPORTS.map(t=>t.id),...RETIRED_TELEPORTS]);
+ if(!v||typeof v!=='object'||!v.overrides||Array.isArray(v.overrides)||typeof v.overrides!=='object'||Object.entries(v.overrides).some(([id,n])=>!ids.has(id)||typeof n!=='boolean')||!Array.isArray(v.learned)||v.learned.length>TELEPORTS.length+RETIRED_TELEPORTS.size||v.learned.some(id=>!RETIRED_TELEPORTS.has(id)&&!TELEPORTS.some(t=>t.id===id&&t.kind==='permanent')))throw Error('Invalid travel choices.');
+ p.travel={overrides:Object.fromEntries(Object.entries(v.overrides).filter(([id])=>!RETIRED_TELEPORTS.has(id))),learned:[...new Set(v.learned.filter(id=>!RETIRED_TELEPORTS.has(id)))]};
 }

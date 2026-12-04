@@ -1,5 +1,8 @@
 # Eclipse Moon burn and travel options — 4.0.0
 
+Unreleased [OSRS fairy-ring corrections](osrs-fairy-routes.md) remove BJQ and the
+obsolete paid CIS activation flag, reducing the original 38 travel options to 36.
+
 Implemented locally on 22 November 2026. No desktop package, GitHub release or website publication was made for these changes.
 
 ## Eclipse burn

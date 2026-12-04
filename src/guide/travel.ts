@@ -10,9 +10,10 @@ const rules:Rule[]=[];
 function add(match:RegExp,methods:string[],name:string,steps:string[],rank=10,quest?:string,magic?:number):void{rules.push({match,methods,name,steps,rank,quest,magic});}
 add(/Kalphite Cave/i,['desert-amulet'],'Desert amulet 4',['Use the Kalphite Cave teleport','Enter the task-only cave'],1);
 add(/Kalphite Cave/i,['fairy-rings'],'Fairy ring BIQ to the cave',['Fairy ring BIQ','Run north-east to the Kalphite Cave'],5);
-add(/Ancient Cavern/i,['fairy-rings','fairy-bjq'],'Fairy ring BJQ',['Fairy ring BJQ','Enter the target chamber'],1);
+add(/Ancient Cavern/i,['games'],'Games necklace to Barbarian Outpost',['Teleport to Barbarian Outpost','Run south to the Baxtorian Falls lake','Jump into the whirlpool after the Barbarian Training entry step','Descend to the target chamber'],2);
+add(/Ancient Cavern/i,[],'Baxtorian Falls whirlpool',['Reach the lake south of Barbarian Outpost','Jump into the whirlpool after the Barbarian Training entry step','Descend to the target chamber'],30);
 add(/Grimstone/i,['fairy-rings','fairy-dlp'],'Fairy ring DLP',['Fairy ring DLP','Walk to Grimstone Dungeon'],1);
-add(/Dark Altar|Arceuus.*Altar/i,['fairy-rings','fairy-cis'],'Fairy ring CIS',['Fairy ring CIS','Walk to the Dark Altar'],1);
+add(/Dark Altar|Arceuus.*Altar/i,['fairy-rings'],'Fairy ring CIS',['Fairy ring CIS','Walk to the Dark Altar'],1);
 add(/Kalphite Cave/i,['glory'],'Glory to Al Kharid',['Teleport to Al Kharid','Pass Shantay','Run east to the task-only Kalphite Cave'],8);
 add(/Kalphite Lair/i,['fairy-rings'],'Fairy ring BIQ',['Fairy ring BIQ','Run north-west to the lair entrance','Bring ropes if the entrance is not unlocked'],2);
 add(/Kalphite Lair|Kalphite Cave/i,[],'Walk from Shantay Pass',['Al Kharid / Shantay Pass','Cross into the desert','Follow the named cave or lair entrance'],30);
