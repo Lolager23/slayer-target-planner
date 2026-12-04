@@ -1,5 +1,25 @@
 # Verification
 
+## Repeatable creature access — 4 December 2026 (unreleased)
+
+- Build and TypeScript passed. All 151 affected tests passed in bundled Node
+  24.22.3: creature/area access, all reviewed alternatives, Konar pools, custom
+  planning, guides/pickers, onboarding, saved characters/hunts/history, manual
+  restrictions and calculation caches. Full suite not run.
+- All 167 original keys were audited: 164 derived, three excluded quest fights,
+  zero independent creature confirmations. A fully known custom character resolves
+  all 164 without manual flags, and all six hellhound masters calculate with the
+  mixed-boss reward enabled and its legacy method flag set to No.
+- Imported shade quest states, genuine quest/skill failures, opt-in manual
+  restrictions and named creature/location warnings passed. Old quest-only
+  selections migrate on a copy, reset incompatible timings, preserve bank/gear,
+  points and recorded history, and round-trip without repeated migration notes.
+- Creature and location data regenerate offline. Calculation fingerprint changed
+  for these eligibility rules; old results will be invalidated. Native user
+  acceptance not run. No release, push, Desktop replacement or live data edits.
+
+[Behaviour, assumptions and audit](docs/features/repeatable-methods.md).
+
 ## Unanswered facts and concise quest points — 4 December 2026 (unreleased)
 
 - Build and TypeScript passed; 67 affected feedback, setup/import, onboarding,

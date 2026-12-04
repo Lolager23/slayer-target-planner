@@ -1,4 +1,5 @@
 import {validateTravel} from './travel';
+import {retireQuestSelections} from './retired-creatures';
 import {EQUIPMENT_SLOTS} from '../combat/types';
 import {equipmentItem} from '../combat/equipment';
 import {AREA_VERSION} from '../rules/access';
@@ -81,6 +82,8 @@ export function validateProfile(data:Catalogue,value:unknown):Profile{
     const assigned=new Set(data.masters.filter(m=>m.group===group).flatMap(m=>m.tasks.map(t=>t.id)));if(list.some(id=>!assigned.has(id)))throw Error('Block list includes an assignment not offered by this group.');
   }
   for(const [id,pref]of Object.entries(p.preferences))if(!ids.has(id)||!['keep','skip','protect','avoid'].includes(pref))throw Error('Unknown task preference.');
+  if(!Array.isArray(p.notes)||p.notes.some(n=>typeof n!=='string'))throw Error('Invalid migration notes.');
+  retireQuestSelections(data,p,defaultMethod);
   for(const [id,method]of Object.entries(p.methods)){const [aid,vid]=id.split('::');if(!ids.has(aid)||vid&&vid!==method.variantId)throw Error('Unknown assignment or variant in methods.');validateMethod(data,method,aid);}
   for(const [name,method]of Object.entries(p.methodPresets)){if(name.length>100)throw Error('Preset name too long.');validateMethod(data,method);}
   if(!p.goal||!['offer','kills','drop'].includes(p.goal.kind)||!Array.isArray(p.goal.targets)||p.goal.targets.length<1||p.goal.targets.length>20)throw Error('Select between 1 and 20 targets.');
@@ -109,11 +112,10 @@ export function validateProfile(data:Catalogue,value:unknown):Profile{
     if(q.unknownPointQuests!==undefined&&(!Array.isArray(q.unknownPointQuests)||q.unknownPointQuests.length>1000||q.unknownPointQuests.some(name=>typeof name!=='string'||!name||name.length>120)))throw Error('Invalid unknown quest point records.');
     p.questImport={...(q.pointStates!==undefined?{pointStates:q.pointStates}:{}),...(q.unknownPointQuests!==undefined?{unknownPointQuests:q.unknownPointQuests}:{}),format:q.format,playerName:q.playerName,exportedAt:q.exportedAt,importedAt:q.importedAt,states:q.states};
   }
-  if(!Array.isArray(p.notes)||p.notes.some(n=>typeof n!=='string'))throw Error('Invalid migration notes.');
   if(p.gearOverrides!==undefined){
     if(!p.gearOverrides||typeof p.gearOverrides!=='object'||Array.isArray(p.gearOverrides))throw Error('Invalid creature gear choices.');
     for(const [variant,families]of Object.entries(p.gearOverrides)){
-      if(!data.variants.some(v=>v.id===variant)||!families||typeof families!=='object'||Array.isArray(families))throw Error('Invalid creature gear choices.');
+      if(![...data.variants,...(data.retiredVariants||[])].some(v=>v.id===variant)||!families||typeof families!=='object'||Array.isArray(families))throw Error('Invalid creature gear choices.');
       for(const [family,slots]of Object.entries(families)){
         if(!['melee','ranged','magic'].includes(family)||!slots||typeof slots!=='object'||Array.isArray(slots))throw Error('Invalid gear style choices.');
         for(const [slot,id]of Object.entries(slots))if(!EQUIPMENT_SLOTS.includes(slot as typeof EQUIPMENT_SLOTS[number])||!Number.isInteger(id)||!equipmentItem(id))throw Error('Invalid gear slot choice.');
@@ -167,7 +169,11 @@ function validateHuntExtras(data:Catalogue,p:Profile):void{
     for(const h of p.huntPresets){
       if(!h||typeof h.id!=='string'||!h.id||seen.has(h.id)||typeof h.name!=='string'||!h.name.trim()||h.name.length>100||!data.masters.some(m=>m.id===h.masterId))throw Error('Invalid hunt preset.');
       seen.add(h.id);
-      validateProfile(data,{...p,...Object.fromEntries(['goal','strategy','objective','proposed','preferences','methods','milestone','extensions'].map(k=>[k,(h as any)[k]])),huntPresets:[],taskHistory:[]});
+      const retired=new Set((data.retiredVariants||[]).map(v=>v.id));
+      const questOnly=Array.isArray(h.goal?.targets)&&h.goal.targets.some(t=>retired.has(t?.variantId))||Object.values(h.methods||{}).some(method=>retired.has(method?.variantId));
+      const valid=validateProfile(data,{...p,...Object.fromEntries(['goal','strategy','objective','proposed','preferences','methods','milestone','extensions'].map(k=>[k,(h as any)[k]])),huntPresets:[],taskHistory:[]});
+      h.goal=valid.goal;h.methods=valid.methods;
+      if(questOnly)p.notes.push('Saved hunt '+h.name+' updated to repeatable creatures; quest-only timing overrides were reset.');
     }
   }
   if(p.taskHistory!==undefined){
@@ -176,7 +182,7 @@ function validateHuntExtras(data:Catalogue,p:Profile):void{
     for(const r of p.taskHistory){
       const m=data.masters.find(m=>m.id===r?.masterId);
       if(!r||typeof r.id!=='string'||!r.id||seen.has(r.id)||typeof r.at!=='string'||!Number.isFinite(Date.parse(r.at))||!m?.tasks.some(t=>t.id===r.assignmentId)||!['complete','skip'].includes(r.action)||!['none','points','quantity','clue','superior','xp'].includes(r.modifier))throw Error('Invalid task record.');
-      seen.add(r.id);validateMethod(data,r.method,r.assignmentId);
+      seen.add(r.id);validateMethod({...data,variants:[...data.variants,...(data.retiredVariants||[])]},r.method,r.assignmentId);
       if(r.method.variantId!==r.variantId)throw Error('Task record variant differs from its method.');
       for(const n of [r.pointsBefore,r.pointsAfter,r.streakBefore,r.streakAfter,r.modifierPoints])if(typeof n!=='number'||!Number.isFinite(n)||n<0||n>1e9)throw Error('Invalid recorded point/streak value.');
       for(const n of [r.kills,r.combatMinutes])if(n!==null&&(typeof n!=='number'||!Number.isFinite(n)||n<=0||n>1e7))throw Error('Invalid task timing sample.');

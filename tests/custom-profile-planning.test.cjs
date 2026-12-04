@@ -31,9 +31,9 @@ test('automatic non-target methods accept ordinary variants whose access follows
 });
 
 test('an explicitly chosen unconfirmed method is retained and its requirement is still actionable',()=>{
- const p=profile();p.methods['moss giants']={...c.defaultMethod(d,p,'moss giants'),variantId:'bryophyta',location:'Varrock Sewers'};
- const m={...master('vannaka'),tasks:master('vannaka').tasks.filter(t=>['dogs','moss giants'].includes(t.id))};
- const data={...d,masters:[m]},result=c.evaluate(data,m,p,[]),row=result.rows.find(r=>r.id==='moss giants');assert.equal(row.variant.id,'bryophyta');assert.ok(row.unknown.length);assert.equal(result.chance,null);assert.ok(c.explainPlanIssues(data,result,p).some(i=>i.title.includes('Bryophyta')&&i.detail.includes('Varrock Sewers')));
+ const p=profile();p.id='partial-quest-review';delete p.quests["Legends' Quest"];p.methods.bats={...c.defaultMethod(d,p,'bats'),variantId:'death-wing',location:'Shaman Caves'};
+ const m={...master('spria'),tasks:master('spria').tasks.filter(t=>['dogs','bats'].includes(t.id))};
+ const data={...d,masters:[m]},result=c.evaluate(data,m,p,[]),row=result.rows.find(r=>r.id==='bats');assert.equal(row.variant.id,'death-wing');assert.ok(row.unknown.length);assert.equal(result.chance,null);assert.ok(c.explainPlanIssues(data,result,p).some(i=>i.title.includes('Death wing')&&i.detail.includes('Shaman Caves')));
 });
 
 test('all-hidden master view explains the most relevant capable master and links to account corrections',()=>{

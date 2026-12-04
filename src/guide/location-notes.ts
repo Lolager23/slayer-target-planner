@@ -1,3 +1,4 @@
+import extraLocations from '../../data/creature-location-additions.json';
 export interface LocationNote {match:RegExp;travel:string[];fast?:string;requires?:string[];cannon?:boolean;multi?:boolean;convenience?:number;note?:string}
 
 /** Reviewed route summaries. Unknown locations retain their source wording and
@@ -59,16 +60,4 @@ export const LOCATION_NOTES:LocationNote[]=[
   {match:/White Wolf|Catherby|Seers/i,travel:['Catherby/Seers’ area','Follow the named route','Creature spot'],fast:'Camelot teleport or another unlocked nearby transport.',convenience:6},
 ];
 
-export const EXTRA_LOCATIONS:Record<string,string[]>={
-  'dark-ankou':['Skotizo’s arena (Catacombs of Kourend; boss summon)'],porazdir:['Wilderness (Mage Arena II roaming encounter)'],
-  'branda-the-fire-queen':["Branda and Eldric's Lair (Asgarnian Ice Dungeon)"],
-  'eldric-the-ice-king':["Branda and Eldric's Lair (Asgarnian Ice Dungeon)"],
-  'shellbane-gryphon':['Shellbane Gryphon Cave (The Great Conch)'],
-  'skeleton-hellhound-vet-ion':["Vet’ion’s Rest / Skeletal Tomb (boss summons)"],
-  'greater-skeleton-hellhound-vet-ion':["Vet’ion’s Rest / Skeletal Tomb (boss summons)"],
-  scarabs:['Ancient Pyramid (random spawns)'],'scarab-swarm':['Pyramid Plunder / Sophanem Dungeon (trap spawns)'],
-  'tztok-jad':['TzHaar Fight Caves (final wave)'],'tzkal-zuk':['Inferno (final wave)'],
-  'scorpia-s-guardian':['Scorpia’s Cave (summoned guardians)'],
-  'calvar-ion':['Skeletal Tomb (level 21 Wilderness)'],spindel:['Web Chasm (level 29 Wilderness)'],
-  'chompy-bird':['Feldip Hills (baited chompy hunting)'],'ice-troll-king':['Ice Troll Caves (The Fremennik Isles quest encounter)'],
-};
+export const EXTRA_LOCATIONS:Record<string,string[]>=extraLocations;

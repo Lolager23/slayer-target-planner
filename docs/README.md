@@ -3,6 +3,9 @@
 Start with the [project README](../README.md), [domain vocabulary](../CONTEXT.md)
 and [current verification record](../VERIFICATION.md).
 
+Unreleased: [repeatable Slayer methods](features/repeatable-methods.md) removes
+special creature confirmation blockers, derives shade access and excludes quest fights.
+
 Unreleased: [inline setup import feedback](features/setup-import-feedback.md)
 keeps successful imports in the wizard and removes spurious correction links.
 Unanswered account facts are highlighted red, and quest-point details are collapsed.

@@ -50,7 +50,7 @@ test('unknown imported entrance facts warn, default unavailable and do not block
  const plan=c.evaluate(d,d.masters.find(m=>m.id==='konar'),p,[]);assert.equal(plan.reason,'',plan.reason);assert.ok(plan.unknown.some(w=>/Unconfirmed account facts/.test(w)));
  p.access['location:Ancient Cavern']=1;assert.equal(c.resolveAccess('location:Ancient Cavern',p).value,1);
  delete p.access['variant:bryophyta'];const ui=moduleAt('src/ui/account-import.ts');ui.resetAccessChecklist();
- assert.doesNotMatch(ui.renderSpecialAccess(d,p,c.knownAccessKeys(d),'Bryophyta'),/data-key="variant:bryophyta" disabled/,'a conservative No must still let the user confirm an unimported boss-entry item');
+ assert.equal(ui.renderSpecialAccess(d,p,c.knownAccessKeys(d),'Bryophyta'),'','boss-entry supplies are preparation assumptions, not imported account gates');
  p.access['variant:bryophyta']=1;assert.equal(c.resolveAccess('variant:bryophyta',p).value,1);
 });
 

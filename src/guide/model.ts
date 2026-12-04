@@ -1,5 +1,6 @@
 import {locationTravel} from './travel';
 import raw from '../../data/creature-guide.json';
+import {EXCLUDED_CREATURES} from '../rules/creature-access';
 import type {Source,Profile} from '../domain/types';
 import {locationAccess} from '../rules/location-pool';
 import {locationReview} from './location-reviews';
@@ -7,7 +8,7 @@ import {encounter} from './encounters';
 import {EXTRA_LOCATIONS,LOCATION_NOTES} from './location-notes';
 import type {Attack,Family,FightPlan,GuideForm,GuideRecord,GuideState,LocationPlan} from './types';
 export * from './types';
-export const GUIDE=raw as unknown as {version:string;records:Record<string,GuideRecord>;strategySources:Record<string,Source>};
+export const GUIDE={...raw,records:Object.fromEntries(Object.entries(raw.records).filter(([id])=>!EXCLUDED_CREATURES.has(id)))} as unknown as {version:string;records:Record<string,GuideRecord>;strategySources:Record<string,Source>};
 export const GUIDE_KEY='slayer-creature-guide-v1';
 export const APPROACHES=['auto','melee-tank','melee-prayer','ranged-tank','ranged-prayer','magic-tank','magic-prayer'] as const;
 export function defaultGuideState():GuideState{return {variantId:'basilisk-knight',assignmentId:'',formId:GUIDE.records['basilisk-knight'].defaultForm,approach:'auto',priority:'balanced',onTask:true,fastTravel:false,location:''};}
