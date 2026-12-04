@@ -1,5 +1,31 @@
 # Verification
 
+## Fresh-user usability review — 4 December 2026 (unreleased)
+
+- Addressed the seven reported usability findings: per-view navigation, exact
+  requirement focus, finite-point forecasts beside the recommendation, explicit
+  master selection, truthful setup status, accessible personalised preparation,
+  equipment-tier labels and the reported Slayer Tower room directions.
+- Build and TypeScript passed. All 147 focused tests passed, zero failures or
+  skips. New regressions cover setup counts/status, guide hand-off/data
+  preservation, labels/order/jumps, forecast identity/uncertainty, quest/reward/
+  skill recovery, Tower directions, view positions and disclosure restoration.
+- Command: `node --test tests/usability-review.test.cjs tests/view.test.cjs
+  tests/action-feedback.test.cjs tests/setup-import-feedback.test.cjs
+  tests/onboarding.test.cjs tests/travel-options.test.cjs
+  tests/location-reviews.test.cjs tests/location-combat-reviews.test.cjs
+  tests/hunt-tools.test.cjs tests/rate-ranking.test.cjs
+  tests/creature-guide.test.cjs tests/import-progressive-planning.test.cjs
+  tests/konar-issues.test.cjs tests/creature-access.test.cjs`.
+- Isolated browser preview passed: first-character/manual setup, incomplete
+  readiness, step navigation, preparation and section jumps, point validation
+  recovery, a 100-trial forecast shown on the recommendation, and a route warning
+  landing on the exact highlighted Fremennik Exiles quest selector.
+- Full release suite and packaged Windows validation not run. No release or
+  Desktop replacement; existing Desktop character data was not edited.
+
+[Behaviour, sources and limits](docs/features/usability-review-fixes.md).
+
 ## Updater attempt recovery — 4 December 2026 (unreleased)
 
 - Reproduced occupied staging/backup retry failures. Used attempts now get fresh

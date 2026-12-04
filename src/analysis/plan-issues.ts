@@ -22,7 +22,7 @@ export function explainPlanIssues(data:Catalogue,plan:Plan,p:Profile):PlanIssue[
         r.kind==='skill'?`Required level: ${r.min??1}. Check the recorded level or choose another target.`:
         r.kind==='access'?'Confirm this access requirement or choose another method.':'At least one listed alternative requirement must be satisfied.';
       const creature=r.kind==='access'&&r.key?.startsWith('variant:');
-      add({title:creature?creatureAccessLabel(r.key!):r.label,detail:`${context}: ${state.unknown.length?'unknown':'not satisfied'}. ${creature?[...state.unknown,...state.failed].join('; '):instruction}`,route:'account',action:'Review account requirement',source,filter:r.kind==='skill'||r.kind==='any'?'':r.kind==='unlock'?r.label:r.kind==='access'?accessFactFilter(r.key||'',p):r.key});
+      add({title:creature?creatureAccessLabel(r.key!):r.label,detail:`${context}: ${state.unknown.length?'unknown':'not satisfied'}. ${creature?[...state.unknown,...state.failed].join('; '):instruction}`,route:'account',action:'Review account requirement',source,field:r.kind==='skill'?'levels.'+r.key:undefined,filter:r.kind==='skill'||r.kind==='any'?'':r.kind==='unlock'?r.label:r.kind==='access'?accessFactFilter(r.key||'',p):r.key});
     }
   };
   facts(masterRequirements(plan.master,p),plan.master.source,plan.master.name);

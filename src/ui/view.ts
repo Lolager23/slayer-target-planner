@@ -6,6 +6,34 @@ const fieldAttributes=[
 ];
 const rememberedOpen=new Set<string>();
 
+/** Route changes have their own scroll history; worker refreshes retain editors.
+ * Shell and content renders may nest, so the outer restore owns the transition. */
+export class ViewNavigation {
+  private scope='';
+  private positions=new Map<string,number>();
+  private disclosures=new Map<string,Set<string>>();
+  preserve(scope:string,reset=false):()=>void{
+    if(scope===this.scope)return preserveView();
+    if(this.scope){
+      this.positions.set(this.scope,window.scrollY);
+      preserveView(); // Capture disclosures without restoring the old screen.
+      this.disclosures.set(this.scope,new Set(rememberedOpen));
+    }
+    this.scope=scope;
+    rememberedOpen.clear();
+    for(const title of this.disclosures.get(scope)??[])rememberedOpen.add(title);
+    const top=reset?0:this.positions.get(scope)??0;
+    return ()=>{
+      document.querySelectorAll('details').forEach(detail=>{
+        if(rememberedOpen.has(detail.querySelector('summary')?.textContent||''))detail.open=true;
+      });
+      window.scrollTo({top,behavior:'instant'});
+      const heading=document.querySelector<HTMLElement>('#content h1');
+      if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}
+    };
+  }
+}
+
 function fieldSelector(active:HTMLElement|null):string|null{
   if(!active)return null;
   if(active.id)return '#'+CSS.escape(active.id);

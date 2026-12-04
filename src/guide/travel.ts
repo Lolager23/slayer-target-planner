@@ -21,6 +21,7 @@ add(/Jormungand|Island of Stone|Isle of Stone|Fremennik Slayer Dungeon|Waterbirt
 add(/Jormungand|Island of Stone|Isle of Stone|Fremennik Slayer Dungeon|Waterbirth/i,['lyre'],'Charged lyre to Rellekka',['Teleport to Rellekka','Continue to the named dungeon or boat'],3);
 add(/Jormungand|Island of Stone|Isle of Stone/i,[],'Rellekka docks and Haskell',['Reach Rellekka','Take Haskell’s boat','Enter Jormungand’s Prison'],25,'The Fremennik Exiles');
 add(/Fremennik Slayer Dungeon/i,['fairy-rings'],'Fairy ring AJR',['Fairy ring AJR','Walk to the nearby dungeon entrance'],1);
+add(/Slayer Tower/i,[],'Walk from Canifis',['Reach Canifis','Follow the path north-west to Slayer Tower','Enter through the ground-floor entrance'],30);
 for(const [match,name]of [[/Fremennik Slayer Dungeon/i,'Fremennik Slayer Dungeon'],[/Slayer Tower/i,'Slayer Tower'],[/Stronghold Slayer (?:Cave|Dungeon)/i,'Stronghold Slayer Cave'],[/Mourner Tunnels/i,'Dark beasts']] as [RegExp,string][]){
  add(match,['slayer-eternal'],'Eternal Slayer ring: '+name,['Ring destination: '+name,'Enter the task room'],1);
  add(match,['slayer-ring'],'Slayer ring: '+name,['Ring destination: '+name,'Enter the task room'],2);
@@ -60,7 +61,7 @@ add(/Neypotzli|Cam Torum/i,['moth'],'Calcified moth to Cam Torum',['Use a calcif
 add(/Lumbridge Swamp Caves/i,['lumbridge'],'Lumbridge tablet',['Lumbridge teleport','Walk to the swamp cave entrance','Bring a safe light source'],5);
 add(/Wilderness Slayer Cave|Revenant|Lava Maze/i,['dueling'],'Ferox Enclave and Wilderness approach',['Teleport to Ferox Enclave','Enter the Wilderness deliberately','Follow the route to the correct cave'],15);
 
-export function locationTravel(name:string,p:Profile,fallback:string[],sourcePage=name):TravelRoute[]{
+export function locationTravel(name:string,p:Profile,fallback:string[],sourcePage=name,creatureId?:string):TravelRoute[]{
  const review=locationReview(name,sourcePage),entry=locationAccess(name,p,sourcePage);
  const correction=entry.value===1?{}:{correctionRoute:(entry.origin==='manual'&&p.restrictBasicAccess?'settings':'account') as 'settings'|'account',correctionFilter:accessFactFilter(entry.blockedBy||'location:'+sourcePage,p)};
  const matched=rules.filter(r=>r.match.test(review?.name||name));
@@ -72,5 +73,11 @@ export function locationTravel(name:string,p:Profile,fallback:string[],sourcePag
   return {name:rule.name,steps:rule.steps,methods:rule.methods,rank:rule.rank,available,...correction,...(entry.value===1&&quest?{correctionRoute:'account' as const,correctionFilter:quest}:{}),reason:entry.value!==1?entry.reason:gate||states.filter(s=>!s.enabled).map(s=>s.reason).join(' '),source:review?.source.url||'https://oldschool.runescape.wiki/w/'+encodeURIComponent((TELEPORTS.find(t=>t.id===rule.methods[0])?.source||sourcePage).replaceAll(' ','_'))};
  });
  if(!result.some(r=>r.methods.length===0))result.push({name:'Ordinary approach',steps:fallback,methods:[],rank:40,available:entry.value===1&&!review?.unsupported,...correction,reason:entry.value!==1?entry.reason:'Entrance facts satisfied. Check the reviewed route notes for fees, tools and local restrictions.',source:review?.source.url||'https://oldschool.runescape.wiki/w/'+encodeURIComponent(sourcePage.replaceAll(' ','_'))});
+ // Keep final room directions with every arrival option, rather than repeating
+ // the destination's general description as though it were a walking route.
+ if(/Slayer Tower/i.test(sourcePage+' '+name)){
+  const room=/basement/i.test(name)?['Enter the task-only basement; a matching Slayer task is required']:creatureId==='bloodveld'?['Use the stairs to the first floor (UK; second floor US)','Go to the north-west Bloodveld room; avoid the aberrant spectre rooms or wear nose protection']:[];
+  for(const route of result){route.steps=[...route.steps.filter(step=>step!=='Enter the task room'),...room];}
+ }
  return result.sort((a,b)=>Number(b.available)-Number(a.available)||a.rank-b.rank||a.name.localeCompare(b.name));
 }

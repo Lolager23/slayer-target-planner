@@ -3,6 +3,9 @@
 Start with the [project README](../README.md), [domain vocabulary](../CONTEXT.md)
 and [current verification record](../VERIFICATION.md).
 
+Unreleased: [fresh-user usability fixes](features/usability-review-fixes.md) improve
+navigation, setup progress, hunt forecasts and personalised creature preparation.
+
 Unreleased: [installer retry recovery](features/updater-attempt-recovery.md) isolates
 retry folders, prevents concurrent installs and cancels late startup attempts.
 

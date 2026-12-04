@@ -97,7 +97,7 @@ export function gearSet(record:GuideRecord,form:GuideForm,plan:FightPlan,state:G
   const rows:GearSlot[]=order.filter(slot=>slots[slot]).map(slot=>({slot,item:slots[slot]}));
   let offence=offenceName(attack);
   if(attack==='vampyrebane')offence=high?'Vampyrebane · Sunspear’s selected melee style':'Vampyrebane · Crush (blisterwood flail)';
-  return {tier,title:high?(location?.wilderness?'Max stats · risk-aware':'Max stats · high-end example'):'Mid-level · practical example',offence,slots:rows,notes,switches:m.switches?[m.switches[high?1:0]]:[]};
+  return {tier,title:high?(location?.wilderness?'High-end equipment · risk-aware':'High-end equipment example'):'Mid-level · practical example',offence,slots:rows,notes,switches:m.switches?[m.switches[high?1:0]]:[]};
 }
 
 export function supplies(record:GuideRecord,form:GuideForm,plan:FightPlan,location?:LocationPlan):Supply[]{
