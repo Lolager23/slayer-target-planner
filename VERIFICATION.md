@@ -1,5 +1,21 @@
 # Verification
 
+## Setup import feedback — 4 December 2026 (unreleased)
+
+- Production build and TypeScript passed. All 36 affected feedback, setup/import,
+  onboarding and export-discovery checks passed using the bundled Electron Node
+  24.22.3 runtime. An initial system Node 20.12.2 run passed 35/36, failing the
+  existing linked-folder discovery check; no discovery implementation or tests
+  were changed. That check passes in the application runtime.
+- Successful wizard imports remain inline on their current step; Continue advances
+  setup. Failed imports preserve state and retain an actionable correction.
+  Ordinary success messages have no inferred fix link, and “preserved” no longer
+  matches a reserve failure. Genuine setup points errors link within setup.
+- Calculation fingerprint unchanged. Full suite and native UI acceptance not run.
+  No release, push, Desktop replacement or live character-data changes performed.
+
+[Behaviour and checks](docs/features/setup-import-feedback.md).
+
 ## 4.1.5 release — 24 November 2026
 
 - Production build and TypeScript checks passed. Complete suite: 585 tests passed,

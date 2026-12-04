@@ -3,6 +3,9 @@
 Start with the [project README](../README.md), [domain vocabulary](../CONTEXT.md)
 and [current verification record](../VERIFICATION.md).
 
+Unreleased: [inline setup import feedback](features/setup-import-feedback.md)
+keeps successful imports in the wizard and removes spurious correction links.
+
 The 4.1.5 update adds [stable gear popups and equipped weapon previews](features/gear-comparison-persistence.md), with strength and magic-damage comparison columns.
 
 The 4.1.4 bugfix adds [visible restart after updating](features/updater-visible-restart.md).

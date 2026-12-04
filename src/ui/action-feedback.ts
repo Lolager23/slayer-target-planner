@@ -12,9 +12,9 @@ export function captureAction(element:HTMLElement,route:string,characterId:strin
 /** Resolve known validation failures to actual controls, reusing the planner's
  * requirement explanations for quest, reward, location and method failures. */
 export function feedbackFix(data:Catalogue,p:Profile,message:string,origin?:ActionOrigin,plan?:Plan):FeedbackFix{
- const setting=(path:string,label:string,route='plan'):FeedbackFix=>({route,setting:path,label});
+ const setting=(path:string,label:string,route=origin?.route==='setup'?'setup':'plan'):FeedbackFix=>({route,setting:path,label});
  if(/current points|current balance|sufficient.*points|starting points/i.test(message))return setting('points','Enter current points');
- if(/reserve/i.test(message))return setting('reserve','Review point reserve');
+ if(/\breserve\b/i.test(message))return setting('reserve','Review point reserve');
  if(/drop probability|drop rate/i.test(message))return setting('goal.customDropRate','Review target drop rate');
  const streak=message.match(/current (normal|wilderness|mortimer) streak/i)?.[1];
  if(streak)return setting('streaks.'+streak,'Enter '+streak+' streak');

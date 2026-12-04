@@ -241,7 +241,7 @@ function renderMessage(level:NoticeLevel='info',origin:ActionOrigin|null=lastOri
   if(state.message===displayedMessage)return;
   displayedMessage=state.message;
   if(level==='info'&&/session only|storage.*unavailable|applied for this session/i.test(state.message))level='warning';
-  actionNotice.show({message:state.message,level,fix:feedbackFix(data,p(),state.message,origin||undefined,plan)},origin||undefined);
+  actionNotice.show({message:state.message,level,fix:level==='info'?undefined:feedbackFix(data,p(),state.message,origin||undefined,plan)},origin||undefined);
 }
 function reportActionError(error:unknown,origin:ActionOrigin|null=lastOrigin||null,plan?:Plan):void{
   state.message=error instanceof Error?error.message:String(error);displayedMessage='';renderMessage('error',origin,plan);
@@ -778,7 +778,16 @@ async function onboardingAction(name:string):Promise<boolean>{
  if(name==='choose-account-folder'){if(window.slayerDesktop?.characterExports)void findAccountExports('choose');else ($('account-folder-import')as HTMLInputElement).click();return true;}
  if(name==='choose-account-exports'){($('account-file-import')as HTMLInputElement).click();return true;}
  if(name==='cancel-account-exports'){resetExportDiscovery();state.exportDiscovery.message='Review cancelled. Choose a folder or search again.';renderContent();return true;}
- if(name==='apply-account-exports'&&state.exportPreview){const preview=state.exportPreview;const applied=update(q=>{Object.assign(q,applyAccountExports(data,q,preview,new Date().toISOString()));if(q.setup)q.setup.imports=[...new Set([...q.setup.imports,...preview.files])];});if(applied){state.exportPreview=null;state.message='Character exports imported. Manual overrides and owned-item edits were preserved.';renderContent();renderMessage();}return true;}
+ if(name==='apply-account-exports'&&state.exportPreview){
+  const preview=state.exportPreview;
+  const applied=update(q=>{Object.assign(q,applyAccountExports(data,q,preview,new Date().toISOString()));if(q.setup)q.setup.imports=[...new Set([...q.setup.imports,...preview.files])];});
+  if(applied){
+   const message='Character exports imported. Manual overrides and owned-item edits were preserved.';
+   state.exportPreview=null;state.exportDiscovery={busy:false,message:message+(state.route==='setup'?' Select Continue to review the remaining account facts.':''),folders:[]};
+   state.message=state.route==='setup'?'':message;renderContent();renderMessage();
+  }
+  return true;
+ }
  if(name==='setup-next'||name==='setup-back'){update(q=>{if(name==='setup-next'){if(q.setup!.step===2)acceptSetupDefaults(data,q,'combat');if(q.setup!.step===3)acceptSetupDefaults(data,q,'rewards');}q.setup!.step=Math.max(0,Math.min(6,q.setup!.step+(name==='setup-next'?1:-1)));});return true;}
  if(name==='finish-setup'){if(update(q=>{q.setup!.complete=true;q.setup!.tutorial='pending';}))startTutorial();return true;}
  if(name==='start-tutorial'){startTutorial();return true;}

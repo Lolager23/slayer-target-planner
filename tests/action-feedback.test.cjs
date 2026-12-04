@@ -13,6 +13,13 @@ test('block purchase and reserve failures have distinct correction controls',()=
  const p=profile();assert.equal(feedbackFix(d,p,'Enter sufficient current points to buy these blocks while preserving the reserve.',origin).setting,'points');
  assert.equal(feedbackFix(d,p,'The balance would fall below the reserve.',origin).setting,'reserve');
 });
+test('preserved import facts are not mistaken for a reserve failure, and wizard corrections stay in setup',()=>{
+ const p=profile(),setup={...origin,route:'setup',action:'apply-account-exports'};
+ for(const message of ['Character exports imported. Manual overrides and owned-item edits were preserved.','Public levels imported. Quest stages, diaries and unlocks were preserved.']){
+  const fix=feedbackFix(d,p,message,setup);assert.equal(fix.setting,undefined);assert.equal(fix.route,'setup');assert.notEqual(fix.label,'Review point reserve');
+ }
+ const points=feedbackFix(d,p,'Enter current points before continuing.',setup);assert.equal(points.setting,'points');assert.equal(points.route,'setup');
+});
 test('all master streak groups and current-task streaks resolve to their actual fields',()=>{
  const p=profile();for(const group of ['normal','wilderness','mortimer'])assert.equal(feedbackFix(d,p,'Enter the current '+group+' streak before simulation.',origin).setting,'streaks.'+group);
  p.current.masterId='krystilia';assert.equal(feedbackFix(d,p,'Enter the streak for the current task master.',origin).setting,'streaks.wilderness');
@@ -87,6 +94,7 @@ test('notification escapes content, has an actionable link, persists and never f
  assert.equal(opened,true);assert.equal(panel.role,'alert');assert.match(panel.innerHTML,/Invalid &lt;value&gt; &amp; data/);assert.match(panel.innerHTML,/href="#plan" data-notice-fix/);assert.match(panel.innerHTML,/Enter &lt;points&gt;/);assert.equal(panel.style.top,'172px');assert.deepEqual(focusCalls,[]);
  windowEvents.scroll();assert.equal(opened,true);
  events.click({target:{closest:()=>({hasAttribute:()=>true})},preventDefault(){},stopPropagation(){}});assert.equal(opened,false);assert.deepEqual(corrected,fix);assert.equal(dismissed,1);
+ notice.show({level:'info',message:'Character facts preserved.'},{...origin,index:0});assert.equal(panel.role,'status');assert.doesNotMatch(panel.innerHTML,/data-notice-fix|href=/);assert.match(panel.innerHTML,/data-notice-close/);assert.equal(opened,true);
 });
 test('replacement controls update the anchor, off-route errors use a visible fallback, and Escape dismisses',()=>{
  let open=false,route='plan',rect={left:100,top:120,bottom:160,width:150,height:40},dismissed=0;const events={};

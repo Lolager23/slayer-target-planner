@@ -14,7 +14,7 @@ import {renderExportDiscovery,type ExportDiscoveryView} from './export-discovery
 
 const numeric=(path:string,label:string,value:unknown,max=99)=>`<label>${esc(label)}<input type="number" data-setting="${path}" min="0" max="${max}" value="${value??''}"></label>`;
 export function renderExportReview(preview:AccountExportPreview|null):string{
- if(!preview)return '<p class="muted">Nothing selected yet. You can also enter facts manually and import later.</p>';
+ if(!preview)return '';
  return `<section class="notice"><h3>Review before importing</h3><p>Character: <strong>${esc(preview.account||'Not supplied — verify the source folder')}</strong></p><ul>${preview.files.map(n=>`<li>${esc(n)}</li>`).join('')}</ul><p>${Object.keys(preview.levels||{}).length} base skills · ${preview.containers.reduce((n,c)=>n+Object.keys(c.snapshot.items).length,0)} gear entries · ${preview.containers.reduce((n,c)=>n+Object.keys(c.snapshot.travelItems||{}).length,0)} teleport-stock entries · ${Object.keys(preview.quests?.states||{}).length} relevant quests · ${Object.keys(preview.diaries).length} elite diary flags</p>${preview.notes.map(n=>`<p class="small">${esc(n)}</p>`).join('')}<p>Manual gear quantities, quest/area overrides and answered diary flags are preserved. Snapshot containers are replaced; irrelevant items are discarded.</p><button data-action="apply-account-exports">Import reviewed files</button><button data-action="cancel-account-exports">Cancel review</button></section>`;
 }
 function exportInstructions():string{
