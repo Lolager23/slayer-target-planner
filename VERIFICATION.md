@@ -5,9 +5,12 @@
 Full release suite passed: 638 Node tests (zero failed/skipped), 17 Python tests,
 production build and TypeScript. Actual Electron ASAR and disposable Windows
 updater helper checks passed under Node 24.22.3. Two stale repeatable-variant and
-Catacombs-form fixtures were corrected during release validation. Windows candidate checks passed: clean layout, runtime/source parity,
-licences, 1,944 file checksums and ZIP CRC. The final merged-head package repeats
-artifact checks before publication. Desktop/live character storage remains unchanged. [Release acceptance](docs/verification/4.2.0.md).
+Catacombs-form fixtures were corrected during release validation. Final merged-head Windows checks passed: clean layout, runtime/source parity,
+licences, EXE version 4.2.0, 1,944 file checksums and ZIP CRC. Uploaded asset digests
+match; the anonymous public updater feed detects 4.2.0 from 4.1.5 with the correct
+size/hash. Published as latest stable, with Windows ZIP and matching SHA-256 asset.
+[PR #1](https://github.com/Lolager23/slayer-target-planner/pull/1) is merged and no
+open PRs remain. Desktop/live character storage remains unchanged. [Release acceptance](docs/verification/4.2.0.md).
 
 ## Weapon audit fixes — 4 December 2026 (unreleased)
 
