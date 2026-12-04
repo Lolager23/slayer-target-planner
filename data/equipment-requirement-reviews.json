@@ -1,5 +1,5 @@
 {
-  "version": "2026-11-23.1",
+  "version": "2026-12-04.1",
   "engineCommit": "3da927f4280c73154fa59e4e90eb374af5123d32",
   "reviews": [
     {
@@ -1139,6 +1139,100 @@
         "title": "Elemental amulet",
         "revision": 15405702,
         "url": "https://oldschool.runescape.wiki/w/Elemental_amulet"
+      }
+    },
+    {
+      "names": [
+        "Obligator"
+      ],
+      "ids": [
+        34715
+      ],
+      "requirements": {
+        "attack": 85
+      },
+      "source": {
+        "title": "Obligator",
+        "revision": 15416856,
+        "url": "https://oldschool.runescape.wiki/w/Obligator"
+      }
+    },
+    {
+      "names": [
+        "Zorya's tome"
+      ],
+      "ids": [
+        34725
+      ],
+      "requirements": {
+        "magic": 85
+      },
+      "source": {
+        "title": "Zorya's tome",
+        "revision": 15421736,
+        "url": "https://oldschool.runescape.wiki/w/Zorya%27s_tome"
+      }
+    },
+    {
+      "names": [
+        "Rondache"
+      ],
+      "ids": [
+        34719
+      ],
+      "requirements": {
+        "defence": 80
+      },
+      "source": {
+        "title": "Rondache",
+        "revision": 15417656,
+        "url": "https://oldschool.runescape.wiki/w/Rondache"
+      }
+    },
+    {
+      "names": [
+        "Tortugan shield"
+      ],
+      "ids": [
+        31398
+      ],
+      "requirements": {},
+      "source": {
+        "title": "Tortugan shield",
+        "revision": 15193827,
+        "url": "https://oldschool.runescape.wiki/w/Tortugan_shield"
+      }
+    },
+    {
+      "names": [
+        "Sunspear"
+      ],
+      "ids": [
+        33722
+      ],
+      "requirements": {
+        "attack": 50
+      },
+      "source": {
+        "title": "Attack/Level up table",
+        "revision": 15392298,
+        "url": "https://oldschool.runescape.wiki/w/Attack/Level_up_table"
+      }
+    },
+    {
+      "names": [
+        "Hallowfell"
+      ],
+      "ids": [
+        34027
+      ],
+      "requirements": {
+        "attack": 75
+      },
+      "source": {
+        "title": "Hallowfell",
+        "revision": 15421870,
+        "url": "https://oldschool.runescape.wiki/w/Hallowfell"
       }
     }
   ]

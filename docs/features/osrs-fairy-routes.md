@@ -1,4 +1,8 @@
-# OSRS fairy-ring corrections — unreleased
+# OSRS fairy-ring corrections — 4.2.0
+
+Included in 4.2.0. See [release acceptance](../verification/4.2.0.md) for the
+full-suite and packaged-artifact results; implementation-stage notes below retain
+their original verification scope.
 
 BJQ is unused in [OSRS's fairy-ring list](https://oldschool.runescape.wiki/w/Fairy_rings#Unused_combinations).
 The repairable Ancient Cavern BJQ destination belongs to

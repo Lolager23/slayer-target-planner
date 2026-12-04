@@ -4,6 +4,7 @@ import {EXCLUDED_CREATURES} from '../rules/creature-access';
 import type {Source,Profile} from '../domain/types';
 import {locationAccess} from '../rules/location-pool';
 import {locationReview} from './location-reviews';
+import {locationCombat,multiCombatValue} from './location-combat';
 import {encounter} from './encounters';
 import {EXTRA_LOCATIONS,LOCATION_NOTES} from './location-notes';
 import type {Attack,Family,FightPlan,GuideForm,GuideRecord,GuideState,LocationPlan} from './types';
@@ -74,7 +75,8 @@ export function rankLocations(record:GuideRecord,form:GuideForm,state:GuideState
     const access=p?locationAccess(loc.name,p,loc.page):null;
     const available=!limited&&!review?.unsupported&&(!loc.taskOnly||state.onTask)&&(!access||access.value===1);
     const immune=/^yes\b/i.test(form.immunecannon||'');
-    const cannon=immune?false:review?.name==="Jormungand's Prison"&&record.id==='dagannoth'?true:review?.cannon??meta?.cannon??null,multi=review?.multi??meta?.multi??null;
+    const combatReview=locationCombat(record.id,loc.name);
+    const cannon=immune?false:review?.name==="Jormungand's Prison"&&record.id==='dagannoth'?true:review?.cannon??meta?.cannon??null,multi=combatReview?multiCombatValue(combatReview):review?.multi??meta?.multi??null;
     const reasons:string[]=[];
     let score=25+(wilderness?-25:riskKnown?20:0)+(meta?.convenience??2)*3;
     if(wilderness)reasons.push('Wilderness PvP risk on this location or its approach.');
@@ -89,7 +91,7 @@ export function rankLocations(record:GuideRecord,form:GuideForm,state:GuideState
     const requires=[...(meta?.requires||[]).filter(r=>!(review?.name==="Jormungand's Prison"&&record.id==='dagannoth'&&/shield/i.test(r))),...(review?.caveats||[])];if(access&&access.value!==1)requires.push(access.reason);if(loc.caveat)requires.push(loc.caveat);if(loc.taskOnly)requires.push('A matching Slayer task is required in this room.');
     if(['calvar-ion','spindel'].includes(record.id))requires.push('Hard Wilderness diary OR the specific matching boss Slayer task; an ordinary skeleton/spider task does not bypass the diary rule.');
     if(loc.name.includes('King Black Dragon'))requires.push('The lair itself is outside PvP; the approach crosses the Wilderness.');
-    return {...loc,review,travelOptions:routes,accessBlocked:access?.value===0,limited,available,score,reasons,requires,cannon,multi,wilderness,riskKnown,reviewed:!!review,
+    return {...loc,review,combatReview,travelOptions:routes,accessBlocked:access?.value===0,limited,available,score,reasons,requires,cannon,multi,wilderness,riskKnown,reviewed:!!review,
       travel,fastRoute:meta?.fast||null,
       sourceUrl:review?.source.url||(loc.page?'https://oldschool.runescape.wiki/w/'+encodeURIComponent(loc.page.replaceAll(' ','_')):record.source.url)};
   }).sort((a,b)=>b.score-a.score||a.name.localeCompare(b.name));

@@ -1,0 +1,19 @@
+{
+  "pageid": 233145,
+  "ns": 0,
+  "title": "Zeal",
+  "revisions": [
+    {
+      "revid": 15398351,
+      "parentid": 15397787,
+      "timestamp": "2026-11-10T17:01:39Z",
+      "slots": {
+        "main": {
+          "contentmodel": "wikitext",
+          "contentformat": "text/x-wiki",
+          "content": "{{otheruses|the prayer upgrade for [[Piety]], obtained from the raid [[The Fractured Archive]]|Reward currency from [[Soul Wars]]|Zeal Tokens}}\n{{Infobox Prayer\n|name = Zeal\n|image = [[File:Zeal.png]]\n|release = [[20 October]] [[2026]]\n|update = The Fractured Archive - Out Today\n|members = Yes\n|level = 84\n|drain = 40\n|effect = Increases your defence by 25%, strength by 28%, and attack by 25%.\n|sound = [[File:Zeal.ogg]]\n}}\n'''Zeal''' is a [[prayer]] requiring 84 Prayer, 75 [[Attack]], and 75 [[Strength]], and 70 [[Defence]] to use. It boosts Attack by 25%, Strength by 28%, and [[Defence]] by 25%. It functions as an improved version of [[Piety]], granting an extra 5 percentage point Attack and Strength boost over it (or about a 4% relative boost).\n\nTo unlock Zeal, players must bring the [[Horn of Bran]], a tradeable reward from [[The Fractured Archive]] (costing {{Coins|{{GEP|Horn of Bran}}}} on the [[Grand Exchange]]), to [[Camelot]]. A cutscene will then play in which the player presents the horn to [[King Arthur]] and the [[Knights of the Round Table]]. Doing so will cause Zeal to replace Piety, much like how reading the prayer scrolls from the [[Royal Titans]] replaces [[Eagle Eye]] and [[Mystic Might]].\n\n==Changes==\n{{Subject changes header}}\n{{Subject changes\n|date = 28 October 2026\n|update = Halloween Event 2026, TFA Tweaks & More!\n|change = Zeal's skill guide entry has been moved from [[Strength]]'s Shortcuts section to Prayer's Standard Prayers.\n}}\n{{Subject changes footer}}\n\n{{The Fractured Archive}}\n{{Prayers}}"
+        }
+      }
+    }
+  ]
+}

@@ -1,4 +1,8 @@
-# Repeatable Slayer methods — unreleased
+# Repeatable Slayer methods — 4.2.0
+
+Included in 4.2.0. See [release acceptance](../verification/4.2.0.md) for the
+full-suite and packaged-artifact results; implementation-stage notes below retain
+their original verification scope.
 
 The complete 167-entry creature-access audit now contains 164 derived rules and
 three excluded quest encounters. None requires a separate repeatable-method

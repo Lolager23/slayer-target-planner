@@ -1,0 +1,1724 @@
+{
+  "version": "2026-12-04.2",
+  "records": {
+    "aberrant-spectre": {
+      "deepfin mine": "single",
+      "slayer tower (1)": "single",
+      "stronghold slayer cave": "single"
+    },
+    "abyssal-demon": {
+      "abyssal area (fairy ring alr)": "single",
+      "catacombs of kourend": "multi",
+      "slayer tower (2)": "single",
+      "slayer tower (basement)": "single",
+      "wilderness slayer cave": "multi"
+    },
+    "ankou": {
+      "catacombs of kourend": "multi",
+      "deepfin mine": "single",
+      "the forgotten cemetery": "single",
+      "stronghold of security: sepulchre of death": "single",
+      "stronghold slayer cave (task only)": "single",
+      "wilderness slayer cave": "multi"
+    },
+    "aquanite": {
+      "ynysdail cavern": "single"
+    },
+    "araxyte": {
+      "morytania spider cave": "mixed",
+      "morytania spider cave (task-only area)": "mixed"
+    },
+    "aviansie": {
+      "god wars dungeon": "multi",
+      "wilderness god wars dungeon": "multi"
+    },
+    "bandit": {
+      "bandit camp (wilderness)": "multi",
+      "wilderness slayer cave": "multi"
+    },
+    "banshee": {
+      "slayer tower (0)": "single"
+    },
+    "basilisk-knight": {
+      "jormungand's prison": "single"
+    },
+    "bat": {
+      "great kourend": "unknown",
+      "slayer tower entrance": "single",
+      "haunted woods": "single",
+      "silvarea": "single",
+      "sisterhood sanctuary": "single",
+      "north-west of mistrock": "unknown",
+      "abandoned mine level 1": "single",
+      "abandoned mine level 4": "single",
+      "shadow dungeon": "unknown",
+      "custodia mountains": "unknown",
+      "wyrmscraig cavern": "unknown"
+    },
+    "grizzly-bear": {
+      "kebos lowlands - south of mount quidamortem": "unknown",
+      "kebos lowlands - west of gordon's farm": "unknown",
+      "west aldarin": "unknown",
+      "south of rellekka": "unknown",
+      "south-east of rellekka": "unknown",
+      "land's end": "unknown",
+      "south-west of tree gnome village": "unknown",
+      "south-west of tree gnome stronghold": "unknown",
+      "ardougne zoo": "unknown",
+      "north-east of ardougne": "unknown",
+      "isafdar": "unknown",
+      "east of varrock palace, accessible via varrock sewers": "unknown",
+      "north-west of the ferox enclave": "unknown",
+      "north-west of dark warriors' fortress": "multi",
+      "north of gloomthorn trail": "unknown",
+      "south-east of custodia pass": "unknown",
+      "custodia mountains": "unknown"
+    },
+    "chicken": {
+      "north of etceteria castle": "unknown",
+      "west of warriors' guild (tenzing's house)": "unknown",
+      "between ardougne and witchaven": "unknown",
+      "miscellania castle courtyard": "unknown",
+      "tyras camp": "unknown",
+      "tyras camp during cutscene": "unknown",
+      "rellekka": "unknown",
+      "gordon and mary's farm": "unknown",
+      "tai bwo wannai": "unknown",
+      "lumbridge east farm": "single",
+      "entrance of the ranging guild": "multi",
+      "miscellania blacksmith area": "unknown",
+      "north of lumbridge west farm": "single",
+      "entrana": "unknown",
+      "north of land's end": "unknown",
+      "south of kourend castle": "unknown",
+      "lumbridge west farm": "single",
+      "white knights castle courtyard": "multi",
+      "south falador farm": "unknown",
+      "sinclair mansion": "unknown",
+      "barbarian agility course": "unknown",
+      "champions' guild": "unknown",
+      "etceteria castle courtyard": "unknown",
+      "prifddinas, crwys district": "unknown",
+      "wizards' tower basement": "mixed",
+      "isle of souls": "mixed",
+      "south western outer fortis": "unknown",
+      "aldarin windmill 3": "unknown",
+      "tal teklan": "unknown",
+      "wyrmscraig": "unknown"
+    },
+    "black-demon": {
+      "brimhaven dungeon": "single",
+      "catacombs of kourend": "multi",
+      "charred dungeon": "multi",
+      "chasm of fire (bottom level)": "single",
+      "edgeville dungeon (wilderness)": "single",
+      "taverley dungeon": "single",
+      "wilderness slayer cave": "multi"
+    },
+    "baby-black-dragon": {
+      "charred dungeon": "multi",
+      "corsair cove dungeon/myths' guild (basement)": "single",
+      "evil chicken's lair": "single",
+      "taverley dungeon (upper level)": "single"
+    },
+    "black-knight": {
+      "north-east of bone yard (wilderness)": "unknown",
+      "south of draynor village bank": "unknown",
+      "north of varrock": "unknown",
+      "jolly boar inn": "unknown",
+      "black knights' fortress (0)": "unknown",
+      "lava maze (wilderness)": "unknown",
+      "black knights' fortress (1)": "unknown",
+      "black knights' fortress (2)": "unknown",
+      "taverley dungeon": "single"
+    },
+    "bloodveld": {
+      "god wars dungeon": "multi",
+      "meiyerditch laboratories": "multi",
+      "slayer tower (1)": "single",
+      "slayer tower (basement)": "single",
+      "stronghold slayer cave": "single",
+      "wilderness god wars dungeon": "multi"
+    },
+    "baby-blue-dragon": {
+      "corsair cove dungeon/myths' guild (basement)": "single",
+      "isle of souls dungeon": "single",
+      "taverley dungeon": "single",
+      "ruins of tapoyauik": "single",
+      "dragon nest": "single"
+    },
+    "brine-rat": {
+      "brine rat cavern (fairy ring dks)": "single"
+    },
+    "catablepon": {
+      "stronghold of security: pit of pestilence": "single"
+    },
+    "cave-bug": {
+      "dorgesh-kaan south dungeon": "single",
+      "lumbridge swamp caves": "single"
+    },
+    "cave-crawler": {
+      "dorgesh-kaan south dungeon (fairy ring ajq)": "single",
+      "fremennik slayer dungeon (fairy ring ajr)": "single",
+      "lumbridge swamp caves": "single",
+      "ruins of tapoyauik - top level": "multi"
+    },
+    "cave-horror": {
+      "mos le'harmless cave": "single"
+    },
+    "cave-kraken": {
+      "kraken cove": "unknown"
+    },
+    "cave-slime": {
+      "dorgesh-kaan south dungeon (fairy ring ajq)": "single",
+      "lumbridge swamp caves": "single"
+    },
+    "chaos-druid": {
+      "chaos druid tower": "unknown",
+      "top of slepe church": "unknown",
+      "edgeville dungeon (wilderness)": "unknown",
+      "taverley dungeon": "single",
+      "yanille agility dungeon": "unknown"
+    },
+    "cockatrice": {
+      "fremennik slayer cave (fairy ring ajr)": "single"
+    },
+    "cow": {
+      "ardougne farm": "unknown",
+      "kebos lowlands - gordon's farm": "unknown",
+      "lumbridge cow field (north)": "single",
+      "lumbridge cow field": "single",
+      "fred's farm": "single",
+      "sinclair mansion": "unknown",
+      "nightmare zone": "unknown",
+      "north-west of prifddinas (gwenith)": "unknown",
+      "north-west of prifddinas (gwenith) during song of the elves": "unknown",
+      "north of hosidius town square": "multi",
+      "crafting guild": "single",
+      "west of nightmare zone": "unknown",
+      "south falador farm": "multi",
+      "kebos lowlands - keith's farm": "unknown",
+      "zanaris": "unknown",
+      "isle of souls": "mixed"
+    },
+    "sand-crab": {
+      "avium savannah - southern coast": "multi",
+      "crabclaw caves": "unknown",
+      "crabclaw isle": "multi",
+      "east of the hosidius vinery": "multi",
+      "hosidius - southern coast": "multi",
+      "isle of souls": "mixed",
+      "outer fortis": "single",
+      "tear of the soul": "unknown",
+      "wintumber island": "unknown"
+    },
+    "crawling-hand": {
+      "meiyerditch laboratories": "multi",
+      "slayer tower (0)": "single"
+    },
+    "crocodile": {
+      "along the river elid": "single",
+      "near the ruins of unkah": "single",
+      "near the ruins of ullek": "single"
+    },
+    "juvenile-custodian-stalker": {
+      "stalker den (single-combat)": "mixed",
+      "stalker den (multicombat)": "mixed"
+    },
+    "dagannoth": {
+      "jormungand's prison": "multi",
+      "catacombs of kourend": "multi",
+      "lighthouse": "multi"
+    },
+    "dark-beast": {
+      "iorwerth dungeon": "single",
+      "mourner tunnels": "single"
+    },
+    "dark-warrior": {
+      "dark warriors' fortress": "multi",
+      "dark warriors' fortress (1)": "multi",
+      "south of shayzien": "unknown",
+      "woods between lovakengj and arceuus": "unknown"
+    },
+    "guard-dog": {
+      "brimhaven, black arm gang hideout (requires having started heroes' quest)": "unknown",
+      "handelmort mansion": "single",
+      "hosidius": "multi",
+      "kourend castle": "multi",
+      "mcgrubor's wood": "unknown"
+    },
+    "drake": {
+      "karuulm slayer dungeon": "single"
+    },
+    "dust-devil": {
+      "smoke dungeon": "mixed",
+      "wilderness slayer cave": "multi",
+      "catacombs of kourend": "multi"
+    },
+    "dwarf": {
+      "lovakengj": "multi",
+      "ice mountain": "single",
+      "surface of mining guild": "unknown",
+      "south of yanille": "single",
+      "lovakengj (1 buildings)": "multi",
+      "falador mining guild (1)": "single",
+      "dwarven mine": "single",
+      "keldagrim": "single",
+      "black knights' base (jail - jail key required)": "unknown",
+      "white wolf mountain tunnels": "multi"
+    },
+    "earth-warrior": {
+      "edgeville dungeon (wilderness)": "single"
+    },
+    "elf-warrior": {
+      "lletya": "unknown",
+      "lletya (during song of the elves)": "unknown"
+    },
+    "ent": {
+      "east of chaos temple (wilderness)": "unknown",
+      "north of chaos temple (wilderness)": "unknown",
+      "woodcutting guild ent cavern": "multi"
+    },
+    "fever-spider": {
+      "braindeath island": "unknown"
+    },
+    "fire-giant": {
+      "brimhaven dungeon": "single",
+      "brimhaven dungeon (1)": "single",
+      "catacombs of kourend": "multi",
+      "charred dungeon": "multi",
+      "crandor and karamja dungeon (unreachable)": "single",
+      "deep wilderness dungeon": "single",
+      "giants' den": "single",
+      "isle of souls dungeon": "single",
+      "karuulm slayer dungeon": "single",
+      "smoke dungeon": "mixed",
+      "stronghold slayer dungeon": "single",
+      "waterfall dungeon": "single"
+    },
+    "flesh-crawler": {
+      "stronghold of security: catacomb of famine": "single"
+    },
+    "spitting-wyvern": {
+      "wyvern cave": "single",
+      "wyvern cave (slayer task only)": "single"
+    },
+    "frost-dragon": {
+      "grimstone dungeon (fairy ring dlp)": "unknown"
+    },
+    "gargoyle": {
+      "slayer tower top floor": "single",
+      "slayer tower basement (slayer task only)": "single"
+    },
+    "ghost": {
+      "mynydd": "single",
+      "the forgotten cemetery": "single",
+      "west ardougne": "single",
+      "north-east of dense essence mine": "single",
+      "north-east of chaos temple (wilderness)": "multi",
+      "north-west of ferox enclave": "single",
+      "draynor manor (1)": "single",
+      "varrock sewers": "multi",
+      "stronghold of security:sepulchre of death": "single",
+      "taverley dungeon": "single",
+      "catacombs of kourend": "multi",
+      "death altar": "single",
+      "ruins of uzer temple basement": "unknown"
+    },
+    "ghoul": {
+      "north of mort myre swamp": "single",
+      "south of the slayer tower": "single"
+    },
+    "goblin": {
+      "lumbridge": "single",
+      "between lumbridge and varrock": "single",
+      "west of varrock": "multi",
+      "outside port sarim": "single",
+      "south-east of draynor village": "unknown",
+      "south of draynor manor": "unknown",
+      "lumbridge swamp": "unknown",
+      "goblin cave": "single",
+      "west of fishing guild": "single",
+      "outside fishing guild": "single",
+      "tree gnome village maze": "single",
+      "clock tower dungeon": "single",
+      "south of hosidius": "multi",
+      "kebos lowlands": "unknown",
+      "entrance to arandar": "unknown",
+      "the hollows cave": "unknown",
+      "observatory dungeon": "single",
+      "underground pass": "special"
+    },
+    "greater-demon": {
+      "wilderness near demonic ruins": "multi",
+      "brimhaven dungeon upper level": "single",
+      "sisterhood sanctuary": "single",
+      "entrana dungeon": "single",
+      "lava maze dungeon": "single",
+      "wilderness slayer cave": "multi",
+      "catacombs of kourend": "multi",
+      "chasm of fire": "single",
+      "karuulm slayer dungeon": "single",
+      "ogre enclave": "single",
+      "isle of souls dungeon": "single"
+    },
+    "green-dragon": {
+      "east of the bone yard hunter area": "unknown",
+      "west of the dark warriors' fortress": "multi",
+      "north of the graveyard of shadows": "unknown",
+      "south of the lava maze": "unknown",
+      "wilderness slayer cave": "multi",
+      "corsair cove dungeon/myths' guild (basement)": "single"
+    },
+    "gryphon": {
+      "gryphon caves": "mixed",
+      "gryphon caves (task-only cave)": "mixed"
+    },
+    "harpie-bug-swarm": {
+      "north-east of tai bwo wannai (fairy ring dkp)": "unknown",
+      "east of the colossal wyrm remains": "multi"
+    },
+    "hellhound": {
+      "outside of the wilderness resource area": "unknown",
+      "witchaven dungeon": "single",
+      "stronghold slayer cave": "single",
+      "taverley dungeon": "single",
+      "catacombs of kourend": "multi",
+      "charred dungeon": "multi",
+      "karuulm slayer dungeon": "single",
+      "buccaneers' laboratory": "multi",
+      "god wars dungeon": "multi",
+      "wilderness slayer cave": "multi"
+    },
+    "hill-giant": {
+      "lava maze": "single",
+      "giant pit": "single",
+      "gnome maze": "single",
+      "north of the observatory": "single",
+      "south-west of tree gnome stronghold": "single",
+      "bone yard hunter area": "multi",
+      "edgeville dungeon": "single",
+      "taverley dungeon": "single",
+      "deep wilderness dungeon": "single",
+      "giants' den": "single",
+      "catacombs of kourend": "multi",
+      "giants' plateau": "single",
+      "avium savannah": "multi"
+    },
+    "hobgoblin": {
+      "outpost": "single",
+      "the dibber in hosidius": "unknown",
+      "hobgoblin peninsula west of the crafting guild": "single",
+      "north of rellekka": "multi",
+      "waterbirth island": "unknown",
+      "south of tai bwo wannai": "unknown",
+      "crandor": "unknown",
+      "bandit camp mine (wilderness)": "single",
+      "clock tower dungeon": "unknown",
+      "witchaven dungeon": "single",
+      "asgarnian ice dungeon": "mixed",
+      "god wars dungeon": "multi",
+      "edgeville dungeon": "single",
+      "the hollows": "unknown",
+      "tree gnome village dungeon (roaming)": "unknown",
+      "tree gnome village dungeon (in prison)": "unknown"
+    },
+    "hydra": {
+      "karuulm slayer dungeon": "single"
+    },
+    "ice-giant": {
+      "frozen waste plateau (wilderness)": "single",
+      "settlement ruins": "multi",
+      "white wolf mountain on top": "multi",
+      "asgarnian ice dungeon": "mixed",
+      "ice queen's lair": "single",
+      "wilderness slayer cave": "multi",
+      "ruins of tapoyauik": "single"
+    },
+    "ice-warrior": {
+      "southern frozen waste plateau": "unknown",
+      "northern frozen waste plateau": "unknown",
+      "asgarnian ice dungeon": "mixed",
+      "white wolf mountain": "multi",
+      "ice queen's lair": "unknown",
+      "ruins of tapoyauik - middle level": "unknown",
+      "ruins of tapoyauik - lower level": "unknown"
+    },
+    "icefiend": {
+      "ice mountain": "single",
+      "god wars dungeon": "multi",
+      "wilderness god wars dungeon": "multi",
+      "ralos' rise": "multi",
+      "mons gratia": "single",
+      "ruins of tapoyauik 0": "multi"
+    },
+    "infernal-mage": {
+      "slayer tower (1)": "single"
+    },
+    "jelly": {
+      "fremennik slayer dungeon (fairy ring ajr)": "single",
+      "wilderness slayer cave": "multi",
+      "ynysdail cavern": "single"
+    },
+    "jungle-horror": {
+      "mos le'harmless": "unknown"
+    },
+    "kalphite-worker": {
+      "kalphite lair": "multi",
+      "kalphite cave (on slayer task)": "multi"
+    },
+    "killerwatt": {
+      "killerwatt plane": "unknown"
+    },
+    "kurask": {
+      "fremennik slayer dungeon fairy ring ajr": "single",
+      "fremennik slayer dungeon (slayer task only)": "single",
+      "iorwerth dungeon": "single",
+      "kurask lair": "single"
+    },
+    "lava-dragon": {
+      "lava dragon isle": "multi"
+    },
+    "lesser-demon": {
+      "crandor": "single",
+      "kourend castle - cage on the top floor": "single",
+      "wizards' tower - cage on the top floor": "mixed",
+      "kingstown - councillor hughes' house": "single",
+      "crandor and karamja dungeon": "single",
+      "charred dungeon": "multi",
+      "sisterhood sanctuary": "single",
+      "taverley dungeon": "single",
+      "wilderness - by the muddy chest in the lava maze": "unknown",
+      "wilderness - south-east of the demonic ruins": "unknown",
+      "wilderness - king black dragon lair entrance": "unknown",
+      "wilderness slayer cave": "multi",
+      "chasm of fire": "single",
+      "catacombs of kourend": "multi",
+      "temple of ikov": "multi",
+      "viyeldi caves": "multi",
+      "isle of souls dungeon": "single"
+    },
+    "sulphur-nagua": {
+      "neypotzli - ancient prison": "single"
+    },
+    "lizardman": {
+      "shayziens' wall": "multi",
+      "lizardman canyon, west side": "mixed",
+      "lizardman canyon, east side": "mixed",
+      "lizardman settlement": "single",
+      "kebos swamp": "single",
+      "battlefront": "single",
+      "molch": "single"
+    },
+    "desert-lizard": {
+      "south-east of shantay pass": "unknown",
+      "west of ruins of ullek": "unknown"
+    },
+    "magic-axe": {
+      "magic axe hut (23 thieving and lockpick required)": "single",
+      "taverley dungeon": "single",
+      "catacombs of kourend": "multi"
+    },
+    "mammoth": {
+      "south-east of ferox enclave": "unknown"
+    },
+    "iron-dragon": {
+      "brimhaven dungeon": "single",
+      "brimhaven dungeon (task only area)": "single",
+      "catacombs of kourend": "multi",
+      "isle of souls dungeon": "single"
+    },
+    "minotaur": {
+      "stronghold of security: vault of war": "multi"
+    },
+    "mogre": {
+      "mudskipper point (fairy ring aiq)": "single"
+    },
+    "molanisk": {
+      "dorgesh-kaan south dungeon (fairy ring ajq)": "single"
+    },
+    "monkey-monster": {
+      "mos le'harmless": "single",
+      "ardougne zoo": "single",
+      "south-east karamja": "single",
+      "north-east of shilo village": "single",
+      "around brimhaven": "single",
+      "karamja, near the volcano": "single",
+      "north-west of shilo village": "single",
+      "east of tai bwo wannai": "single",
+      "north-east karamja (instanced)": "single"
+    },
+    "moss-giant": {
+      "kourend woodland": "single",
+      "moss giant island, west of brimhaven (10 agility required)": "single",
+      "wilderness pond": "unknown",
+      "crandor": "single",
+      "pirates' cove": "multi",
+      "west of fishing guild": "single",
+      "brimhaven dungeon": "single",
+      "varrock sewers": "multi",
+      "catacombs of kourend": "multi",
+      "giants' den": "single",
+      "isle of souls": "mixed",
+      "north east of prifddinas": "unknown",
+      "west of ralos' rise": "unknown",
+      "laguna aurorae": "single",
+      "tonali cavern - southern chamber (0)": "mixed",
+      "tonali cavern - southern chamber (1)": "mixed"
+    },
+    "zygomite": {
+      "zanaris": "single"
+    },
+    "nechryael": {
+      "slayer tower basement": "single",
+      "slayer tower top floor": "single",
+      "charred dungeon": "multi"
+    },
+    "ogre": {
+      "feldip hills": "single",
+      "gu'tanoth (requires partial completion of watchtower)": "single",
+      "gnome maze": "single",
+      "west of yanille": "single",
+      "combat training camp (requires biohazard)": "single",
+      "witchaven dungeon": "single",
+      "clock tower dungeon": "single",
+      "chaos druid tower dungeon (requires 46 thieving)": "single",
+      "god wars dungeon": "multi",
+      "underground pass (dungeon)": "special",
+      "wilderness god wars dungeon": "multi"
+    },
+    "otherworldly-being": {
+      "zanaris": "unknown"
+    },
+    "pirate": {
+      "asgarnian ice dungeon": "mixed",
+      "brimhaven": "unknown",
+      "cabin fever quest (cabin)": "unknown",
+      "cabin fever quest (deck)": "unknown",
+      "pirates' cove": "multi",
+      "pirates' hideout": "single",
+      "port sarim jail": "unknown",
+      "port piscarilius": "unknown"
+    },
+    "pyrefiend": {
+      "fremennik slayer cave (fairy ring ajr)": "single",
+      "god wars dungeon": "multi",
+      "isle of souls (fairy ring bjp)": "single",
+      "sisterhood sanctuary": "single",
+      "smoke dungeon": "mixed",
+      "wilderness god wars dungeon": "multi"
+    },
+    "giant-rat": {
+      "west ruins (wilderness)": "unknown",
+      "lovakengj": "unknown",
+      "wilderness bandit camp": "unknown",
+      "gnome maze entrance": "unknown",
+      "west of kourend castle": "unknown",
+      "north of land's end": "unknown",
+      "north of hosidius town square": "unknown",
+      "lumbridge swamp": "single",
+      "varrock south-east mine": "unknown",
+      "south of slepe": "unknown",
+      "north of varrock (wilderness)": "unknown",
+      "south-west of the dancing donkey bar (varrock)": "unknown",
+      "north of port sarim chapel": "unknown",
+      "ardougne sewers": "unknown",
+      "edgeville dungeon": "unknown",
+      "varrock sewers": "multi",
+      "grand tree mine": "unknown",
+      "the hollows (level 6)": "unknown",
+      "the hollows (level 3)": "unknown",
+      "shadow dungeon": "unknown",
+      "east of mistrock": "unknown",
+      "pandemonium cave": "unknown",
+      "stronghold of security": "mixed"
+    },
+    "baby-red-dragon": {
+      "brimhaven dungeon": "single",
+      "corsair cove dungeon/myths' guild (basement)": "single",
+      "forthos dungeon": "mixed",
+      "dragon nest": "unknown"
+    },
+    "revenant-cyclops": {
+      "revenant cave": "singles-plus"
+    },
+    "rockslug": {
+      "dorgesh-kaan south dungeon (fairy ring ajq)": "single",
+      "fremennik slayer dungeon (fairy ring ajr)": "single",
+      "lumbridge swamp caves": "unknown",
+      "tonali cavern": "mixed",
+      "ynysdail cavern": "single"
+    },
+    "rogue": {
+      "rogues' castle (0)": "multi",
+      "rogues' castle (1)": "multi",
+      "rogues' castle (2)": "multi",
+      "rogues' castle (3)": "multi",
+      "south-west of mage arena": "unknown"
+    },
+    "locust-rider": {
+      "scabaras dungeon": "unknown",
+      "sophanem dungeon (cavern level)": "multi",
+      "sophanem dungeon (maze level)": "multi"
+    },
+    "scorpion": {
+      "al kharid mine": "single",
+      "al kharid (south of bank)": "multi",
+      "ape atoll": "multi",
+      "ardougne zoo": "single",
+      "cairn isle": "unknown",
+      "dwarven mine": "single",
+      "karamja volcano": "unknown",
+      "kharazi jungle": "unknown",
+      "kruk's dungeon": "unknown",
+      "ruins of unkah": "unknown",
+      "pit of pestilence": "single",
+      "scorpion pit": "multi",
+      "temple of ikov": "unknown",
+      "varrock sewers": "multi",
+      "wilderness (west of the air obelisk)": "unknown",
+      "ralos' rise mine": "unknown",
+      "south-west of stonecutter outpost": "multi",
+      "sunbleak island": "unknown",
+      "abalone cliffs": "unknown",
+      "the great conch": "unknown"
+    },
+    "sea-snake-hatchling": {
+      "miscellania and etceteria dungeon": "single"
+    },
+    "loar-shade": {
+      "mort'ton": "single"
+    },
+    "shadow-warrior": {
+      "legends' guild dungeon": "unknown"
+    },
+    "skeletal-wyvern": {
+      "asgarnian ice dungeon (fairy ring aiq)": "mixed"
+    },
+    "skeleton": {
+      "lovakengj": "unknown",
+      "shayzien's wall": "unknown",
+      "crandor": "unknown",
+      "near the dark altar": "unknown",
+      "crandor and karamja dungeon": "single",
+      "draynor sewers": "single",
+      "edgeville dungeon": "single",
+      "varrock sewers": "multi",
+      "edgeville dungeon (wilderness area)": "single",
+      "taverley dungeon": "single",
+      "yanille dungeon": "unknown",
+      "digsite dungeon (during the dig site)": "single",
+      "digsite dungeon (after the dig site)": "single",
+      "glarial's tomb": "unknown",
+      "ogre enclave": "single",
+      "temple of ikov (dungeon)": "unknown",
+      "underground pass (dungeon)": "special",
+      "waterfall dungeon": "single",
+      "the forgotten cemetery": "unknown",
+      "south-west wilderness mine, just south of the dark warriors' fortress": "unknown",
+      "wilderness agility course dungeon": "unknown",
+      "wilderness, north of edgeville": "multi",
+      "wilderness pond": "unknown",
+      "bone yard, in the wilderness": "unknown",
+      "frozen waste plateau, in the wilderness": "unknown",
+      "isle of souls dungeon": "single",
+      "crypt of tonali": "mixed",
+      "tonali cavern - central section": "mixed",
+      "tonali cavern - southern chamber (0)": "mixed",
+      "isle of bones": "unknown",
+      "sunbleak cave": "unknown",
+      "buccaneers' laboratory": "multi"
+    },
+    "smoke-devil": {
+      "smoke devil dungeon": "multi"
+    },
+    "sourhog": {
+      "sourhog cave": "unknown"
+    },
+    "giant-spider": {
+      "south of gu'tanoth": "unknown",
+      "lumbridge": "unknown",
+      "between falador and draynor manor": "unknown",
+      "east side of lumbridge": "unknown",
+      "west of the shayzien cemetery": "unknown",
+      "west of the kourend castle": "unknown",
+      "near the trapdoor to the h.a.m. hideout": "unknown",
+      "east of draynor manor": "unknown",
+      "south-west of tree gnome stronghold": "unknown",
+      "north of the lava dragon isle": "multi",
+      "west of the wilderness bandit camp": "unknown",
+      "west of the grand exchange": "unknown",
+      "west of lumbridge": "unknown",
+      "clock tower dungeon": "unknown",
+      "edgeville dungeon": "unknown",
+      "varrock sewers": "multi",
+      "stronghold of security: pit of pestilence": "single",
+      "corsair cove dungeon": "single",
+      "boots of lightness area in temple of ikov": "unknown",
+      "north of ortus farm": "unknown",
+      "north of gloomthorn trail": "unknown",
+      "pandemonium cave": "unknown"
+    },
+    "spiritual-warrior": {
+      "god wars dungeon": "multi",
+      "god wars dungeon - ancient prison": "multi",
+      "wilderness god wars dungeon": "multi"
+    },
+    "suqah": {
+      "north lunar isle": "multi",
+      "south lunar isle": "multi",
+      "lady zay - cage on the bottom floor": "unknown"
+    },
+    "terror-dog": {
+      "tarn's lair": "multi"
+    },
+    "mountain-troll": {
+      "south of mount quidamortem": "multi",
+      "death plateau": "single",
+      "north of the troll arena": "unknown",
+      "troll stronghold (surface)": "single",
+      "tunnel entrance to keldagrim": "single",
+      "troll stronghold (underground)": "single",
+      "tunnel between troll arena and trollheim": "unknown",
+      "wyrmscraig cavern": "single"
+    },
+    "turoth": {
+      "fremennik slayer dungeon (fairy ring ajr)": "single"
+    },
+    "tzhaar-ket": {
+      "mor ul rek": "multi"
+    },
+    "vyrewatch-sentinel": {
+      "darkmeyer": "single"
+    },
+    "venator": {
+      "apsul hunting ground": "single",
+      "virer hunting ground": "single"
+    },
+    "wall-beast": {
+      "lumbridge swamp caves": "single"
+    },
+    "warped-tortoise": {
+      "poison waste dungeon - main level": "multi",
+      "poison waste dungeon - lower level": "multi"
+    },
+    "waterfiend": {
+      "ancient cavern": "single",
+      "unlit ancient cavern during dragon slayer ii": "single",
+      "kraken cove (slayer task only)": "single",
+      "iorwerth dungeon": "single"
+    },
+    "werewolf": {
+      "god wars dungeon": "multi",
+      "wilderness god wars dungeon": "multi",
+      "canifis (transformed townsfolk)": "single"
+    },
+    "white-wolf": {
+      "the proudspire": "unknown",
+      "white wolf mountain": "multi",
+      "south of wilderness agility course": "singles-plus"
+    },
+    "wyrm": {
+      "karuulm slayer dungeon - lower level": "single",
+      "karuulm slayer dungeon - lower level (task-only)": "single",
+      "wyrmscraig cavern": "single"
+    },
+    "zombie": {
+      "west ardougne cemetery": "single",
+      "ardougne sewers": "single",
+      "edgeville dungeon": "single",
+      "edgeville dungeon mine": "single",
+      "draynor sewers": "single",
+      "varrock sewers (hallway)": "multi",
+      "varrock sewers (room with ladder)": "multi",
+      "magic guild's dungeon (magic only)": "single",
+      "underground pass (dungeon) (north-western area)": "special",
+      "underground pass (dungeon) (south-eastern area)": "special",
+      "glarial's tomb": "single",
+      "tree gnome village dungeon": "single",
+      "tree gnome village dungeon during waterfall quest": "single"
+    },
+    "basilisk": {
+      "fremennik slayer dungeon (fairy ring ajr)": "single",
+      "jormungand's prison": "single"
+    },
+    "demonic-gorilla": {
+      "crash site cavern": "mixed"
+    },
+    "tormented-demon": {
+      "ancient guthixian temple": "special"
+    },
+    "cerberus": {
+      "cerberus' lair": "unknown"
+    },
+    "kraken": {
+      "kraken cove": "unknown"
+    },
+    "alchemical-hydra": {
+      "karuulm slayer dungeon (lower level)": "single"
+    },
+    "blue-dragon": {
+      "corsair cove dungeon/myths' guild (basement)": "single",
+      "heroes' guild basement": "single",
+      "isle of souls dungeon": "single",
+      "ogre enclave": "single",
+      "taverley dungeon": "single",
+      "taverley dungeon (upper level)": "single",
+      "ruins of tapoyauik (bottom floor)": "single",
+      "dragon nest": "single"
+    },
+    "red-dragon": {
+      "brimhaven dungeon": "single",
+      "charred dungeon": "multi",
+      "corsair cove dungeon/myths' guild (basement)": "single",
+      "dragon nest": "unknown",
+      "forthos dungeon": "mixed"
+    },
+    "black-bear": {
+      "varrock south-east mine": "unknown",
+      "south-east of gu'tanoth": "multi",
+      "gnome maze": "unknown",
+      "outside of the mind altar": "single",
+      "east of the farming guild": "unknown",
+      "custodia mountains": "unknown",
+      "north-east of the observatory": "unknown",
+      "entrana": "unknown"
+    },
+    "rat": {
+      "house west of the grand exchange": "unknown",
+      "south of slepe": "unknown",
+      "lovakengj": "unknown",
+      "ruins (east)": "unknown",
+      "ferox enclave": "unknown",
+      "port piscarilius": "unknown",
+      "house west of mcgrubor's wood": "unknown",
+      "port sarim jail": "unknown",
+      "draynor village": "unknown",
+      "south-east of mount quidamortem": "unknown",
+      "lumbridge": "unknown",
+      "farm south of falador": "unknown",
+      "south-east of the farming guild": "unknown",
+      "arceuus": "unknown",
+      "north of the chaos temple (wilderness)": "unknown",
+      "gertrude's house": "unknown",
+      "fire altar": "unknown",
+      "port phasmatys": "unknown",
+      "south of kourend castle": "unknown",
+      "mos le'harmless": "unknown",
+      "lady zay": "unknown",
+      "rimmington": "unknown",
+      "burgh de rott": "unknown",
+      "brimhaven": "unknown",
+      "west ruins": "unknown",
+      "sinclair mansion": "unknown",
+      "lunar isle": "multi",
+      "south of the farming guild": "unknown",
+      "draynor manor": "unknown",
+      "north-west of hosidius town square": "unknown",
+      "melzar's maze": "unknown",
+      "south of gu'tanoth": "unknown",
+      "fishing guild": "unknown",
+      "gnome maze": "unknown",
+      "varrock": "unknown",
+      "behind lumbridge castle": "unknown",
+      "west ardougne": "unknown",
+      "port phasmatys ship": "unknown",
+      "port piscarilius (1st floor buildings)": "unknown",
+      "lunar isle dock": "unknown",
+      "melzar's maze (1st floor)": "unknown",
+      "mos le'harmless ship": "unknown",
+      "port piscarilius (2nd floor buildings)": "unknown",
+      "melzar's maze (2nd floor)": "unknown",
+      "ardougne sewers": "unknown",
+      "goblin cave": "unknown",
+      "clock tower basement": "unknown",
+      "rat pits": "unknown",
+      "melzar's maze basement": "unknown",
+      "dwarven mines": "unknown",
+      "crandor and karamja dungeon": "single",
+      "draynor sewers": "unknown",
+      "varrock sewers": "multi",
+      "draynor manor basement": "unknown",
+      "edgeville dungeon": "unknown",
+      "sisterhood sanctuary": "single",
+      "stronghold of security: catacomb of famine": "mixed",
+      "stronghold of security: vault of war": "mixed",
+      "grand tree mine": "unknown",
+      "taverley dungeon": "single",
+      "the warrens": "unknown",
+      "abandoned mine (level 2)": "unknown",
+      "abandoned mine (level 4)": "unknown",
+      "keldagrim rat pits": "unknown",
+      "meiyerditch laboratories": "multi",
+      "the hollows": "unknown",
+      "meiyerditch hideout (myreque hideout)": "unknown",
+      "observatory dungeon": "unknown",
+      "rashiliyia's tomb": "single",
+      "shadow dungeon": "unknown",
+      "skavid caves": "unknown",
+      "underground pass (level 2)": "special",
+      "waterfall dungeon": "single",
+      "waterfall dungeon (flooded during quest)": "single",
+      "cabin fever boats": "unknown",
+      "cabin fever boats, 1": "unknown",
+      "isle of souls": "mixed",
+      "black knights' fortress basement": "unknown",
+      "wilderness slayer cave": "multi",
+      "aldarin": "unknown",
+      "east of mistrock": "unknown",
+      "salvager overlook": "unknown",
+      "gloomthorn trail": "unknown",
+      "fortis cothon": "unknown",
+      "outer fortis": "unknown",
+      "colossal wyrm remains": "multi",
+      "vatrachos island": "unknown",
+      "pandemonium cave": "unknown",
+      "port roberts": "unknown",
+      "buccaneers' haven (0)": "unknown",
+      "buccaneers' haven (1)": "unknown",
+      "buccaneers' haven (2)": "unknown",
+      "sunbleak island": "unknown",
+      "the onyx crest": "unknown"
+    },
+    "spider": {
+      "hosidius": "unknown",
+      "lovakengj": "unknown",
+      "arceuus, outside the tower of magic": "multi",
+      "port piscarilius": "single",
+      "varrock": "unknown",
+      "al kharid": "multi",
+      "between lumbridge and draynor village": "unknown",
+      "east of yanille": "unknown",
+      "ruins (west), in the wilderness": "unknown",
+      "wilderness spider nest holding a sapphire spawn": "unknown",
+      "gnome maze": "single",
+      "melzar's maze, basement floor": "unknown",
+      "lumbridge castle, cellar": "unknown",
+      "varrock sewers": "multi",
+      "draynor manor, basement": "unknown",
+      "sisterhood sanctuary": "single",
+      "stronghold of security, pit of pestilence (level 3)": "single",
+      "taverley dungeon": "single",
+      "ogre enclave": "single",
+      "underground pass (dungeon)": "special",
+      "underground pass (dungeon) (during song of the elves)": "special",
+      "rashiliyia's tomb": "single",
+      "isle of souls - crumbling tower": "mixed",
+      "isle of souls - crumbling tower basement": "unknown",
+      "south of the twilight temple": "unknown",
+      "pandemonium cave": "unknown",
+      "buccaneers' laboratory": "multi",
+      "sunbleak cave": "unknown",
+      "the great conch": "unknown"
+    },
+    "steel-dragon": {
+      "brimhaven dungeon": "single",
+      "brimhaven dungeon (task only area)": "single",
+      "catacombs of kourend": "multi"
+    },
+    "deviant-spectre": {
+      "catacombs of kourend": "multi"
+    },
+    "abyssal-sire": {
+      "abyssal nexus": "special"
+    },
+    "dark-ankou": {
+      "skotizo's arena (catacombs of kourend; boss summon)": "unknown"
+    },
+    "araxxor": {
+      "morytania spider cave": "mixed"
+    },
+    "kree-arra": {
+      "god wars dungeon (armadyl boss room)": "multi"
+    },
+    "flight-kilisa": {
+      "god wars dungeon (armadyl boss room)": "multi"
+    },
+    "flockleader-geerin": {
+      "god wars dungeon (armadyl boss room)": "multi"
+    },
+    "wingman-skree": {
+      "godwars dungeon, armadyl bossroom": "multi"
+    },
+    "reanimated-aviansie": {
+      "arceuus dark altar (reanimation area)": "unknown"
+    },
+    "balfrug-kreeyath": {
+      "god wars dungeon (zamorak boss room)": "multi"
+    },
+    "porazdir": {
+      "wilderness (mage arena ii roaming encounter)": "unknown"
+    },
+    "skotizo": {
+      "catacombs of kourend": "multi"
+    },
+    "king-black-dragon": {
+      "king black dragon lair (wilderness)": "multi"
+    },
+    "brutal-black-dragon": {
+      "catacombs of kourend": "single"
+    },
+    "mutated-bloodveld": {
+      "buccaneers' laboratory": "multi",
+      "catacombs of kourend": "multi",
+      "iorwerth dungeon": "single",
+      "meiyerditch laboratories": "multi"
+    },
+    "brutal-blue-dragon": {
+      "catacombs of kourend (north-west)": "single",
+      "ruins of tapoyauik": "single"
+    },
+    "vorkath": {
+      "ungael": "mixed"
+    },
+    "mature-custodian-stalker": {
+      "stalker den (single-combat)": "mixed",
+      "stalker den (multicombat)": "mixed"
+    },
+    "elder-custodian-stalker": {
+      "stalker den (single-combat)": "mixed",
+      "stalker den (multicombat)": "mixed"
+    },
+    "dagannoth-spawn": {
+      "waterbirth island dungeon (entrance hall)": "mixed"
+    },
+    "dagannoth-fledgeling": {
+      "waterbirth island dungeon": "mixed"
+    },
+    "mourner": {
+      "arandar": "unknown",
+      "mourner tunnels": "unknown"
+    },
+    "guard-prifddinas": {
+      "prifddinas": "single",
+      "prifddinas upper level": "single"
+    },
+    "reanimated-elf": {
+      "arceuus dark altar (reanimation area)": "unknown"
+    },
+    "branda-the-fire-queen": {
+      "branda and eldric's lair (asgarnian ice dungeon)": "mixed"
+    },
+    "taloned-wyvern": {
+      "wyvern cave": "single",
+      "wyvern cave (slayer task only)": "single"
+    },
+    "long-tailed-wyvern": {
+      "wyvern cave": "single",
+      "wyvern cave (slayer task only)": "single"
+    },
+    "ancient-wyvern": {
+      "wyvern cave (slayer task only)": "single",
+      "wyvern cave": "single"
+    },
+    "k-ril-tsutsaroth": {
+      "god wars dungeon (zamorak boss room)": "multi"
+    },
+    "tstanon-karlak": {
+      "god wars dungeon (zamorak boss room)": "multi"
+    },
+    "shellbane-gryphon": {
+      "shellbane gryphon cave (the great conch)": "single"
+    },
+    "skeleton-hellhound-vet-ion": {
+      "vet'ion's rest / skeletal tomb (boss summons)": "multi"
+    },
+    "greater-skeleton-hellhound-vet-ion": {
+      "vet'ion's rest / skeletal tomb (boss summons)": "multi"
+    },
+    "kalphite-soldier": {
+      "kalphite lair": "multi",
+      "kalphite cave (on slayer task)": "multi"
+    },
+    "kalphite-guardian": {
+      "kalphite lair": "multi",
+      "kalphite cave (on slayer task)": "multi"
+    },
+    "kalphite-queen": {
+      "kalphite lair": "multi"
+    },
+    "lizardman-brute": {
+      "south of xeric's shrine": "single",
+      "shayzien's wall": "multi",
+      "molch": "single",
+      "lizardman settlement": "single",
+      "kebos swamp": "single",
+      "lizardman canyon": "mixed",
+      "battlefront": "single"
+    },
+    "lizardman-shaman": {
+      "lizardman canyon, west side": "mixed",
+      "lizardman caves, underneath lizardman settlement (slayer task only)": "single",
+      "lizardman temple, beneath molch": "single"
+    },
+    "bronze-dragon": {
+      "brimhaven dungeon": "single",
+      "brimhaven dungeon (task only area)": "single",
+      "catacombs of kourend": "multi"
+    },
+    "mithril-dragon": {
+      "ancient cavern (upper level)": "single"
+    },
+    "adamant-dragon": {
+      "lithkren vault": "single"
+    },
+    "rune-dragon": {
+      "lithkren vault": "single"
+    },
+    "ancient-zygomite": {
+      "fossil island": "single",
+      "stalker den": "multi"
+    },
+    "greater-nechryael": {
+      "catacombs of kourend": "multi",
+      "iorwerth dungeon": "single",
+      "wilderness slayer cave": "multi"
+    },
+    "brutal-red-dragon": {
+      "catacombs of kourend": "single"
+    },
+    "scarabs": {
+      "ancient pyramid (random spawns)": "unknown"
+    },
+    "scarab-swarm": {
+      "pyramid plunder / sophanem dungeon (trap spawns)": "multi"
+    },
+    "scarab-mage": {
+      "scabaras dungeon": "unknown",
+      "sophanem dungeon (cavern level)": "multi",
+      "sophanem dungeon (maze level)": "multi"
+    },
+    "thermonuclear-smoke-devil": {
+      "smoke devil dungeon": "multi"
+    },
+    "spiritual-ranger": {
+      "god wars dungeon": "multi",
+      "god wars dungeon - ancient prison": "multi",
+      "wilderness god wars dungeon": "multi"
+    },
+    "spiritual-mage": {
+      "god wars dungeon": "multi",
+      "god wars dungeon - ancient prison": "multi",
+      "wilderness god wars dungeon": "multi"
+    },
+    "ice-troll": {
+      "ice path": "unknown",
+      "trollweiss dungeon": "multi"
+    },
+    "troll-general": {
+      "troll stronghold (2)": "single"
+    },
+    "tztok-jad": {
+      "tzhaar fight caves (final wave)": "unknown"
+    },
+    "tzkal-zuk": {
+      "inferno (final wave)": "unknown"
+    },
+    "feral-vampyre": {
+      "haunted woods fairy ring alq": "single",
+      "west of burgh de rott": "single",
+      "god wars dungeon": "multi",
+      "wilderness god wars dungeon": "multi"
+    },
+    "vampyre-juvinate": {
+      "ver sinhaza": "unknown",
+      "east of burgh de rott": "single",
+      "darkmeyer": "single"
+    },
+    "vyrewatch": {
+      "meiyerditch": "single",
+      "meiyerditch 1": "single",
+      "meiyerditch 2": "single",
+      "meiyerditch 3": "single",
+      "slepe": "single",
+      "darkmeyer": "single"
+    },
+    "warped-terrorbird": {
+      "poison waste dungeon - main level": "multi",
+      "poison waste dungeon - lower level": "multi"
+    },
+    "lava-strykewyrm": {
+      "charred dungeon": "single",
+      "wyrmscraig cavern": "single"
+    },
+    "wyrmling": {
+      "neypotzli - earthbound cavern": "single",
+      "wyrmscraig": "multi"
+    },
+    "twisted-banshee": {
+      "catacombs of kourend": "multi"
+    },
+    "giant-bat": {
+      "mount karuulm": "single",
+      "dark altar": "single",
+      "lovakengj": "unknown",
+      "north of slepe": "single",
+      "west of mage arena": "single",
+      "coal trucks": "single",
+      "outside keep le faye": "single",
+      "north of hosidius mine": "single",
+      "arceuus": "unknown",
+      "legends' guild basement": "single",
+      "chaos druid tower dungeon": "single",
+      "goblin cave": "single",
+      "crandor and karamja dungeon": "single",
+      "grand tree mine": "single",
+      "heroes' guild basement": "single",
+      "taverley dungeon": "single",
+      "yanille agility dungeon": "single",
+      "abandoned mine (level 1)": "single",
+      "abandoned mine (level 4)": "single",
+      "ogre enclave": "single",
+      "temple of ikov": "single",
+      "tree gnome village dungeon": "unknown",
+      "tree gnome village dungeon during waterfall quest": "unknown",
+      "underground pass (part 1)": "special",
+      "underground pass (part 2)": "special",
+      "shadow dungeon": "unknown",
+      "custodia mountains": "unknown",
+      "gloomthorn trail": "unknown",
+      "sunbleak cave": "unknown",
+      "secret cavern to castle drakan": "unknown"
+    },
+    "albino-bat": {
+      "mos le'harmless cave": "single"
+    },
+    "death-wing": {
+      "shaman caves": "single"
+    },
+    "grizzly-bear-cub": {
+      "isafdar": "unknown"
+    },
+    "bear-cub": {
+      "west aldarin": "unknown",
+      "north of land's end": "unknown",
+      "woods outside of rellekka": "unknown",
+      "kebos lowlands - west of gordon's farm": "unknown",
+      "kebos lowlands - south of mount quidamortem": "unknown",
+      "south-east of custodia pass": "unknown",
+      "custodia mountains": "unknown"
+    },
+    "reanimated-bear": {
+      "arceuus dark altar (reanimation area)": "unknown"
+    },
+    "callisto": {
+      "callisto's den": "multi"
+    },
+    "artio": {
+      "hunter's end": "singles-plus"
+    },
+    "terrorbird": {
+      "tree gnome stronghold": "single",
+      "tree gnome village maze": "unknown"
+    },
+    "rooster": {
+      "rellekka chicken pen": "unknown",
+      "tenzing's yard": "unknown",
+      "miscellania": "unknown",
+      "etceteria": "unknown"
+    },
+    "chompy-bird": {
+      "feldip hills (baited chompy hunting)": "unknown"
+    },
+    "seagull": {
+      "corsair cove": "single",
+      "port sarim": "single",
+      "port piscarilius": "single",
+      "ruins of unkah": "unknown",
+      "uzer oasis": "unknown",
+      "the node": "unknown",
+      "aldarin": "unknown",
+      "vatrachos island": "unknown",
+      "the pandemonium": "unknown",
+      "wyrmscraig": "unknown",
+      "red rock": "unknown",
+      "shimmering atoll": "unknown"
+    },
+    "penguin-monster": {
+      "ardougne zoo": "unknown",
+      "north of miscellania": "unknown",
+      "north-west of miscellania (fairy ring ajs)": "multi"
+    },
+    "duck": {
+      "along the river lum south of varrock": "single",
+      "along the river lum north of lumbridge": "single",
+      "lumbridge pond": "unknown",
+      "south falador farm": "unknown",
+      "falador park": "multi",
+      "moat around falador castle": "multi",
+      "fishing guild": "unknown",
+      "tree gnome stronghold": "unknown",
+      "along the river hos": "unknown",
+      "farming guild": "unknown",
+      "woodcutting guild": "multi",
+      "fisher realm": "unknown",
+      "limbo": "unknown"
+    },
+    "duckling": {
+      "lumbridge": "single",
+      "farming guild": "unknown"
+    },
+    "brutus": {
+      "lumbridge cow field": "single"
+    },
+    "buffalo": {
+      "ortus farm": "single"
+    },
+    "cow-calf": {
+      "lumbridge cow field": "single",
+      "lumbridge cow field (north)": "single",
+      "fred's farm": "single",
+      "south falador farm": "multi",
+      "crafting guild": "single",
+      "north of hosidius town square": "multi",
+      "kebos lowlands - keith's farm": "unknown",
+      "kebos lowlands - gordon's farm": "unknown",
+      "south-west isle of souls": "mixed"
+    },
+    "undead-cow": {
+      "alice's farm, west of the ectofuntus": "single"
+    },
+    "jackal": {
+      "south of the ancient pyramid": "unknown",
+      "north-west of the agility pyramid": "unknown",
+      "immediately south-west of pollnivneach": "unknown",
+      "north of sophanem": "unknown",
+      "east of sophanem": "unknown",
+      "north of nardah (fairy ring dlq)": "single",
+      "north-east of the ancient pyramid": "unknown",
+      "west of nardah": "single"
+    },
+    "wild-dog": {
+      "brimhaven dungeon": "single"
+    },
+    "reanimated-dog": {
+      "arceuus dark altar (reanimation area)": "unknown"
+    },
+    "black-guard": {
+      "ice mountain - black guard base": "single",
+      "keldagrim": "single"
+    },
+    "chaos-dwarf": {
+      "north of wilderness bandit camp": "single",
+      "south-east of lava dragon isle": "multi",
+      "taverley dungeon": "single",
+      "deep wilderness dungeon": "single"
+    },
+    "dwarf-gang-member": {
+      "dwarven mine": "single"
+    },
+    "tortured-soul": {
+      "outside ectofuntus": "single",
+      "west of port phasmatys": "single"
+    },
+    "forgotten-soul": {
+      "crumbling tower (0)": "single",
+      "crumbling tower (1)": "single",
+      "crumbling tower (2)": "single"
+    },
+    "cave-goblin-guard": {
+      "dorgeshuun mines": "multi"
+    },
+    "sergeant-strongstack": {
+      "god wars dungeon (bandos boss room)": "multi"
+    },
+    "sergeant-steelwill": {
+      "god wars dungeon (bandos boss room)": "multi"
+    },
+    "sergeant-grimspike": {
+      "god wars dungeon (bandos boss room)": "multi"
+    },
+    "small-lizard": {
+      "north of nardah": "single",
+      "west of ruins of ullek": "unknown"
+    },
+    "sulphur-lizard": {
+      "karuulm slayer dungeon (1)": "single"
+    },
+    "grimy-lizard": {
+      "neypotzli - streambound cavern": "single",
+      "tonali cavern - moon chamber": "multi",
+      "tonali cavern - southern chamber (1)": "mixed"
+    },
+    "monkey-guard": {
+      "temple of marimbo": "multi",
+      "temple of marimbo (1)": "multi"
+    },
+    "monkey-archer": {
+      "marim": "multi",
+      "marim gates": "multi",
+      "marim (1)": "multi",
+      "marim (2)": "multi"
+    },
+    "monkey-zombie": {
+      "ape atoll dungeon": "multi",
+      "temple of marimbo dungeon": "mixed"
+    },
+    "tortured-gorilla": {
+      "crash site cavern": "mixed"
+    },
+    "dungeon-rat": {
+      "goblin cave": "unknown",
+      "ardougne sewers": "unknown",
+      "clock tower dungeon": "unknown"
+    },
+    "crypt-rat": {
+      "barrows (tunnels)": "single"
+    },
+    "giant-crypt-rat": {
+      "barrows tunnel": "single"
+    },
+    "scurrius": {
+      "varrock sewers": "multi"
+    },
+    "king-scorpion": {
+      "lovakite mine": "unknown",
+      "lava maze": "unknown",
+      "crandor": "unknown",
+      "dwarven mine": "single",
+      "the great conch": "unknown"
+    },
+    "poison-scorpion": {
+      "near north brimhaven mine": "unknown",
+      "taverley dungeon": "single"
+    },
+    "pit-scorpion": {
+      "ardougne zoo": "single",
+      "legends' guild dungeon": "unknown"
+    },
+    "scorpia": {
+      "cave in the scorpion pit (north-east wilderness)": "multi"
+    },
+    "lobstrosity": {
+      "underwater area of fossil island": "unknown"
+    },
+    "reanimated-scorpion": {
+      "arceuus dark altar (reanimation area)": "unknown"
+    },
+    "scorpia-s-offspring-monster": {
+      "scorpia's cave": "multi"
+    },
+    "scorpia-s-guardian": {
+      "scorpia's cave (summoned guardians)": "multi"
+    },
+    "skeleton-mage": {
+      "charred dungeon": "multi",
+      "piscatoris fishing colony": "multi",
+      "waterfall dungeon": "single"
+    },
+    "vet-ion": {
+      "vet'ion's rest": "multi"
+    },
+    "skogre": {
+      "jiggig": "multi",
+      "jiggig dungeon": "single"
+    },
+    "skeleton-shayzien-crypts": {
+      "shayzien crypts - upper level": "multi",
+      "shayzien crypts - middle level": "multi",
+      "shayzien crypts - lower level": "multi"
+    },
+    "skeleton-fremennik": {
+      "brine rat cavern": "single"
+    },
+    "calvar-ion": {
+      "skeletal tomb (level 21 wilderness)": "singles-plus"
+    },
+    "shadow-spider": {
+      "deep wilderness dungeon": "single",
+      "waterfall dungeon": "single",
+      "buccaneers' laboratory": "multi"
+    },
+    "giant-crypt-spider": {
+      "barrows tunnel": "single"
+    },
+    "sarachnis": {
+      "forthos dungeon — burial tomb": "mixed"
+    },
+    "temple-spider": {
+      "forthos dungeon": "multi"
+    },
+    "venenatis": {
+      "silk chasm": "multi"
+    },
+    "spindel": {
+      "web chasm (level 29 wilderness)": "singles-plus"
+    },
+    "big-wolf": {
+      "feldip hills": "single",
+      "white wolf mountain": "multi"
+    },
+    "desert-wolf": {
+      "kharidian desert": "unknown",
+      "necropolis": "unknown"
+    },
+    "ice-wolf": {
+      "trollweiss mountain": "multi",
+      "settlement ruins": "multi",
+      "weiss": "multi",
+      "ice path": "multi",
+      "outside god wars dungeon": "multi"
+    },
+    "jungle-wolf": {
+      "kharazi jungle": "unknown"
+    },
+    "undead-chicken": {
+      "alice's farm, west of the ectofuntus": "unknown"
+    },
+    "undead-druid": {
+      "forthos dungeon": "mixed"
+    },
+    "undead-one": {
+      "shilo village entrance": "single",
+      "ah za rhoon": "unknown",
+      "rashiliyia's tomb": "single"
+    },
+    "zombie-rat": {
+      "melzar's maze": "single"
+    },
+    "zogre": {
+      "jiggig": "multi",
+      "jiggig dungeon (lower level)": "single",
+      "jiggig dungeon": "single"
+    },
+    "moonlight-cockatrice": {
+      "neypotzli - earthbound cavern": "single"
+    },
+    "ammonite-crab": {
+      "mushroom forest": "multi",
+      "fossil island volcano": "multi",
+      "wyvern cave - northern cave": "unknown"
+    },
+    "frost-crab": {
+      "ruins of tapoyauik bottom floor": "unknown",
+      "ruins of tapoyauik middle floor": "unknown"
+    },
+    "rock-crab": {
+      "north of rellekka": "multi",
+      "waterbirth island": "unknown",
+      "west of mount quidamortem": "unknown",
+      "waterbirth island dungeon": "mixed",
+      "brine rat cavern": "single",
+      "charred island": "unknown"
+    },
+    "swamp-crab": {
+      "haunted woods": "multi",
+      "slepe": "multi"
+    },
+    "obor": {
+      "obor's lair (edgeville dungeon)": "single"
+    },
+    "cyclops": {
+      "warriors' guild (2)": "single",
+      "warriors' guild (basement)": "single"
+    },
+    "icelord": {
+      "iceberg": "unknown"
+    },
+    "pyrelord": {
+      "isle of souls": "mixed",
+      "sisterhood sanctuary": "single"
+    },
+    "phrin-shade": {
+      "shade catacombs": "single"
+    },
+    "riyl-shade": {
+      "shade catacombs": "single"
+    },
+    "asyn-shade": {
+      "shade catacombs": "single"
+    },
+    "fiyr-shade": {
+      "shade catacombs": "single"
+    },
+    "urium-shade": {
+      "shade catacombs": "single"
+    },
+    "eldric-the-ice-king": {
+      "branda and eldric's lair (asgarnian ice dungeon)": "mixed"
+    },
+    "warped-jelly": {
+      "catacombs of kourend": "multi"
+    },
+    "chilled-jelly": {
+      "ruins of tapoyauik": "single",
+      "grimstone dungeon": "single"
+    },
+    "zakl-n-gritch": {
+      "god wars dungeon (zamorak boss room)": "multi"
+    },
+    "bryophyta": {
+      "bryophyta's lair (varrock sewers)": "multi"
+    },
+    "ogress-shaman": {
+      "corsair cove dungeon": "single"
+    },
+    "ogress-warrior": {
+      "corsair cove dungeon": "single"
+    },
+    "sea-snake-young": {
+      "miscellania and etceteria dungeon": "single"
+    },
+    "reanimated-horror": {
+      "arceuus dark altar (reanimation area)": "unknown"
+    },
+    "amoxliatl": {
+      "ruins of tapoyauik": "special"
+    },
+    "reanimated-abyssal": {
+      "arceuus dark altar (reanimation area)": "unknown"
+    },
+    "reanimated-bloodveld": {
+      "arceuus dark altar (reanimation area)": "unknown"
+    },
+    "reanimated-dagannoth": {
+      "arceuus dark altar (reanimation area)": "unknown"
+    },
+    "iorwerth-warrior": {
+      "iorwerth camp": "single",
+      "iorwerth camp during song of the elves": "single",
+      "iorwerth dungeon": "single"
+    },
+    "reanimated-hellhound": {
+      "arceuus dark altar (reanimation area)": "unknown"
+    },
+    "reanimated-kalphite": {
+      "arceuus dark altar (reanimation area)": "unknown"
+    },
+    "reanimated-troll": {
+      "arceuus dark altar (reanimation area)": "unknown"
+    },
+    "black-dragon": {
+      "charred dungeon": "multi",
+      "corsair cove dungeon/myths' guild (basement)": "single",
+      "evil chicken's lair": "single",
+      "lava maze dungeon": "single",
+      "mynydd": "single",
+      "taverley dungeon": "single",
+      "taverley dungeon (upper level)": "single",
+      "wilderness slayer cave": "multi"
+    },
+    "black-dragon-wilderness-slayer-cave": {
+      "wilderness slayer cave": "multi"
+    },
+    "frost-nagua": {
+      "ruins of tapoyauik": "single"
+    },
+    "earthen-nagua": {
+      "tonali cavern - southern cavern (middle floor)": "single",
+      "tonali cavern - southern cavern (bottom floor)": "single",
+      "tonali cavern - sun chamber": "multi"
+    },
+    "ice-troll-runt": {
+      "fremennik isles": "multi",
+      "ice troll caves": "multi",
+      "jatizso mine": "unknown"
+    },
+    "dagannoth-waterbirth-island": {
+      "waterbirth island dungeon (entrance hall)": "mixed",
+      "waterbirth island dungeon (southern path)": "mixed",
+      "waterbirth island dungeon (area before dagannoth kings)": "mixed",
+      "waterbirth island dungeon (sub levels)": "mixed"
+    }
+  }
+}

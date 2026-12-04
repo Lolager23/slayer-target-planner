@@ -19,6 +19,6 @@ export function canAutocast(weapon:EquipmentItem|null|undefined,spell:string,loa
  }
  if(/Demonbane/.test(spell))return /Purging staff|Slayer.s staff|(?:Toxic )?staff of the dead|Blue Moon spear|Thammaron|Accursed sceptre/i.test(name);
  if(spell==='Magic Dart')return /Slayer.s staff|(?:Toxic )?staff of the dead|Staff of (light|balance)/i.test(name);
- if(spell==='Flames of Zamorak')return /Zamorak staff|(?:Toxic )?staff of the dead/i.test(name);
+ if(spell==='Flames of Zamorak')return /Zamorak staff|(?:Toxic )?staff of the dead|^(?:Thammaron's|Accursed) sceptre \(a\)$/i.test(name);
  return !/Slayer.s staff/i.test(name)||/Wave|Surge/.test(spell);
 }

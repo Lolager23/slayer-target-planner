@@ -3,19 +3,30 @@
 Start with the [project README](../README.md), [domain vocabulary](../CONTEXT.md)
 and [current verification record](../VERIFICATION.md).
 
-Unreleased: [gear comparison lists open only on click](features/gear-comparison-persistence.md#click-only-opening--unreleased-4-december-2026), without hover/focus calculations.
+4.2.0: [weapon-audit fixes](features/weapon-audit-fixes.md) correct equipment eligibility,
+passive candidates, spell/set searches and sustained combat assumptions.
 
-Unreleased: [travel confirmation feedback](features/travel-confirmation-feedback.md)
+4.2.0: [creature-specific combat-area confirmations](features/location-combat-reviews.md)
+includes room exceptions, sources and a complete audit of remaining unconfirmed entries.
+
+Audit: [all-creature weapon comparison](verification/weapon-ranking-audit.md)
+includes a searchable report, all 894 creature/style cases, external recommendation
+coverage and reproduced calculation/selection gaps. Rankings are a pre-fix snapshot;
+see the fix record above for implemented changes and remaining limits.
+
+4.2.0: [gear comparison lists open only on click](features/gear-comparison-persistence.md#click-only-opening--unreleased-4-december-2026), without hover/focus calculations.
+
+4.2.0: [travel confirmation feedback](features/travel-confirmation-feedback.md)
 highlights accepted permanent options, fades them for five seconds and animates reflow.
 
-Unreleased: [OSRS fairy-ring corrections](features/osrs-fairy-routes.md) removes
+4.2.0: [OSRS fairy-ring corrections](features/osrs-fairy-routes.md) removes
 the RS3-only BJQ route and obsolete paid CIS activation setting.
 DLP now defaults to unlocked at 87 Sailing, with manual overrides preserved.
 
-Unreleased: [repeatable Slayer methods](features/repeatable-methods.md) removes
+4.2.0: [repeatable Slayer methods](features/repeatable-methods.md) removes
 special creature confirmation blockers, derives shade access and excludes quest fights.
 
-Unreleased: [inline setup import feedback](features/setup-import-feedback.md)
+4.2.0: [inline setup import feedback](features/setup-import-feedback.md)
 keeps successful imports in the wizard and removes spurious correction links.
 Unanswered account facts are highlighted red, and quest-point details are collapsed.
 

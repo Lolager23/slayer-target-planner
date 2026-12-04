@@ -1,4 +1,8 @@
-# Travel confirmation feedback — unreleased
+# Travel confirmation feedback — 4.2.0
+
+Included in 4.2.0. See [release acceptance](../verification/4.2.0.md) for the
+full-suite and packaged-artifact results; implementation-stage notes below retain
+their original verification scope.
 
 Accepting a permanent travel option saves the character change immediately. In
 Settings and the Character Setup Wizard, the card highlights and fades over five

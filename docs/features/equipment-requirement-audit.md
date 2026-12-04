@@ -1,5 +1,9 @@
 # Moon equipment and requirement coverage — 3.0.27
 
+Unreleased follow-up: [weapon-audit fixes](weapon-audit-fixes.md) add six reviewed
+equipment entries and refresh the coverage inventory to 152 unreviewed ordinary
+combat items. Counts below describe the original 3.0.27 review.
+
 The unavailable Eclipse Moon tassets were caused by missing skill metadata. All nine Moon armour pieces, their New/Used versions, the three weapons and atlatl ammunition now have reviewed requirements. The optional acceptance of unknown requirements can stay off. Broken armour remains excluded from usable owned equipment.
 
 | Equipment | Equip skill requirements |

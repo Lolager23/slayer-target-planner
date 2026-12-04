@@ -1,3 +1,4 @@
+import {allowedAmmunition} from './encounter-weapons';
 import {combatCandidate} from './combat-impact';
 import {filterStrictUpgrades,compareGearRows} from './strict-upgrades';
 import {weaponSupportsFamily,weaponStylesForFamily} from './weapon-family';
@@ -26,6 +27,7 @@ export function compareOwnedSlot(p:Profile,state:GuideState,result:CombatResult,
  const rangedWeapon=slot==='weapon'&&result.family==='ranged';
  const rebuildsWeapons=slot==='weapon'&&result.source==='bank'&&options.rebuildWeapons===true;
  const evaluate=(item:EquipmentItem,ammoId?:number):{dps:number|null;aggregateDps:number|null;reason:string}=>{
+  const areaNote=slot==='weapon'&&location?.multi&&/Venator bow|Hallowfell|Obligator/i.test(item.name)?' Secondary-target hits are excluded; this row is primary-target damage only.':'';
   if(!canEquip(item,p)){
    const requirements=itemRequirements(item),missing=requirements&&Object.entries(requirements).filter(([skill,level])=>(p.levels[skill]??0)<level).map(([skill,level])=>skill+' '+level);
    return {dps:null,aggregateDps:null,reason:missing?'Requires '+missing.join(', ')+'.':'Unreviewed skill requirements are disabled.'};
@@ -40,7 +42,7 @@ export function compareOwnedSlot(p:Profile,state:GuideState,result:CombatResult,
    const preview={...p,gearOverrides:{...p.gearOverrides,[record.id]:{...p.gearOverrides?.[record.id],[family]:pins}}};
    const priority=result.armourPriority??fightPlan(record,form,state,location).defence;
    const best=bestOwnedGear(preview,record,form,{...state,approach:(family+'-'+priority) as GuideState['approach']},location,priority);
-   return best.supported?{dps:best.dps,aggregateDps:best.aggregateDps??best.dps,reason:best.style.type+' / '+best.style.stance+(best.spell?' / '+best.spell:'')+'. Equipped setup preview; other unpinned slots re-optimised'+(ammoId?' with '+equipmentItem(ammoId)!.name:'')+'.'}:{dps:null,aggregateDps:null,reason:best.reason};
+   return best.supported?{dps:best.dps,aggregateDps:best.aggregateDps??best.dps,reason:best.style.type+' / '+best.style.stance+(best.spell?' / '+best.spell:'')+'. Equipped setup preview; other unpinned slots re-optimised'+(ammoId?' with '+equipmentItem(ammoId)!.name:'')+'.'+areaNote}:{dps:null,aggregateDps:null,reason:best.reason};
   }
   const loadout={...result.loadout,[slot]:item.id};
   if(rangedWeapon){if(ammoId)loadout.ammo=ammoId;else delete loadout.ammo;}
@@ -50,14 +52,14 @@ export function compareOwnedSlot(p:Profile,state:GuideState,result:CombatResult,
   if(weapon?.isTwoHanded&&loadout.shield)return {dps:null,aggregateDps:null,reason:'Two-handed weapon conflicts with the equipped off-hand. Other slots are held fixed.'};
   if(ammo&&weapon&&!usableAmmo(weapon,ammo,result.family))return {dps:null,aggregateDps:null,reason:'Ammunition is incompatible with this weapon/style.'};
   const styles=slot==='weapon'?weaponStylesForFamily(item,result.family).filter(s=>!/defensive|longrange/i.test(s.stance)):[result.style];
-  const spells=slot==='weapon'&&result.family==='magic'&&!/Powered/i.test(item.category)?candidateSpells(p):[slot==='weapon'?null:result.spell];
+  const spells=slot==='weapon'&&result.family==='magic'&&!/Powered/i.test(item.category)?candidateSpells(p,item,record):[slot==='weapon'?null:result.spell];
   let best:CombatResult|undefined,issue='No attack style in the selected combat family.';
   for(const style of styles)for(const spell of spells){
    const trial=applyAreaDamage(calculateCombat(p,record,form,{...loadout},style,spell,state.onTask,isWildernessCombat(record,location),false),record,location,state.stackSize);
    if(!trial.supported){issue=trial.reason;continue;}
    if(!best||(trial.aggregateDps??trial.dps)>(best.aggregateDps??best.dps))best=trial;
   }
-  return best?{dps:best.dps,aggregateDps:best.aggregateDps??best.dps,reason:slot==='weapon'?best.style.type+' / '+best.style.stance+(best.spell?' / '+best.spell:'')+'. '+(rangedWeapon?(ammo?'With '+ammo.name+'. ':'No external ammunition needed. ')+(removeShield?'Optional off-hand removed for this two-handed weapon. ':''):'')+'Best supported attack/spell within '+result.family+'; remaining gear held fixed.':'Other slots, attack style and spell held fixed.'}:{dps:null,aggregateDps:null,reason:issue};
+  return best?{dps:best.dps,aggregateDps:best.aggregateDps??best.dps,reason:(slot==='weapon'?best.style.type+' / '+best.style.stance+(best.spell?' / '+best.spell:'')+'. '+(rangedWeapon?(ammo?'With '+ammo.name+'. ':'No external ammunition needed. ')+(removeShield?'Optional off-hand removed for this two-handed weapon. ':''):'')+'Best supported attack/spell within '+result.family+'; remaining gear held fixed.':'Other slots, attack style and spell held fixed.')+areaNote}:{dps:null,aggregateDps:null,reason:issue};
  };
  const actualOwned=new Set(ownedItems(p).map(item=>item.id));
  const relevant=(item:EquipmentItem)=>combatCandidate(item,required[item.slot]?.(item));
@@ -68,7 +70,7 @@ export function compareOwnedSlot(p:Profile,state:GuideState,result:CombatResult,
  const items=selectedItem&&relevant(selectedItem)&&(slot!=='weapon'||weaponSupportsFamily(selectedItem,result.family))&&!owned.some(item=>item.id===selectedId)?[selectedItem,...owned]:owned;
  const rows=items.flatMap((item,index)=>{
   options.progress?.(index,items.length,item.name);
-  const ammoOptions:(number|undefined)[]=rangedWeapon?rangedAmmoCandidates(usable,item).map(ammo=>ammo.id):[undefined];
+  const ammoOptions:(number|undefined)[]=rangedWeapon?rangedAmmoCandidates(usable,item,i=>allowedAmmunition(record,i)).map(ammo=>ammo.id):[undefined];
   if(rangedWeapon&&item.id===selectedId&&result.loadout.ammo&&!ammoOptions.includes(result.loadout.ammo))ammoOptions.unshift(result.loadout.ammo);
   return (ammoOptions.length?ammoOptions:[undefined]).map(ammoId=>{
   const selected=item.id===selectedId&&(!rangedWeapon||ammoId===result.loadout.ammo),value=selected?{dps:result.dps,aggregateDps:result.aggregateDps??result.dps,reason:'Equipped recommendation.'}:evaluate(item,ammoId);

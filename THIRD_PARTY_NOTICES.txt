@@ -1,5 +1,37 @@
 SLAYER TARGET PLANNER - THIRD-PARTY NOTICES
 
+Positive-only outdoor spawn confirmations also use the normal-world Multi Lines
+boundary data, pinned at commit 694b258744a4dcb2c9d19b18a7aae38875eb9113:
+https://github.com/tsbreuer/Multi-Lines
+The retained dataset and licence are in data/combat-map-sources/. No executable
+plugin code is bundled or run. Its data is used under the following terms:
+
+BSD 2-Clause License
+
+Copyright (c) 2022, Jordan
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this
+   list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
 Application code is distributed under GNU GPL version 3; see COPYING-GPL-3.txt
 in the Windows distribution and LICENSE in the corresponding source/ directory.
 Copyright 2026 Owen Welch. No warranty is provided. The bundled Wiki-derived
@@ -32,6 +64,11 @@ Game rules, task tables and monster properties are derived from the Old School
 RuneScape Wiki, https://oldschool.runescape.wiki/ , under Creative Commons
 Attribution-NonCommercial-ShareAlike 3.0 Unported:
 https://creativecommons.org/licenses/by-nc-sa/3.0/
+
+Creature/location combat-area facts are adapted under the same CC BY-NC-SA 3.0
+terms. Sources, revisions and original contributor page histories are linked in
+data/location-combat-reviews.json and the guide UI. Supplementary retained pages
+are in data/combat-sources/; generation is offline and does not fetch during use.
 
 The generated catalogue is an adapted extract. Source page URLs and revision IDs
 are included in catalogue.json and the application's Data & sources view. The

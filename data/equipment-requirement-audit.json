@@ -1,16 +1,16 @@
 {
-  "version": "2026-11-23.1",
+  "version": "2026-12-04.1",
   "engineCommit": "3da927f4280c73154fa59e4e90eb374af5123d32",
   "scope": "Skill requirements only. Ordinary combat candidates use the existing activity/seasonal exclusions and engine alias deduplication. Quest, diary, boss-kill, charge and acquisition checks are separate.",
   "allUsableCombat": {
     "items": 3056,
-    "reviewed": 2817,
-    "unreviewed": 239
+    "reviewed": 2823,
+    "unreviewed": 233
   },
   "ordinaryCombat": {
     "items": 2232,
-    "reviewed": 2074,
-    "unreviewed": 158
+    "reviewed": 2080,
+    "unreviewed": 152
   },
   "ordinaryUnreviewed": [
     {
@@ -404,12 +404,6 @@
       "slot": "weapon"
     },
     {
-      "id": 34027,
-      "name": "Hallowfell",
-      "version": "",
-      "slot": "weapon"
-    },
-    {
       "id": 26182,
       "name": "Hardcore group ironman bracers",
       "version": "",
@@ -590,12 +584,6 @@
       "slot": "neck"
     },
     {
-      "id": 34715,
-      "name": "Obligator",
-      "version": "Charged",
-      "slot": "weapon"
-    },
-    {
       "id": 34702,
       "name": "Onyx ascension bolts",
       "version": "",
@@ -654,12 +642,6 @@
       "name": "Ring of shadows",
       "version": "Charged",
       "slot": "ring"
-    },
-    {
-      "id": 34719,
-      "name": "Rondache",
-      "version": "",
-      "slot": "shield"
     },
     {
       "id": 28214,
@@ -800,12 +782,6 @@
       "slot": "ring"
     },
     {
-      "id": 33722,
-      "name": "Sunspear",
-      "version": "",
-      "slot": "weapon"
-    },
-    {
       "id": 26757,
       "name": "Superior calamity breeches",
       "version": "Normal",
@@ -822,12 +798,6 @@
       "name": "Thammaron's sceptre (a)",
       "version": "Charged",
       "slot": "weapon"
-    },
-    {
-      "id": 31398,
-      "name": "Tortugan shield",
-      "version": "",
-      "slot": "cape"
     },
     {
       "id": 33323,
@@ -954,12 +924,6 @@
       "name": "Zombie helmet",
       "version": "",
       "slot": "head"
-    },
-    {
-      "id": 34725,
-      "name": "Zorya's tome",
-      "version": "Charged",
-      "slot": "weapon"
     }
   ],
   "allUsableCombatUnreviewed": [
@@ -1582,12 +1546,6 @@
       "slot": "weapon"
     },
     {
-      "id": 34027,
-      "name": "Hallowfell",
-      "version": "",
-      "slot": "weapon"
-    },
-    {
       "id": 26182,
       "name": "Hardcore group ironman bracers",
       "version": "",
@@ -1876,12 +1834,6 @@
       "slot": "neck"
     },
     {
-      "id": 34715,
-      "name": "Obligator",
-      "version": "Charged",
-      "slot": "weapon"
-    },
-    {
       "id": 34702,
       "name": "Onyx ascension bolts",
       "version": "",
@@ -1940,12 +1892,6 @@
       "name": "Ring of shadows",
       "version": "Charged",
       "slot": "ring"
-    },
-    {
-      "id": 34719,
-      "name": "Rondache",
-      "version": "",
-      "slot": "shield"
     },
     {
       "id": 28214,
@@ -2134,12 +2080,6 @@
       "slot": "ring"
     },
     {
-      "id": 33722,
-      "name": "Sunspear",
-      "version": "",
-      "slot": "weapon"
-    },
-    {
       "id": 26757,
       "name": "Superior calamity breeches",
       "version": "Normal",
@@ -2168,12 +2108,6 @@
       "name": "Thammaron's sceptre (a)",
       "version": "Charged",
       "slot": "weapon"
-    },
-    {
-      "id": 31398,
-      "name": "Tortugan shield",
-      "version": "",
-      "slot": "cape"
     },
     {
       "id": 33036,
@@ -2366,12 +2300,6 @@
       "name": "Zombie helmet",
       "version": "",
       "slot": "head"
-    },
-    {
-      "id": 34725,
-      "name": "Zorya's tome",
-      "version": "Charged",
-      "slot": "weapon"
     },
     {
       "id": 27839,

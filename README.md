@@ -1,8 +1,17 @@
-# Slayer Target Planner 4.1.5
+# Slayer Target Planner 4.2.0
 
 An offline-capable creature hunt planner for the private website, local browser and portable Windows app.
 
 ## Start
+
+Version 4.2.0 adds [reviewed creature-specific combat areas](docs/features/location-combat-reviews.md)
+and [weapon-audit fixes](docs/features/weapon-audit-fixes.md): passive weapon candidates,
+valid ammo/spells/protection, interacting armour sets, maintained Soulreaper stacks,
+Zeal, saturated heart and chinchompa stack timing. Setup feedback stays in the wizard,
+unknown facts are highlighted, repeatable creature access derives from requirements,
+travel confirmations fade smoothly, and gear comparisons open only on click.
+Secondary-hit throughput for Venator, Hallowfell and Obligator remains excluded and labelled.
+[Release verification](docs/verification/4.2.0.md).
 
 Version 4.1.5 adds [stable gear comparison popups and equipped weapon previews](docs/features/gear-comparison-persistence.md). Weapon DPS now previews the setup Use item will equip. The table includes available Melee STR, Ranged STR and Magic Damage bonuses. The existing Desktop copy is intentionally unchanged for the user's updater test.
 
@@ -27,9 +36,9 @@ Version 4.0.1 responsiveness fixes move block explanations/reviews out of the UI
 thread, bound saved-calculation lookup, display completed results before storage
 finishes, and reduce progress/redraw traffic. [Details and focused verification](docs/features/ui-responsiveness.md).
 
-[Download the Windows release](https://github.com/Lolager23/slayer-target-planner/releases/tag/v4.1.5). The portable app checks for future stable releases at startup. Copies through 4.1.1 need one manual upgrade to receive the corrected restart handoff.
+[Download the Windows release](https://github.com/Lolager23/slayer-target-planner/releases/tag/v4.2.0). The portable app checks for future stable releases at startup. Copies through 4.1.1 need one manual upgrade to receive the corrected restart handoff.
 
-Extract the complete **Slayer Target Planner 4.1.5 - Windows** archive and open `Slayer Target Planner.exe`. Keep the complete application folder together. No installation, administrator access, Node.js or site login is needed. The Windows x64 binary is unsigned.
+Extract the complete **Slayer Target Planner 4.2.0 - Windows** archive and open `Slayer Target Planner.exe`. Keep the complete application folder together. No installation, administrator access, Node.js or site login is needed. The Windows x64 binary is unsigned.
 
 For the browser copy, open `Open Planner.cmd` or `dist/index.html`. The private site is [Slayer Target Planner](https://slayer-target-planner-owen.heaaga.chatgpt.site). Web, local-file and desktop storage are independent; use character JSON export/import to transfer plans.
 
@@ -376,7 +385,7 @@ Review `review-diff.json`, source rules, migrations and tests before explicitly 
 
 ## Development
 
-Use Node.js 22.12+ (release build: bundled Node.js 24.22.1) and Python 3.12+.
+Use Node.js 22.12+ (release checks: Node.js 24.22.3) and Python 3.12+.
 
 ```text
 npm ci

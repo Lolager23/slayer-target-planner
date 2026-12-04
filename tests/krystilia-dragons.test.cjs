@@ -50,7 +50,7 @@ test('explicit incompatible saved methods are preserved and labelled as non-targ
 test('variant additions reproduce from a pinned source without changing the base catalogue',()=>{
   const output='.desktop-build/variant-additions-check.json';cp.execFileSync('python',['tools/build_variant_additions.py','--output',output]);
   assert.deepEqual(JSON.parse(fs.readFileSync(output,'utf8')),require('../data/variant-additions.json'));
-  const base=require('../data/catalogue.json');assert.equal(d.variants.length,base.variants.length+c.VARIANT_ADDITIONS.length);
+  const base=require('../data/catalogue.json'),repeatable=[...base.variants,...c.VARIANT_ADDITIONS].filter(v=>!c.EXCLUDED_CREATURES.has(v.id));assert.deepEqual(d.variants.map(v=>v.id),repeatable.map(v=>v.id));
   assert.deepEqual(d.masters,base.masters.map(master=>['mortimer','konar'].includes(master.id)?d.masters.find(m=>m.id===master.id):master));
 });
 

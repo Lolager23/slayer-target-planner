@@ -1,4 +1,6 @@
 import {combatCandidate} from './combat-impact';
+import {canonicalId} from '../../vendor/osrs-dps/runtime.js';
+import {allowedAmmunition,leafyWeapon,specialistWeapon} from './encounter-weapons';
 import {weaponSupportsFamily,weaponStylesForFamily} from './weapon-family';
 import {availableItems} from './availability';
 import {isBlowpipe,isCrossbow,rangedWeaponCandidates,rangedAmmoCandidates,usableAmmo} from './ranged';
@@ -24,14 +26,15 @@ export function restoreCombatCache(p:Profile,snapshot?:CombatCacheSnapshot):void
 export function clearCombatCache():void{cache.clear();}
 export function requirementSlots(record:GuideRecord,state:GuideState,location?:LocationPlan,p?:Profile):Partial<Record<EquipmentSlot,(i:EquipmentItem)=>boolean>>{
  const m=encounter(record),slots:Partial<Record<EquipmentSlot,(i:EquipmentItem)=>boolean>>={};
- if(m.shield)slots.shield=i=>m.shield!.some(n=>n.toLowerCase()===i.name.toLowerCase())||!!m.dragonfire&&['Anti-dragon shield','Dragonfire shield','Dragonfire ward'].includes(i.name)||!!m.wyvern&&['Elemental shield','Mind shield','Ancient wyvern shield'].includes(i.name);
+ if(m.shield)slots.shield=i=>m.shield!.some(n=>n.toLowerCase()===i.name.toLowerCase())||m.shield!.includes('Lit bug lantern')&&i.id===7053&&i.version==='Lit'||!!m.dragonfire&&['Anti-dragon shield','Dragonfire shield','Dragonfire ward'].includes(i.name)||!!m.wyvern&&['Elemental shield','Mind shield','Ancient wyvern shield'].includes(i.name);
+ if(m.cape)slots.cape=i=>i.name.toLowerCase()===m.cape!.toLowerCase();
  if(m.head)slots.head=i=>i.name.toLowerCase()===m.head!.toLowerCase()||/slayer helmet/i.test(i.name);
  if(m.neck)slots.neck=i=>i.name.toLowerCase()===m.neck!.toLowerCase();
  if(m.boots)slots.feet=i=>i.name.toLowerCase()===m.boots!.toLowerCase();
  if(location&&/karuulm/i.test(location.name)&&p?.diaries.kourend!==1)slots.feet=i=>/boots of (stone|brimstone)|granite boots/i.test(i.name);
  if(m.shayzien)for(const slot of ['head','body','legs','hands','feet'] as const)slots[slot]=i=>/shayzien.*\(5\)/i.test(i.name);
  if(m.shayzien&&p?.diaries.kourend===1)slots.head=i=>/shayzien.*\(5\)|slayer helmet/i.test(i.name);
- if(['turoth','kurask'].includes(record.id))slots.weapon=i=>/leaf-bladed|crossbow|slayer.s staff/i.test(i.name);
+ if(['turoth','kurask'].includes(record.id))slots.weapon=leafyWeapon;
  if(['vyrewatch-sentinel','venator'].includes(record.id))slots.weapon=i=>/blisterwood|sunspear/i.test(i.name);
  if(record.id==='chompy-bird')slots.weapon=i=>/ogre bow/i.test(i.name);
  if(record.id==='lobstrosity'){slots.weapon=i=>/trident|brine sabre|dragon harpoon/i.test(i.name);slots.shield=()=>false;}
@@ -47,7 +50,9 @@ function slotCandidates(items:EquipmentItem[],family:string,context?:ArmourConte
 function setSeeds(base:Loadout,owned:EquipmentItem[],required:Partial<Record<EquipmentSlot,(i:EquipmentItem)=>boolean>>,family:string,weapon:EquipmentItem):Loadout[]{
  const result=[base];
  const add=(names:string[])=>{
-  const items=names.map(name=>owned.find(i=>i.name.toLowerCase()===name.toLowerCase()));
+  // Assumed gear and imported banks can retain a dyed/used equivalent instead
+  // of the base name. Use the engine's explicit identity, never name guessing.
+  const items=names.map(name=>{const base=itemForLabel(name);return owned.find(i=>base?canonicalId(i.id)===canonicalId(base.id):i.name.toLowerCase()===name.toLowerCase());});
   if(items.some(item=>!item))return;
   if(items.some(item=>required[item!.slot]&&!required[item!.slot]!(item!)))return;
   result.push({...base,...Object.fromEntries(items.map(item=>[item!.slot,item!.id]))});
@@ -55,9 +60,10 @@ function setSeeds(base:Loadout,owned:EquipmentItem[],required:Partial<Record<Equ
  const helmet=family==='melee'?'Void melee helm':family==='ranged'?'Void ranger helm':'Void mage helm';
  add([helmet,'Void knight top','Void knight robe','Void knight gloves']);
  add([helmet,'Elite void top','Elite void robe','Void knight gloves']);
- if(/Bow of faerdhinen|Crystal bow/i.test(weapon.name))add(['Crystal helm','Crystal body','Crystal legs']);
+ if(/Bow of faerdhinen|Crystal bow/i.test(weapon.name)){add(['Crystal helm','Crystal body','Crystal legs']);add(['Crystal body','Crystal legs']);add(['Slayer helmet (i)','Crystal body','Crystal legs']);add(['Black mask (i)','Crystal body','Crystal legs']);}
  if(family==='melee')add(['Obsidian helmet','Obsidian platebody','Obsidian platelegs','Berserker necklace']);
  if(weapon.name==='Eclipse atlatl')add(['Eclipse Moon helm','Eclipse Moon chestplate','Eclipse Moon tassets']);
+ if(weapon.name==='Dual macuahuitl')add(['Blood Moon helm','Blood Moon chestplate','Blood Moon tassets']);
  return result;
 }
 function ownedCacheKey(p:Profile,record:GuideRecord,form:GuideForm,state:GuideState,location?:LocationPlan,priority?:ArmourPriority):string{
@@ -82,7 +88,7 @@ function search(p:Profile,record:GuideRecord,form:GuideForm,state:GuideState,loc
  for(const [slot,accept]of Object.entries(required)){
   if(slot==='shield'&&record.id==='lobstrosity')continue;
   const choices=owned.filter(i=>i.slot===slot&&accept(i));
-  if(!choices.length)return emptyCombat('Missing usable required '+slotNames[slot as EquipmentSlot]+': '+(slot==='shield'?m.shield?.join(' / '):slot==='head'?m.head||(m.shayzien?'Shayzien helm (5)':'head protection'):slot==='feet'?m.boots||'Karuulm protective boots':slot==='neck'?m.neck:'creature-specific equipment')+'.');
+  if(!choices.length)return emptyCombat('Missing usable required '+slotNames[slot as EquipmentSlot]+': '+(slot==='shield'?m.shield?.join(' / '):slot==='head'?m.head||(m.shayzien?'Shayzien helm (5)':'head protection'):slot==='feet'?m.boots||'Karuulm protective boots':slot==='neck'?m.neck:slot==='cape'?m.cape:'creature-specific equipment')+'.');
   forced[slot as EquipmentSlot]=choices[0].id;
  }
  const mode=priority??fightPlan(record,form,state,location).defence;
@@ -98,12 +104,12 @@ function search(p:Profile,record:GuideRecord,form:GuideForm,state:GuideState,loc
   const context:ArmourContext={family:family as Family,priority:mode,form};
   const candidates=owned.filter(i=>i.slot==='weapon'&&(!required.weapon||required.weapon(i))&&(!required.shield||!i.isTwoHanded)&&weaponSupportsFamily(i,family)).sort((a,b)=>(score(b,family)+320)/(b.speed||4)-(score(a,family)+320)/(a.speed||4));
   const retained=pins.weapon?candidates.filter(i=>i.id===pins.weapon):family==='ranged'?rangedWeaponCandidates(candidates):candidates;
-  const specialists=retained.filter(i=>isCrossbow(i)||isBlowpipe(i)||/Powered/i.test(i.category)||/Twisted bow|faerdhinen|Scythe|fang|Arclight|Emberlight|Darklight|Silverlight|Scorching bow|Purging staff|Dragon hunter|Keris|Inquisitor.s mace|rat|Bone (mace|staff|shortbow)|leaf-bladed|obsidian|toktz/i.test(i.name)||m.weapon?.some(n=>n.toLowerCase()===i.name.toLowerCase()));
+  const specialists=retained.filter(i=>specialistWeapon(i)||isCrossbow(i)||isBlowpipe(i)||/Powered/i.test(i.category)||/Twisted bow|faerdhinen|Scythe|fang|Arclight|Emberlight|Darklight|Silverlight|Scorching bow|Purging staff|Dragon hunter|Keris|Inquisitor.s mace|rat|Bone (mace|staff|shortbow)|leaf-bladed|obsidian|toktz/i.test(i.name)||m.weapon?.some(n=>n.toLowerCase()===i.name.toLowerCase()));
   const weapons=[...new Map([...retained.slice(0,12),...specialists].map(i=>[i.id,i])).values()];
   const shortlist:CombatResult[]=[];
   const evaluate=(loadout:Loadout,style:CombatStyle,spell:string|null)=>applyAreaDamage(calculateCombat(p,record,form,loadout,style,spell,state.onTask,isWildernessCombat(record,location),false),record,location,state.stackSize);
   for(const weapon of weapons){
-   const choices=(slot:EquipmentSlot)=>pins[slot]?owned.filter(i=>i.id===pins[slot]):slot==='ammo'&&family==='ranged'?rangedAmmoCandidates(owned,weapon):slotCandidates(owned.filter(i=>i.slot===slot&&(!required[slot]||required[slot]!(i))&&(slot!=='ammo'||usableAmmo(weapon,i,family))),family,context);
+   const choices=(slot:EquipmentSlot)=>pins[slot]?owned.filter(i=>i.id===pins[slot]):slot==='ammo'&&family==='ranged'?rangedAmmoCandidates(owned,weapon,i=>allowedAmmunition(record,i)):slotCandidates(owned.filter(i=>i.slot===slot&&(!required[slot]||required[slot]!(i))&&(slot!=='ammo'||usableAmmo(weapon,i,family))),family,context);
    if(weapon.isTwoHanded&&pins.shield)continue;
    if(pins.ammo&&!usableAmmo(weapon,equipmentItem(pins.ammo)!,family))continue;
    const loadout:Loadout={...forced,...pins,weapon:weapon.id};
@@ -112,7 +118,7 @@ function search(p:Profile,record:GuideRecord,form:GuideForm,state:GuideState,loc
     const items=choices(slot);if(items.length)loadout[slot]=items[0].id;
    }
    const styles=weaponStylesForFamily(weapon,family).filter(s=>!/defensive|longrange/i.test(s.stance));
-   const spells=family==='magic'&&!/Powered/i.test(weapon.category)?candidateSpells(p):[null];
+   const spells=family==='magic'&&!/Powered/i.test(weapon.category)?candidateSpells(p,weapon,record):[null];
    let seed=emptyCombat('No damaging style for this weapon.');
    const ammo=(isCrossbow(weapon)||isBlowpipe(weapon))?choices('ammo'):[undefined];
    for(const initial of setSeeds(loadout,owned,required,family,weapon).filter(seed=>Object.entries(pins).every(([slot,id])=>seed[slot as EquipmentSlot]===id)))for(const ammunition of ammo)for(const style of styles)for(const spell of spells){
@@ -126,7 +132,7 @@ function search(p:Profile,record:GuideRecord,form:GuideForm,state:GuideState,loc
    const weapon=equipmentItem(seed.loadout.weapon!)!;
    for(let pass=0;pass<2;pass++)for(const slot of EQUIPMENT_SLOTS){
     if(slot==='weapon'||pins[slot]||slot==='shield'&&(weapon.isTwoHanded||record.id==='lobstrosity'))continue;
-    const choices=slot==='ammo'&&family==='ranged'?rangedAmmoCandidates(owned,weapon):slotCandidates(owned.filter(i=>i.slot===slot&&(!required[slot]||required[slot]!(i))&&(slot!=='ammo'||usableAmmo(weapon,i,family))),family,context);
+    const choices=slot==='ammo'&&family==='ranged'?rangedAmmoCandidates(owned,weapon,i=>allowedAmmunition(record,i)):slotCandidates(owned.filter(i=>i.slot===slot&&(!required[slot]||required[slot]!(i))&&(slot!=='ammo'||usableAmmo(weapon,i,family))),family,context);
     for(const item of [...(required[slot]?[]:[undefined]),...choices]){
      const trial={...seed.loadout};if(item)trial[slot]=item.id;else delete trial[slot];
      const value=evaluate(trial,seed.style,seed.spell);

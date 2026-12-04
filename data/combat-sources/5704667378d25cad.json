@@ -1,0 +1,19 @@
+{
+  "pageid": 705978,
+  "ns": 0,
+  "title": "Slayer task/Ghouls",
+  "revisions": [
+    {
+      "revid": 15422732,
+      "parentid": 0,
+      "timestamp": "2026-12-02T20:15:18Z",
+      "slots": {
+        "main": {
+          "contentmodel": "wikitext",
+          "contentformat": "text/x-wiki",
+          "content": "{{Infobox Slayer\n|name = Ghoul\n|icon = [[File:Ghoul.png|center|50px]]\n|skillreq = None\n|combatreq = {{SCP|Combat|25}}\n|otherreq = [[Priest in Peril]]\n|mazchna = 10-20\n|vannaka = 10-40\n|id = No\n}}\n\n[[Ghoul]]s can be assigned as a [[Slayer task]] at level 25 [[Combat level|combat]] and with [[Priest in Peril]] completed by [[Mazchna]] and [[Vannaka]]. \n\nGhouls can be somewhat troublesome to kill. When a ghoul has low [[hitpoints]], it will stop attacking the player and [[retreat]], allowing other ghouls to attack. Applying [[poison]] can be an effective method of killing the previous ghoul whilst attacking the next one. An efficient way to kill a ghoul can be through [[magic]] or [[ranged]]. Melee is possible, but they do flee when their health gets low. The effect of their retreat can be minimised by spending 10 minutes in the area (either while using magic or ranged, or simply waiting) for the Ghouls to become [[tolerant]] so that other Ghouls will not attack.\n\nThe ghouls north of [[Mort Myre Swamp]] are safespottable using the gravestones. A very useful [[safespot]] is between two gravestones and a cross on the eastern side, directly north from the [[large grave]]. Any ghoul from the north-east gets stuck on the northern gravestone. Keeping you from being attacked while shooting ghouls over the gravestones. When retreating, they will walk back to the water and will still be within range. \n\nFor the area south of the [[Slayer Tower]], if a player lures one of the two south-most ghouls to the south-west of the area, just to the left of the west-most plant, the player can run to the north side of the ghoul, effectively trapping it in that corner. The ghoul will be unable to retreat as the player will move with it as it tries to run away, and continue to block it from moving further. Occasionally, another ghoul will get close enough to interrupt the final blows of the fight, but the player can run south of the almost dead ghoul and keep it trapped between the player and the aggressive ghoul.\n\n==Monster Variants==\n{|class = \"wikitable sortable\"\n!Monster\n!Combat level\n!Slayer XP\n!Locations\n!Notes\n|-\n|[[Ghoul]]\n|42\n|50\n|\n*North of [[Mort Myre Swamp]]\n*South of the [[Slayer Tower]]\n|\n|}\n\n==Location Comparisons==\n{|class = \"wikitable sortable align-center-3\"\n!Location\n!Maplink\n!Amount\n!Multicombat\n!Cannonable\n!Safespottable\n!Notes\n|-\n|North of [[Mort Myre Swamp]]\n|{{Map|type=maplink\n|name = Ghoul\n|location = North of [[Mort Myre Swamp]]\n|ptype = monster\n|levels = 42\n|mapID = -1\n|plane = 0\n|x:3423,y:3461|x:3426,y:3465|x:3427,y:3463|x:3428,y:3458|x:3428,y:3465|x:3430,y:3462|x:3430,y:3467|x:3433,y:3458|x:3433,y:3468|x:3434,y:3464\n|mtype = pin\n}}\n|10\n|{{No}}\n|{{Yes}}\n|{{Yes}}\n|\n|-\n|South of the [[Slayer Tower]]\n|{{Map|type=maplink\n|name = Ghoul\n|location = South of the [[Slayer Tower]]\n|ptype = monster\n|levels = 42\n|mapID = -1\n|plane = 0\n|x:3412,y:3512|x:3412,y:3515|x:3413,y:3514|x:3414,y:3512|x:3415,y:3518|x:3416,y:3509|x:3416,y:3511|x:3417,y:3518|x:3418,y:3509|x:3419,y:3512|x:3420,y:3517|x:3420,y:3518\n|mtype = pin\n}}\n|12\n|{{No}}\n|{{Yes}}\n|{{Yes}}\n|\n|}\n\n==Safespots==\n<gallery mode=\"packed\" heights=\"200\" style=\"text-align:left\">\nGhoul safespot.png|A safespot between the graves, north of the [[Mort Myre Swamp]].\n</gallery>"
+        }
+      }
+    }
+  ]
+}

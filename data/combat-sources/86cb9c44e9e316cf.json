@@ -1,0 +1,19 @@
+{
+  "pageid": 548756,
+  "ns": 0,
+  "title": "Slayer task/Pirate",
+  "revisions": [
+    {
+      "revid": 15404341,
+      "parentid": 14972749,
+      "timestamp": "2026-11-17T09:08:18Z",
+      "slots": {
+        "main": {
+          "contentmodel": "wikitext",
+          "contentformat": "text/x-wiki",
+          "content": "{{Infobox Slayer\n|name = Pirate\n|skillreq = {{SCP|Thieving|39}}\n|combatreq = None\n|otherreq = None\n|krystilia = 62-75\n|id = No\n}}\n[[Pirates]] can be assigned as a [[Slayer task]] from Krystilia.\n\nPirates can be found at level 55 Wilderness in the [[Pirates' Hideout]]. A [[lockpick]] is required to enter. They are combat level 26 and have a very minimal droptable. They are located in [[single-way combat]].\n\nAlternatively, [[Zombie pirate]] can be killed. They are combat levels 22, 28, and 34 located at the [[Chaos Temple (Wilderness)|Chaos Temple]]. It is located in [[multi-way combat]] and a [[Dwarf multicannon|cannon]] can be used. Nearby [[Elder Chaos druid]]s will consistently teleblock the player and [[Protect from Magic]] is highly recommended. There is a nearby altar to recharge prayer. Zombie pirates have a generous drop table making them a popular monster to kill. It is recommended to complete the [[Wilderness Diary#Medium|medium Wilderness Diary]] which increases the drop table roll from 15% to 50%.\n==Monster Variants==\n{|class = \"wikitable sortable\"\n!Monster\n!Combat level\n!Slayer XP\n!Locations\n!Notes\n|-\n|[[Pirate]]\n|26\n|20\n|[[Pirates' Hideout]]\n|Requires a [[lockpick]] to enter\n|-\n|[[Zombie pirate]]\n|22, 28, 24\n|30, 35, 40\n|\n[[Chaos Temple (Wilderness)]]\n|}\n\n==Location Comparison==\n\n=== Pirate ===\n{|class = \"wikitable sortable align-center-3\"\n!Location\n!Maplink\n!Amount\n!Multicombat\n!Cannonable\n!Safespottable\n!Notes\n|-\n|[[Pirates' Hideout]]\n|{{Map|type=maplink\n|name = Pirate\n|location = [[Pirates' Hideout]]\n|ptype = monster\n|levels = 26\n|x:3039,y:3950|x:3039,y:3955|x:3039,y:3958|x:3040,y:3955|x:3041,y:3950|x:3041,y:3951|x:3041,y:3953|x:3041,y:3956|x:3043,y:3950|x:3043,y:3951|x:3043,y:3956|x:3043,y:3958\n|mtype = pin\n}}\n|12\n|{{No}}\n|{{Yes}}\n|{{No}}\n|Requires a [[lockpick]] to enter\n|}\n\n=== Zombie Pirate ===\n{|class = \"wikitable sortable align-center-3\"\n!Location\n!Maplink\n!Amount\n!Multicombat\n!Cannonable\n!Safespottable\n!Notes\n\n|-\n|[[Chaos Temple (Wilderness)]]\n|{{Map|type=maplink\n|name = Zombie pirate\n|location = [[Chaos Temple (Wilderness)]]\n|ptype = monster\n|levels = 22, 28, 34\n|x:3234,y:3621,levels:28,icon:bluePin|x:3235,y:3626,levels:34,icon:redPin|x:3243,y:3621,levels:28,icon:bluePin|x:3248,y:3614,levels:34,icon:redPin|x:3239,y:3622,levels:34,icon:redPin|x:3243,y:3617,levels:34,icon:redPin|x:3252,y:3610,levels:28,icon:bluePin|x:3242,y:3607,levels:34,icon:redPin|x:3237,y:3607,levels:34,icon:redPin|x:3249,y:3603,levels:34,icon:redPin|x:3236,y:3599,levels:34,icon:redPin|x:3245,y:3598,levels:34,icon:redPin|x:3250,y:3606,levels:22,icon:greenPin|x:3237,y:3618,levels:34,icon:redPin|x:3227,y:3610,levels:28,icon:bluePin|x:3226,y:3608,levels:28,icon:bluePin|x:3240,y:3599,levels:28,icon:bluePin|x:3244,y:3619,levels:22,icon:greenPin|x:3251,y:3607,levels:28,icon:bluePin|x:3233,y:3620,levels:28,icon:bluePin|x:3227,y:3606,levels:34,icon:redPin|x:3231,y:3616,levels:34,icon:redPin|x:3229,y:3605,levels:34,icon:redPin|x:3251,y:3613,levels:34,icon:redPin|x:3245,y:3603,levels:28,icon:bluePin|x:3248,y:3599,levels:34,icon:redPin|x:3242,y:3598,levels:22,icon:greenPin|x:3234,y:3599,levels:34,icon:redPin|x:3230,y:3603,levels:22,icon:greenPin|x:3239,y:3601,levels:28,icon:bluePin|x:3245,y:3600,levels:28,icon:bluePin|x:3225,y:3614,levels:34,icon:redPin|x:3226,y:3612,levels:22,icon:greenPin|x:3235,y:3624,levels:22,icon:greenPin\n|mtype = pin\n}}\n|34\n|{{Yes}}\n|{{Yes}}\n|{{No}}\n|}"
+        }
+      }
+    }
+  ]
+}

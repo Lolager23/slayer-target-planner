@@ -20,8 +20,8 @@ export function rangedWeaponCandidates(items:EquipmentItem[],usable:(item:Equipm
  return unique.filter(item=>!ordinary(item)||item.id===best?.id);
 }
 /** Crossbows retain their strongest non-enchanted bolt and every owned enchantment. */
-export function rangedAmmoCandidates(owned:EquipmentItem[],weapon:EquipmentItem):EquipmentItem[]{
- const compatible=uniqueEquipment(owned.filter(item=>(item.slot==='ammo'||isBlowpipe(weapon))&&usableAmmo(weapon,item,'ranged')))
+export function rangedAmmoCandidates(owned:EquipmentItem[],weapon:EquipmentItem,required:(item:EquipmentItem)=>boolean=()=>true):EquipmentItem[]{
+ const compatible=uniqueEquipment(owned.filter(item=>(item.slot==='ammo'||isBlowpipe(weapon))&&usableAmmo(weapon,item,'ranged')&&required(item)))
   .sort((a,b)=>b.bonuses.ranged_str-a.bonuses.ranged_str||Number(/poison/i.test(a.version.replace('Unpoisoned','')))-Number(/poison/i.test(b.version.replace('Unpoisoned','')))||a.id-b.id);
  if(isBlowpipe(weapon))return compatible.slice(0,1);
  if(!isCrossbow(weapon))return compatible.slice(0,8);

@@ -1,0 +1,19 @@
+{
+  "pageid": 668080,
+  "ns": 0,
+  "title": "Slayer task/Wall beast",
+  "revisions": [
+    {
+      "revid": 15380166,
+      "parentid": 15380164,
+      "timestamp": "2026-10-23T14:03:18Z",
+      "slots": {
+        "main": {
+          "contentmodel": "wikitext",
+          "contentformat": "text/x-wiki",
+          "content": "{{Stub}}\n\n{{Infobox Slayer\n|name = Wall beast\n|icon = [[File:Wall beast icon.png|center]]\n|skillreq = {{SCP|Slayer|35}}\n|combatreq = {{SCP|Defence|5}}\n|otherreq = [[Spiny helmet]]\n|mazchna = 10-20\n|id = 476\n}}\n\n[[Wall beasts]] can be assigned as a [[Slayer task]] by [[Mazchna]] at 35 [[Slayer]] and 5 [[Defence]] in order to equip a [[Spiny helmet]].  They are only found in the [[Lumbridge Swamp Caves]]. As the Spiny helmet (or [[Slayer helmet]]) is only required to block their initial attack, players without the Slayer helmet may wish to bring their [[black mask]] to swap to afterwards.\n\nA wall beast can be found a few tile west of the rope after climbing down the rope in the Lumbridge Swamp. After killing the Wall Beast, climbing out of the cave then back in seems to reset its spawn timer."
+        }
+      }
+    }
+  ]
+}

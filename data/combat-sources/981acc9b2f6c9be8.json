@@ -1,0 +1,19 @@
+{
+  "pageid": 702711,
+  "ns": 0,
+  "title": "Slayer task/Minotaurs",
+  "revisions": [
+    {
+      "revid": 15412047,
+      "parentid": 0,
+      "timestamp": "2026-11-22T15:46:26Z",
+      "slots": {
+        "main": {
+          "contentmodel": "wikitext",
+          "contentformat": "text/x-wiki",
+          "content": "{{Infobox Slayer\n|name = Minotaur\n|icon = [[File:Minotaur.png|center|70px]]\n|skillreq = {{SCP|Slayer|1}}\n|combatreq = {{SCP|Combat|7}}\n|otherreq = None\n|spria = 10-20\n|turael = 10-20\n|id = No\n}}\n\n[[Minotaur]]s can be assigned as a [[Slayer task]] at level 7 [[Combat level|combat]] by [[Turael]]/[[Aya]] or [[Spria]]. These monsters have low [[Defence]] but have high attack damage, making them dangerous for un-equipped players.\n\n[[Minotaur (Fortis Colosseum)|Minotaurs]] at the Fortis Colosseum does '''not''' count for this task, neither does the [[Minotaur (Meat and Greet)|variant]] of the [[Meat and Greet]] quest. [[Minotaur (Minotaurs' Rest)|Minotaurs]] at the [[Minotaurs' Rest Cave]] are non-interactable so they cannot be killed on this task as well.\n\n==Monster Variants==\n{|class = \"wikitable sortable\"\n!Monster\n!Combat level\n!Slayer XP\n!Locations\n!Notes\n|-\n|[[Minotaur]]\n|12, 27\n|10, 22\n|\n*[[Stronghold of Security]]: [[Vault of War]]\n|\n|}\n\n==Location Comparisons==\n{|class = \"wikitable sortable align-center-3\"\n!Location\n!Maplink\n!Amount\n!Multicombat\n!Cannonable\n!Safespottable\n!Notes\n|-\n|[[Stronghold of Security]]: [[Vault of War]]\n|{{Map|type=maplink\n|name =Minotaur\n|location = [[Stronghold of Security]]: [[Vault of War]]\n|ptype = monster\n|levels = 12, 27\n|mapID = -1\n|plane = 0\n|x:1862,y:5190|x:1863,y:5189|x:1867,y:5188|x:1871,y:5191|x:1870,y:5235|x:1871,y:5242|x:1872,y:5227|x:1873,y:5212|x:1873,y:5238|x:1874,y:5216|x:1875,y:5214|x:1875,y:5218|x:1878,y:5216|x:1879,y:5218|x:1880,y:5217|x:1880,y:5220|x:1890,y:5243|x:1893,y:5238|x:1893,y:5241|x:1894,y:5243|x:1897,y:5244|x:1899,y:5242 <!--Level 12-->\n|x:1890,y:5195|x:1893,y:5189|x:1893,y:5198|x:1897,y:5196|x:1899,y:5198|x:1900,y:5208|x:1900,y:5210|x:1901,y:5191|x:1901,y:5197|x:1901,y:5201|x:1901,y:5206|x:1902,y:5193|x:1902,y:5199|x:1902,y:5204|x:1902,y:5207|x:1904,y:5191|x:1890,y:5243|x:1893,y:5238|x:1893,y:5241|x:1894,y:5243|x:1897,y:5244|x:1899,y:5242|x:1902,y:5242<!--Level 27-->\n|mtype = pin\n}}\n|45\n|{{Yes}}\n|{{Yes}}\n|{{Yes}}\n|\n|}\n\n==Safespots==\nThere are various safespots located in the [[Stronghold of Security]]: [[Vault of War]] floor. These spots can be found in the following places: In the small centre room south of the room with the spikey chain, by standing on the east side of the north-westernmost skeleton. In the room immediately east to the start of the floor, behind the spiked fences. and in the large south-easternmost room behind the spiked fence. \n\n<gallery mode=\"packed\" heights=\"200\" style=\"text-align:left\">\nFile:Minotaur Safespot.png|Safespot in the centre room south of the spikey chains\nFile:Mino spot.png|Safespot on the room with the spiked fence\nFile:Safe mino.png|Safespot at the large south-easternmost room.\n</gallery>"
+        }
+      }
+    }
+  ]
+}
