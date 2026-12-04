@@ -1,5 +1,16 @@
 # Verification
 
+## Sustainable default strategy — 4 December 2026 (unreleased)
+
+- Build and TypeScript passed; 19 affected onboarding, setup/import and Maxed
+  checks passed. A direct rendered-card/action-flow check verified Sustainable
+  skips as the new-character/tutorial default, preservation of saved choices,
+  the funded worked example and Back restoring the selected strategy.
+- Calculation fingerprint unchanged. Full suite/live acceptance not run.
+  No release, push, Desktop replacement or live character-data edits performed.
+
+[Behaviour](docs/features/setup-import-feedback.md#default-hunt-strategy).
+
 ## Travel confirmation animation — 4 December 2026 (unreleased)
 
 - Build and TypeScript passed; 52 affected travel, onboarding, view-preservation,

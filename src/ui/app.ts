@@ -81,7 +81,7 @@ const routes:[string,string][]=[['plan','Hunt planner'],['guide','Creature guide
 class AppState{
   exportDiscovery:ExportDiscoveryView={busy:false,message:'',folders:[]};exportFolders:Record<string,File[]>={};exportSearched=new Set<string>();
   firstLaunch=false;exportPreview:AccountExportPreview|null=null;exportRequest=0;
-  tutorialStep=0;tutorialProfile:Profile|undefined;tutorialPlans:Plan[]=[];tutorialMaster='duradel';guideBeforeTutorial:GuideState|undefined;
+  tutorialStep=0;tutorialProfile:Profile|undefined;tutorialPlans:Plan[]=[];tutorialMaster='duradel';tutorialStrategy:Profile['strategy']='sustainable';guideBeforeTutorial:GuideState|undefined;
 
   gearPlanOverrides=new Map<string,Plan|undefined>();gearPendingVariants=new Set<string>();
   combatCache=new CombatCacheStore(5000);reusedCombat=false;restoredCalculations=false;
@@ -568,7 +568,7 @@ document.addEventListener('click',event=>{
   }
   if(button.dataset.setupStep!==undefined){update(q=>q.setup!.step=Number(button.dataset.setupStep));return;}
   if(button.dataset.tutorialMaster){state.tutorialMaster=button.dataset.tutorialMaster;renderContent();return;}
-  if(button.dataset.tutorialStrategy){state.tutorialProfile!.strategy=button.dataset.tutorialStrategy as Profile['strategy'];state.tutorialPlans=practicePlans(data,state.tutorialProfile!);renderContent();return;}
+  if(button.dataset.tutorialStrategy){state.tutorialStrategy=button.dataset.tutorialStrategy as Profile['strategy'];state.tutorialProfile!.strategy=state.tutorialStrategy;state.tutorialPlans=practicePlans(data,state.tutorialProfile!);renderContent();return;}
   if(button.dataset.teleportToggle){const id=button.dataset.teleportToggle;updateTravel(id,q=>{const t=TELEPORTS.find(t=>t.id===id)!;setTeleport(q,id,!teleportState(q,t).enabled);});return;}
   if(button.dataset.teleportAuto){const id=button.dataset.teleportAuto;updateTravel(id,q=>{if(q.travel)delete q.travel.overrides[id];});return;}
   if(button.dataset.extensionToggle){update(q=>setTaskExtension(q,button.dataset.extensionToggle!,button.dataset.extensionEnabled==='true'));return;}
@@ -778,7 +778,7 @@ async function readAccountFolder(input:HTMLInputElement):Promise<void>{
 }
 
 function startTutorial():void{
- for(const channel of [...state.workers.keys()])if(channel!=='combat')state.cancel(channel);state.warmCombat();state.guideBeforeTutorial=clone(guideState);state.tutorialProfile=practiceCharacter(data);state.tutorialPlans=practicePlans(data,state.tutorialProfile);state.tutorialStep=0;state.tutorialMaster='duradel';state.route='tutorial';state.message='';renderShell();
+ for(const channel of [...state.workers.keys()])if(channel!=='combat')state.cancel(channel);state.warmCombat();state.guideBeforeTutorial=clone(guideState);state.tutorialProfile=practiceCharacter(data);state.tutorialStrategy=state.tutorialProfile.strategy;state.tutorialPlans=practicePlans(data,state.tutorialProfile);state.tutorialStep=0;state.tutorialMaster='duradel';state.route='tutorial';state.message='';renderShell();
 }
 function endTutorial(status:'complete'|'skipped'):void{
  if(state.guideBeforeTutorial){Object.assign(guideState,state.guideBeforeTutorial);try{localStorage.setItem(GUIDE_KEY,JSON.stringify(guideState));}catch{/* Display persistence is optional. */}state.guideBeforeTutorial=undefined;}
@@ -811,7 +811,8 @@ async function onboardingAction(name:string):Promise<boolean>{
  }
  if(name==='tutorial-next'||name==='tutorial-back'){
   state.tutorialStep=Math.max(0,Math.min(7,state.tutorialStep+(name==='tutorial-next'?1:-1)));
-  if(state.tutorialStep>=4){state.tutorialProfile!.strategy='funded';state.tutorialMaster='duradel';state.tutorialPlans=practicePlans(data,state.tutorialProfile!);}
+  const strategy=state.tutorialStep>=4?'funded':state.tutorialStrategy;
+  if(state.tutorialStep>=4||state.tutorialProfile!.strategy!==strategy){state.tutorialProfile!.strategy=strategy;if(state.tutorialStep>=4)state.tutorialMaster='duradel';state.tutorialPlans=practicePlans(data,state.tutorialProfile!);}
   if(state.tutorialStep===7){Object.assign(guideState,{variantId:'basilisk-knight',assignmentId:'basilisks',formId:GUIDE.records['basilisk-knight'].defaultForm,approach:'auto',priority:'balanced',onTask:true,fastTravel:false,location:'',stackSize:undefined});}
   renderContent();window.scrollTo({top:0});return true;
  }

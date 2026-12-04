@@ -39,3 +39,18 @@ render verified empty/filled/cleared inputs, known zeros, complete automatic and
 manual-zero quest totals, collapsed details and dark/light theme colours. The
 rendered form was inspected. Calculations and their fingerprint are unchanged;
 no full suite, release or live Desktop modification was performed.
+
+## Default hunt strategy
+
+New characters and the first-hunt practice scenario now inherit Sustainable skips
+as their default. The “Pick how to reach your target” lesson highlights that
+strategy initially. Its selected strategy is remembered separately from the later
+funded 30-point worked example, so going Back restores the player's choice.
+Existing saved character strategies remain unchanged. The explicit final action
+labelled “Use this target & funded strategy” still applies that worked example.
+
+Build, TypeScript and 19 affected onboarding, setup/import and Maxed checks passed.
+A direct renderer/action-flow check verified the default selection, advancing to
+the funded example, Back restoring three different selected strategies, and saved
+explicit strategy round trips. The calculation fingerprint is unchanged; profile
+strategy remains a calculation input. Unreleased; no full suite or Desktop changes.
