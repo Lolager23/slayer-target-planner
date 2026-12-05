@@ -9,6 +9,11 @@
   calculation limits remain explicit in the feature records.
 - [Release verification](docs/verification/4.3.0.md) records compatibility and
   the final Windows package/publication/Desktop checks as they complete.
+- Published as the latest stable release. Both uploaded asset sizes/digests,
+  public updater selection, 1,965 package hashes and ZIP CRC passed. The Desktop
+  4.3.0 folder and its sharing ZIP are verified; 33 character/settings/cache files
+  are unchanged. The old Desktop folder remains because automatic approval review
+  blocked recursive removal. The new app was left closed.
 
 ## Smaller usability findings — 5 December 2026 (unreleased)
 
