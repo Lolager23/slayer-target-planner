@@ -2,6 +2,12 @@ import type {Catalogue,Plan,Profile,Row} from '../domain/types';
 import {paidSkipFraction,shouldReset,skipPreference} from '../rules/task-policy';
 import {evaluate} from './planner';
 
+export function partialSkipInstruction(plan:Plan,p:Profile,fraction:number):string{
+ const cutoff=Math.round(fraction*10000),budget=fundingForecast(plan,p);
+ const funding=budget.spendable===null?'Enter current points before deciding whether a paid skip is affordable.':budget.spendable<plan.master.skipCost?'With your current balance, complete this offer: a paid skip would breach the reserve or planned setup budget.':`Your recorded balance can afford this ${plan.master.skipCost}-point skip while preserving the reserve and planned setup budget.`;
+ return `For each new non-target offer, roll once from 1 to 10,000: skip on 1–${cutoff}, otherwise complete. This rounds the long-run frequency to 0.01%; do not reroll the same offer. Only skip if affordable. ${funding}${plan.master.id==='mortimer'?' For Mortimer, check every offered choice for a target first. This roll describes a single option; enter actual pending options and modifiers in the full simulation to compare a multi-choice offer.':''}`;
+}
+
 export function taskAdvice(data:Catalogue,plan:Plan,p:Profile,row:Row):{action:string;detail:string}{
   if(row.reason)return {action:'Unavailable',detail:row.reason};
   if(row.blocked)return {action:'Block',detail:'Excluded by this proposed block list.'};
@@ -11,7 +17,7 @@ export function taskAdvice(data:Catalogue,plan:Plan,p:Profile,row:Row):{action:s
   if(p.preferences[row.id]==='keep'||p.preferences[row.id]==='protect')return {action:'Complete',detail:'Your keep/protect preference takes priority.'};
   if(shouldReset(plan.master,row,p,data.masters.find(m=>m.id==='turael')!))return {action:'Reset',detail:'Replace through Turael. This resets the selected master’s streak; complete the replacement task.'};
   const fraction=paidSkipFraction(row,p),saved=Math.max(0,row.minutes-p.skipSeconds/60);
-  if(fraction>1e-9)return {action:fraction>=1-1e-9?'Skip':`Skip ${(fraction*100).toFixed(1)}%`,detail:`${skipPreference(p,row)?'Saved skip preference.':'Time saved per point spent or foregone determines the automatic order.'} About ${saved.toFixed(1)} minutes saved per skip; costs ${plan.master.skipCost} points and forgoes an estimated ${row.reward.toFixed(1)} completion points. ${fraction<1-1e-9?'Complete remaining offers to balance the budget. ':''}Paid skips preserve the reserve.${row.methodReason?' Completion fallback needs a valid method: '+row.methodReason:''}`};
+  if(fraction>1e-9)return {action:fraction>=1-1e-9?'Skip':`Skip ${(fraction*100).toFixed(1)}%`,detail:`${skipPreference(p,row)?'Saved skip preference.':'Time saved per point spent or foregone determines the automatic order.'} About ${saved.toFixed(1)} minutes saved per skip; costs ${plan.master.skipCost} points and forgoes an estimated ${row.reward.toFixed(1)} completion points. ${fraction<1-1e-9?partialSkipInstruction(plan,p,fraction)+' ':''}Paid skips preserve the reserve.${row.methodReason?' Completion fallback needs a valid method: '+row.methodReason:''}`};
   return {action:'Complete',detail:row.methodReason|| (p.strategy==='none'?'Skipping is disabled.':p.objective==='points'?'Point-saving objective keeps automatic paid skips off.':'Completing this task funds skips or takes less time than skipping.')};
 }
 export function fundingForecast(plan:Plan,p:Profile){

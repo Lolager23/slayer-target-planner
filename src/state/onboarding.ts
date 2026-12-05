@@ -7,7 +7,7 @@ export const SETUP_STEPS=['Install & export','Import files','Combat & points','S
 export const SETUP_SKILLS=['attack','strength','defence','hitpoints','ranged','magic','prayer','slayer','agility','firemaking','hunter','sailing','mining','woodcutting','crafting','thieving','fishing','farming'] as const;
 export interface CharacterSetup {version:1|2;step:number;complete:boolean;imports:string[];tutorial:'pending'|'skipped'|'complete'}
 export function newCharacter(data:Catalogue,name:string,wizard=true):Profile{
- const p=newProfile(data,name);p.levels={slayer:null,combat:null};p.questPoints=null;p.points=null;p.streaks={normal:0,wilderness:0,mortimer:0};p.mortimerTasks=0;p.diaries={lumbridge:null,kourend:null,western:null};p.assumeUnknown=false;
+ const p=newProfile(data,name);p.autoCombatLevel=true;p.levels={slayer:null,combat:null};p.questPoints=null;p.points=null;p.streaks={normal:0,wilderness:0,mortimer:0};p.mortimerTasks=0;p.diaries={lumbridge:null,kourend:null,western:null};p.assumeUnknown=false;
  p.unlocks=Object.fromEntries(Object.keys(data.unlocks).map(key=>[key,0]));p.combat=defaultCombat();
  p.notes=['New character: optional purchased rewards default off. Enter/import account facts; incomplete facts stay unknown.'];
  if(wizard)p.setup={version:2,step:0,complete:false,imports:[],tutorial:'pending'};

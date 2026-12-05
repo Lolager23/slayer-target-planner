@@ -2,6 +2,57 @@
 
 Unreleased, 4 December 2026. Based on an independent UI-only review of 4.2.0.
 
+## Fresh-start follow-up — 5 December 2026
+
+The second independent review started with empty storage and completed the setup
+wizard and all eight tutorial lessons. Its five main findings are addressed:
+
+- Manual setup has a direct entry on the first page and a Continue action at the
+  top. Access setup starts with a chosen master's unanswered facts, one at a
+  time. Its task pool, target variant and configured completion methods determine
+  the questions; known closed or blocked assignments do not add questions. Quest
+  gates ask for their owning quest. The full account checklist is optional and
+  collapsed. A clearly labelled conditional preview opens the planner without
+  granting quests, purchases or access. Known unmet requirements still apply.
+- Worker redraws coalesce and wait for active editors, open native menus and
+  pointer interactions. Closing a modern Chromium select allows results to
+  refresh without requiring blur; older browsers retain a focused select until
+  blur. Progress has reserved space, full text on hover, a stable cancel button
+  and an explicit provisional label. Cached-result redraws use the same guard.
+- Kill and drop goals put the full-goal forecast ahead of offer statistics. The
+  heading repeats the requested creature/quantity or drop. Before simulation it
+  asks for a forecast; it does not present offer time as completion time. Master
+  ranking remains analytical; a forecast evaluates that master's selected goal.
+- Tutorial skip lists have no inner vertical scroller, expanded cards do not
+  stretch neighbouring card borders, and the lesson action stays at the bottom
+  of the viewport. Gear comparisons use one scrolling panel; individual defensive
+  columns are optional while DPS, offensive bonuses, prayer and relevant defence
+  remain visible. Detail text and expansion markers are larger.
+- Partial skips now explain a once-per-new-offer roll from 1 to 10,000, its cutoff,
+  and the recorded point/reserve/setup budget. The instructions explicitly say
+  not to reroll the same offer. Mortimer's multiple choices and actual modifiers
+  still need the pending-offer simulation; the frequency is a long-run policy,
+  not a promise that every offer should be skipped.
+
+Manual combat level now derives once all seven combat skills are supplied.
+Explicit combat-level overrides and legacy recorded levels are preserved; clearing
+the field restores automatic mode. The optional mode flag survives backups.
+Newly completed quest controls in the full setup checklist remain for that visit.
+
+Focused verification uses Node 24.22.3, build and TypeScript. New regressions cover
+master-specific questions, closed pools, quest ownership, conditional labels,
+native menus, pointer holds, browser timer receivers, stable progress controls,
+combat derivation/overrides, goal labels, partial-skip implementation and scrolling.
+An isolated browser check confirmed manual setup (17 focused questions rather
+than the expanded 146-fact checklist in that scenario), derived combat level,
+conditional preview, a kill-goal change during live combat work, and the final
+200-Gargoyle forecast beside its secondary offer estimate. The preview caught and
+reproduced a native timer receiver error; the corrected preview had no browser
+errors. These are UI checks, not independent validation of forecast mathematics.
+
+The full release suite and packaged Windows checks were not run. Calculation
+fingerprint, published version and personal Desktop data are unchanged.
+
 | Finding | Change |
 | --- | --- |
 | Navigation lost the user's place | Scroll and disclosure state are remembered per character and view. New setup steps start at the heading. Worker refreshes retain the current editor and position. Requirement actions focus and highlight the exact quest, reward or skill control. |

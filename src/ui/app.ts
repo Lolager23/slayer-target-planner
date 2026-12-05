@@ -47,9 +47,13 @@ import {renderHuntNav,renderLookup,renderForecast,renderTaskHistory,renderTiming
 import {saveHuntDialog,applyHunt,deleteHuntDialog,reviewBlocks,recordTaskDialog,applyTimingDialog,type HuntContext} from './hunt-actions';
 import {History} from '../state/history';
 import {renderQuestImport,renderAreaAccess,questLabel} from './account-import';
+import {setCharacterLevel} from '../state/combat-level';
+import {renderMasterSetup} from './master-setup';
+import {updateCalculationStatus} from './calculation-status';
+import {BackgroundRefresh,isFormEditing} from './background-refresh';
 import {ViewNavigation} from './view';
 import {accountRequirementControl} from './requirement-focus';
-import {renderHuntPreparation,renderPracticalForecast} from './hunt-summary';
+import {renderHuntPreparation,renderPracticalForecast,huntGoalLabel} from './hunt-summary';
 import {renderQuestPoints,questPointSummary} from './quest-points';
 import {numberField as input} from './account-fields';
 import {TravelAcceptance} from './travel-acceptance';
@@ -91,7 +95,7 @@ class AppState{
   gearResults:GuideCombat|undefined;gearKey='';
   display=loadDisplay();bankView:BankView={query:'',previews:[],levels:null,account:null,kind:'auto',group:false};bankPreviewProfile='';bankRequest=0;
   history=new History<{profiles:Profile[];activeId:string}>();compact=false;pin=false;huntSearch='';selectedPresetId='';
-  showUnavailable=loadShowUnavailable();questRequest=0;questDraft='';questPreview:QuestPreview|null=null;preserveQuestOverrides=true;theme=loadTheme();profiles:Profile[]=[];activeId='';route=({'#creature-guide':'guide','#bank':'bank','#settings':'settings'} as Record<string,string>)[window.location.hash]||'plan';plans:Plan[]=[];selected='';simulation:Simulation|null=null;comparison:Plan[]=[];comparisonId='';taskMaster='nieve';taskSearch='';methodAssignment='basilisks';accessSearch='';restrictedAreaQuery='';message='';saveError='';busy:Record<string,{done:number;total:number;current?:string}>={};workers=new Map<string,CalculationWorker>();sequence=0;simulations=new Map<string,Simulation>();
+  showUnavailable=loadShowUnavailable();questRequest=0;questDraft='';questPreview:QuestPreview|null=null;preserveQuestOverrides=true;theme=loadTheme();profiles:Profile[]=[];activeId='';route=({'#creature-guide':'guide','#bank':'bank','#settings':'settings'} as Record<string,string>)[window.location.hash]||'plan';plans:Plan[]=[];selected='';simulation:Simulation|null=null;comparison:Plan[]=[];comparisonId='';taskMaster='nieve';taskSearch='';methodAssignment='basilisks';setupMaster='nieve';accessSearch='';restrictedAreaQuery='';message='';saveError='';busy:Record<string,{done:number;total:number;current?:string}>={};workers=new Map<string,CalculationWorker>();sequence=0;simulations=new Map<string,Simulation>();
   get profile():Profile{return this.profiles.find(p=>p.id===this.activeId)!;}
   strategyResults:{strategy:string;result?:Simulation;error?:string}[]=[];
   constructor(){
@@ -149,7 +153,7 @@ class AppState{
         return;
       }
       this.cancel(channel);
-      if(result.kind==='error'){renderContent();reportActionError(result.message,origin||null,requestedPlan);renderStatus();return;}
+      if(result.kind==='error'){renderBackground();reportActionError(result.message,origin||null,requestedPlan);renderStatus();return;}
       if(channel==='combat'){
         this.combatCompleteIdentity=identity;
         if(this.combatRefreshTimer){clearTimeout(this.combatRefreshTimer);this.combatRefreshTimer=undefined;}
@@ -187,7 +191,7 @@ class AppState{
     if(this.profile!==profile||this.selected!==masterId)return;
     if(simulation&&!this.workers.has('sim')){this.simulation=simulation.at(-1)!.result;this.simulations.set(masterId,this.simulation!);}
     if(strategies&&!this.workers.has('strategies'))this.strategyResults=strategies.at(-1)!.results;
-    if(simulation||strategies){renderContent();renderStatus();}
+    if(simulation||strategies){renderBackground();renderStatus();}
   }
   gearChanged(variantId:string):void{
     methodPreview.deactivate();this.gearPendingVariants.add(variantId);
@@ -225,8 +229,14 @@ function applyGearSelection(choice:GearSelection,context:{key:string;guide:Guide
   try{const copy=clone(p());selectCreatureGear(data,copy,context.guide,result,choice);state.profiles[state.profiles.findIndex(q=>q.id===state.activeId)]=validateProfile(data,copy);state.gearChanged(context.guide.variantId);}
   catch(error){reportActionError(error,lastOrigin||null);}
 }
-let backgroundRenderPending=false;
-function renderBackground():void{if(backgroundRenderPending)return;backgroundRenderPending=true;requestAnimationFrame(()=>{backgroundRenderPending=false;renderContent();});}
+const backgroundRefresh=new BackgroundRefresh(()=>renderContent(),()=>isFormEditing(document.activeElement));
+function renderBackground():void{backgroundRefresh.request();}
+document.addEventListener('pointerdown',()=>backgroundRefresh.hold(),true);
+document.addEventListener('pointerup',()=>backgroundRefresh.release(),true);
+document.addEventListener('pointercancel',()=>backgroundRefresh.release(),true);
+window.addEventListener('blur',()=>backgroundRefresh.release());
+document.addEventListener('focusout',()=>backgroundRefresh.resume());
+document.addEventListener('keyup',()=>backgroundRefresh.resume());
 const methodPreview=new MethodPreview(WORKER_SOURCE,()=>{if(state.route==='methods')renderBackground();},state.combatCache);
 let lastOrigin:ActionOrigin|undefined,displayedMessage='';
 const actionNotice=new ActionNotice(()=>({route:state.route,characterId:state.activeId}),openFeedbackFix,()=>{state.message='';displayedMessage='';});
@@ -273,8 +283,9 @@ function openFeedbackFix(fix:FeedbackFix):void{
 function renderStatus():void{
   if(state.route==='setup'){ $('status').textContent='Character setup · hunt calculations start when you finish or exit';return;}
   if(state.route==='tutorial'){ $('status').textContent='Practice scenario';return;}
-  $('status').innerHTML=Object.keys(state.busy).length?`<span>${Object.entries(state.busy).map(([k,v])=>`${k==='gear-selection'?'Creature gear & affected masters':esc(k)}: ${Math.min(100,Math.floor(v.done/Math.max(1,v.total)*100))}% - ${esc(v.current||'Calculating')}`).join(' · ')}</span><button data-action="cancel">Cancel calculations</button>`:`<span>${state.plans.length} master plans${state.restoredCalculations?' · Saved calculations restored':state.reusedCombat?' · Reused combat results':''} · ${p().assumeUnknown?'Conditional assumptions enabled':'Confirmed facts required'}</span><button data-action="recalculate">Check calculations</button>`;
-  if(calculationCache.warning)$('status').insertAdjacentHTML('beforeend','<span class="small muted">'+esc(calculationCache.warning)+'</span>');
+  const busy=Object.keys(state.busy).length>0;
+  const message=busy?'Provisional results · '+Object.entries(state.busy).map(([key,value])=>`${key==='gear-selection'?'Creature gear & affected masters':key}: ${Math.min(100,Math.floor(value.done/Math.max(1,value.total)*100))}% - ${value.current||'Calculating'}`).join(' · '):`${state.plans.length} master plans${state.restoredCalculations?' · Saved calculations restored':state.reusedCombat?' · Reused combat results':''} · ${p().assumeUnknown?'Conditional assumptions enabled':'Confirmed facts required'}`;
+  updateCalculationStatus($('status'),message+(calculationCache.warning?' · '+calculationCache.warning:''),busy);
 }
 function renderContent():void{
   travelAcceptance.capture();
@@ -282,7 +293,7 @@ function renderContent():void{
   const restore=preservePage();
   if(state.route!=='methods')methodPreview.deactivate();
   if(state.route==='guide'){const key=gearSignature(p(),guideState);if(key!==state.gearKey){gearInspector.invalidate();state.gearKey=key;state.gearResults=undefined;state.run('gear','gear',p(),undefined,guideState);renderStatus();}}
-  const renderers:Record<string,()=>string>={setup:()=>renderCharacterSetup(data,p(),state.exportPreview,state.display.showCompletedAccess,state.exportDiscovery,!!window.slayerDesktop?.characterExports,acceptedTravel),tutorial:()=>renderFirstHunt(data,state.tutorialProfile!,state.tutorialPlans,state.tutorialStep,state.tutorialProfile!.strategy,state.tutorialMaster),plan:renderPlan,guide:()=>renderCreatureGuide(data,p(),state.gearResults),bank:()=>renderBank(p(),state.bankView),settings:()=>renderUpdateSettings(desktopUpdates.state)+renderSettings(p(),state.display,state.theme,locationPoolKeys(data,p()),state.restrictedAreaQuery,acceptedTravel),account:renderAccount,tasks:renderTasks,methods:renderMethods,compare:renderCompare,data:renderData};
+  const renderers:Record<string,()=>string>={setup:()=>renderCharacterSetup(data,p(),state.exportPreview,state.display.showCompletedAccess,state.exportDiscovery,!!window.slayerDesktop?.characterExports,acceptedTravel,state.setupMaster),tutorial:()=>renderFirstHunt(data,state.tutorialProfile!,state.tutorialPlans,state.tutorialStep,state.tutorialProfile!.strategy,state.tutorialMaster),plan:renderPlan,guide:()=>renderCreatureGuide(data,p(),state.gearResults),bank:()=>renderBank(p(),state.bankView),settings:()=>renderUpdateSettings(desktopUpdates.state)+renderSettings(p(),state.display,state.theme,locationPoolKeys(data,p()),state.restrictedAreaQuery,acceptedTravel),account:renderAccount,tasks:renderTasks,methods:renderMethods,compare:renderCompare,data:renderData};
   const content=$('content'),routeChanged=renderedRoute!==state.route;renderedRoute=state.route;
   content.innerHTML=renderers[state.route]();content.dataset.view=state.route;gearInspector.refresh(!routeChanged);
   enhanceCreaturePickers(document.getElementById('app')!);enhanceSelectionSurfaces(document.getElementById('app')!);restore();travelAcceptance.finishRender();actionNotice.refresh();
@@ -312,9 +323,9 @@ function renderPlan():string{
     const drops=data.variants.filter(v=>p().goal.targets.some(t=>t.variantId===v.id)).flatMap(v=>v.drops);
     html+=`<div class="formgrid">${select('goal.dropId','Sourced drop',[['','Choose a drop'],...drops.map(d=>[d.id,d.name] as [string,string])],p().goal.dropId)}${input('goal.customDropRate','Optional custom per-kill probability (0–1)',p().goal.customDropRate,0,1,'any')}</div><p class="goalhint">Direct drops only. Custom rates are assumptions; superior spawn/drop tables are not included.</p>`;
   }
-  html+=`<details><summary>Points, streak and session assumptions</summary><div class="formgrid">${input('points','Starting points',p().points)}${input('reserve','Minimum point reserve',p().reserve)}${input('streaks.normal','Normal streak',p().streaks.normal)}${input('streaks.mortimer','Mortimer streak',p().streaks.mortimer)}${input('streaks.wilderness','Wilderness streak',p().streaks.wilderness)}${input('mortimerTasks','Mortimer tasks completed',p().mortimerTasks)}${input('milestone','Boost milestone (10 / 50 / 100 / 250 / 1000)',p().milestone,10,1000)}${input('simulation.sessionHours','Session / point-objective time limit (hours)',p().simulation.sessionHours,.01,10000,'any')}${input('skipSeconds','Seconds per skip / reset',p().skipSeconds,0,10000)}${input('requestMinutes','Minutes per task request',p().requestMinutes,0,10000,'.1')}</div>${bool('applySetup','Pay for new blocks before the hunt',p().applySetup)}<p class="small muted">Funded simulation never spends future rewards. Long-run sustainability is a separate model.</p></details></section>`;
+  html+=`<details><summary>Points, streak and session assumptions</summary><div class="formgrid">${input('points','Starting points',p().points)}${input('reserve','Minimum point reserve',p().reserve)}${input('streaks.normal','Normal streak',p().streaks.normal)}${input('streaks.mortimer','Mortimer streak',p().streaks.mortimer)}${input('streaks.wilderness','Wilderness streak',p().streaks.wilderness)}${input('mortimerTasks','Mortimer tasks completed',p().mortimerTasks)}${input('milestone','Boost milestone (10 / 50 / 100 / 250 / 1000)',p().milestone,10,1000)}${input('simulation.sessionHours','Session / point-objective time limit (hours)',p().simulation.sessionHours,.01,10000,'any')}${input('skipSeconds','Seconds per skip / reset',p().skipSeconds,0,10000)}${input('requestMinutes','Minutes per task request',p().requestMinutes,0,10000,'.1')}</div>${bool('applySetup','Pay for new blocks before the hunt',p().applySetup)}<p class="small muted">Funded simulation never spends future rewards. Long-run sustainability is a separate model.</p></details>${renderMasterSetup(data,p(),state.setupMaster,false,true)}</section>`;
   if(p().strategy==='funded')html+=`<div class="notice funded-note">The table is an unlimited-funds offer benchmark. Your starting points and reserve can force tasks to be completed instead of skipped; simulate the full hunt for its actual time and rewards.</div>`;
-  if(best)html+=`<section class="card hero"><div class="eyebrow">${p().strategy==='funded'?'UNLIMITED-FUNDS BENCHMARK':'RECOMMENDED MASTER'}</div><h2>${esc(best.master.name)} ${best.unknown.length?'<span class="badge">Conditional scenario</span>':''}</h2><div class="metrics">${renderRecommendationMetric(best,p(),time)}<div class="metric"><small>${best.boost?'Effective target / request':best.reset?'Target opportunity / request (incl. Turael)':'Target opportunity / offer'}</small><strong>${pct(best.chance)}</strong></div><div class="metric"><small>Requests including success</small><strong>${num(best.offers,1)}</strong></div></div><p class="small muted">${esc(best.quality)}</p>${renderExtensionAdvice(data,best,p(),true)}<p class="small">${best.master.id===state.selected?'You are viewing this master’s strategy.':`Currently viewing ${esc(current?.master.name||'another master')}’s strategy.`}</p><button data-master="${esc(best.master.id)}">Use recommended master</button>${renderPracticalForecast(best,p(),state.simulations.get(best.master.id),!!state.busy.sim,time)}</section>`;
+  if(best)html+=`<section class="card hero"><div class="eyebrow">${p().strategy==='funded'?'UNLIMITED-FUNDS BENCHMARK':'RECOMMENDED MASTER'}</div><h2>${esc(best.master.name)} ${best.unknown.length?'<span class="badge">Conditional scenario</span>':''}</h2>${p().goal.kind!=='offer'?renderPracticalForecast(best,p(),state.simulations.get(best.master.id),!!state.busy.sim,time,huntGoalLabel(data,p())):''}<div class="metrics">${renderRecommendationMetric(best,p(),time)}<div class="metric"><small>${best.boost?'Effective target / request':best.reset?'Target opportunity / request (incl. Turael)':'Target opportunity / offer'}</small><strong>${pct(best.chance)}</strong></div><div class="metric"><small>Requests including success</small><strong>${num(best.offers,1)}</strong></div></div><p class="small muted">${esc(best.quality)}</p>${renderExtensionAdvice(data,best,p(),true)}<p class="small">${best.master.id===state.selected?'You are viewing this master’s strategy.':`Currently viewing ${esc(current?.master.name||'another master')}’s strategy.`}</p><button data-master="${esc(best.master.id)}">Use recommended master</button>${p().goal.kind==='offer'?renderPracticalForecast(best,p(),state.simulations.get(best.master.id),!!state.busy.sim,time,huntGoalLabel(data,p())):''}</section>`;
   else html+=state.plans.length?(visiblePlans.some(plan=>requiredTargetUnlocks(data,plan,p()).length)?renderUnlockHuntNotice():p().objective==='kills-hour'?'<div class="notice"><strong>No supported target kill-rate ranking for this setup.</strong><p>Show unavailable masters and hover their Target kills / h cells for the reason. Review account requirements or choose another ranking option for modifier-dependent or cape policies.</p></div>':renderUnavailableHunt(data,state.plans,p())):'<div class="notice plan-pending">Calculating master plans…</div>';
   html+=`</div><section id="master-comparison"><div class="section-heading">${interfaceIcon("compare")}<div><h2>Compare your masters</h2><p class="small muted">Find the best route to your next assignment.</p></div></div><p class="small muted">Analytical estimates compare stationary task offers. Simulate funded, boosting, reset, cape, kill and drop goals for their full result.</p><div class="tools"><label class="check"><input id="show-unavailable" type="checkbox" ${state.showUnavailable?'checked':''}>Show unavailable masters (${state.plans.filter(r=>!canShowAvailableMaster(data,r,p())).length})</label><span class="small muted">Showing ${visiblePlans.length} of ${state.plans.length} masters</span></div><div class="tablewrap"><table><thead><tr><th>Master</th><th>${p().strategy==='funded'?'Unlimited-funds benchmark':p().strategy.startsWith('boost')?'Boost offer estimate':'Offer estimate'}</th><th>${p().strategy.startsWith('boost')?'Effective target / request':p().strategy==='reset-turael'?'Target / request (incl. Turael)':'Target / offer'}</th><th title="Estimated selected target creatures killed per hour over complete task cycles, including intervening tasks, requests, skips and travel.">Target kills / h</th><th>Blocks</th><th>Setup cost</th><th>Long-run points / h</th></tr></thead><tbody>${visiblePlans.map(r=>`<tr class="${r.master.id===state.selected?'selected':''}"><td><button data-master="${r.master.id}" aria-pressed="${r.master.id===state.selected}">${esc(r.master.name)}</button>${renderMasterStatus(data,r,p())}${renderPlanIssues(data,r,p())}${r.master.id==='mortimer'?'<button data-action="mortimer-rules">Modifier rules & ranges</button>':''}</td><td title="${esc(planIssueTooltip(r))}">${r.chance===null&&requiredTargetUnlocks(data,r,p()).length?'Unlock required':time(r.hours)}</td><td>${pct(r.chance)}</td>${renderTargetRateCell(r,p())}${renderPlanCosts(data,r,p())}</tr>`).join('')}${state.plans.length&&!visiblePlans.length?'<tr><td colspan="7">No available masters for this setup. Tick Show unavailable masters to review the reasons and fixes.</td></tr>':''}</tbody></table></div></section>`;
   if(current)html+=planDetails(current);
@@ -443,6 +454,7 @@ async function action(name:string,origin?:ActionOrigin):Promise<void>{
   if(name==='clear-imported-quests')update(q=>delete q.questImport);
   if(name==='dismiss'){state.message='';renderMessage();}
   if(name==='recalculate'){state.changed(false);}
+  if(name==='conditional-preview'){const setup=state.route==='setup';state.selected=state.setupMaster;if(update(q=>q.assumeUnknown=true)&&setup){state.route='plan';state.changed(false);}return;}
   if(name==='cancel'){methodPreview.cancel();state.cancel();if(state.route==='methods')renderContent();state.message='Calculations cancelled. Current saved character is unchanged.';renderMessage();renderStatus();}
   if(name==='delete-profile'){await deleteActiveCharacter();return;}
   if(name==='new-profile'){await createCharacter();return;}
@@ -492,6 +504,7 @@ async function lookupHiscores():Promise<void>{
   update(q=>Object.assign(q.levels,imported));state.message='Public levels imported. Quest stages, diaries and unlocks were preserved.';renderMessage();
 }
 function setSetting(q:Profile,path:string,value:unknown):void{
+  if(path.startsWith('levels.')){setCharacterLevel(q,path.slice(7),value as number|null);return;}
   if(path==='previousMasterId'){if(value)q.previousMasterId=String(value);else delete q.previousMasterId;return;}
   if(path==='previousTargetCompatible'){if(value==='')delete q.previousTargetCompatible;else q.previousTargetCompatible=value==='yes';return;}
   if(path==='current.targetCompatible'){if(value==='')delete q.current.targetCompatible;else q.current.targetCompatible=value==='yes';return;}
@@ -571,6 +584,7 @@ document.addEventListener('click',event=>{
     if(state.route==='plan'&&aid){const i=p().goal.targets.findIndex(t=>t.assignmentId===aid);focus=document.querySelector('[data-target="'+i+'"][data-target-field="variantId"]');}
     if(focus)focusCorrection(focus);else focusCorrection($('content'));return;
   }
+  if(button.dataset.answerKind){const kind=button.dataset.answerKind as 'quests'|'access'|'unlocks';update(q=>q[kind][button.dataset.answerKey!]=Number(button.dataset.answerValue));return;}
   if(button.dataset.setupStep!==undefined){update(q=>q.setup!.step=Number(button.dataset.setupStep));return;}
   if(button.dataset.tutorialMaster){state.tutorialMaster=button.dataset.tutorialMaster;renderContent();return;}
   if(button.dataset.tutorialStrategy){state.tutorialStrategy=button.dataset.tutorialStrategy as Profile['strategy'];state.tutorialProfile!.strategy=state.tutorialStrategy;state.tutorialPlans=practicePlans(data,state.tutorialProfile!);renderContent();return;}
@@ -632,6 +646,7 @@ function changeInput(event:Event):void{
   if(element.id==='preserve-quest-overrides'){state.preserveQuestOverrides=(element as HTMLInputElement).checked;renderContent();return;}
   if(element.id==='quest-file-import'){readQuestFile(element as HTMLInputElement).catch(error=>reportActionError(error,origin));return;}
   if(element.id==='show-travel-completed'){state.display.showCompletedAccess=(element as HTMLInputElement).checked;saveDisplay(state.display);renderContent();return;}
+  if(element.id==='setup-master'){state.setupMaster=element.value;renderContent();return;}
   if(element.id==='profile-select'){resetExportDiscovery();if(state.route==='tutorial')endTutorial('skipped');if(state.route==='setup')state.route='account';state.exportRequest++;state.exportPreview=null;state.bankRequest++;state.bankView.previews=[];state.bankView.levels=null;state.questRequest++;state.questDraft='';state.questPreview=null;state.activeId=element.value;state.selected='';state.changed();return;}
   if(element.id==='task-master'){state.taskMaster=element.value;renderContent();return;}
   if(element.id==='method-assignment'){state.methodAssignment=element.value;methodVariant='';renderContent();return;}

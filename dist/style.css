@@ -223,3 +223,17 @@ button.character-delete{color:var(--red);border-color:var(--error-border)}
 @media(max-width:700px){.setup-progress{grid-template-columns:repeat(2,minmax(0,1fr))}#guide-owned-gear,#guide-locations,#guide-trip-kit,#guide-combat-stats{scroll-margin-top:150px}}
 
 .guide-controls{position:static;top:auto}
+
+/* Keep worker progress and forms stable while the player interacts. */
+.statusline{height:62px;min-height:62px;max-height:62px;overflow:hidden;flex-wrap:nowrap}
+.statusline>span{min-width:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.statusline>button{flex-shrink:0;min-height:42px}
+.master-setup{grid-column:1/-1}.master-setup select{max-width:460px}.master-question{max-width:650px;padding:16px;margin:18px 0;border:1px solid var(--notice-border);border-radius:8px}.master-setup>.small{margin-top:12px}.all-account-facts{margin:20px 0}
+.practical-forecast h3{font-size:22px}.secondary-offer-estimate span{font-size:14px}.secondary-offer-estimate{opacity:.85}
+.skip-list{align-items:start}.skip-list li{align-self:start;min-height:0}.skip-explanation p{font-size:14px}
+.tutorial-highlight .skip-list{max-height:none;overflow:visible}
+.tutorial-footer{position:sticky;bottom:0;z-index:22;background:var(--panel);border:1px solid var(--line);padding:12px;border-radius:8px;box-shadow:0 -8px 20px #0003}
+.gear-comparison-scroll{max-height:none;overflow:visible}.gear-comparison{overflow:auto}
+.gear-comparison table{font-size:14px}.gear-comparison .gear-defence-column{display:none}.gear-comparison:has([data-gear-defences]:checked) .gear-defence-column{display:table-cell}
+
+.master-setup .small{font-size:14px}.skip-explanation summary{min-height:36px;padding:4px 0}.skip-explanation summary::marker{font-size:18px;color:var(--gold)}

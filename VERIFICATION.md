@@ -1,5 +1,35 @@
 # Verification
 
+## Fresh-start usability follow-up — 5 December 2026 (unreleased)
+
+- Addressed the second independent review's five main findings: master-focused
+  manual setup and explicit conditional preview, stable controls during worker
+  updates, goal-first kill/drop forecasts, simpler tutorial/comparison scrolling,
+  and actionable partial-skip frequency and point-budget instructions.
+- Manual combat level derives from seven complete combat skills and preserves
+  explicit overrides and legacy recorded levels. Full-checklist quest controls
+  remain visible during the current setup visit after confirmation.
+- Build, TypeScript and all 125 focused tests passed under Node 24.22.3, with
+  zero failures/skips. New regressions cover the reported behaviours and the
+  browser timer binding error found and corrected during preview verification.
+- Focused command: `node --test tests/fresh-start-usability.test.cjs
+  tests/usability-review.test.cjs tests/onboarding.test.cjs
+  tests/setup-import-feedback.test.cjs tests/gear-popup.test.cjs
+  tests/gear-comparisons.test.cjs tests/hunt-tools.test.cjs
+  tests/rate-ranking.test.cjs tests/import-progressive-planning.test.cjs
+  tests/quest-points.test.cjs tests/ui-responsiveness.test.cjs tests/view.test.cjs
+  tests/action-feedback.test.cjs tests/skip-policy.test.cjs`.
+- Isolated browser passed manual setup/derived combat level, 17 focused facts
+  instead of an expanded 146-fact list in that scenario, conditional preview,
+  changing to a 200-kill goal during live DPS work, an open native menu, resumed
+  redraws and the 2,000-trial forecast headed **200 Gargoyle kills**. The median
+  and session success were prominent; offer-only time was secondary. Corrected
+  preview console had no errors. This did not independently validate the math.
+- Calculation fingerprint unchanged. Full release suite and packaged Windows
+  validation not run; no release or personal Desktop update/data edits.
+
+[Behaviour and limits](docs/features/usability-review-fixes.md#fresh-start-follow-up--5-december-2026).
+
 ## Fresh-user usability review — 4 December 2026 (unreleased)
 
 - Addressed the seven reported usability findings: per-view navigation, exact
