@@ -1,5 +1,15 @@
 # Verification
 
+## Release 4.3.0 — 5 December 2026
+
+- Production build, TypeScript, the complete 698-test Node suite (all 72 test
+  files, concurrency four) and 17 Python tests passed, with zero failures/skips.
+- This release batches updater retry recovery and all four independent usability
+  review follow-ups, including the smaller findings. Existing game-rule and
+  calculation limits remain explicit in the feature records.
+- [Release verification](docs/verification/4.3.0.md) records compatibility and
+  the final Windows package/publication/Desktop checks as they complete.
+
 ## Smaller usability findings — 5 December 2026 (unreleased)
 
 - Completed the import review's smaller findings: grouped per-file notes and one

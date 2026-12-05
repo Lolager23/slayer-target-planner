@@ -3,7 +3,7 @@
 Start with the [project README](../README.md), [domain vocabulary](../CONTEXT.md)
 and [current verification record](../VERIFICATION.md).
 
-Unreleased: [fresh-user usability fixes](features/usability-review-fixes.md) improve
+4.3.0: [fresh-user usability fixes](features/usability-review-fixes.md) improve
 navigation, setup progress, hunt forecasts and personalised creature preparation.
 The fresh-start follow-up adds master-focused manual questions, stable calculation
 updates, goal-first forecasts and practical partial-skip instructions.
@@ -14,7 +14,7 @@ recorded blocks, names quest warnings and separates assumed travel from evidence
 The smaller-findings pass groups repeated file notes, clarifies saved gear styles
 and preserves the reading position during background result updates.
 
-Unreleased: [installer retry recovery](features/updater-attempt-recovery.md) isolates
+4.3.0: [installer retry recovery](features/updater-attempt-recovery.md) isolates
 retry folders, prevents concurrent installs and cancels late startup attempts.
 
 4.2.0: [weapon-audit fixes](features/weapon-audit-fixes.md) correct equipment eligibility,

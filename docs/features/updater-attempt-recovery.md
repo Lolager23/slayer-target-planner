@@ -1,4 +1,4 @@
-# Installer retry recovery — unreleased
+# Installer retry recovery — 4.3.0
 
 Retries reused the download job's ID for installation staging, backup and failed
 copies. If a previous helper was still running, or an interrupted attempt left a
@@ -47,5 +47,6 @@ version 4.2.0, an installed result and its 4.2.0 startup health acknowledgement.
 That update completed independently of this unreleased source fix; the agent did
 not edit the live updater metadata, replace the Desktop app or touch character data.
 
-This change is not published or deployed. It does not claim live acceptance of the
-new retry code or recovery from every power-loss/filesystem failure.
+Included in 4.3.0. Automated Windows installer fixtures cover the new retry paths;
+live-user acceptance of retries and recovery from every power-loss/filesystem
+failure are not claimed. See [release evidence](../verification/4.3.0.md).
