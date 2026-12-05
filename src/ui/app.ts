@@ -235,7 +235,7 @@ function applyGearSelection(choice:GearSelection,context:{key:string;guide:Guide
   try{const copy=clone(p());selectCreatureGear(data,copy,context.guide,result,choice);state.profiles[state.profiles.findIndex(q=>q.id===state.activeId)]=validateProfile(data,copy);state.gearChanged(context.guide.variantId);}
   catch(error){reportActionError(error,lastOrigin||null);}
 }
-const backgroundRefresh=new BackgroundRefresh(()=>renderContent(),()=>isFormEditing(document.activeElement));
+const backgroundRefresh=new BackgroundRefresh(()=>renderContent(true),()=>isFormEditing(document.activeElement));
 function renderBackground():void{backgroundRefresh.request();}
 document.addEventListener('pointerdown',()=>backgroundRefresh.hold(),true);
 document.addEventListener('pointerup',()=>backgroundRefresh.release(),true);
@@ -248,7 +248,7 @@ let lastOrigin:ActionOrigin|undefined,displayedMessage='';
 const actionNotice=new ActionNotice(()=>({route:state.route,characterId:state.activeId}),openFeedbackFix,()=>{state.message='';displayedMessage='';});
 let renderedRoute='';
 const viewNavigation=new ViewNavigation();
-function preservePage():()=>void{return viewNavigation.preserve(state.activeId+':'+state.route+(state.route==='setup'?':'+p().setup?.step:''),state.route==='setup');}
+function preservePage(anchor=false):()=>void{return viewNavigation.preserve(state.activeId+':'+state.route+(state.route==='setup'?':'+p().setup?.step:''),state.route==='setup',anchor);}
 function fieldValue(path:string):unknown{return path.split('.').reduce((v:any,k)=>v?.[k],p());}
 function renderShell():void{
   travelAcceptance.capture();
@@ -293,10 +293,10 @@ function renderStatus():void{
   const message=busy?'Provisional results · '+Object.entries(state.busy).map(([key,value])=>`${key==='gear-selection'?'Creature gear & affected masters':key}: ${Math.min(100,Math.floor(value.done/Math.max(1,value.total)*100))}% - ${value.current||'Calculating'}`).join(' · '):`${state.plans.length} master plans${state.restoredCalculations?' · Saved calculations restored':state.reusedCombat?' · Reused combat results':''} · ${p().assumeUnknown?'Conditional assumptions enabled':'Confirmed facts required'}`;
   updateCalculationStatus($('status'),message+(calculationCache.warning?' · '+calculationCache.warning:''),busy);
 }
-function renderContent():void{
+function renderContent(background=false):void{
   travelAcceptance.capture();
   const acceptedTravel=travelAcceptance.pending(travelScope(),id=>!state.display.showCompletedAccess&&!!TELEPORTS.find(t=>t.id===id&&teleportState(p(),t).enabled));
-  const restore=preservePage();
+  const restore=preservePage(background);
   if(state.route!=='methods')methodPreview.deactivate();
   if(state.route==='guide'){const key=gearSignature(p(),guideState);if(key!==state.gearKey){gearInspector.invalidate();state.gearKey=key;state.gearResults=undefined;state.run('gear','gear',p(),undefined,guideState);renderStatus();}}
   const renderers:Record<string,()=>string>={setup:()=>renderCharacterSetup(data,p(),state.exportPreview,state.display.showCompletedAccess,state.exportDiscovery,!!window.slayerDesktop?.characterExports,acceptedTravel,state.setupMaster),tutorial:()=>renderFirstHunt(data,state.tutorialProfile!,state.tutorialPlans,state.tutorialStep,state.tutorialProfile!.strategy,state.tutorialMaster),plan:renderPlan,guide:()=>renderCreatureGuide(data,p(),state.gearResults),bank:()=>renderBank(p(),state.bankView),settings:()=>renderUpdateSettings(desktopUpdates.state)+renderSettings(p(),state.display,state.theme,locationPoolKeys(data,p()),state.restrictedAreaQuery,acceptedTravel),account:renderAccount,tasks:renderTasks,methods:renderMethods,compare:renderCompare,data:renderData};
@@ -492,7 +492,7 @@ async function action(name:string,origin?:ActionOrigin):Promise<void>{
   if(name==='compare-profiles'){const base=state.profiles.find(p=>p.id===state.comparisonId);if(base){state.run('compare','plans',base);renderStatus();}}
   if(name==='export-results'){
     const cell=(v:unknown)=>'"'+String(v??'').replace(/^[=+@-]/,s=>typeof v==='string'?"'"+s:s).replace(/"/g,'""')+'"';
-    const rows=[['Data version','Profile','Master','Offer chance','Stationary offer hours','Target creatures killed per hour','Target rate basis','Extension comparisons','New block cost','Conditional facts','Search status'],...state.plans.map(r=>[data.version,p().name,r.master.name,r.chance,r.hours,r.targetKillsPerHour,targetRateDescription(r,p()),JSON.stringify(r.extensions||[]),r.setupCost,r.unknown.join('; '),r.quality])];
+    const rows=[['Data version','Profile','Master','Offer chance','Average offer hours','Target creatures killed per hour','Target rate basis','Extension comparisons','New block cost','Conditional facts','Search status'],...state.plans.map(r=>[data.version,p().name,r.master.name,r.chance,r.hours,r.targetKillsPerHour,targetRateDescription(r,p()),JSON.stringify(r.extensions||[]),r.setupCost,r.unknown.join('; '),r.quality])];
     download('slayer-comparison.csv','\uFEFF'+rows.map(r=>r.map(cell).join(',')).join('\r\n'),'text/csv;charset=utf-8');
   }
   if(name==='hiscores')await lookupHiscores();

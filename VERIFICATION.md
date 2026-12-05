@@ -1,5 +1,36 @@
 # Verification
 
+## Smaller usability findings — 5 December 2026 (unreleased)
+
+- Completed the import review's smaller findings: grouped per-file notes and one
+  visible account-identity warning, plain-language wait estimates throughout the
+  tutorial/strategy/skip views, explicit selected style/location feedback, reserved
+  loading metrics and reading-position preservation during background redraws.
+  Larger supporting gear text complements the preceding column-width changes.
+- Build and TypeScript passed. All 136 focused tests passed under Node 24.22.3,
+  zero failures/skips. New regressions cover grouped/escaped notes without lost
+  warnings, style/location/variant identity, automatic selection, loading states,
+  reading landmarks, existing browser scroll anchoring, removed landmarks, page
+  top and explicit navigation. Existing caret/menu/popup regressions still pass.
+- Command: `node --test tests/smaller-usability.test.cjs tests/view.test.cjs
+  tests/fresh-start-usability.test.cjs tests/import-usability.test.cjs
+  tests/onboarding.test.cjs tests/setup-import-feedback.test.cjs
+  tests/gear-popup.test.cjs tests/gear-comparisons.test.cjs
+  tests/creature-guide.test.cjs tests/compact.test.cjs tests/hunt-tools.test.cjs
+  tests/strategy-audit.test.cjs tests/ui-responsiveness.test.cjs
+  tests/usability-review.test.cjs tests/selection-surfaces.test.cjs`.
+- Browser component preview used production renderers/CSS/view code and synthetic
+  data. Verified file disclosures and saved/automatic styles. A location landmark
+  stayed at 550.6 CSS pixels while result panels grew/shrank above it (under 0.2 px
+  drift); 420-pixel import/gear previews had no horizontal document overflow.
+  No console errors. Reset viewport and closed temporary preview tab/server.
+- Preview DPS was illustrative, not an independent combat check or another full
+  native onboarding pass. Calculation fingerprint unchanged; saved results remain
+  reusable. No full release suite, packaged Windows validation, publication,
+  Desktop replacement or personal data edits.
+
+[Behaviour and limits](docs/features/usability-review-fixes.md#smaller-findings-follow-up--5-december-2026).
+
 ## Character-import usability review — 5 December 2026 (unreleased)
 
 - Addressed the fourth independent review's five main findings: unknown balances

@@ -73,8 +73,8 @@ test('excluded Kraken styles explain encounter mechanics and hide empty equipmen
   assert.doesNotMatch(result.reason,/Check levels|Import bank/);
  }
  const html=renderOwnedGear(p,record,form,state);
- assert.match(html,/<details class="guide-gear-set excluded-style"><summary>Melee/);assert.doesNotMatch(html,/aria-label="Melee available equipment"|aria-label="Ranged available equipment"/);
- assert.match(html,/aria-label="Magic available equipment"/);assert.doesNotMatch(html,/<details class="guide-gear-set excluded-style" open/);
+ assert.match(html,/<details class="guide-gear-set excluded-style"[^>]*><summary>Melee/);assert.doesNotMatch(html,/aria-label="Melee available equipment"|aria-label="Ranged available equipment"/);
+ assert.match(html,/aria-label="Magic available equipment"/);assert.doesNotMatch(html,/<details class="guide-gear-set excluded-style"[^>]* open/);
 });
 
 test('style exclusions apply to all existing encounter restrictions, and saved Magic has a clear selected label',()=>{

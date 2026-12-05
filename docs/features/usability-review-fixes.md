@@ -65,6 +65,39 @@ fingerprint, published version and personal Desktop data are unchanged.
 
 Slayer Tower directions were checked against the [Tower](https://oldschool.runescape.wiki/w/Slayer_Tower), [Bloodveld](https://oldschool.runescape.wiki/w/Bloodveld) and [Slayer ring](https://oldschool.runescape.wiki/w/Slayer_ring) references. No bulk Wiki crawl was performed. Room-specific directions were added for the reported Tower case; this is not a new audit of every location's walking directions.
 
+## Smaller-findings follow-up — 5 December 2026
+
+The smaller findings from the character-import review now have a complete pass:
+
+- Gear-container notes are grouped under expandable filename summaries with gear
+  and teleport counts. Repeated details stay available; missing account identity
+  remains visible once, and general quest/level warnings remain outside disclosures.
+- Tutorial tables, strategy labels, skip explanations and comparison CSV headers
+  use average-wait/long-run wording instead of stationary-model jargon.
+- Saved gear methods name their style and location before results arrive. Explicit
+  and fastest-available choices show **Selected**. Viewing another location offers
+  an apply action rather than falsely marking that location selected. Legacy
+  assignment methods only supply the label when they match the viewed variant.
+- Loading equipment reserves a metrics region. Background redraws preserve a
+  visible reading landmark or focused main control when earlier content grows or
+  shrinks. Route changes and user actions keep their existing navigation rules;
+  a missing landmark safely falls back to the saved scroll position. No additional
+  planner or gear calculations run for this presentation behaviour.
+- Supporting gear/comparison copy is larger, with the wider numeric columns from
+  the import follow-up retained. Selected styles also have a visible card border.
+
+Build, TypeScript and 136 focused regressions passed. A localhost component preview
+used the production renderers, stylesheet and view-preservation code with synthetic
+data. File-note expansion and explicit/automatic style feedback worked. During
+result growth/shrinkage, its location reading landmark stayed within 0.2 pixels of
+its original screen position. Import and gear views had no horizontal document
+overflow at a 420-pixel viewport. The preview console had no errors; its temporary
+viewport was reset and the tab/server closed. Displayed DPS was an illustrative
+fixture, not an independently validated combat result or a new full-app review.
+
+Calculation fingerprint, published version, Desktop copy and personal data remain
+unchanged. The full release suite and packaged Windows checks were not run.
+
 ## Character-import follow-up — 5 December 2026
 
 The fourth independent review used a real RuneLite export in isolated storage.

@@ -1,7 +1,7 @@
 import type {Catalogue,Plan,Profile} from '../domain/types';
 import {escapeHtml as esc} from './hunt-tools';
 export function offerTimeLabel(p:Profile):string{
-  return p.strategy.startsWith('boost')?'Boost schedule time to target offer':p.strategy==='funded'?'Offer time with unlimited points':p.strategy==='reset-turael'?'Reset time to target offer':'Stationary time to target offer';
+  return p.strategy.startsWith('boost')?'Boost schedule time to target offer':p.strategy==='funded'?'Offer time with unlimited points':p.strategy==='reset-turael'?'Reset time to target offer':'Average wait for target task';
 }
 export function renderBoostEstimate(data:Catalogue,plan:Plan):string{
   const b=plan.boost;if(!b)return '';

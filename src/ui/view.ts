@@ -1,3 +1,5 @@
+import {readingAnchor} from './viewport-anchor';
+
 const fieldAttributes=[
   'data-setting','data-target','data-target-field',
   'data-method','data-method-field','data-offer','data-offer-field',
@@ -12,8 +14,8 @@ export class ViewNavigation {
   private scope='';
   private positions=new Map<string,number>();
   private disclosures=new Map<string,Set<string>>();
-  preserve(scope:string,reset=false):()=>void{
-    if(scope===this.scope)return preserveView();
+  preserve(scope:string,reset=false,anchor=false):()=>void{
+    if(scope===this.scope)return preserveView(anchor);
     if(this.scope){
       this.positions.set(this.scope,window.scrollY);
       preserveView(); // Capture disclosures without restoring the old screen.
@@ -42,7 +44,7 @@ function fieldSelector(active:HTMLElement|null):string|null{
     .join('')||null;
 }
 
-export function preserveView():()=>void{
+export function preserveView(anchor=false):()=>void{
   // Worker recalculation temporarily removes the selected plan. Retain its
   // disclosures while absent, and honour explicit closes while they exist.
   document.querySelectorAll('details').forEach(e=>{
@@ -54,7 +56,7 @@ export function preserveView():()=>void{
   const selector=fieldSelector(active);
   // The same setting can appear in both Quick setup and the main account form.
   const index=selector?Array.from(document.querySelectorAll(selector)).indexOf(active!):-1;
-  const y=window.scrollY;
+  const y=window.scrollY,delta=anchor?readingAnchor(active,selector,index):()=>0;
   return ()=>{
     for(const title of opened)rememberedOpen.add(title);
     document.querySelectorAll('details').forEach(e=>{
@@ -67,6 +69,6 @@ export function preserveView():()=>void{
       if(next&&active?.type==='number'&&next!==active){next.replaceWith(active);next=active;}
       next?.focus({preventScroll:true});
     }
-    window.scrollTo({top:y});
+    window.scrollTo({top:Math.max(0,y+delta()),behavior:anchor?'instant':'auto'});
   };
 }

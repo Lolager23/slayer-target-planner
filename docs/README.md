@@ -11,6 +11,8 @@ The clean-start follow-up keeps the selected master's forecast prominent, adds
 in-app offer decisions and setup resume, and shortens location and compact flows.
 The import follow-up preserves unknown balances, bases current-offer advice on
 recorded blocks, names quest warnings and separates assumed travel from evidence.
+The smaller-findings pass groups repeated file notes, clarifies saved gear styles
+and preserves the reading position during background result updates.
 
 Unreleased: [installer retry recovery](features/updater-attempt-recovery.md) isolates
 retry folders, prevents concurrent installs and cancels late startup attempts.

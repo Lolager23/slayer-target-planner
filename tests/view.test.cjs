@@ -1,9 +1,8 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const {readFileSync}=require('node:fs');
 const vm=require('node:vm');
-const {transformSync}=require('esbuild');
-const code=transformSync(readFileSync(require.resolve('../src/ui/view.ts'),'utf8'),{loader:'ts',format:'cjs'}).code;
+const {buildSync}=require('esbuild');
+const code=buildSync({entryPoints:['src/ui/view.ts'],bundle:true,write:false,format:'cjs',platform:'node'}).outputFiles[0].text;
 
 function fixture(attributes,duplicate=false){
   const fields=[],focuses=[];
