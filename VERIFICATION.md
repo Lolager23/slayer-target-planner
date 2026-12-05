@@ -1,5 +1,48 @@
 # Verification
 
+## Character-import usability review — 5 December 2026 (unreleased)
+
+- Addressed the fourth independent review's five main findings: unknown balances
+  survive imports; offered-task lookup uses actual blocks rather than unpaid
+  proposals; quest-import uncertainty names records and offers a correction;
+  excluded gear styles explain encounter restrictions; assumed travel is labelled
+  separately and retains its qualification in route recommendations.
+- Smaller changes identify warnings by container/file, label selected gear styles,
+  use plain long-run wording, reserve provisional coverage space and improve small
+  text/comparison column sizing. No version bump or publication is included.
+- Build and TypeScript passed. All 178 focused tests passed under Node 24.22.3,
+  with zero failures/skips. The final presentation follow-up passed its focused
+  rerun. Tests cover unknown/zero/entered balances, preserved streaks, round-trip
+  imports, actual versus proposed block advice and its budget, stale worker
+  scenarios, named/escaped quest warnings, all existing encounter style exclusions,
+  selected styles, DLP provenance and manual overrides.
+- Command: `node --test tests/import-usability.test.cjs
+  tests/clean-start-usability.test.cjs tests/import-progressive-planning.test.cjs
+  tests/travel-options.test.cjs tests/fresh-start-usability.test.cjs
+  tests/usability-review.test.cjs tests/onboarding.test.cjs
+  tests/setup-import-feedback.test.cjs tests/hunt-tools.test.cjs
+  tests/compact.test.cjs tests/location-reviews.test.cjs tests/skip-policy.test.cjs
+  tests/action-feedback.test.cjs tests/selection-surfaces.test.cjs
+  tests/quest-points.test.cjs tests/ui-responsiveness.test.cjs tests/view.test.cjs
+  tests/creature-guide.test.cjs tests/gear-comparisons.test.cjs
+  tests/calculation-persistence.test.cjs`.
+- Native Windows verification in newly empty separate storage passed automatic
+  discovery/review/apply of the six core character exports, blank/red current
+  points and the readiness request, named quest/container warnings, the DLP
+  assumption grouping and a correction action scrolling/highlighting quest points.
+  Task advice and excluded-style behaviour were checked through regressions;
+  a second complete native tutorial/hunt walkthrough was not performed. Optional
+  synthetic profile picker automation could not reliably enter a filename, so that
+  check was abandoned and the verification instance closed.
+- The worker build signature changes for the new recorded-offer result payload
+  and revised restriction messages; older saved results will regenerate. No
+  damage formula or reviewed game requirement was changed. Existing recorded zero
+  balances remain recorded; imports do not guess which were intentional.
+- Full release suite and packaged Windows validation not run. Personal app data,
+  source exports and the independent review instance were untouched.
+
+[Behaviour and limits](docs/features/usability-review-fixes.md#character-import-follow-up--5-december-2026).
+
 ## Clean-start usability review — 5 December 2026 (unreleased)
 
 - Addressed the third review's six findings: selected-master forecast identity,

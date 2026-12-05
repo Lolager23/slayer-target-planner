@@ -7,7 +7,7 @@ export const TELEPORTS=raw.teleports as Teleport[];
 const RETIRED_TELEPORTS=new Set(['fairy-bjq','fairy-cis']);
 export const TRAVEL_ITEM_IDS=new Set(TELEPORTS.flatMap(t=>t.items));
 export const TRAVEL_QUESTS=[...new Set(TELEPORTS.flatMap(t=>t.quest?[t.quest]:[]))];
-export interface TeleportState {enabled:boolean;blocked:boolean;reason:string;automatic:boolean}
+export interface TeleportState {enabled:boolean;blocked:boolean;reason:string;automatic:boolean;assumed?:boolean}
 export function travelStock(p:Profile):Record<string,number>{
  const stock:Record<string,number>={};
  for(const [kind,snapshot]of Object.entries(p.bank?.snapshots||{})){
@@ -26,7 +26,7 @@ export function teleportState(p:Profile,t:Teleport):TeleportState{
  const detected=owned||p.travel?.learned?.includes(t.id)||t.questGrant&&state===2||skilled||p.id==='builtin-maxed';
  const manual=p.travel?.overrides?.[t.id];
  const enabled=manual??!!detected;
- return {enabled,blocked:false,automatic:manual===undefined,reason:manual!==undefined?'Manual travel choice.':owned?'Detected in imported items.':p.travel?.learned?.includes(t.id)?'Previously confirmed unlimited teleport.':t.questGrant&&state===2?'Confirmed by '+t.quest+'.':skilled?'Destination unlock assumed from '+t.skillGrant!.min+' '+t.skillGrant!.skill+'.':p.id==='builtin-maxed'?'Available under the Maxed travel assumption.':t.quest&&state!==2?'Quest progress or destination needs confirmation.':'Not detected; confirm availability manually.'};
+ return {enabled,blocked:false,automatic:manual===undefined,assumed:enabled&&manual===undefined&&!owned&&!p.travel?.learned?.includes(t.id)&&!(t.questGrant&&state===2)&&!!(skilled||p.id==='builtin-maxed'),reason:manual!==undefined?'Manual travel choice.':owned?'Detected in imported items.':p.travel?.learned?.includes(t.id)?'Previously confirmed unlimited teleport.':t.questGrant&&state===2?'Confirmed by '+t.quest+'.':skilled?'Destination unlock assumed from '+t.skillGrant!.min+' '+t.skillGrant!.skill+'.':p.id==='builtin-maxed'?'Available under the Maxed travel assumption.':t.quest&&state!==2?'Quest progress or destination needs confirmation.':'Not detected; confirm availability manually.'};
 }
 export function travelIdentity(p:Profile):string{return JSON.stringify(TELEPORTS.map(t=>[t.id,teleportState(p,t).enabled]));}
 export function setTeleport(p:Profile,id:string,enabled:boolean):void{

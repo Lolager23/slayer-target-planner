@@ -1,4 +1,5 @@
 import type {Catalogue,Plan,Profile,Simulation} from '../domain/types';
+import {recordedOfferPlan} from './offered-task';
 import {renderOfferRoll,type OfferRolls} from './offer-roll';
 import {masterOptionLabel} from './master-availability';
 import {creatureName,assignmentName} from './creature-art';
@@ -16,17 +17,29 @@ export function renderHuntNav(data:Catalogue,p:Profile,plans:Plan[],selected:str
 }
 export function renderLookup(data:Catalogue,plan:Plan,p:Profile,query:string,rolls?:OfferRolls,compact=false):string{
   if(!query.trim())return '<p class="small muted">Search an offered assignment or monster variant to see what to do.</p>';
+  const future=plan,current=recordedOfferPlan(plan,p);
+  if(!current)return '<p class="notice">Checking your recorded block list for this offer. Advice will appear when this master’s calculation finishes.</p>';
+  plan=current;
+  const currentProfile={...p,applySetup:false};
   const warning=plan.reason?`<p class="notice">Resolve this plan issue before following recommendations: ${esc(plan.reason)}</p>`:'';
   const matches=plan.rows.filter(r=>(r.name+' '+r.variant.name).toLowerCase().includes(query.trim().toLowerCase()));
   if(!matches.length)return '<p>No matching assignments from this master.</p>';
-  return `${warning}${matches.length>10?'<p>Showing the first 10 matches. Refine your search.</p>':''}${matches.slice(0,10).map(row=>{
-    const advice=taskAdvice(data,plan,p,row);
-    return `<article class="lookup-result"><strong>${assignmentName(data,row.id,row.name)} · ${esc(advice.action)}</strong>${rolls?renderOfferRoll(plan,p,row,rolls):''}${compact||row.skip>0&&row.skip<1?`<details><summary>Why this policy?</summary><p>${esc(advice.detail)}</p></details>`:`<p>${esc(advice.detail)}</p>`}<p class="small muted">Completion method: ${creatureName(row.variant.id,row.variant.name)} · ${row.minutes.toFixed(1)} estimated minutes.</p><div class="tools"><button data-qol="record-task" data-task="${esc(row.id)}" data-record-action="complete" ${row.reason?'disabled':''}>Record completed task</button><button data-qol="record-task" data-task="${esc(row.id)}" data-record-action="skip" ${row.reason?'disabled':''}>Record paid skip</button></div></article>`;
+  return `<p class="small muted">Current-offer advice uses your recorded block list and balance. Proposed purchases apply to future offers.</p>${warning}${matches.length>10?'<p>Showing the first 10 matches. Refine your search.</p>':''}${matches.slice(0,10).map(row=>{
+    const recordedBlocked=(p.blocks[plan.master.group]||[]).includes(row.id);
+    const advice=recordedBlocked?{action:'Check recorded block list',detail:'This assignment is recorded as blocked for this master. If it has already been assigned, blocking does not cancel the current task. Check your in-game list and the selected master; complete or deliberately skip the current task.'}:taskAdvice(data,plan,currentProfile,row);
+    if(advice.action.startsWith('Skip')){
+      const budget=fundingForecast(plan,currentProfile);
+      if(budget.spendable===null){advice.action='Enter current points';advice.detail='Your balance is unknown. Confirm it before paying to skip; no purchase or paid skip is assumed.';}
+      else if(budget.spendable<plan.master.skipCost){advice.action='Complete';advice.detail='Complete this offer: a paid skip would breach your recorded reserve. The future block proposal has not been purchased.';}
+    }
+    const proposed=future.blocks.includes(row.id)&&!recordedBlocked;
+    const futureNote=proposed?`<p class="small future-block-note">Consider blocking for future hunts. This is an unapplied proposal (${plan.master.blockCost} points for this new block); it does not cancel this offer. No purchase is assumed.</p>`:'';
+    return `<article class="lookup-result"><strong>${assignmentName(data,row.id,row.name)} · ${esc(advice.action)}</strong>${rolls&&!recordedBlocked?renderOfferRoll(plan,currentProfile,row,rolls):''}${futureNote}${compact||row.skip>0&&row.skip<1?`<details><summary>Why this policy?</summary><p>${esc(advice.detail)}</p></details>`:`<p>${esc(advice.detail)}</p>`}<p class="small muted">Completion method: ${creatureName(row.variant.id,row.variant.name)} · ${row.minutes.toFixed(1)} estimated minutes.</p><div class="tools"><button data-qol="record-task" data-task="${esc(row.id)}" data-record-action="complete" ${row.reason?'disabled':''}>Record completed task</button><button data-qol="record-task" data-task="${esc(row.id)}" data-record-action="skip" ${row.reason?'disabled':''}>Record paid skip</button></div></article>`;
   }).join('')}`;
 }
 export function renderForecast(plan:Plan,p:Profile,result:Simulation|null):string{
   const f=fundingForecast(plan,p);
-  return `<section class="forecast"><h3>Point budget</h3><p>${f.affordable===null?'Enter current points to calculate affordable skips.':`${f.affordable} paid skips affordable now · ${f.spendable!.toFixed(0)} spendable points after ${f.setup} setup points and the ${p.reserve} reserve.`}</p>${f.setupAffordable===false?'<p class="error">The recorded balance would be below your reserve after planned setup.</p>':''}${f.drift!==null&&f.drift<-.001?'<p class="notice">This policy spends more than its estimated long-run rewards. Reduce saved skip preferences or use a funded simulation.</p>':''}<p class="small muted">${f.drift===null?esc(plan.pointsRateReason||'Use simulation for point rewards.'):`Stationary balance: ${f.drift.toFixed(1)} points/hour. This average does not guarantee your next skip.`}${p.strategy.startsWith('boost')||p.strategy==='reset-turael'?' Use simulation for actual balances, warm-up and stopping-event rewards.':''}</p>${result?`<p>Simulated funding exhaustion: ${(result.exhaustionChance*100).toFixed(1)}% of trials. Mean remaining points: ${result.meanRemaining.toFixed(0)}.</p>`:'<button data-action="simulate">Simulate reserve risk</button>'}</section>`;
+  return `<section class="forecast"><h3>Point budget</h3><p>${f.affordable===null?'Enter current points to calculate affordable skips.':`${f.affordable} paid skips affordable now · ${f.spendable!.toFixed(0)} spendable points after ${f.setup} setup points and the ${p.reserve} reserve.`}</p>${f.setupAffordable===false?'<p class="error">The recorded balance would be below your reserve after planned setup.</p>':''}${f.drift!==null&&f.drift<-.001?'<p class="notice">This policy spends more than its estimated long-run rewards. Reduce saved skip preferences or use a funded simulation.</p>':''}<p class="small muted">${f.drift===null?esc(plan.pointsRateReason||'Use simulation for point rewards.'):`Long-run average balance: ${f.drift.toFixed(1)} points/hour. This average does not guarantee your next skip.`}${p.strategy.startsWith('boost')||p.strategy==='reset-turael'?' Use simulation for actual balances, warm-up and stopping-event rewards.':''}</p>${result?`<p>Simulated funding exhaustion: ${(result.exhaustionChance*100).toFixed(1)}% of trials. Mean remaining points: ${result.meanRemaining.toFixed(0)}.</p>`:'<button data-action="simulate">Simulate reserve risk</button>'}</section>`;
 }
 export function renderBlockChanges(data:Catalogue,plan:Plan,p:Profile):string{
   const b=plan.review?.blocks;if(!b)throw Error('Wait for the master block comparison to finish, then review it again.');

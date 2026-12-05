@@ -4,7 +4,7 @@ import {questState,accessFactFilter} from '../rules/access';
 import {locationAccess} from '../rules/location-pool';
 import {locationReview} from '../rules/reviewed-locations';
 
-export interface TravelRoute {name:string;steps:string[];available:boolean;reason:string;methods:string[];rank:number;source:string;correctionRoute?:'account'|'settings';correctionFilter?:string}
+export interface TravelRoute {name:string;steps:string[];available:boolean;reason:string;methods:string[];rank:number;source:string;assumed?:boolean;correctionRoute?:'account'|'settings';correctionFilter?:string}
 interface Rule {match:RegExp;methods:string[];name:string;steps:string[];rank:number;quest?:string;magic?:number}
 const rules:Rule[]=[];
 function add(match:RegExp,methods:string[],name:string,steps:string[],rank=10,quest?:string,magic?:number):void{rules.push({match,methods,name,steps,rank,quest,magic});}
@@ -65,12 +65,12 @@ export function locationTravel(name:string,p:Profile,fallback:string[],sourcePag
  const review=locationReview(name,sourcePage),entry=locationAccess(name,p,sourcePage);
  const correction=entry.value===1?{}:{correctionRoute:(entry.origin==='manual'&&p.restrictBasicAccess?'settings':'account') as 'settings'|'account',correctionFilter:accessFactFilter(entry.blockedBy||'location:'+sourcePage,p)};
  const matched=rules.filter(r=>r.match.test(review?.name||name));
- const result=matched.map(rule=>{
+ const result:TravelRoute[]=matched.map(rule=>{
   const states=rule.methods.map(id=>teleportState(p,TELEPORTS.find(t=>t.id===id)!));
   const gate=rule.quest&&questState(p,rule.quest)!==2?'Requires '+rule.quest+'.':rule.magic&&(p.levels.magic??0)<rule.magic?'Requires '+rule.magic+' Magic.':'';
   const available=entry.value===1&&!gate&&states.every(s=>s.enabled);
   const quest=rule.quest&&questState(p,rule.quest)!==2?rule.quest:rule.methods.map(id=>TELEPORTS.find(t=>t.id===id)!).find((t,i)=>states[i].blocked&&t.quest)?.quest;
-  return {name:rule.name,steps:rule.steps,methods:rule.methods,rank:rule.rank,available,...correction,...(entry.value===1&&quest?{correctionRoute:'account' as const,correctionFilter:quest}:{}),reason:entry.value!==1?entry.reason:gate||states.filter(s=>!s.enabled).map(s=>s.reason).join(' '),source:review?.source.url||'https://oldschool.runescape.wiki/w/'+encodeURIComponent((TELEPORTS.find(t=>t.id===rule.methods[0])?.source||sourcePage).replaceAll(' ','_'))};
+  return {name:rule.name,steps:rule.steps,methods:rule.methods,rank:rule.rank,available,assumed:available&&states.some(s=>s.assumed),...correction,...(entry.value===1&&quest?{correctionRoute:'account' as const,correctionFilter:quest}:{}),reason:entry.value!==1?entry.reason:gate||states.filter(s=>!s.enabled||s.assumed).map(s=>s.reason).join(' '),source:review?.source.url||'https://oldschool.runescape.wiki/w/'+encodeURIComponent((TELEPORTS.find(t=>t.id===rule.methods[0])?.source||sourcePage).replaceAll(' ','_'))};
  });
  if(!result.some(r=>r.methods.length===0))result.push({name:'Ordinary approach',steps:fallback,methods:[],rank:40,available:entry.value===1&&!review?.unsupported,...correction,reason:entry.value!==1?entry.reason:'Entrance facts satisfied. Check the reviewed route notes for fees, tools and local restrictions.',source:review?.source.url||'https://oldschool.runescape.wiki/w/'+encodeURIComponent(sourcePage.replaceAll(' ','_'))});
  // Keep final room directions with every arrival option, rather than repeating

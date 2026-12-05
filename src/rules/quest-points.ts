@@ -5,7 +5,7 @@ export const QUEST_POINTS=raw;
 export const questNameKey=(s:string)=>s.normalize('NFKD').toLowerCase().replace(/[^a-z0-9]/g,'');
 export const pointQuestNames=new Map(raw.quests.flatMap(q=>[q.name,...q.aliases].map(name=>[questNameKey(name),q.name] as const)));
 export interface QuestPointTotal {minimum:number;complete:boolean;missing:number;unmapped:string[]}
-export function derivedQuestPoints(p:Profile):QuestPointTotal{
+export function derivedQuestPoints(p:Pick<Profile,'questImport'|'quests'>):QuestPointTotal{
   const states=new Map<string,number>();
   // Manual quest overrides have the same precedence as access derivation.
   for(const group of [p.questImport?.states,p.questImport?.pointStates,p.quests])for(const [name,state]of Object.entries(group||{})){

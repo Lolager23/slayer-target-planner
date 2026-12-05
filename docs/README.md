@@ -9,6 +9,8 @@ The fresh-start follow-up adds master-focused manual questions, stable calculati
 updates, goal-first forecasts and practical partial-skip instructions.
 The clean-start follow-up keeps the selected master's forecast prominent, adds
 in-app offer decisions and setup resume, and shortens location and compact flows.
+The import follow-up preserves unknown balances, bases current-offer advice on
+recorded blocks, names quest warnings and separates assumed travel from evidence.
 
 Unreleased: [installer retry recovery](features/updater-attempt-recovery.md) isolates
 retry folders, prevents concurrent installs and cancels late startup attempts.

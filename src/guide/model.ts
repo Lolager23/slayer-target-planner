@@ -83,7 +83,7 @@ export function rankLocations(record:GuideRecord,form:GuideForm,state:GuideState
     if(review){reasons.push('Entrance and published transport reviewed; source revision '+review.source.revision+'.');}else reasons.push('No retained entrance review: check the named location source.');
     const travel=review&&review.travel.length>1?review.travel:meta?.travel||review?.travel||[loc.name];
     const routes=p?locationTravel(loc.name,p,travel,loc.page||loc.name,record.id):[];
-    if(routes.some(r=>r.available&&r.methods.length)){score+=12;reasons.push('A recorded teleport route is available for this character.');}
+    if(routes.some(r=>r.available&&r.methods.length)){score+=12;reasons.push(routes.find(r=>r.available&&r.methods.length)?.assumed?'A teleport route is enabled by assumption; review its travel qualification.':'A recorded teleport route is available for this character.');}
     if(state.priority==='cannon'){if(cannon===true){score+=35;reasons.push('Confirmed cannon placement for this route and a cannon-susceptible creature.');}else score-=15;}
     if(state.priority==='barrage'){if(multi===true){score+=35;reasons.push('Multi-combat is useful for stacking where the room permits.');}else score-=15;}
     if(state.priority==='access'){score-=Math.min(25,(meta?.requires?.length||0)*6);if(!meta)score-=12;reasons.push('Lower-requirement routes are favoured; unknown access is not assumed free.');}

@@ -10,6 +10,6 @@ export function withPlanReview(data:Catalogue,plan:Plan,p:Profile):Plan{
   for(const outcome of row.locationOutcomes||[]){outcome.row.probability=0;outcome.row.skip=0;outcome.row.blocked=false;}
  }
  const impacts=blockImpacts(data,plan,p,prepared);
- const {added,removed,cost,minutesSaved,chanceGain}=blockPreview(data,plan,p,prepared);
- return {...plan,review:{impacts,blocks:{added,removed,cost,minutesSaved,chanceGain}}};
+ const {added,removed,cost,minutesSaved,chanceGain,before}=blockPreview(data,plan,p,prepared);
+ return {...plan,review:{offered:before,impacts,blocks:{added,removed,cost,minutesSaved,chanceGain}}};
 }

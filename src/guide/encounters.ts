@@ -1,4 +1,4 @@
-import type {Encounter,GuideRecord} from './types';
+import type {Encounter,GuideRecord,Family} from './types';
 
 const rules:Record<string,Encounter>={
   vorkath:{family:'ranged',allowed:['melee','ranged'],attack:'heavy',defence:'prayer',dragonfire:true,venom:true,boss:true,shield:['Anti-dragon shield','Dragonfire ward'],prayer:'Protect from Missiles with this shield and antifire setup; react to the special attacks.',tools:['Crumble Undead runes and a way to cast it for the zombified spawn'],notes:['Use the repeatable post-quest form. Dragonfire and venom protection, spawn handling and movement are essential.','Poison pools and special attacks interrupt combat. Hunter estimates retain configured full-fight timing; raw DPS is not a complete kill-time model.']},
@@ -81,4 +81,10 @@ export function encounter(record:GuideRecord):Encounter{
   if(['dad','arrg','ice-troll-king','troll-general','tortured-soul','forgotten-soul'].includes(id))base={...base,notes:[...(base.notes||[]),'Some appearances are quest or special-instance encounters. Check repeatability and task credit before travelling.']};
   const specific=rules[id]||{};
   return {...base,...specific,notes:[...(base.notes||[]),...(specific.notes||[])],tools:[...(base.tools||[]),...(specific.tools||[])]};
+}
+
+export function styleRestriction(record:GuideRecord,family:Family):string|undefined{
+ const rule=encounter(record);if(!rule.allowed||rule.allowed.includes(family))return;
+ if(['kraken','cave-kraken'].includes(record.id))return family==='melee'?record.name+': Melee cannot reach or damage this creature. Use Magic.':record.name+': Ranged damage is heavily reduced and excluded from the supported gear recommendations. Use Magic.';
+ return record.name+': this encounter requires '+rule.allowed.join(' or ')+'. '+(rule.notes||[]).join(' ');
 }

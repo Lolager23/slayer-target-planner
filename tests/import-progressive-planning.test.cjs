@@ -39,8 +39,8 @@ test('complete account import defaults unexported facts off and preserves confir
  const p=c.newCharacter(d,'Import');p.quests['The Final Dawn']=2;p.diaries.kourend=1;p.unlocks.basilocked=1;
  const levels=Object.fromEntries(Object.keys(c.maxedProfile(d).levels).filter(k=>k!=='combat').map(k=>[k,{real_level:80}]));
  const preview=c.parseAccountExports(d,[{name:'character.json',text:JSON.stringify({stats:levels})},{name:'bank.json',text:JSON.stringify({kind:'bank',items:[{id:4151,quantity:1}]})},{name:'quests.json',text:questText([{name:'Bone Voyage',state:'FINISHED'}])}]);
- const q=c.applyAccountExports(d,p,preview,'2026-11-23');assert.equal(q.negativeUnknowns,true);assert.equal(q.assumeUnknown,false);assert.equal(q.diaries.western,0);assert.equal(q.diaries.kourend,1);assert.equal(q.unlocks.basilocked,1);assert.equal(q.points,0);assert.equal(c.questState(q,'The Final Dawn'),2);
- assert.equal(c.setupUnanswered(d,q).quests.length,0);assert.equal(c.setupUnanswered(d,q).areas.length,0);assert.equal(c.setupUnanswered(d,q).skills.length,0);assert.equal(c.setupUnanswered(d,q).points,false);
+ const q=c.applyAccountExports(d,p,preview,'2026-11-23');assert.equal(q.negativeUnknowns,true);assert.equal(q.assumeUnknown,false);assert.equal(q.diaries.western,0);assert.equal(q.diaries.kourend,1);assert.equal(q.unlocks.basilocked,1);assert.equal(q.points,null);assert.equal(c.questState(q,'The Final Dawn'),2);
+ assert.equal(c.setupUnanswered(d,q).quests.length,0);assert.equal(c.setupUnanswered(d,q).areas.length,0);assert.equal(c.setupUnanswered(d,q).skills.length,0);assert.equal(c.setupUnanswered(d,q).points,true);
  assert.deepEqual(c.importProfiles(d,c.exportProfiles([q],q.id)).profiles[0],q);
 });
 

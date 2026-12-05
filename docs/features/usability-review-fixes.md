@@ -65,6 +65,49 @@ fingerprint, published version and personal Desktop data are unchanged.
 
 Slayer Tower directions were checked against the [Tower](https://oldschool.runescape.wiki/w/Slayer_Tower), [Bloodveld](https://oldschool.runescape.wiki/w/Bloodveld) and [Slayer ring](https://oldschool.runescape.wiki/w/Slayer_ring) references. No bulk Wiki crawl was performed. Room-specific directions were added for the reported Tower case; this is not a new audit of every location's walking directions.
 
+## Character-import follow-up — 5 December 2026
+
+The fourth independent review used a real RuneLite export in isolated storage.
+Its five main findings are addressed:
+
+| Finding | Change |
+| --- | --- |
+| Unexported points became zero and were described as supplied | Account import preserves unknown balances, real zero balances, recorded streaks and Mortimer progression. Setup explicitly identifies unedited zero streaks as starting assumptions. Readiness requests current Slayer points when blank. |
+| Offered-task advice answered using future block purchases | The lookup uses recorded blocks and the current balance, with no proposed setup purchase deducted. Future block suggestions appear separately. Already recorded blocks prompt an in-game list/master check; they do not claim to cancel an existing assignment. Unaffordable skips fall back to completion advice; unknown balances request entry. |
+| Omitted quests and unrecognised records were confusing | Setup and Account & access consistently distinguish unknown pre-import quests from omitted post-import quests, which count as not started. Unmapped started/completed names are listed before and after applying an import, with their conservative effect and a correction link to a verified quest-point total. This override changes block allowance, not quest access. |
+| Kraken's excluded styles suggested a broken gear import | Encounter-specific reasons appear before bank/weapon troubleshooting. Excluded style cards are collapsed without empty equipment diagrams. Kraken distinguishes unreachable Melee from reduced Ranged damage; Magic remains supported. The same mechanism covers existing encounter style restrictions. |
+| Sailing-derived DLP appeared confirmed | Travel says **Show enabled travel**, with a separate **Enabled by assumption** group. Available routes retain assumption badges and explanations. DLP still defaults to enabled at the requisite Sailing level, with manual overrides and network requirements retained. |
+
+Container import warnings now identify their filename and container. A saved gear
+style says **Selected**. Long-run wording replaces the reported stationary-model
+jargon in the main summaries. Combat coverage reserves space before plans arrive;
+supporting setup/gear text is larger and comparison columns have more room.
+
+The worker retains the recorded-block scenario it already computes for proposal
+comparisons. Lookup redraws and searches reuse it, with no synchronous planner or
+gear search. A stale or missing recorded-block scenario displays a waiting message.
+Offer rolls use this same scenario and current balance. The proposal, character
+facts, points and task history remain unchanged by looking up an assignment.
+
+An existing recorded zero is preserved: import cannot distinguish an earlier
+default from an intentional balance. Users should enter their real balance and
+streaks. Unrecognised quest names still need reviewed reward metadata or a verified
+manual total; no reward mapping is guessed. There is no weapon-damage formula
+change. The worker build signature changes so saved plans regenerate with the
+recorded-offer scenario and revised encounter reasons.
+
+Build, TypeScript and 178 focused tests passed. The final small presentation
+changes also passed a focused rerun. Native Windows verification used newly empty,
+isolated storage: automatic discovery, review and import of the six core export
+files; blank/red Slayer points; precise readiness guidance; named quest/container
+warnings; separate DLP assumptions; and the quest-point correction link visibly
+highlighting its field. Gear/task behaviour is covered by the regressions, not a
+claimed second complete native tutorial/hunt walkthrough. A synthetic profile
+picker check was abandoned when native dialog automation could not reliably enter
+the filename. The verification instance was closed; personal Desktop data, source
+exports and the independent review instance were untouched. No release or full
+release suite is included.
+
 ## Clean-start follow-up — 5 December 2026
 
 The third independent review found six remaining usability problems:

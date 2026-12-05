@@ -92,7 +92,7 @@ function locationChoice(location:LocationPlan,selected:string):string{
  return `<button data-guide-location="${esc(location.name)}" aria-pressed="${selected===location.name}" ${location.available?'':'disabled'}>${selected===location.name?'✓ Selected · gear and trip kit updated':'Use this location'}</button>`;
 }
 function travelOption(route:TravelRoute,steps=true):string{
- return `<li class="${route.available?'travel-available':'travel-missing'}"><strong>${esc(route.name)}</strong> <span class="badge">${route.available?'Available':'Needs setup'}</span>${steps?`<p class="small">${route.steps.map(esc).join(' · ')}</p>`:''}${route.reason?`<p class="small muted">${esc(route.reason)}</p>`:''}${travelCorrection(route)}<a class="small" href="${esc(route.source)}" target="_blank" rel="noopener">Route source</a></li>`;
+ return `<li class="${route.available?'travel-available':'travel-missing'}"><strong>${esc(route.name)}</strong> <span class="badge">${route.available?route.assumed?'Available · assumed unlock':'Available':'Needs setup'}</span>${steps?`<p class="small">${route.steps.map(esc).join(' · ')}</p>`:''}${route.reason?`<p class="small muted">${esc(route.reason)}</p>`:''}${travelCorrection(route)}<a class="small" href="${esc(route.source)}" target="_blank" rel="noopener">Route source</a></li>`;
 }
 function travelChoices(routes:TravelRoute[]):string{
  if(!routes.length)return '';

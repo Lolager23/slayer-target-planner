@@ -5,7 +5,7 @@ const base=c.maxedProfile(d);base.combat.enabled=false;base.assumeAllGear=false;
 base.goal={...base.goal,kind:'kills',quantity:150,targets:[{assignmentId:'bloodveld',variantId:'bloodveld',priority:1}]};
 base.methods['bloodveld::bloodveld']={...c.defaultMethod(d,base,'bloodveld'),combatStyle:'melee',location:'Slayer Tower (basement)'};
 const sourcePlan=c.optimise(d,d.masters.find(m=>m.id==='nieve'),base);
-function fixture(){const p=c.clone(base),plan=c.clone(sourcePlan),row={...plan.rows.find(r=>r.id==='wyrms'),skip:.2882,reason:null,blocked:false,isTarget:false};return {p,plan,row};}
+function fixture(){const p=c.clone(base),plan=c.clone(sourcePlan);p.blocks[plan.master.group]=[...plan.blocks];const row={...plan.rows.find(r=>r.id==='wyrms'),skip:.2882,reason:null,blocked:false,isTarget:false};return {p,plan,row};}
 
 test('selected forecast and preparation stay with Nieve when the recommendation is Krystilia',()=>{
  const {renderSelectedHunt,renderMasterAlternative}=ui('src/ui/selected-hunt.ts'),{p,plan}=fixture();

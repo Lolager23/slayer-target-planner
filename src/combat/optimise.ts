@@ -14,7 +14,7 @@ import type {CombatResult,CombatStyle,EquipmentItem,EquipmentSlot,Loadout} from 
 import {EQUIPMENT_SLOTS} from './types';
 import {canEquip,itemForLabel,equipmentItem,slotNames} from './equipment';
 import {calculateCombat,emptyCombat,isWildernessCombat,candidateSpells} from './calculate';
-import {encounter} from '../guide/encounters';
+import {encounter,styleRestriction} from '../guide/encounters';
 import {defaultCombat} from '../state/bank';
 import art from '../ui/item-art.json';
 import {CombatCacheStore,combatIdentity,type CombatCacheSnapshot} from './cache';
@@ -80,6 +80,8 @@ export function bestOwnedGear(p:Profile,record:GuideRecord,form:GuideForm,state:
  const result=search(p,record,form,state,location,priority);cache.put(signature,key,result);cacheObserver?.(signature,key,structuredClone(result));return structuredClone(result);
 }
 function search(p:Profile,record:GuideRecord,form:GuideForm,state:GuideState,location?:LocationPlan,priority?:ArmourPriority):CombatResult{
+ const requestedFamily=state.approach==='auto'?undefined:state.approach.split('-')[0] as Family;
+ const restriction=requestedFamily&&styleRestriction(record,requestedFamily);if(restriction)return emptyCombat(restriction);
  if(!p.bank&&!p.assumeAllGear)return emptyCombat('Import bank/equipment files or add your owned gear first.');
  const config=p.combat??defaultCombat(),required=requirementSlots(record,state,location,p),m=encounter(record);
  const relevant=(item:EquipmentItem)=>combatCandidate(item,required[item.slot]?.(item));
