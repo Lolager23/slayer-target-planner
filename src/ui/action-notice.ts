@@ -49,10 +49,10 @@ export class ActionNotice {
  }
 }
 
-export function focusCorrection(element:HTMLElement):void{
+export function focusCorrection(element:HTMLElement,block:ScrollLogicalPosition='center'):void{
  for(let ancestor=element.parentElement;ancestor;ancestor=ancestor.parentElement)if(ancestor instanceof HTMLDetailsElement)ancestor.open=true;
  if(element instanceof HTMLSelectElement&&element.dataset.creatureEnhanced)element=element.nextElementSibling as HTMLElement||element;
- element.focus({preventScroll:true});element.scrollIntoView({block:'center',behavior:'auto'});
+ element.focus({preventScroll:true});element.scrollIntoView({block,behavior:'auto'});
  element.classList.remove('feedback-focus');void element.offsetWidth;element.classList.add('feedback-focus');
  element.addEventListener('blur',()=>element.classList.remove('feedback-focus'),{once:true});
 }

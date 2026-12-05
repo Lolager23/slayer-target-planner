@@ -3,6 +3,20 @@
 Start with the [project README](../README.md), [domain vocabulary](../CONTEXT.md)
 and [current verification record](../VERIFICATION.md).
 
+4.3.0: [fresh-user usability fixes](features/usability-review-fixes.md) improve
+navigation, setup progress, hunt forecasts and personalised creature preparation.
+The fresh-start follow-up adds master-focused manual questions, stable calculation
+updates, goal-first forecasts and practical partial-skip instructions.
+The clean-start follow-up keeps the selected master's forecast prominent, adds
+in-app offer decisions and setup resume, and shortens location and compact flows.
+The import follow-up preserves unknown balances, bases current-offer advice on
+recorded blocks, names quest warnings and separates assumed travel from evidence.
+The smaller-findings pass groups repeated file notes, clarifies saved gear styles
+and preserves the reading position during background result updates.
+
+4.3.0: [installer retry recovery](features/updater-attempt-recovery.md) isolates
+retry folders, prevents concurrent installs and cancels late startup attempts.
+
 4.2.0: [weapon-audit fixes](features/weapon-audit-fixes.md) correct equipment eligibility,
 passive candidates, spell/set searches and sustained combat assumptions.
 

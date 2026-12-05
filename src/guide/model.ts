@@ -82,8 +82,8 @@ export function rankLocations(record:GuideRecord,form:GuideForm,state:GuideState
     if(wilderness)reasons.push('Wilderness PvP risk on this location or its approach.');
     if(review){reasons.push('Entrance and published transport reviewed; source revision '+review.source.revision+'.');}else reasons.push('No retained entrance review: check the named location source.');
     const travel=review&&review.travel.length>1?review.travel:meta?.travel||review?.travel||[loc.name];
-    const routes=p?locationTravel(loc.name,p,travel,loc.page||loc.name):[];
-    if(routes.some(r=>r.available&&r.methods.length)){score+=12;reasons.push('A recorded teleport route is available for this character.');}
+    const routes=p?locationTravel(loc.name,p,travel,loc.page||loc.name,record.id):[];
+    if(routes.some(r=>r.available&&r.methods.length)){score+=12;reasons.push(routes.find(r=>r.available&&r.methods.length)?.assumed?'A teleport route is enabled by assumption; review its travel qualification.':'A recorded teleport route is available for this character.');}
     if(state.priority==='cannon'){if(cannon===true){score+=35;reasons.push('Confirmed cannon placement for this route and a cannon-susceptible creature.');}else score-=15;}
     if(state.priority==='barrage'){if(multi===true){score+=35;reasons.push('Multi-combat is useful for stacking where the room permits.');}else score-=15;}
     if(state.priority==='access'){score-=Math.min(25,(meta?.requires?.length||0)*6);if(!meta)score-=12;reasons.push('Lower-requirement routes are favoured; unknown access is not assumed free.');}
@@ -92,7 +92,7 @@ export function rankLocations(record:GuideRecord,form:GuideForm,state:GuideState
     if(['calvar-ion','spindel'].includes(record.id))requires.push('Hard Wilderness diary OR the specific matching boss Slayer task; an ordinary skeleton/spider task does not bypass the diary rule.');
     if(loc.name.includes('King Black Dragon'))requires.push('The lair itself is outside PvP; the approach crosses the Wilderness.');
     return {...loc,review,combatReview,travelOptions:routes,accessBlocked:access?.value===0,limited,available,score,reasons,requires,cannon,multi,wilderness,riskKnown,reviewed:!!review,
-      travel,fastRoute:meta?.fast||null,
+      travel:routes.find(route=>route.available)?.steps||travel,fastRoute:meta?.fast||null,
       sourceUrl:review?.source.url||(loc.page?'https://oldschool.runescape.wiki/w/'+encodeURIComponent(loc.page.replaceAll(' ','_')):record.source.url)};
   }).sort((a,b)=>b.score-a.score||a.name.localeCompare(b.name));
 }

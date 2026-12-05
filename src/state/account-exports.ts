@@ -33,7 +33,7 @@ export function parseAccountExports(data:Catalogue,files:ExportFile[]):AccountEx
     if(key){if(typeof complete!=='boolean')throw Error('Missing elite diary completion flag for '+name+'.');result.diaries[key]=complete?1:0;}
    }
    if(!Object.keys(result.diaries).length)throw Error('No supported elite diaries in this file.');
-  }else {const container=parseBankImport(file.text,name==='group_storage.json'?'group_storage':undefined);result.containers.push(container);result.notes.push(...container.warnings);}
+  }else {const container=parseBankImport(file.text,name==='group_storage.json'?'group_storage':undefined);result.containers.push(container);result.notes.push(...container.warnings.map(w=>file.name+" ("+container.kind+"): "+w));}
   result.files.push(name);
  }
  if(!result.files.length)throw Error('No usable account exports selected.');
@@ -55,9 +55,7 @@ export function applyAccountExports(data:Catalogue,p:Profile,preview:AccountExpo
  for(const [key,value]of Object.entries(preview.diaries))if(copy.diaries[key as keyof Profile['diaries']]==null)copy.diaries[key as keyof Profile['diaries']]=value;
  for(const key of ['lumbridge','kourend','western'] as const)copy.diaries[key]??=0;
  for(const key of Object.keys(data.unlocks))copy.unlocks[key]??=0;
- copy.points??=0;copy.mortimerTasks??=0;
- for(const key of Object.keys(copy.streaks))copy.streaks[key]??=0;
- const defaults='Unexported points, streaks, rewards, diaries and special access use conservative defaults. Review real balances before spending Slayer points.';
+ const defaults='Slayer points are not imported; an unanswered balance stays unknown. Zero streaks are starting assumptions unless entered separately. Rewards, diaries and special access use conservative defaults.';
  if(!copy.notes.includes(defaults))copy.notes.push(defaults);
  learnImportedTeleports(copy);return copy;
 }

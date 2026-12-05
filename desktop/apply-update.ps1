@@ -1,7 +1,7 @@
 $ErrorActionPreference='Stop'
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $jobFile=$env:SLAYER_UPDATE_JOB
-$jobRoot=$null;$stage=$null;$backup=$null;$install=$null;$oldMoved=$false;$newMoved=$false;$failedCopy=$null;$stageCreated=$false;$rolledBack=$false
+$jobRoot=$null;$stage=$null;$backup=$null;$install=$null;$oldMoved=$false;$newMoved=$false;$failedCopy=$null;$stageCreated=$false;$rolledBack=$false;$installMutex=$null;$mutexHeld=$false;$cancelled=$false;$archiveInvalid=$false
 function NormalPath([string]$value){return [IO.Path]::GetFullPath($value).TrimEnd([IO.Path]::DirectorySeparatorChar)}
 function AssertNoLinks([string]$value){
  $current=NormalPath $value
@@ -24,8 +24,17 @@ function RunningInstall{
  if(-not $install){return $false}
  return [bool](Get-Process -Name 'Slayer Target Planner' -ErrorAction SilentlyContinue | Where-Object {$_.Path -and (Below $install $_.Path)})
 }
+function WriteJobJson([string]$name,$value){
+ $file=Join-Path $jobRoot $name;$temporary=$file+'.'+$PID+'.tmp';AssertNoLinks $file;AssertNoLinks $temporary
+ [IO.File]::WriteAllText($temporary,($value | ConvertTo-Json),[Text.UTF8Encoding]::new($false))
+ if(Test-Path -LiteralPath $file){[IO.File]::Replace($temporary,$file,[NullString]::Value)}else{[IO.File]::Move($temporary,$file)}
+}
 function SaveResult([string]$status,[string]$message){
- if($jobRoot){@{status=$status;message=$message;version=$config.version;backup=$backup} | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $jobRoot 'result.json') -Encoding UTF8}
+ if($jobRoot){WriteJobJson 'result.json' @{status=$status;message=$message;version=$config.version;backup=$backup;redownload=$archiveInvalid}}
+}
+function AssertNotCancelled{
+ $flag=Join-Path $jobRoot 'cancel.json';AssertNoLinks $flag
+ if(Test-Path -LiteralPath $flag){throw [OperationCanceledException]::new('This update attempt was cancelled before installation. Check for updates to retry.')}
 }
 try{
  if(-not $jobFile -or [IO.Path]::GetFileName($jobFile) -ne 'job.json'){throw 'Missing update job.'}
@@ -37,8 +46,20 @@ try{
  $forbidden=@([IO.Path]::GetPathRoot($install).TrimEnd('\'),$env:USERPROFILE,$env:SystemRoot,$env:ProgramFiles,${env:ProgramFiles(x86)},$env:ProgramData,[Environment]::GetFolderPath('DesktopDirectory'),[Environment]::GetFolderPath('MyDocuments'))
  if($forbidden -contains $install -or $install -eq $data -or (Below $data $install) -or (Below $install $data)){throw 'The installation must be a separate application folder.'}
  if(-not(Test-Path -LiteralPath (Join-Path $install 'Slayer Target Planner.exe') -PathType Leaf) -or -not(Test-Path -LiteralPath (Join-Path $install 'resources\app.asar') -PathType Leaf)){throw 'The original portable installation is missing.'}
+ # Separate attempt IDs must still never swap the same installation concurrently.
+ # An abandoned mutex is recoverable; stale folders are retained for inspection.
+ $lockHash=[Security.Cryptography.SHA256]::Create()
+ try{$lockName='Local\SlayerTargetPlanner-Update-'+[BitConverter]::ToString($lockHash.ComputeHash([Text.Encoding]::UTF8.GetBytes($install.ToLowerInvariant()))).Replace('-','')}finally{$lockHash.Dispose()}
+ $installMutex=[Threading.Mutex]::new($false,$lockName)
+ try{$mutexHeld=$installMutex.WaitOne(0)}catch [Threading.AbandonedMutexException]{$mutexHeld=$true}
+ if(-not $mutexHeld){throw 'An update installer is already running for this application folder. Close the app to let it finish, then check for updates again if needed.'}
+ AssertNotCancelled
+ $parent=[IO.Path]::GetDirectoryName($install)
+ $stage=NormalPath (Join-Path $parent ('.stp-update-'+$config.id));$backup=NormalPath (Join-Path $parent ('.stp-previous-'+$config.id));$failedCopy=NormalPath (Join-Path $parent ('.stp-failed-'+$config.id))
+ foreach($target in @($stage,$backup,$failedCopy)){if([IO.Path]::GetDirectoryName($target) -ne $parent -or $target -eq $install -or (Test-Path -LiteralPath $target)){throw 'A previous update attempt occupies its staging or backup folder. Check for updates to retry with a fresh attempt; existing recovery folders were kept.'};AssertNoLinks $target}
  $archivePath=Join-Path $jobRoot 'package.zip';AssertNoLinks $archivePath
- if((Get-Item -LiteralPath $archivePath).Length -ne $config.size -or (FileHash $archivePath) -ne $config.sha256){throw 'The staged ZIP failed SHA-256 or size verification.'}
+ if((Get-Item -LiteralPath $archivePath).Length -ne $config.size -or (FileHash $archivePath) -ne $config.sha256){$archiveInvalid=$true;throw 'The staged ZIP failed SHA-256 or size verification.'}
+ AssertNotCancelled
  # Confirm that the bundled helper actually executed before the app closes.
  # Write atomically so the launcher cannot read a partially written acknowledgement.
  $ready=Join-Path $jobRoot 'helper-ready.json';$readyTemporary=$ready+'.tmp'
@@ -46,9 +67,6 @@ try{
  if((Test-Path -LiteralPath $ready) -or (Test-Path -LiteralPath $readyTemporary)){throw 'Updater startup acknowledgement already exists.'}
  @{schema=1;id=$config.id;version=$config.version;parentPid=$config.parentPid;pid=$PID} | ConvertTo-Json | Set-Content -LiteralPath $readyTemporary -Encoding UTF8
  [IO.File]::Move($readyTemporary,$ready)
- $parent=[IO.Path]::GetDirectoryName($install)
- $stage=NormalPath (Join-Path $parent ('.stp-update-'+$config.id));$backup=NormalPath (Join-Path $parent ('.stp-previous-'+$config.id));$failedCopy=NormalPath (Join-Path $parent ('.stp-failed-'+$config.id))
- foreach($target in @($stage,$backup,$failedCopy)){if([IO.Path]::GetDirectoryName($target) -ne $parent -or $target -eq $install -or (Test-Path -LiteralPath $target)){throw 'Update staging/backup path is not empty.'};AssertNoLinks $target}
  $archive=[IO.Compression.ZipFile]::OpenRead($archivePath)
  try{
   if($archive.Entries.Count -gt 10000){throw 'The update archive has too many entries.'}
@@ -67,6 +85,7 @@ try{
   }
   [void](New-Item -ItemType Directory -Path $stage);$stageCreated=$true
   foreach($file in $files){
+   AssertNotCancelled
    [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($file.target))
    $inputStream=$file.entry.Open();$outputStream=[IO.File]::Open($file.target,[IO.FileMode]::CreateNew,[IO.FileAccess]::Write)
    try{
@@ -88,8 +107,10 @@ try{
  foreach($file in $files){if($file.relative -ne 'resources/SHA256SUMS.txt' -and -not $hashes.ContainsKey($file.relative)){throw 'An application file is missing from the checksum manifest.'}}
  $deadline=[DateTime]::UtcNow.AddSeconds(120)
  while((Get-Process -Id $config.parentPid -ErrorAction SilentlyContinue) -or (RunningInstall)){
+  AssertNotCancelled
   if([DateTime]::UtcNow -gt $deadline){throw 'The app is still running. The update was not installed.'};Start-Sleep -Milliseconds 250
  }
+ AssertNotCancelled
  AssertNoLinks $install;AssertNoLinks $stage;AssertNoLinks $backup
  Move-Item -LiteralPath $install -Destination $backup;$oldMoved=$true
  Move-Item -LiteralPath $stage -Destination $install;$newMoved=$true
@@ -121,6 +142,7 @@ try{
  try{if((NormalPath $archivePath) -eq (NormalPath (Join-Path $jobRoot 'package.zip')) -and (Below $jobRoot $archivePath)){Remove-Item -LiteralPath $archivePath -Force}}catch{}
 }catch{
  $reason=$_.Exception.Message
+ $cancelled=$_.Exception -is [OperationCanceledException]
  if($oldMoved -and (Test-Path -LiteralPath $backup) -and -not(RunningInstall)){
   try{
    AssertNoLinks $install;AssertNoLinks $backup
@@ -132,6 +154,13 @@ try{
  if($stageCreated -and -not $newMoved -and (Test-Path -LiteralPath $stage)){
   try{if([IO.Path]::GetDirectoryName($stage) -ne [IO.Path]::GetDirectoryName($install) -or [IO.Path]::GetFileName($stage) -cne ('.stp-update-'+$config.id)){throw 'Unsafe staging cleanup.'};AssertNoLinks $stage;if(Get-ChildItem -LiteralPath $stage -Recurse -Force | Where-Object {$_.Attributes -band [IO.FileAttributes]::ReparsePoint}){throw 'Linked staging contents.'};Remove-Item -LiteralPath $stage -Recurse -Force}catch{}
  }
- if($config.restart -and -not(RunningInstall) -and ($rolledBack -or -not $oldMoved -and (Test-Path -LiteralPath (Join-Path $install 'Slayer Target Planner.exe')))){try{Start-Process -FilePath (Join-Path $install 'Slayer Target Planner.exe') -WorkingDirectory $install -WindowStyle Normal}catch{}}
+ if(-not $cancelled -and $config.restart -and -not(RunningInstall) -and ($rolledBack -or -not $oldMoved -and (Test-Path -LiteralPath (Join-Path $install 'Slayer Target Planner.exe')))){try{Start-Process -FilePath (Join-Path $install 'Slayer Target Planner.exe') -WorkingDirectory $install -WindowStyle Normal}catch{}}
  exit 1
+}finally{
+ if($installMutex){
+  if($mutexHeld){$installMutex.ReleaseMutex()};$installMutex.Dispose()
+  # A later, unrelated process may reuse this PID. Mark retirement only after
+  # folder work, rollback and mutex ownership have ended.
+  try{WriteJobJson 'helper-finished.json' @{schema=1;id=$config.id;pid=$PID}}catch{}
+ }
 }

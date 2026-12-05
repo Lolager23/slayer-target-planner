@@ -1,9 +1,8 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const {readFileSync}=require('node:fs');
 const vm=require('node:vm');
-const {transformSync}=require('esbuild');
-const code=transformSync(readFileSync(require.resolve('../src/ui/view.ts'),'utf8'),{loader:'ts',format:'cjs'}).code;
+const {buildSync}=require('esbuild');
+const code=buildSync({entryPoints:['src/ui/view.ts'],bundle:true,write:false,format:'cjs',platform:'node'}).outputFiles[0].text;
 
 function fixture(attributes,duplicate=false){
   const fields=[],focuses=[];
@@ -65,4 +64,34 @@ test('advanced sections remain open across a temporarily missing worker result a
   vm.runInNewContext(code,context);const preserve=context.module.exports.preserveView;
   let restore=preserve();current=[];restore();restore=preserve();current=[detail()];restore();assert.equal(current[0].open,true);
   current[0].open=false;restore=preserve();current=[];restore();restore=preserve();current=[detail()];restore();assert.equal(current[0].open,false);
+});
+
+test('view navigation keeps positions per character and route, resets setup steps and survives nested shell renders',()=>{
+ const focuses=[],scroll=[];
+ const heading={focus:options=>focuses.push(options)};
+ const window={scrollY:600,scrollTo(options){this.scrollY=options.top;scroll.push(options.top);}};
+ const document={activeElement:null,querySelector:()=>heading,querySelectorAll:()=>[]};
+ const context={module:{exports:{}},window,document,CSS:{escape:v=>v}};
+ vm.runInNewContext(code,context);const navigation=new context.module.exports.ViewNavigation();
+ navigation.preserve('first:plan')();assert.equal(window.scrollY,0);
+ window.scrollY=900;const workerRestore=navigation.preserve('first:plan');window.scrollY=100;workerRestore();assert.equal(window.scrollY,900);
+ const shellRestore=navigation.preserve('first:guide');navigation.preserve('first:guide')();shellRestore();assert.equal(window.scrollY,0);
+ window.scrollY=1400;navigation.preserve('first:plan')();assert.equal(window.scrollY,900);
+ navigation.preserve('first:setup:0',true)();window.scrollY=1100;navigation.preserve('first:setup:1',true)();assert.equal(window.scrollY,0);
+ window.scrollY=800;navigation.preserve('first:setup:0',true)();assert.equal(window.scrollY,0);
+ navigation.preserve('first:guide')();assert.equal(window.scrollY,1400);
+ navigation.preserve('second:guide')();assert.equal(window.scrollY,0,'another character does not inherit scroll position');
+ assert.ok(focuses.length>=7);assert.equal(heading.tabIndex,-1);
+});
+
+test('returning to a view restores its disclosures without opening them on another view',()=>{
+ let details=[];
+ const window={scrollY:0,scrollTo({top}){this.scrollY=top;}};
+ const document={activeElement:null,querySelector:()=>null,querySelectorAll:()=>details};
+ const context={module:{exports:{}},window,document,CSS:{escape:v=>v}};
+ vm.runInNewContext(code,context);const navigation=new context.module.exports.ViewNavigation();
+ const detail=()=>({open:false,querySelector:()=>({textContent:'More listed locations'})});
+ navigation.preserve('guide')();details=[detail()];details[0].open=true;window.scrollY=500;
+ let restore=navigation.preserve('plan');details=[detail()];restore();assert.equal(details[0].open,false);
+ restore=navigation.preserve('guide');details=[detail()];restore();assert.equal(details[0].open,true);assert.equal(window.scrollY,500);
 });

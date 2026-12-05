@@ -26,10 +26,36 @@ function installLocation(executable,userData){
  return root;
 }
 async function atomicJson(file,value){const temporary=file+'.'+randomUUID()+'.tmp';await fsp.writeFile(temporary,JSON.stringify(value),{flag:'wx'});await fsp.rename(temporary,file);}
+const ACTIVE_INSTALLER='An update installer is already running. Close this app to let it finish, then check for updates again if needed.';
+const invalidArchive=result=>result?.redownload===true||result?.message==='The staged ZIP failed SHA-256 or size verification.';
+function helperRunning(directory){
+ let finished;
+ try{const file=path.join(directory,'helper-finished.json');noLinks(file);finished=JSON.parse(fs.readFileSync(file,'utf8').replace(/^\uFEFF/,''));}
+ catch(error){if(['EBUSY','EACCES','EPERM'].includes(error.code))return true;if(error.code!=='ENOENT')throw error;}
+ const finishedPid=finished?.schema===1&&finished.id===path.basename(directory)?finished.pid:undefined;
+ for(const name of ['helper-process.json','helper-ready.json']){
+  try{
+   const file=path.join(directory,name);noLinks(file);if(!fs.lstatSync(file).isFile())throw Error('Invalid updater process record.');
+   const record=JSON.parse(fs.readFileSync(file,'utf8').replace(/^\uFEFF/,'')),{pid}=record;
+   if(name==='helper-ready.json'&&(record.schema!==1||record.id!==path.basename(directory)||!Number.isSafeInteger(pid)||pid<1))continue;
+   if(!Number.isSafeInteger(pid)||pid<1)throw Error('Invalid updater process record.');
+   if(pid===finishedPid)continue;
+   try{process.kill(pid,0);return true;}catch(error){if(error.code==='EPERM')return true;if(error.code!=='ESRCH')throw error;}
+  }catch(error){if(['EBUSY','EACCES','EPERM'].includes(error.code))return true;if(error.code!=='ENOENT')throw error;}
+ }
+ return false;
+}
+const startingHelpers=new Set();
 async function launchHelper(configuration){
+ const key=path.resolve(configuration);if(startingHelpers.has(key))throw Error(ACTIVE_INSTALLER);
+ startingHelpers.add(key);try{return await startHelper(key);}finally{startingHelpers.delete(key);}
+}
+async function startHelper(configuration){
  const powershell=path.join(process.env.SystemRoot||'C:\\Windows','System32','WindowsPowerShell','v1.0','powershell.exe');
  const directory=path.dirname(configuration),config=JSON.parse(await fsp.readFile(configuration,'utf8'));
- for(const name of ['helper-ready.json','helper-ready.json.tmp','helper-process.json','helper-process.json.tmp','helper.ps1','result.json','healthy.json']){
+ if(helperRunning(directory))throw Error(ACTIVE_INSTALLER);
+ if(fs.existsSync(path.join(directory,'cancel.json')))throw Error('This installer attempt was cancelled. Check for updates to prepare a fresh attempt.');
+ for(const name of ['helper-ready.json','helper-ready.json.tmp','helper-process.json','helper-process.json.tmp','helper-finished.json','helper.ps1','result.json','healthy.json']){
   const file=path.join(directory,name);
   try{noLinks(file);if(!fs.lstatSync(file).isFile())throw Error('Invalid updater handoff file.');await fsp.unlink(file);}catch(error){if(error.code!=='ENOENT')throw error;}
  }
@@ -43,21 +69,29 @@ async function launchHelper(configuration){
  const bootstrap="$ErrorActionPreference='Stop';$helper=Start-Process -FilePath (Join-Path $PSHOME 'powershell.exe') -ArgumentList @('-NoProfile','-NonInteractive','-EncodedCommand','"+command+"') -WindowStyle Hidden -PassThru;$file=Join-Path ([IO.Path]::GetDirectoryName($env:SLAYER_UPDATE_JOB)) 'helper-process.json';[IO.File]::WriteAllText(($file+'.tmp'),('{\"pid\":'+$helper.Id+'}'));[IO.File]::Move(($file+'.tmp'),$file)";
  return new Promise((resolve,reject)=>{
   const child=spawn(powershell,['-NoProfile','-NonInteractive','-Command',bootstrap],{cwd:directory,windowsHide:true,stdio:'ignore',env:{...process.env,SLAYER_UPDATE_JOB:configuration,SLAYER_UPDATE_SCRIPT:helper}});
-  let settled=false,timer,poll;
+  let settled=false,timedOut=false,timer,poll;
   const finish=error=>{if(settled)return;settled=true;clearTimeout(timer);clearInterval(poll);child.unref();error?reject(error):resolve();};
   const inspect=async(exited=false,code)=>{
+   if(settled||timedOut)return;
    try{
     let result;try{result=JSON.parse((await fsp.readFile(path.join(directory,'result.json'),'utf8')).replace(/^\uFEFF/,''));}catch(error){if(error.code!=='ENOENT')throw error;}
     if(result?.status==='failed')throw Error(String(result.message||'The installer failed before startup.').slice(0,300));
     const launched=JSON.parse(await fsp.readFile(path.join(directory,'helper-process.json'),'utf8'));
     const ready=JSON.parse((await fsp.readFile(path.join(directory,'helper-ready.json'),'utf8')).replace(/^\uFEFF/,''));
     if(!Number.isSafeInteger(launched.pid)||launched.pid<1||ready.schema!==1||ready.id!==config.id||ready.version!==config.version||ready.parentPid!==config.parentPid||ready.pid!==launched.pid)throw Error('The installer startup acknowledgement is invalid.');
-    finish();
-   }catch(error){if(error.code!=='ENOENT')finish(error);else if(exited)finish(Error('The installer exited before confirming startup (exit '+code+'). The app has not been closed.'));}
+    if(!timedOut)finish();
+   }catch(error){if(timedOut)return;if(!['ENOENT','EBUSY','EACCES','EPERM'].includes(error.code))finish(error);else if(exited)finish(Error('The installer exited before confirming startup (exit '+code+'). The app has not been closed.'));}
   };
   child.once('error',finish);child.once('exit',code=>{void inspect(code!==0,code);});
   poll=setInterval(()=>{if(!settled)void inspect();},100);
-  timer=setTimeout(()=>{child.kill();finish(Error('The installer did not confirm startup within 30 seconds. The app has not been closed.'));},30000);
+  timer=setTimeout(()=>{
+   timedOut=true;clearInterval(poll);
+   // Killing the short launcher does not stop its detached helper. Cancel the
+   // attempt before allowing a retry, so a late helper cannot install behind us.
+   void atomicJson(path.join(directory,'cancel.json'),{schema:1,id:config.id}).then(()=>{
+    child.kill();finish(Error('The installer did not confirm startup within 30 seconds. This attempt was cancelled; the app has not been closed. Check for updates to retry.'));
+   },()=>finish(Error('The installer did not confirm startup and could not be cancelled. Wait for it to stop before retrying; the app has not been closed.')));
+  },30000);
  });
 }
 class PortableUpdater{
@@ -77,8 +111,13 @@ class PortableUpdater{
     if(!JOB.test(pending.id)||!/^\d+\.\d+\.\d+$/.test(pending.release?.version)||!Number.isSafeInteger(pending.release?.size)||pending.release.size<1||pending.release.size>feed.MAX_ARCHIVE||!(/^[a-f0-9]{64}$/).test(pending.release?.sha256))throw Error('Invalid staged update record.');
     if(feed.newer(pending.release.version,this.options.version)){
      const job=path.join(this.root,pending.id);noLinks(job);const archive=path.join(job,'package.zip');
-     try{const previous=JSON.parse((await fsp.readFile(path.join(job,'result.json'),'utf8')).replace(/^\uFEFF/,''));if(previous.status==='failed'){this.retryRequired=true;this.publish({phase:'error',message:'The previous update did not complete. '+String(previous.message||'The installer reported a failure.').slice(0,240)+' Your previous copy was retained. Check for updates to retry, or open GitHub releases.'});return this.snapshot();}}catch(error){if(error.code!=='ENOENT')throw error;}
-     if(!fs.lstatSync(archive).isFile()||fs.lstatSync(archive).isSymbolicLink())throw Error('The staged update archive is missing.');
+     noLinks(archive);if(!fs.lstatSync(archive).isFile())throw Error('The staged update archive is missing.');
+     this.pending=pending;
+     if(helperRunning(job)){this.retryRequired=true;this.publish({phase:'error',message:ACTIVE_INSTALLER});return this.snapshot();}
+     try{const previous=JSON.parse((await fsp.readFile(path.join(job,'result.json'),'utf8')).replace(/^\uFEFF/,''));if(previous.status==='failed'){
+      if(invalidArchive(previous))this.pending=null;
+      this.retryRequired=true;this.publish({phase:'error',message:'The previous update did not complete. '+String(previous.message||'The installer reported a failure.').slice(0,240)+' Your previous copy was retained. Check for updates to retry, or open GitHub releases.'});return this.snapshot();
+     }}catch(error){if(error.code!=='ENOENT')throw error;}
      this.pending=pending;this.publish({phase:'ready',latestVersion:pending.release.version,progress:100,message:this.state.enabled?'Update ready. Install when closing, or restart and update now.':'Update ready. Restart and update to install; automatic installation on close is off.'});
     }else await fsp.unlink(this.pendingFile);
    }catch(error){if(error.code!=='ENOENT')throw Error('The staged update could not be restored. Check for updates again.');}
@@ -97,7 +136,14 @@ class PortableUpdater{
  }
  check(manual=false){
   if(this.running)return this.running;
-  if(manual&&this.pending&&this.state.phase==='error'){this.quitHandled=false;this.publish({phase:'ready',message:'The verified update is ready to retry. Restart and update, or open GitHub releases.'});}
+  if(manual&&this.pending&&this.state.phase==='error'){
+   try{
+    const job=path.join(this.root,this.pending.id);if(helperRunning(job)){this.publish({message:ACTIVE_INSTALLER});return Promise.resolve(this.snapshot());}
+    const file=path.join(job,'result.json');if(fs.existsSync(file)){noLinks(file);if(invalidArchive(JSON.parse(fs.readFileSync(file,'utf8').replace(/^\uFEFF/,''))))this.pending=null;}
+   }
+   catch(error){this.publish({message:error.message});return Promise.resolve(this.snapshot());}
+   this.quitHandled=false;if(this.pending)this.publish({phase:'ready',message:'The verified update is ready to retry with a fresh installer attempt. Restart and update, or open GitHub releases.'});
+  }
   if(this.state.phase==='unsupported'||this.pending||!manual&&(!this.state.enabled||this.retryRequired))return Promise.resolve(this.snapshot());
   this.retryRequired=false;
   this.running=this.performCheck().finally(()=>{this.running=null;});return this.running;
@@ -131,12 +177,26 @@ class PortableUpdater{
   this.quitHandled=true;
   this.publish({phase:'installing',message:'Preparing to close and install the verified update…'});
   try{
-   const installDir=installLocation(this.options.executable,this.options.userData),job=path.join(this.root,this.pending.id);noLinks(job);
+   const installDir=installLocation(this.options.executable,this.options.userData),job=await this.attemptDirectory(installDir);
    const configuration=path.join(job,'job.json');
    await atomicJson(configuration,{schema:1,id:this.pending.id,parentPid:process.pid,installDir,userData:this.options.userData,version:this.pending.release.version,sha256:this.pending.release.sha256,size:this.pending.release.size,restart:restart===true});
    await (this.options.launch||launchHelper)(configuration);
    this.publish({phase:'installing',message:'Closing the app to install the verified update…'});return true;
   }catch(error){this.publish({phase:'error',message:'Could not start the updater. The installed app was kept. '+error.message});throw error;}
+ }
+ async attemptDirectory(installDir){
+  const job=path.join(this.root,this.pending.id);noLinks(job);
+  if(helperRunning(job))throw Error(ACTIVE_INSTALLER);
+  const used=['job.json','cancel.json','result.json','helper-process.json','helper-ready.json'].some(name=>fs.existsSync(path.join(job,name)));
+  const occupied=['.stp-update-','.stp-previous-','.stp-failed-'].some(prefix=>fs.existsSync(path.join(path.dirname(installDir),prefix+this.pending.id)));
+  if(!used&&!occupied)return job;
+  // Preserve old staging/rollback folders and diagnostic records. Reusing the
+  // same download identity for an installation attempt caused retry collisions.
+  const archive=path.join(job,'package.zip');noLinks(archive);if(!fs.lstatSync(archive).isFile())throw Error('The verified update ZIP is missing.');
+  const next={...this.pending,id:randomUUID().replaceAll('-','')},directory=path.join(this.root,next.id);
+  await fsp.mkdir(directory);noLinks(directory);
+  await fsp.copyFile(archive,path.join(directory,'package.zip'),fs.constants.COPYFILE_EXCL);
+  await atomicJson(this.pendingFile,next);this.pending=next;return directory;
  }
 }
 module.exports={PortableUpdater,installLocation,noLinks,launchHelper};

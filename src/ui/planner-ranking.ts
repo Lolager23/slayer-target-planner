@@ -11,5 +11,6 @@ export function recommendedPlan(plans:Plan[],p:Profile):Plan|undefined{
 }
 export function renderRecommendationMetric(plan:Plan,p:Profile,formatTime:(hours:number|null)=>string):string{
   if(p.objective==='kills-hour')return `<div class="metric"><small>Target creatures killed per hour</small><strong>${plan.targetKillsPerHour!.toFixed(1)}</strong><span>Full task cycles, including target combat and intervening tasks${p.strategy==='funded'?'; unlimited-funds benchmark':''}.</span></div>`;
+  if(p.goal.kind!=='offer')return `<div class="metric secondary-offer-estimate"><small>Secondary: time to first target offer</small><span>${formatTime(plan.hours)} · excludes target combat</span></div>`;
   return `<div class="metric"><small>${esc(offerTimeLabel(p))}</small><strong>${formatTime(plan.hours)}</strong><span>Before target combat; not the full funded hunt</span></div>`;
 }

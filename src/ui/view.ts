@@ -1,3 +1,5 @@
+import {readingAnchor} from './viewport-anchor';
+
 const fieldAttributes=[
   'data-setting','data-target','data-target-field',
   'data-method','data-method-field','data-offer','data-offer-field',
@@ -5,6 +7,34 @@ const fieldAttributes=[
   'data-teleport-toggle','data-teleport-auto',
 ];
 const rememberedOpen=new Set<string>();
+
+/** Route changes have their own scroll history; worker refreshes retain editors.
+ * Shell and content renders may nest, so the outer restore owns the transition. */
+export class ViewNavigation {
+  private scope='';
+  private positions=new Map<string,number>();
+  private disclosures=new Map<string,Set<string>>();
+  preserve(scope:string,reset=false,anchor=false):()=>void{
+    if(scope===this.scope)return preserveView(anchor);
+    if(this.scope){
+      this.positions.set(this.scope,window.scrollY);
+      preserveView(); // Capture disclosures without restoring the old screen.
+      this.disclosures.set(this.scope,new Set(rememberedOpen));
+    }
+    this.scope=scope;
+    rememberedOpen.clear();
+    for(const title of this.disclosures.get(scope)??[])rememberedOpen.add(title);
+    const top=reset?0:this.positions.get(scope)??0;
+    return ()=>{
+      document.querySelectorAll('details').forEach(detail=>{
+        if(rememberedOpen.has(detail.querySelector('summary')?.textContent||''))detail.open=true;
+      });
+      window.scrollTo({top,behavior:'instant'});
+      const heading=document.querySelector<HTMLElement>('#content h1');
+      if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}
+    };
+  }
+}
 
 function fieldSelector(active:HTMLElement|null):string|null{
   if(!active)return null;
@@ -14,7 +44,7 @@ function fieldSelector(active:HTMLElement|null):string|null{
     .join('')||null;
 }
 
-export function preserveView():()=>void{
+export function preserveView(anchor=false):()=>void{
   // Worker recalculation temporarily removes the selected plan. Retain its
   // disclosures while absent, and honour explicit closes while they exist.
   document.querySelectorAll('details').forEach(e=>{
@@ -26,7 +56,7 @@ export function preserveView():()=>void{
   const selector=fieldSelector(active);
   // The same setting can appear in both Quick setup and the main account form.
   const index=selector?Array.from(document.querySelectorAll(selector)).indexOf(active!):-1;
-  const y=window.scrollY;
+  const y=window.scrollY,delta=anchor?readingAnchor(active,selector,index):()=>0;
   return ()=>{
     for(const title of opened)rememberedOpen.add(title);
     document.querySelectorAll('details').forEach(e=>{
@@ -39,6 +69,6 @@ export function preserveView():()=>void{
       if(next&&active?.type==='number'&&next!==active){next.replaceWith(active);next=active;}
       next?.focus({preventScroll:true});
     }
-    window.scrollTo({top:y});
+    window.scrollTo({top:Math.max(0,y+delta()),behavior:anchor?'instant':'auto'});
   };
 }

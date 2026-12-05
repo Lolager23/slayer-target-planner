@@ -150,3 +150,85 @@ launchHelper(file).then(()=>{console.log('HELPER_ACKNOWLEDGED');},error=>{consol
  assert.equal(out.status,0,out.stderr||String(out.error));assert.match(out.stdout,/HELPER_ACKNOWLEDGED/);
  assert.equal((await helperResult(f)).status,'installed');assert.equal(fs.readFileSync(f.executable,'utf8'),'new-exe');assert.equal(fs.readFileSync(path.join(f.data,'character-backup.json'),'utf8'),'private fixture facts');
 });
+
+test('an active installer cannot have its handoff files overwritten by a retry or a restored app',async()=>{
+ const f=fixture(),t=updater(f);await t.app.initialize();await t.app.check();
+ const job=path.join(t.app.root,t.app.pending.id),processFile=path.join(job,'helper-process.json'),record=JSON.stringify({pid:process.pid});fs.writeFileSync(processFile,record);
+ await assert.rejects(t.app.install(true),/installer is already running/);assert.equal(fs.readFileSync(processFile,'utf8'),record);assert.equal(fs.existsSync(path.join(job,'job.json')),false);
+ const next=updater(f);await next.app.initialize();assert.equal(next.app.state.phase,'error');assert.match(next.app.state.message,/Close this app/);await next.app.check(true);assert.equal(next.app.state.phase,'error');assert.equal(fs.readFileSync(processFile,'utf8'),record);
+});
+
+test('a real retry uses a fresh attempt and preserves occupied staging, backup and failed-copy folders',{skip:process.platform!=='win32'},async()=>{
+ const f=applyFixture('good'),release={...choice(),version:f.config.version,size:f.config.size,sha256:f.config.sha256};
+ fs.writeFileSync(path.join(f.data,'updates','pending.json'),JSON.stringify({id:f.config.id,release}));
+ fs.writeFileSync(path.join(f.job,'result.json'),JSON.stringify({status:'failed',message:'Synthetic interrupted update.'}));
+ const folders=['.stp-update-','.stp-previous-','.stp-failed-'].map(prefix=>path.join(f.root,prefix+f.config.id));for(const folder of folders){fs.mkdirSync(folder);fs.writeFileSync(path.join(folder,'retained.txt'),'recovery copy');}
+ let nextFile;const t=updater(f,{launch:async file=>{nextFile=file;const config=JSON.parse(fs.readFileSync(file,'utf8'));config.parentPid=2147483647;fs.writeFileSync(file,JSON.stringify(config));await launchHelper(file);}});
+ await t.app.initialize();assert.equal(t.app.state.phase,'error');await t.app.check(true);await t.app.install(false);
+ assert.notEqual(t.app.pending.id,f.config.id);assert.equal((await helperResult({job:path.dirname(nextFile)})).status,'installed');assert.equal(fs.readFileSync(f.executable,'utf8'),'new-exe');
+ for(const folder of folders)assert.equal(fs.readFileSync(path.join(folder,'retained.txt'),'utf8'),'recovery copy');
+ assert.equal(fs.existsSync(path.join(f.job,'package.zip')),true);assert.equal(JSON.parse(fs.readFileSync(path.join(f.data,'updates','pending.json'),'utf8')).id,t.app.pending.id);
+ assert.equal(fs.readFileSync(path.join(f.data,'character-backup.json'),'utf8'),'private fixture facts');
+});
+
+test('occupied destinations fail before startup acknowledgement without modifying recovery files',{skip:process.platform!=='win32'},async()=>{
+ const f=applyFixture('good'),stage=path.join(f.root,'.stp-update-'+f.config.id);fs.mkdirSync(stage);fs.writeFileSync(path.join(stage,'retained.txt'),'keep');
+ await assert.rejects(launchHelper(f.file),/previous update attempt occupies/);assert.equal(fs.existsSync(path.join(f.job,'helper-ready.json')),false);assert.equal(fs.readFileSync(path.join(stage,'retained.txt'),'utf8'),'keep');assert.equal(fs.readFileSync(f.executable,'utf8'),'old-exe');
+});
+
+test('distinct installer attempts cannot swap the same installation concurrently',{skip:process.platform!=='win32'},async()=>{
+ const first=applyFixture('good');first.config.parentPid=process.pid;fs.writeFileSync(first.file,JSON.stringify(first.config));await launchHelper(first.file);
+ try{
+  const id=crypto.randomBytes(16).toString('hex'),job=path.join(first.data,'updates',id);fs.mkdirSync(job);fs.copyFileSync(path.join(first.job,'package.zip'),path.join(job,'package.zip'));
+  const file=path.join(job,'job.json');fs.writeFileSync(file,JSON.stringify({...first.config,id,parentPid:2147483647}));
+  await assert.rejects(launchHelper(file),/installer is already running/);assert.equal(fs.existsSync(path.join(job,'helper-ready.json')),false);assert.equal(fs.readFileSync(first.executable,'utf8'),'old-exe');
+ }finally{fs.writeFileSync(path.join(first.job,'cancel.json'),'{}');assert.equal((await helperResult(first)).status,'failed');}
+ assert.match(JSON.parse(fs.readFileSync(path.join(first.job,'result.json'),'utf8').replace(/^\uFEFF/,'')).message,/cancelled/);assert.equal(fs.readFileSync(first.executable,'utf8'),'old-exe');
+});
+
+test('a cancelled attempt never swaps files or relaunches the original app',{skip:process.platform!=='win32'},()=>{
+ const f=applyFixture('good');f.config.restart=true;fs.writeFileSync(f.file,JSON.stringify(f.config));fs.writeFileSync(path.join(f.job,'cancel.json'),'{}');
+ const out=apply(f,"function Start-Process {[IO.File]::WriteAllText(($env:SLAYER_UPDATE_JOB+'.unexpected-restart'),'no')}");
+ assert.equal(out.status.status,'failed');assert.match(out.status.message,/cancelled/);assert.equal(fs.existsSync(f.file+'.unexpected-restart'),false);assert.equal(fs.existsSync(path.join(f.job,'helper-ready.json')),false);assert.equal(fs.readFileSync(f.executable,'utf8'),'old-exe');
+});
+
+test('startup timeout persists cancellation before returning an error, and a concurrent launch cannot clear it',{timeout:5000},async()=>{
+ const vm=require('node:vm'),{EventEmitter}=require('node:events'),f=applyFixture('good');let deadline,registered;
+ const ready=new Promise(resolve=>registered=resolve);
+ const child=new EventEmitter();child.unref=()=>{};child.kill=()=>{};
+ const m={exports:{}},context={module:m,__dirname:path.resolve('desktop'),process,Buffer,setInterval:()=>1,clearInterval(){},setTimeout:fn=>{deadline=fn;registered();return 2;},clearTimeout(){},require:name=>name==='node:child_process'?{spawn:()=>child}:name==='./update-feed.cjs'?feed:require(name)};
+ vm.runInNewContext(fs.readFileSync('desktop/updates.cjs','utf8'),context);
+ const pending=m.exports.launchHelper(f.file),rejection=assert.rejects(pending,/attempt was cancelled/);
+ await ready;
+ const helper=fs.readFileSync(path.join(f.job,'helper.ps1'),'utf8');await assert.rejects(m.exports.launchHelper(f.file),/installer is already running/);assert.equal(fs.readFileSync(path.join(f.job,'helper.ps1'),'utf8'),helper);
+ deadline();await rejection;assert.equal(JSON.parse(fs.readFileSync(path.join(f.job,'cancel.json'),'utf8')).id,f.config.id);assert.equal(fs.readFileSync(f.executable,'utf8'),'old-exe');
+});
+
+test('a transient Windows sharing lock while reading startup state is retried rather than failing the handoff',{timeout:5000},async()=>{
+ const vm=require('node:vm'),{EventEmitter}=require('node:events'),f=applyFixture('good');let poll,busy=false,settled=false,registered;
+ const ready=new Promise(resolve=>registered=resolve);
+ const child=new EventEmitter();child.unref=()=>{};child.kill=()=>{};
+ const promises={...fsp,readFile:async(file,...args)=>{if(file===path.join(f.job,'result.json')&&!busy){busy=true;throw Object.assign(Error('Synthetic Windows sharing lock'),{code:'EBUSY'});}return fsp.readFile(file,...args);}};
+ const m={exports:{}},context={module:m,__dirname:path.resolve('desktop'),process,Buffer,setInterval:fn=>{poll=fn;registered();return 1;},clearInterval(){},setTimeout:()=>2,clearTimeout(){},require:name=>name==='node:child_process'?{spawn:()=>child}:name==='node:fs/promises'?promises:name==='./update-feed.cjs'?feed:require(name)};
+ vm.runInNewContext(fs.readFileSync('desktop/updates.cjs','utf8'),context);
+ const pending=m.exports.launchHelper(f.file);pending.then(()=>{settled=true;},()=>{settled=true;});
+ await ready;
+ fs.writeFileSync(path.join(f.job,'helper-process.json'),JSON.stringify({pid:12345}));fs.writeFileSync(path.join(f.job,'helper-ready.json'),JSON.stringify({schema:1,id:f.config.id,version:f.config.version,parentPid:f.config.parentPid,pid:12345}));
+ poll();await new Promise(resolve=>setImmediate(resolve));assert.ok(busy);assert.equal(settled,false);
+ poll();await pending;assert.equal(fs.existsSync(path.join(f.job,'cancel.json')),false);
+});
+
+test('native result publication atomically replaces an older terminal result',{skip:process.platform!=='win32'},()=>{
+ const f=applyFixture('good');fs.writeFileSync(path.join(f.job,'result.json'),JSON.stringify({status:'failed',message:'Old result'}));const out=apply(f);assert.equal(out.result.status,0,JSON.stringify(out));assert.equal(out.status.status,'installed');assert.equal(out.status.redownload,false);assert.equal(fs.readFileSync(f.executable,'utf8'),'new-exe');
+});
+
+test('a same-session archive verification failure checks the feed again instead of endlessly reusing a bad ZIP',async()=>{
+ const f=fixture(),t=updater(f,{launch:async file=>{fs.writeFileSync(path.join(path.dirname(file),'result.json'),JSON.stringify({status:'failed',redownload:true,message:'Invalid cached archive.'}));throw Error('Invalid cached archive.');}});await t.app.initialize();await t.app.check();await assert.rejects(t.app.install(true),/Invalid cached archive/);
+ let calls=0;t.app.options.latest=async()=>{calls++;return null;};await t.app.check(true);assert.equal(calls,1);assert.equal(t.app.pending,null);assert.equal(t.app.state.phase,'up-to-date');assert.equal(fs.readFileSync(f.executable,'utf8'),'old-exe');
+});
+
+test('a retired helper PID reused by an unrelated live process does not block retry',async()=>{
+ const f=fixture(),t=updater(f);await t.app.initialize();await t.app.check();const id=t.app.pending.id,job=path.join(t.app.root,id);
+ fs.writeFileSync(path.join(job,'helper-process.json'),JSON.stringify({pid:process.pid}));fs.writeFileSync(path.join(job,'helper-finished.json'),JSON.stringify({schema:1,id,pid:process.pid}));
+ await t.app.install(false);assert.equal(t.app.state.phase,'installing');assert.notEqual(t.app.pending.id,id);assert.equal(fs.readFileSync(f.executable,'utf8'),'old-exe');
+});

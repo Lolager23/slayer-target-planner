@@ -1,5 +1,197 @@
 # Verification
 
+## Release 4.3.0 — 5 December 2026
+
+- Production build, TypeScript, the complete 698-test Node suite (all 72 test
+  files, concurrency four) and 17 Python tests passed, with zero failures/skips.
+- This release batches updater retry recovery and all four independent usability
+  review follow-ups, including the smaller findings. Existing game-rule and
+  calculation limits remain explicit in the feature records.
+- [Release verification](docs/verification/4.3.0.md) records compatibility and
+  the final Windows package/publication/Desktop checks as they complete.
+
+## Smaller usability findings — 5 December 2026 (unreleased)
+
+- Completed the import review's smaller findings: grouped per-file notes and one
+  visible account-identity warning, plain-language wait estimates throughout the
+  tutorial/strategy/skip views, explicit selected style/location feedback, reserved
+  loading metrics and reading-position preservation during background redraws.
+  Larger supporting gear text complements the preceding column-width changes.
+- Build and TypeScript passed. All 136 focused tests passed under Node 24.22.3,
+  zero failures/skips. New regressions cover grouped/escaped notes without lost
+  warnings, style/location/variant identity, automatic selection, loading states,
+  reading landmarks, existing browser scroll anchoring, removed landmarks, page
+  top and explicit navigation. Existing caret/menu/popup regressions still pass.
+- Command: `node --test tests/smaller-usability.test.cjs tests/view.test.cjs
+  tests/fresh-start-usability.test.cjs tests/import-usability.test.cjs
+  tests/onboarding.test.cjs tests/setup-import-feedback.test.cjs
+  tests/gear-popup.test.cjs tests/gear-comparisons.test.cjs
+  tests/creature-guide.test.cjs tests/compact.test.cjs tests/hunt-tools.test.cjs
+  tests/strategy-audit.test.cjs tests/ui-responsiveness.test.cjs
+  tests/usability-review.test.cjs tests/selection-surfaces.test.cjs`.
+- Browser component preview used production renderers/CSS/view code and synthetic
+  data. Verified file disclosures and saved/automatic styles. A location landmark
+  stayed at 550.6 CSS pixels while result panels grew/shrank above it (under 0.2 px
+  drift); 420-pixel import/gear previews had no horizontal document overflow.
+  No console errors. Reset viewport and closed temporary preview tab/server.
+- Preview DPS was illustrative, not an independent combat check or another full
+  native onboarding pass. Calculation fingerprint unchanged; saved results remain
+  reusable. No full release suite, packaged Windows validation, publication,
+  Desktop replacement or personal data edits.
+
+[Behaviour and limits](docs/features/usability-review-fixes.md#smaller-findings-follow-up--5-december-2026).
+
+## Character-import usability review — 5 December 2026 (unreleased)
+
+- Addressed the fourth independent review's five main findings: unknown balances
+  survive imports; offered-task lookup uses actual blocks rather than unpaid
+  proposals; quest-import uncertainty names records and offers a correction;
+  excluded gear styles explain encounter restrictions; assumed travel is labelled
+  separately and retains its qualification in route recommendations.
+- Smaller changes identify warnings by container/file, label selected gear styles,
+  use plain long-run wording, reserve provisional coverage space and improve small
+  text/comparison column sizing. No version bump or publication is included.
+- Build and TypeScript passed. All 178 focused tests passed under Node 24.22.3,
+  with zero failures/skips. The final presentation follow-up passed its focused
+  rerun. Tests cover unknown/zero/entered balances, preserved streaks, round-trip
+  imports, actual versus proposed block advice and its budget, stale worker
+  scenarios, named/escaped quest warnings, all existing encounter style exclusions,
+  selected styles, DLP provenance and manual overrides.
+- Command: `node --test tests/import-usability.test.cjs
+  tests/clean-start-usability.test.cjs tests/import-progressive-planning.test.cjs
+  tests/travel-options.test.cjs tests/fresh-start-usability.test.cjs
+  tests/usability-review.test.cjs tests/onboarding.test.cjs
+  tests/setup-import-feedback.test.cjs tests/hunt-tools.test.cjs
+  tests/compact.test.cjs tests/location-reviews.test.cjs tests/skip-policy.test.cjs
+  tests/action-feedback.test.cjs tests/selection-surfaces.test.cjs
+  tests/quest-points.test.cjs tests/ui-responsiveness.test.cjs tests/view.test.cjs
+  tests/creature-guide.test.cjs tests/gear-comparisons.test.cjs
+  tests/calculation-persistence.test.cjs`.
+- Native Windows verification in newly empty separate storage passed automatic
+  discovery/review/apply of the six core character exports, blank/red current
+  points and the readiness request, named quest/container warnings, the DLP
+  assumption grouping and a correction action scrolling/highlighting quest points.
+  Task advice and excluded-style behaviour were checked through regressions;
+  a second complete native tutorial/hunt walkthrough was not performed. Optional
+  synthetic profile picker automation could not reliably enter a filename, so that
+  check was abandoned and the verification instance closed.
+- The worker build signature changes for the new recorded-offer result payload
+  and revised restriction messages; older saved results will regenerate. No
+  damage formula or reviewed game requirement was changed. Existing recorded zero
+  balances remain recorded; imports do not guess which were intentional.
+- Full release suite and packaged Windows validation not run. Personal app data,
+  source exports and the independent review instance were untouched.
+
+[Behaviour and limits](docs/features/usability-review-fixes.md#character-import-follow-up--5-december-2026).
+
+## Clean-start usability review — 5 December 2026 (unreleased)
+
+- Addressed the third review's six findings: selected-master forecast identity,
+  essential versus optional setup facts, explicit preview exit and resume,
+  direct task/forecast/location actions, an in-app partial-skip roll, and a
+  decision-first compact layout. The welcome screen explains obtaining tasks.
+- Build and TypeScript passed. All 137 focused tests passed under Node 24.22.3,
+  with zero failures/skips. New regressions cover selected forecast/preparation,
+  precise missing-point guidance, optional fields, preview/resume, persistent
+  offer scope and funding guards, uniform random draws, location disclosures,
+  compact priorities and shortcut controls.
+- Command: `node --test tests/clean-start-usability.test.cjs
+  tests/fresh-start-usability.test.cjs tests/usability-review.test.cjs
+  tests/onboarding.test.cjs tests/setup-import-feedback.test.cjs
+  tests/hunt-tools.test.cjs tests/compact.test.cjs tests/travel-options.test.cjs
+  tests/location-reviews.test.cjs tests/skip-policy.test.cjs
+  tests/action-feedback.test.cjs tests/selection-surfaces.test.cjs
+  tests/quest-points.test.cjs tests/ui-responsiveness.test.cjs tests/view.test.cjs`.
+- Isolated localhost preview passed first-character/manual setup, supplied combat
+  levels and 200 Slayer points, precise missing quest-point notice, conditional
+  preview and a saved Access & quests resume reminder. Selected Nieve's completed
+  2,000-trial, 150-Bloodveld forecast remained separate from the recommended
+  Krystilia alternative. This checks presentation, not independent math accuracy.
+- A partial Trolls offer retained roll 9221 and its Complete result across full/
+  compact view changes, with points unchanged. At 420 × 620 the target, selected
+  master, balance and immediate decision were visible. Selecting Slayer Tower
+  basement stayed at the location heading with other routes/caveats collapsed.
+  Final preview console had no errors; the isolated tab was closed afterwards.
+- Calculation fingerprint unchanged. Full release suite and packaged Windows
+  validation not run. No publication, Desktop replacement or personal data edits.
+
+[Behaviour and limits](docs/features/usability-review-fixes.md#clean-start-follow-up--5-december-2026).
+
+## Fresh-start usability follow-up — 5 December 2026 (unreleased)
+
+- Addressed the second independent review's five main findings: master-focused
+  manual setup and explicit conditional preview, stable controls during worker
+  updates, goal-first kill/drop forecasts, simpler tutorial/comparison scrolling,
+  and actionable partial-skip frequency and point-budget instructions.
+- Manual combat level derives from seven complete combat skills and preserves
+  explicit overrides and legacy recorded levels. Full-checklist quest controls
+  remain visible during the current setup visit after confirmation.
+- Build, TypeScript and all 125 focused tests passed under Node 24.22.3, with
+  zero failures/skips. New regressions cover the reported behaviours and the
+  browser timer binding error found and corrected during preview verification.
+- Focused command: `node --test tests/fresh-start-usability.test.cjs
+  tests/usability-review.test.cjs tests/onboarding.test.cjs
+  tests/setup-import-feedback.test.cjs tests/gear-popup.test.cjs
+  tests/gear-comparisons.test.cjs tests/hunt-tools.test.cjs
+  tests/rate-ranking.test.cjs tests/import-progressive-planning.test.cjs
+  tests/quest-points.test.cjs tests/ui-responsiveness.test.cjs tests/view.test.cjs
+  tests/action-feedback.test.cjs tests/skip-policy.test.cjs`.
+- Isolated browser passed manual setup/derived combat level, 17 focused facts
+  instead of an expanded 146-fact list in that scenario, conditional preview,
+  changing to a 200-kill goal during live DPS work, an open native menu, resumed
+  redraws and the 2,000-trial forecast headed **200 Gargoyle kills**. The median
+  and session success were prominent; offer-only time was secondary. Corrected
+  preview console had no errors. This did not independently validate the math.
+- Calculation fingerprint unchanged. Full release suite and packaged Windows
+  validation not run; no release or personal Desktop update/data edits.
+
+[Behaviour and limits](docs/features/usability-review-fixes.md#fresh-start-follow-up--5-december-2026).
+
+## Fresh-user usability review — 4 December 2026 (unreleased)
+
+- Addressed the seven reported usability findings: per-view navigation, exact
+  requirement focus, finite-point forecasts beside the recommendation, explicit
+  master selection, truthful setup status, accessible personalised preparation,
+  equipment-tier labels and the reported Slayer Tower room directions.
+- Build and TypeScript passed. All 147 focused tests passed, zero failures or
+  skips. New regressions cover setup counts/status, guide hand-off/data
+  preservation, labels/order/jumps, forecast identity/uncertainty, quest/reward/
+  skill recovery, Tower directions, view positions and disclosure restoration.
+- Command: `node --test tests/usability-review.test.cjs tests/view.test.cjs
+  tests/action-feedback.test.cjs tests/setup-import-feedback.test.cjs
+  tests/onboarding.test.cjs tests/travel-options.test.cjs
+  tests/location-reviews.test.cjs tests/location-combat-reviews.test.cjs
+  tests/hunt-tools.test.cjs tests/rate-ranking.test.cjs
+  tests/creature-guide.test.cjs tests/import-progressive-planning.test.cjs
+  tests/konar-issues.test.cjs tests/creature-access.test.cjs`.
+- Isolated browser preview passed: first-character/manual setup, incomplete
+  readiness, step navigation, preparation and section jumps, point validation
+  recovery, a 100-trial forecast shown on the recommendation, and a route warning
+  landing on the exact highlighted Fremennik Exiles quest selector.
+- Full release suite and packaged Windows validation not run. No release or
+  Desktop replacement; existing Desktop character data was not edited.
+
+[Behaviour, sources and limits](docs/features/usability-review-fixes.md).
+
+## Updater attempt recovery — 4 December 2026 (unreleased)
+
+- Reproduced occupied staging/backup retry failures. Used attempts now get fresh
+  job IDs, with recovery copies retained. Active helpers keep their handoff files;
+  a native per-install/session mutex prevents concurrent swaps. Retirement records
+  prevent PID reuse from masquerading as a live installer.
+- Startup timeouts persist cancellation. Late helpers check it before swapping.
+  Results publish atomically, Windows sharing locks are retried, corrupt caches
+  re-download, and UI errors omit the Electron invocation wrapper.
+- All 41 focused updater/IPC/actual-Electron checks passed, including 11 new
+  regressions and real Windows helper retry, mutex, cancellation and rollback
+  fixtures. Build, TypeScript and diff checks passed. Calculation fingerprint
+  unchanged. Full release suite not run; this is an unreleased batch.
+- Read-only local observation confirmed released 4.2.0 installed and acknowledged
+  startup. The agent did not perform that update or edit live character data.
+  New retry code is not deployed or published.
+
+[Behaviour, compatibility and limits](docs/features/updater-attempt-recovery.md).
+
 ## Release 4.2.0 — 4 December 2026
 
 Full release suite passed: 638 Node tests (zero failed/skipped), 17 Python tests,
