@@ -5,6 +5,13 @@ import {defaultCombat} from './bank';
 import {knownAccessKeys,resolveAccess,relevantQuests,isDerivedArea} from '../rules/access';
 export const SETUP_STEPS=['Install & export','Import files','Combat & points','Slayer rewards','Access & quests','Travel options','Ready to hunt'] as const;
 export const SETUP_SKILLS=['attack','strength','defence','hitpoints','ranged','magic','prayer','slayer','agility','firemaking','hunter','sailing','mining','woodcutting','crafting','thieving','fishing','farming'] as const;
+export const CORE_SETUP_SKILLS=['attack','strength','defence','hitpoints','ranged','magic','prayer','slayer'] as const;
+export function setupMissingPoints(p:Profile):string[]{
+ const allowance=questPointAllowance(p),missing:string[]=[];
+ if(!allowance.complete&&allowance.minimum<300)missing.push('Quest points for block slots');
+ if(p.points===null)missing.push('Current Slayer points');
+ return missing;
+}
 export interface CharacterSetup {version:1|2;step:number;complete:boolean;imports:string[];tutorial:'pending'|'skipped'|'complete'}
 export function newCharacter(data:Catalogue,name:string,wizard=true):Profile{
  const p=newProfile(data,name);p.autoCombatLevel=true;p.levels={slayer:null,combat:null};p.questPoints=null;p.points=null;p.streaks={normal:0,wilderness:0,mortimer:0};p.mortimerTasks=0;p.diaries={lumbridge:null,kourend:null,western:null};p.assumeUnknown=false;

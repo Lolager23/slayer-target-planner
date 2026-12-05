@@ -237,3 +237,10 @@ button.character-delete{color:var(--red);border-color:var(--error-border)}
 .gear-comparison table{font-size:14px}.gear-comparison .gear-defence-column{display:none}.gear-comparison:has([data-gear-defences]:checked) .gear-defence-column{display:table-cell}
 
 .master-setup .small{font-size:14px}.skip-explanation summary{min-height:36px;padding:4px 0}.skip-explanation summary::marker{font-size:18px;color:var(--gold)}
+
+/* Keep the chosen hunt, its forecast and its immediate actions in one context. */
+.selected-hunt-summary .selected-preparation ul{padding-left:20px;font-size:14px}.master-alternative{display:flex;align-items:center;gap:20px}.master-alternative>div{flex:1}.master-alternative .metric strong{font-size:21px}.setup-resume{margin-bottom:20px}
+.optional-levels .account-number:has(>input:placeholder-shown){color:var(--label)}.optional-levels .account-number>input:placeholder-shown{border-color:var(--control-border);background:var(--input-bg)}.optional-levels input::placeholder{color:var(--muted)!important}
+.location-heading{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.location-heading h3{margin:0}.location-heading button{min-height:42px}.secondary-travel{margin-bottom:0}
+.offer-decision{padding:12px;margin:12px 0;border:1px solid var(--gold);border-radius:8px;background:var(--input-bg)}.offer-action{display:block;font-size:22px;color:var(--gold)}.offer-decision p{margin:6px 0}.compact-summary h1{font-size:22px;line-height:1.3;margin-bottom:8px}.compact-summary>.eyebrow{margin-bottom:4px}.compact-summary .task-lookup{padding:10px;margin:14px 0}.compact-summary .lookup-result{padding:10px 0}.compact-summary .lookup-result>.small{font-size:12px}.compact-summary .lookup-result .offer-decision{margin:8px 0}.compact-hunt .hunt-nav{padding:8px;gap:5px;margin-bottom:10px}.compact-hunt .hunt-nav label{min-width:130px}.compact-hunt .hunt-nav button{min-height:32px;padding:5px 8px}
+@media(max-width:700px){.master-alternative{display:block}.master-alternative>button{margin-top:12px}}

@@ -1,5 +1,38 @@
 # Verification
 
+## Clean-start usability review — 5 December 2026 (unreleased)
+
+- Addressed the third review's six findings: selected-master forecast identity,
+  essential versus optional setup facts, explicit preview exit and resume,
+  direct task/forecast/location actions, an in-app partial-skip roll, and a
+  decision-first compact layout. The welcome screen explains obtaining tasks.
+- Build and TypeScript passed. All 137 focused tests passed under Node 24.22.3,
+  with zero failures/skips. New regressions cover selected forecast/preparation,
+  precise missing-point guidance, optional fields, preview/resume, persistent
+  offer scope and funding guards, uniform random draws, location disclosures,
+  compact priorities and shortcut controls.
+- Command: `node --test tests/clean-start-usability.test.cjs
+  tests/fresh-start-usability.test.cjs tests/usability-review.test.cjs
+  tests/onboarding.test.cjs tests/setup-import-feedback.test.cjs
+  tests/hunt-tools.test.cjs tests/compact.test.cjs tests/travel-options.test.cjs
+  tests/location-reviews.test.cjs tests/skip-policy.test.cjs
+  tests/action-feedback.test.cjs tests/selection-surfaces.test.cjs
+  tests/quest-points.test.cjs tests/ui-responsiveness.test.cjs tests/view.test.cjs`.
+- Isolated localhost preview passed first-character/manual setup, supplied combat
+  levels and 200 Slayer points, precise missing quest-point notice, conditional
+  preview and a saved Access & quests resume reminder. Selected Nieve's completed
+  2,000-trial, 150-Bloodveld forecast remained separate from the recommended
+  Krystilia alternative. This checks presentation, not independent math accuracy.
+- A partial Trolls offer retained roll 9221 and its Complete result across full/
+  compact view changes, with points unchanged. At 420 × 620 the target, selected
+  master, balance and immediate decision were visible. Selecting Slayer Tower
+  basement stayed at the location heading with other routes/caveats collapsed.
+  Final preview console had no errors; the isolated tab was closed afterwards.
+- Calculation fingerprint unchanged. Full release suite and packaged Windows
+  validation not run. No publication, Desktop replacement or personal data edits.
+
+[Behaviour and limits](docs/features/usability-review-fixes.md#clean-start-follow-up--5-december-2026).
+
 ## Fresh-start usability follow-up — 5 December 2026 (unreleased)
 
 - Addressed the second independent review's five main findings: master-focused

@@ -7,6 +7,8 @@ Unreleased: [fresh-user usability fixes](features/usability-review-fixes.md) imp
 navigation, setup progress, hunt forecasts and personalised creature preparation.
 The fresh-start follow-up adds master-focused manual questions, stable calculation
 updates, goal-first forecasts and practical partial-skip instructions.
+The clean-start follow-up keeps the selected master's forecast prominent, adds
+in-app offer decisions and setup resume, and shortens location and compact flows.
 
 Unreleased: [installer retry recovery](features/updater-attempt-recovery.md) isolates
 retry folders, prevents concurrent installs and cancels late startup attempts.

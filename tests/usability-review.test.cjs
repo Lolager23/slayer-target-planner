@@ -12,7 +12,7 @@ test('manual setup never gains import completion checkmarks and counts missing n
  const html=setup.renderCharacterSetup(d,p,null),missing=c.setupUnanswered(d,p).skills;
  assert.ok(missing.includes('agility'));assert.ok(missing.includes('hunter'));assert.ok(missing.includes('sailing'));
  assert.match(html,/Instructions only/);assert.match(html,/No import · manual setup/);assert.doesNotMatch(html,/✓/);
- assert.match(html,new RegExp('Missing base skill levels \\(of 18 used in setup\\)</small><strong>'+missing.length));
+ assert.match(html,/<small>Missing core skill levels<\/small><strong>0/);assert.match(html,new RegExp(missing.length+' additional skill levels'));assert.match(html,/<details class="optional-completeness">/);
  assert.match(html,/<small>Combat level<\/small><strong>Unknown/);
  p.setup.imports=['character.json'];assert.match(setup.renderCharacterSetup(d,p,null),/Import applied/);
  p.setup.step=2;const fields=setup.renderCharacterSetup(d,p,null);

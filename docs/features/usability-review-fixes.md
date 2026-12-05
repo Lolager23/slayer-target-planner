@@ -65,6 +65,41 @@ fingerprint, published version and personal Desktop data are unchanged.
 
 Slayer Tower directions were checked against the [Tower](https://oldschool.runescape.wiki/w/Slayer_Tower), [Bloodveld](https://oldschool.runescape.wiki/w/Bloodveld) and [Slayer ring](https://oldschool.runescape.wiki/w/Slayer_ring) references. No bulk Wiki crawl was performed. Room-specific directions were added for the reported Tower case; this is not a new audit of every location's walking directions.
 
+## Clean-start follow-up — 5 December 2026
+
+The third independent review found six remaining usability problems:
+
+| Finding | Change |
+| --- | --- |
+| The recommended master overshadowed the selected master's completed forecast | The main summary now follows the selected master, its saved preparation and its own forecast. A different analytical recommendation appears in a separate alternative card. |
+| Manual setup looked like a large mandatory checklist | Combat and Slayer levels remain visible; additional skills and global completeness totals are collapsed. Readiness names the precise missing point field and shows questions for the chosen master. Missing facts remain unknown. |
+| Conditional preview unexpectedly left setup | The action explicitly says it saves and leaves setup. A planner reminder names the saved step and offers one-click resume. |
+| Task decisions, forecasts and location selection were hard to reach | Offered task and Forecast shortcuts jump directly to their sections. Location selection is beside the title; secondary travel options and caveats stay collapsed when selecting a location. |
+| Partial skips required an external random roll | Each partial-skip task has an in-app once-per-offer roll and a clear Skip or Complete result. The result checks current points, reserve and planned block costs. Recording a task remains a separate action. |
+| Compact mode still hid the immediate decision | Target, selected master, points, forecast and offered-task action appear first. Policy explanations and preparation details are collapsed. Conditional previews retain a visible warning. |
+
+The welcome screen also explains that the planner compares obtaining matching
+Slayer tasks before preparing gear and travel.
+
+Offer rolls use uniform cryptographic draws over 1–10,000 and persist in a bounded
+local cache scoped to character, master, assignment and latest recorded task.
+Redraws, policy changes and restarts retain the original roll. Recording a task
+advances the scope; **New offer — clear this roll** explicitly starts another.
+The app cannot independently detect a newly offered in-game task. A changed
+policy or point balance can change the advice while preserving the same draw.
+Unavailable storage falls back to the current session. Neither rolling nor
+clearing a roll spends points or records tasks. Mortimer's multiple choices and
+modifiers still require the full pending-offer simulation.
+
+Build, TypeScript and 137 focused tests passed. An isolated browser check covered
+manual setup and precise quest-point guidance, preview/resume at Access & quests,
+a selected Nieve forecast separate from the Krystilia alternative, a stable
+Trolls partial-skip roll with unchanged points, compact mode at 420 × 620, and
+Slayer Tower location selection without expanding caveats. The preview reported
+no browser errors. These checks do not independently validate forecast mathematics.
+Calculation fingerprints, version, releases and personal Desktop data are unchanged.
+The full release suite and packaged Windows validation were not run.
+
 ## Verification and limits
 
 Build, TypeScript and focused regressions passed. New regressions cover truthful
