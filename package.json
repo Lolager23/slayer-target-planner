@@ -9,7 +9,8 @@
     "package:windows": "node tools/release/package-windows.mjs",
     "build:data": "python tools/build_catalogue.py",
     "typecheck": "tsc --noEmit",
-    "build": "node tools/build.mjs"
+    "build": "node tools/build.mjs",
+    "build:web": "node tools/build.mjs && node tools/hosting/prepare-web.mjs"
   },
   "devDependencies": {
     "@electron/packager": "20.3.0",

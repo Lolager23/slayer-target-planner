@@ -10,6 +10,7 @@
 ## Develop and review
 
 - [Development, packaging and documentation captures](development.md).
+- [Cloudflare browser hosting](deployment/cloudflare.md).
 - [Domain vocabulary](reference/glossary.md).
 - [Architecture and implementation plan](design/implementation-plan.md).
 - [Verification history](verification/history.md): dated evidence, exact revisions and remaining acceptance limits.

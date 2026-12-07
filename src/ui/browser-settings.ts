@@ -1,0 +1,4 @@
+export function renderBrowserSettings(desktop:boolean):string{
+ if(desktop)return '';
+ return `<section class="card browser-settings"><h2>Browser version</h2><p>DPS and hunt calculations run on this device. Imported files are processed here; your characters and gear are not uploaded.</p><p>Characters are saved in this browser for this site. They do not automatically sync with another browser, device or the Windows app. Use the sidebar’s Export and Import buttons to move characters or keep a backup.</p><p>Choose your RuneLite export folder or individual files when importing. Automatic export discovery is available in the Windows app. Reload the page to load a newer web version.</p><a class="button" href="https://github.com/Lolager23/slayer-target-planner/releases/latest" target="_blank" rel="noopener noreferrer">Download Windows app</a></section>`;
+}

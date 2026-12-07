@@ -88,17 +88,17 @@ test('restart IPC keeps the app open if the installer does not acknowledge start
  const h=mainHarness();h.updater.install=async()=>{throw Error('Installer did not confirm startup.');};
  await assert.rejects(h.handlers['app-update'](h.event,'restart'),/did not confirm/);assert.equal(h.calls.some(call=>call[0]==='quit'),false);
 });
-test('the hidden native helper starts outside the application directory without changing execution policy',async()=>{
+test('the hidden native helper starts outside the application directory without changing execution policy',async t=>{
  const path=require('node:path'),{EventEmitter}=require('node:events');let captured,unreferenced=false;const m={exports:{}};
- const directory=fs.mkdtempSync(path.resolve('.desktop-build/updater-tests/handoff-mock-')),job=path.join(directory,'job.json'),config={id:'a'.repeat(32),version:'4.1.1',parentPid:123};fs.writeFileSync(job,JSON.stringify(config));
+ const directory=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'slayer-handoff-mock-')),job=path.join(directory,'job.json'),config={id:'a'.repeat(32),version:'4.1.1',parentPid:123};t.after(()=>fs.rmSync(directory,{recursive:true,force:true}));fs.writeFileSync(job,JSON.stringify(config));
  const spawn=(executable,args,options)=>{captured={executable,args,options};const child=new EventEmitter();child.unref=()=>unreferenced=true;child.kill=()=>{};queueMicrotask(()=>{child.emit('spawn');});setTimeout(()=>{fs.writeFileSync(path.join(directory,'helper-process.json'),JSON.stringify({pid:456}));fs.writeFileSync(path.join(directory,'helper-ready.json'),JSON.stringify({schema:1,...config,pid:456}));child.emit('exit',0);},20);return child;};
  vm.runInNewContext(fs.readFileSync('desktop/updates.cjs','utf8'),{module:m,process,Buffer,setTimeout,clearTimeout,setInterval,clearInterval,__dirname:path.resolve('desktop'),require:name=>name==='node:child_process'?{spawn}:name==='./update-feed.cjs'?require('../desktop/update-feed.cjs'):require(name)});
  await m.exports.launchHelper(job);
  assert.equal(captured.options.cwd,path.dirname(job));assert.equal(captured.options.windowsHide,true);assert.notEqual(captured.options.detached,true);assert.equal(captured.options.env.SLAYER_UPDATE_JOB,job);assert.equal(captured.args.includes('-ExecutionPolicy'),false);assert.match(captured.args.at(-1),/Start-Process.*-WindowStyle Hidden/);assert.equal(unreferenced,true);
 });
-test('a spawned helper without acknowledgement times out instead of allowing the app to close',async()=>{
+test('a spawned helper without acknowledgement times out instead of allowing the app to close',async t=>{
  const path=require('node:path'),{EventEmitter}=require('node:events'),m={exports:{}};let spawned,killed=false,unreferenced=false;
- const didSpawn=new Promise(resolve=>spawned=resolve),directory=fs.mkdtempSync(path.resolve('.desktop-build/updater-tests/no-handoff-')),job=path.join(directory,'job.json');fs.writeFileSync(job,JSON.stringify({id:'b'.repeat(32),version:'4.1.1',parentPid:123}));
+ const didSpawn=new Promise(resolve=>spawned=resolve),directory=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'slayer-no-handoff-')),job=path.join(directory,'job.json');t.after(()=>fs.rmSync(directory,{recursive:true,force:true}));fs.writeFileSync(job,JSON.stringify({id:'b'.repeat(32),version:'4.1.1',parentPid:123}));
  const spawn=()=>{const child=new EventEmitter();child.kill=()=>killed=true;child.unref=()=>unreferenced=true;queueMicrotask(()=>{child.emit('spawn');spawned();});return child;};
  vm.runInNewContext(fs.readFileSync('desktop/updates.cjs','utf8'),{module:m,process,Buffer,setTimeout:(fn,delay)=>setTimeout(fn,delay===30000?40:delay),clearTimeout,setInterval,clearInterval,__dirname:path.resolve('desktop'),require:name=>name==='node:child_process'?{spawn}:name==='./update-feed.cjs'?require('../desktop/update-feed.cjs'):require(name)});
  const rejected=assert.rejects(m.exports.launchHelper(job),/did not confirm startup within 30 seconds/);

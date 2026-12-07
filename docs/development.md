@@ -15,6 +15,8 @@ npm start
 
 `npm start` serves the browser build locally. `Open Planner.cmd` and `dist/index.html` are additional local entry points; their browser storage is independent of the portable Windows app.
 
+[Cloudflare browser deployment](deployment/cloudflare.md) describes the public upload build, free-address hosting, source/licence links and browser-specific checks. Windows packaging remains separate.
+
 During ordinary work, run affected regressions and build/type checks. Run the full suite for a requested release:
 
 ```powershell
