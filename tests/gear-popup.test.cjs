@@ -36,6 +36,11 @@ test('hover and focus never open the swap list or start a comparison worker',()=
  const f=fixture();f.dispatch('pointerover',f.initial.children[0]);f.initial.children[0].focus();f.flush();assert.equal(f.panel.open,false);assert.equal(f.workers.length,0);assert.equal(f.timers.size,0);
  f.open();assert.equal(f.workers.length,1);assert.equal(f.initial.children[0].attributes['aria-expanded'],'true');
 });
+
+test('missing required equipment can open its override picker while unrelated failed setups cannot',()=>{
+ const f=fixture();f.context.results.styles.melee={supported:false,missingEquipment:'shield'};f.open();assert.equal(f.workers.length,1);assert.equal(f.workers[0].request.slot,'shield');
+ const failed=fixture();failed.context.results.styles.melee={supported:false,reason:'No supported weapon'};failed.dispatch('click',failed.initial.children[0]);assert.equal(failed.panel.open,false);assert.equal(failed.workers.length,0);
+});
 test('a clicked comparison stays open across pointer exits and footer interactions until dismissed',()=>{
  const f=fixture();f.open();f.dispatch('pointerout',f.initial,f.document.body);assert.equal(f.timers.size,0);
  f.dispatch('pointerenter',f.panel);f.dispatch('pointerout',f.table,f.footer);f.flush();assert.equal(f.panel.open,true);assert.equal(f.timers.size,0);

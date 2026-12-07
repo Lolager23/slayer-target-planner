@@ -3,6 +3,9 @@
 Start with the [project README](../README.md), [domain vocabulary](../CONTEXT.md)
 and [current verification record](../VERIFICATION.md).
 
+Unreleased: [required creature equipment overrides](features/creature-gear-selection.md)
+allow deliberate swaps with visible warnings while automatic protection stays on.
+
 4.3.1: [ranged ammunition comparisons](features/ranged-ammunition.md) keep blessings
 out of weapon/ammunition DPS pairings while retaining compatible prayer utility.
 

@@ -8,6 +8,7 @@ export {usableAmmo} from './ranged';
 import {fightPlan} from '../guide/model';
 import {fallbackArmour,compareLoadoutSustain,type ArmourPriority,type ArmourContext} from './armour';
 import {applyAreaDamage} from './area-damage';
+import {automaticRequirements,equipmentRequirementWarnings,requirementDescription} from './gear-requirements';
 import type {Profile} from '../domain/types';
 import type {GuideRecord,GuideForm,GuideState,LocationPlan,GearSet,Family} from '../guide/types';
 import type {CombatResult,CombatStyle,EquipmentItem,EquipmentSlot,Loadout} from './types';
@@ -83,16 +84,9 @@ function search(p:Profile,record:GuideRecord,form:GuideForm,state:GuideState,loc
  const requestedFamily=state.approach==='auto'?undefined:state.approach.split('-')[0] as Family;
  const restriction=requestedFamily&&styleRestriction(record,requestedFamily);if(restriction)return emptyCombat(restriction);
  if(!p.bank&&!p.assumeAllGear)return emptyCombat('Import bank/equipment files or add your owned gear first.');
- const config=p.combat??defaultCombat(),required=requirementSlots(record,state,location,p),m=encounter(record);
- const relevant=(item:EquipmentItem)=>combatCandidate(item,required[item.slot]?.(item));
+ const config=p.combat??defaultCombat(),requirements=requirementSlots(record,state,location,p),m=encounter(record);
+ const relevant=(item:EquipmentItem)=>combatCandidate(item,requirements[item.slot]?.(item));
  const owned=availableItems(p).filter(i=>canEquip(i,p)&&relevant(i));
- const forced:Loadout={};
- for(const [slot,accept]of Object.entries(required)){
-  if(slot==='shield'&&record.id==='lobstrosity')continue;
-  const choices=owned.filter(i=>i.slot===slot&&accept(i));
-  if(!choices.length)return emptyCombat('Missing usable required '+slotNames[slot as EquipmentSlot]+': '+(slot==='shield'?m.shield?.join(' / '):slot==='head'?m.head||(m.shayzien?'Shayzien helm (5)':'head protection'):slot==='feet'?m.boots||'Karuulm protective boots':slot==='neck'?m.neck:slot==='cape'?m.cape:'creature-specific equipment')+'.');
-  forced[slot as EquipmentSlot]=choices[0].id;
- }
  const mode=priority??fightPlan(record,form,state,location).defence;
  const allowed=m.allowed||['melee','ranged','magic'],requested=state.approach==='auto'?null:state.approach.split('-')[0];
  let best=emptyCombat('No compatible usable weapon/ammo setup was found. Check levels, spellbook and required protection.');
@@ -101,8 +95,17 @@ function search(p:Profile,record:GuideRecord,form:GuideForm,state:GuideState,loc
   if(!allowed.includes(family as 'melee'|'ranged'|'magic'))continue;
   const recorded=p.gearOverrides?.[record.id]?.[family as Family]||{};
   const pins:Loadout=Object.fromEntries(Object.entries(recorded).filter(([,id])=>{const item=equipmentItem(id);return !item||relevant(item);}));
-  const invalid=Object.entries(pins).find(([slot,id])=>{const item=owned.find(i=>i.id===id);return !item||item.slot!==slot&&!(slot==='ammo'&&item.slot==='weapon')||required[slot as EquipmentSlot]&&!required[slot as EquipmentSlot]!(item)||slot==='weapon'&&!weaponSupportsFamily(item,family);});
+  const invalid=Object.entries(pins).find(([slot,id])=>{const item=owned.find(i=>i.id===id);return !item||item.slot!==slot&&!(slot==='ammo'&&item.slot==='weapon')||slot==='weapon'&&!weaponSupportsFamily(item,family);});
   if(invalid){if(requested)return emptyCombat('Saved '+slotNames[invalid[0] as EquipmentSlot]+' choice is no longer usable. Reset this style’s gear choices or update your bank.');continue;}
+  const required=automaticRequirements(requirements,pins),forced:Loadout={};
+  let missing:CombatResult|undefined;
+  for(const [slot,accept]of Object.entries(required)){
+   if(slot==='shield'&&record.id==='lobstrosity')continue;
+   const choices=owned.filter(i=>i.slot===slot&&accept(i));
+   if(!choices.length){missing={...emptyCombat('Missing usable required '+slotNames[slot as EquipmentSlot]+': '+requirementDescription(record,slot as EquipmentSlot,location)+'.',{...forced,...pins}),family,missingEquipment:slot as EquipmentSlot};break;}
+   forced[slot as EquipmentSlot]=choices[0].id;
+  }
+  if(missing){missing.equipmentWarnings=equipmentRequirementWarnings(record,location,requirements,missing.loadout);if(requested)return missing;if(!best.supported)best=missing;continue;}
   const context:ArmourContext={family:family as Family,priority:mode,form};
   const candidates=owned.filter(i=>i.slot==='weapon'&&(!required.weapon||required.weapon(i))&&(!required.shield||!i.isTwoHanded)&&weaponSupportsFamily(i,family)).sort((a,b)=>(score(b,family)+320)/(b.speed||4)-(score(a,family)+320)/(a.speed||4));
   const retained=pins.weapon?candidates.filter(i=>i.id===pins.weapon):family==='ranged'?rangedWeaponCandidates(candidates):candidates;
@@ -150,13 +153,15 @@ function search(p:Profile,record:GuideRecord,form:GuideForm,state:GuideState,loc
  if(!best.supported)return best;
  const result=applyAreaDamage(calculateCombat(p,record,form,best.loadout,best.style,best.spell,state.onTask,isWildernessCombat(record,location)),record,location,state.stackSize);
  const savedChoices=p.gearOverrides?.[record.id]?.[result.family as Family];
+ result.equipmentWarnings=equipmentRequirementWarnings(record,location,requirements,result.loadout);
+ result.notes.push(...result.equipmentWarnings);
  if(savedChoices&&Object.values(savedChoices).some(id=>{const item=equipmentItem(id!);return item&&!relevant(item);}))result.notes.push('Saved choices without combat benefit in this encounter were ignored. The bank and saved choices are unchanged; reset this style to clear those choices.');
  if(savedChoices)result.notes.push('Combat-relevant saved gear choices for this creature/style are held fixed; remaining slots are optimised automatically. Reset gear choices to restore automatic selection.');
  result.armourPriority=mode;result.armourFallback=best.armourFallback;
  if(best.armourFallback?.length)result.notes.push('Armour fallback ('+(mode==='prayer'?'prayer bonus first':'defence against listed attacks first')+'): '+best.armourFallback.map(slot=>slotNames[slot]+' / '+equipmentItem(result.loadout[slot]!)!.name).join('; ')+'. These slots were not DPS upgrades. Displayed DPS and kill time include the selected armour and any accuracy penalties.');
  const emptyArmour=(['body','legs'] as const).filter(slot=>!result.loadout[slot]);
  if(emptyArmour.length)result.notes.push('No compatible wearable owned armour is available for: '+emptyArmour.map(slot=>slotNames[slot]).join(', ')+'. Check bank quantities, levels and unreviewed item requirements.');
- result.notes.push('Best found by a bounded search: weapon/spell screening, full-set seeds and two slot passes for four finalists per style. Required protection and compatible ammunition are preserved. Not a global optimum proof.',p.assumeAllGear?'All ordinary-game equipment is assumed available for this scenario; this is not an imported bank. Runes, ammunition and charges are assumed replenishable.':'Owned quantities indicate availability. Replenishable runes, ammunition and charges are assumed; item quest/diary unlocks need review.');
+ result.notes.push('Best found by a bounded search: weapon/spell screening, full-set seeds and two slot passes for four finalists per style. Automatic protection is retained unless explicitly overridden; compatible ammunition is preserved. Not a global optimum proof.',p.assumeAllGear?'All ordinary-game equipment is assumed available for this scenario; this is not an imported bank. Runes, ammunition and charges are assumed replenishable.':'Owned quantities indicate availability. Replenishable runes, ammunition and charges are assumed; item quest/diary unlocks need review.');
  if(config.allowUnknownRequirements)result.notes.push('Unreviewed equipment skill requirements accepted by your setting.');
  if(m.boss||m.hybrid)result.notes.push('Encounter/phase DPS only; configured hunter timing is retained.');
  return result;

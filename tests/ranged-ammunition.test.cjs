@@ -54,10 +54,10 @@ test('Sailing blowpipes enforce equip levels and current dart limits; poisoned d
  assert.equal(c.usableAmmo(item(name),item('Dragon dart'),'ranged'),false);}
  assert.equal(c.usableAmmo(item('Toxic blowpipe'),c.equipmentItem(11231),'ranged'),false);assert.equal(c.usableAmmo(item('Toxic blowpipe'),item('Atlatl dart'),'ranged'),false);
 });
-test('optional off-hands can be removed for a ranged comparison but mandatory protection cannot',()=>{
+test('ranged comparisons remove optional off-hands and warn about missing creature protection',()=>{
  const names=['Rune crossbow','Runite bolts','Dragon defender','Toxic blowpipe','Dragon dart'],t=setup(names),loadout={weapon:item('Rune crossbow').id,ammo:item('Runite bolts').id,shield:item('Dragon defender').id};
  const r=c.calculateCombat(t.p,t.record,t.form,loadout,rapid,null,true,false),row=c.compareOwnedSlot(t.p,t.state,r,'weapon').rows.find(row=>row.id===item('Toxic blowpipe').id);assert.ok(row.dps>0,row.reason);assert.match(row.reason,/off-hand removed/);
- const k=setup([...names,'Mirror shield'],'basilisk-knight'),kr=k.best(),blocked=c.compareOwnedSlot(k.p,k.state,kr,'weapon').rows.find(row=>row.id===item('Toxic blowpipe').id);assert.equal(blocked.dps,null);assert.match(blocked.reason,/Two-handed/);assert.equal(kr.loadout.shield,item('Mirror shield').id);
+ const k=setup([...names,'Mirror shield'],'basilisk-knight'),kr=k.best(),blocked=c.compareOwnedSlot(k.p,k.state,kr,'weapon').rows.find(row=>row.id===item('Toxic blowpipe').id);assert.ok(blocked.dps>0);assert.match(blocked.equipmentWarnings.join(' '),/Mirror shield/);assert.equal(kr.loadout.shield,item('Mirror shield').id);
 });
 test('curated blowpipe examples resolve their dart labels into loaded ammunition',()=>{
  const loadout=c.exampleLoadout({slots:[{slot:'Weapon',item:'Toxic blowpipe'},{slot:'Ammo',item:'Dragon darts and Zulrah scales'}]});assert.equal(loadout.weapon,item('Toxic blowpipe').id);assert.equal(loadout.ammo,item('Dragon dart').id);

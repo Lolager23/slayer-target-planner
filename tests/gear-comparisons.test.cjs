@@ -33,11 +33,11 @@ test('owned items that fail skill requirements remain visible with a reason and 
  assert.equal(row.dps,null);assert.equal(row.delta,null);assert.match(row.reason,/defence 70/);
 });
 
-test('required protection and two-handed conflicts are explained rather than showing invalid DPS',()=>{
+test('required-protection alternatives and two-handed swaps carry equipment warnings',()=>{
  const t=setup(['Abyssal whip','Mirror shield','Dragon defender','Saradomin godsword'],'basilisk-knight','melee-prayer'),r=best(t);
  assert.ok(r.supported,r.reason);const shields=c.compareOwnedSlot(t.p,t.state,r,'shield');assert.match(shields.reason,/Required/);
- const defender=shields.rows.find(row=>row.id===id('Dragon defender'));assert.equal(defender.dps,null);assert.match(defender.reason,/required/);
- const weapon=c.compareOwnedSlot(t.p,t.state,r,'weapon').rows.find(row=>row.id===id('Saradomin godsword'));assert.equal(weapon.dps,null);assert.match(weapon.reason,/Two-handed/);
+ const defender=shields.rows.find(row=>row.id===id('Dragon defender'));assert.ok(defender.dps>0);assert.match(defender.equipmentWarnings.join(' '),/required Off-hand.*Mirror shield/);
+ const weapon=c.compareOwnedSlot(t.p,t.state,r,'weapon').rows.find(row=>row.id===id('Saradomin godsword'));assert.ok(weapon.dps>0);assert.match(weapon.equipmentWarnings.join(' '),/Empty Off-hand.*Mirror shield/);
 });
 
 test('incompatible ammunition and other combat families are excluded from fixed-slot comparisons',()=>{

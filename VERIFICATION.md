@@ -1,5 +1,19 @@
 # Verification
 
+## Required creature equipment overrides — 7 December 2026 (unreleased)
+
+- Build, TypeScript and all 133 affected tests passed, including eight new
+  regressions. Coverage includes required-gear overrides, saved choices,
+  comparisons, weapon/ammunition previews, cache scope, worker refresh, timing,
+  popup access and affected UI flows.
+- Required equipment remains automatic. Manual alternatives show warnings before
+  selection and beside guide/method/planner timing, naming creature and location.
+  Missing protection is not treated as a simulated defensive penalty.
+- [Behaviour and compatibility](docs/features/creature-gear-selection.md).
+  Generated assets and the calculation signature were rebuilt. No full release
+  suite or native walkthrough was run. No release, Desktop copy or character
+  data was changed.
+
 ## Release 4.3.1 — 7 December 2026
 
 - Full release verification passed: all 704 Node tests across 73 root test files,

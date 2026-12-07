@@ -35,9 +35,9 @@ test('ranged previews match both bolt selection and two-handed off-hand removal'
  assert.equal(actual.loadout.shield,undefined);assert.equal(t.p.gearOverrides.hellhound.ranged.shield,undefined);assert.equal(row.dps,actual.dps);
  r=t.best();const pipe=allRows(t.compare(r)).find(r=>r.id===item('Toxic blowpipe')&&r.ammoId===item('Dragon dart')),loaded=equip(t,r,pipe);assert.equal(loaded.loadout.ammo,item('Dragon dart'));assert.equal(pipe.dps,loaded.dps);
 });
-test('rebuilt weapon comparisons still require creature protection and exclude incompatible two-handed weapons',()=>{
+test('rebuilt weapon comparisons retain automatic protection and warn when a chosen two-handed weapon removes it',()=>{
  const t=fixture(['Scythe of Vitur','Emberlight','Mirror shield','Dragon defender'],'basilisk-knight'),r=t.best(),rows=allRows(t.compare(r));
- assert.equal(rows.find(r=>r.id===item('Scythe of Vitur')).dps,null);const row=rows.find(r=>r.id===item('Emberlight')),actual=equip(t,r,row);assert.equal(actual.loadout.shield,item('Mirror shield'));assert.equal(row.dps,actual.dps);
+ const scythe=rows.find(r=>r.id===item('Scythe of Vitur'));assert.ok(scythe.dps>0);assert.match(scythe.equipmentWarnings.join(' '),/Mirror shield/);const row=rows.find(r=>r.id===item('Emberlight')),actual=equip(t,r,row);assert.equal(actual.loadout.shield,item('Mirror shield'));assert.equal(row.dps,actual.dps);
 });
 test('magic weapon previews include the spell and multi-target configuration used after equipping',()=>{
  const t=fixture(['Trident of the seas','Ancient staff','Slayer helmet (i)',"Ahrim's robetop"],'dust-devil','magic','Catacombs of Kourend');t.state.stackSize=8;t.p.gearOverrides={'dust-devil':{magic:{weapon:item('Trident of the seas')}}};

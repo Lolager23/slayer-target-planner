@@ -31,11 +31,11 @@ test('weapon selections pin the selected bolt combination and blowpipe darts',()
  t.select('Toxic blowpipe','weapon','Dragon dart');assert.equal(t.best().loadout.weapon,item('Toxic blowpipe').id);assert.equal(t.best().loadout.ammo,item('Dragon dart').id);
  t.select('Adamant dart','ammo');assert.equal(t.best().loadout.ammo,item('Adamant dart').id);
 });
-test('unowned items, wrong families, missing protection and incompatible bolts cannot be selected',()=>{
+test('unowned items, wrong families and incompatible bolts cannot be selected',()=>{
  const t=fixture(['Abyssal whip','Dragon scimitar','Mirror shield','Rune kiteshield','Magic shortbow (i)','Amethyst arrows'],'basilisk-knight');
- assert.throws(()=>t.select('Rune kiteshield','shield'),/cannot be used/);assert.throws(()=>t.select('Scythe of vitur'),/cannot be used/);
+ t.select('Rune kiteshield','shield');assert.ok(t.best().equipmentWarnings.length);assert.throws(()=>t.select('Scythe of vitur'),/cannot be used/);
  assert.throws(()=>t.select('Magic shortbow (i)'),/cannot be used/);
- assert.equal(t.best().loadout.shield,item('Mirror shield').id);
+ assert.equal(t.best().loadout.shield,item('Rune kiteshield').id);
  const r=fixture(['Rune crossbow','Runite bolts','Bronze bolts'],'hellhound','ranged');
  assert.throws(()=>r.select('Rune crossbow','weapon','Dragon bolts'),/cannot be used/);
  r.select('Rune crossbow','weapon','Runite bolts');delete r.p.bank.manual[item('Rune crossbow').id];assert.equal(r.best().supported,false);assert.match(r.best().reason,/Reset this style/);
@@ -49,10 +49,10 @@ test('selecting gear opts in only the creature methods without enabling a charac
  const unset=fixture(['Abyssal whip','Dragon scimitar']);delete unset.p.combat;const oldIdentity=c.combatIdentity(unset.p);
  unset.select('Dragon scimitar');assert.equal(c.combatIdentity(unset.p),oldIdentity);assert.ok(c.calculateMethodPreview(d,unset.p,'hellhounds','hellhound').calculated);
 });
-test('two-handed upgrades remove optional off-hands but still reject mandatory shields',()=>{
+test('two-handed upgrades remove off-hands and warn when creature protection is lost',()=>{
  const t=fixture(['Abyssal whip','Rune kiteshield','Dragon halberd']);t.select('Dragon halberd');const result=t.best();
  assert.ok(result.supported,result.reason);assert.equal(result.loadout.weapon,item('Dragon halberd').id);assert.equal(result.loadout.shield,undefined);
- const required=fixture(['Abyssal whip','Mirror shield','Dragon halberd'],'basilisk-knight');assert.throws(()=>required.select('Dragon halberd'),/cannot be used/);
+ const required=fixture(['Abyssal whip','Mirror shield','Dragon halberd'],'basilisk-knight');required.select('Dragon halberd');assert.equal(required.best().loadout.shield,undefined);assert.match(required.best().equipmentWarnings.join(' '),/Mirror shield/);
 });
 test('cache invalidation is local to the creature and method preview keys include its gear choices',()=>{
  c.clearCombatCache();const t=fixture(['Abyssal whip','Dragon scimitar']),other=g.GUIDE.records.gargoyle,os={...g.defaultGuideState(),variantId:other.id,formId:other.defaultForm,approach:'melee-tank'},of=g.guideForm(other,os);

@@ -1,5 +1,37 @@
 # Selectable creature gear — 3.0.21
 
+## Required-equipment overrides — 7 December 2026 (unreleased)
+
+Manual creature/style choices can now replace required equipment, including a
+basilisk's mirror shield. The comparison shows a red warning and **Use anyway**
+before selection. Choosing a two-handed weapon can also remove required shield
+protection. Automatic recommendations keep the original requirements; unsafe
+alternatives are not reported as automatic search failures merely for scoring
+higher DPS. Resetting the style restores its automatic protection.
+
+Warnings name the creature, location, selected item and missing requirement. They
+remain visible beside guide metrics, in Completion methods and in the hunt's
+combat-timing summary with a correction link. These are offensive estimates:
+missing-equipment penalties, additional damage, healing and interrupted attacks
+are not simulated. Actual engine failures still produce unavailable DPS.
+
+When a character lacks required gear, the missing slot and weapon picker remain
+accessible. Valid choices can be saved one at a time if several set pieces are
+missing; interim DPS stays unavailable until a supported setup exists. Ownership,
+skill levels, combat families, ammunition and two-handed/off-hand compatibility
+still apply. Choices use the existing per-creature/style save fields and scoped
+recalculation; other creatures do not receive these overrides.
+
+Build, TypeScript and all 133 affected tests passed. Eight new regressions cover
+save/import/reset, absence of required gear, two-handed swaps, head/neck/boots,
+multiple missing set pieces, visible guide/method warnings and missing-slot popup
+access. Existing selection, preview, ammunition, cache, worker and UI tests were
+updated and passed. No full release suite or native walkthrough was run, and no
+release, Desktop replacement or character-data change was performed.
+
+The original 3.0.21 implementation and verification below describe its former
+mandatory-protection policy; manual overrides above supersede that restriction.
+
 The slot comparison in **Best in your Slots** now includes **Use item** actions. Selections are saved per character, creature variant and combat family. This supports intentional downgrades as well as upgrades. Selected slots remain fixed through weapon screening, set seeds, slot refinement and prayer/defensive armour fallback; remaining slots are optimised normally. Empty slots can also open the comparison. **Reset Melee/Ranged/Magic gear choices** returns that style to automatic equipment selection.
 
 Only available, wearable items with a supported comparison can be selected. Required creature/location equipment remains enforced. Ranged weapon rows save the exact weapon/ammunition pair, including enchanted crossbow bolts and loaded blowpipe darts. Two-handed weapons remove optional off-hands, while mandatory protection prevents incompatible swaps. If a later bank/level/access change makes a saved choice unusable, the style explains the problem and offers its reset control. Curated example sets remain comparison references, rather than editable character equipment.
