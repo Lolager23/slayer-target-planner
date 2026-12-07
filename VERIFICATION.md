@@ -6,8 +6,12 @@
   17 Python tests, production build and TypeScript, with zero failures/skips.
 - Blessings no longer produce ranged weapon/ammunition DPS pairings; compatible
   prayer utility and real ammunition choices remain supported.
-- [Release record](docs/verification/4.3.1.md) tracks final package, publication and
-  Desktop checks. Native user walkthrough was not run.
+- Published as latest stable. The public updater, both uploaded asset digests,
+  1,967 application hashes, corresponding source and ZIP integrity passed.
+- Desktop 4.3.1 and its sharing ZIP are verified; 24 stored-data hashes remained
+  unchanged. The app was left closed. Automatic approval review blocked removal
+  of the old 4.3.0 folder, which remains. [Release record](docs/verification/4.3.1.md).
+  Native user walkthrough was not run.
 
 ## Ranged blessing pairings — 7 December 2026 (unreleased)
 
