@@ -34,6 +34,8 @@ import {GearInspector} from './gear-inspector';
 import {CombatCacheStore,combatIdentity} from '../combat/cache';
 import type {GuideState} from '../guide/types';
 import {renderBank,type BankView} from './bank';
+import {bankViewAction} from './bank-equipment';
+import {setManualQuantity,groupQuantities} from '../state/bank';
 import {loadDisplay,saveDisplay,applyDisplay,renderSettings,type DisplaySettings} from './settings';
 import {emptyBank,defaultCombat,ownedQuantities,applyBankSnapshots,parseBankImport,parseCharacterLevels,type BankPreview} from '../state/bank';
 import type {BankKind} from '../combat/types';
@@ -580,8 +582,10 @@ document.addEventListener('click',event=>{
     }catch(error){reportActionError(error,origin);}return;
   }
   if(button.dataset.bankAction){bankAction(button.dataset.bankAction).catch(error=>reportActionError(error,origin));return;}
+  if(button.dataset.bankSort){bankViewAction(state.bankView,'sort',button.dataset.bankSort);renderContent();return;}
+  if(button.dataset.bankPage!==undefined){bankViewAction(state.bankView,'page',button.dataset.bankPage);renderContent();return;}
   if(button.dataset.bankAdd){addOwnedItem(Number(button.dataset.bankAdd));return;}
-  if(button.dataset.bankClear){update(q=>{q.bank??=emptyBank();delete (state.bankView.group?q.bank.groupManual:q.bank.manual)[button.dataset.bankClear!];});return;}
+  if(button.dataset.bankClear){update(q=>{q.bank??=emptyBank();setManualQuantity(q.bank,Number(button.dataset.bankClear),undefined,state.bankView.group);});return;}
   if(button.dataset.huntPicker!==undefined){openHuntPicker(button as HTMLButtonElement);return;}
   if(button.dataset.guideLocation){const name=button.dataset.guideLocation;chooseGuideLocation(name,state.route!=='tutorial',state.route==='tutorial'?state.tutorialProfile!:p());renderContent();const control=[...document.querySelectorAll<HTMLElement>('[data-guide-location]')].find(e=>e.dataset.guideLocation===name);if(control)focusCorrection(control);return;}
   if(button.dataset.issueRoute){
@@ -641,11 +645,12 @@ function changeInput(event:Event):void{
   if(element.id==='bank-file-import'){readBankFiles(element as HTMLInputElement).catch(error=>reportActionError(error,origin));return;}
   if(element.id==='automatic-app-updates'){desktopUpdates.action('enabled',(element as HTMLInputElement).checked).catch(error=>reportActionError(error,origin));return;}
   if(element.dataset.display){const key=element.dataset.display as keyof DisplaySettings;state.display[key]=(element as HTMLInputElement).checked;try{saveDisplay(state.display);}catch{state.message='Display choices applied for this session only.';}renderShell();return;}
-  if(element.id==='bank-slot'){state.bankView.slot=element.value;renderContent();return;}
+  if(element.id==='bank-slot'){bankViewAction(state.bankView,'slot',element.value);renderContent();return;}
+  if(element.id==='bank-page-size'){bankViewAction(state.bankView,'size',element.value);renderContent();return;}
   if(element.id==='bank-import-kind'){state.bankView.kind=element.value;return;}
-  if(element.id==='bank-manual-group'){state.bankView.group=element.value==='group';renderContent();return;}
+  if(element.id==='bank-manual-group'){state.bankView.group=element.value==='group';state.bankView.page=0;renderContent();return;}
   if(element.hasAttribute('data-bank-include-group')){update(q=>{q.bank??=emptyBank();q.bank.includeGroup=(element as HTMLInputElement).checked;});return;}
-  if(element.dataset.bankQuantity){if(element.value==='')return;const id=element.dataset.bankQuantity;update(q=>{q.bank??=emptyBank();const manual=state.bankView.group?q.bank.groupManual:q.bank.manual;if(element.value==='')delete manual[id];else manual[id]=Number(element.value);},'bank-quantity:'+id);return;}
+  if(element.dataset.bankQuantity){if(element.value==='')return;const id=element.dataset.bankQuantity;update(q=>{q.bank??=emptyBank();setManualQuantity(q.bank,Number(id),Number(element.value),state.bankView.group);},'bank-quantity:'+id);return;}
   if(changeGuide(element,state.route!=='tutorial')){renderContent();return;}
   if(element.id==='hunt-master'){selectMaster(element.value);return;}
   if(element.id==='hunt-preset'){state.selectedPresetId=element.value;if(element.value){try{applyHunt(huntContext(),element.value);}catch(error){reportActionError(error);}}return;}
@@ -700,6 +705,8 @@ document.addEventListener('change',event=>{
 });
 document.addEventListener('input',event=>{
   const element=event.target as HTMLInputElement;
+  if(element.id==='bank-add-quantity'){state.bankView.addQuantity=element.value;return;}
+  if(element.id==='bank-filter'){bankViewAction(state.bankView,'filter',element.value);const cursor=element.selectionStart;renderContent();const next=$('bank-filter') as HTMLInputElement;next.focus();next.setSelectionRange(cursor,cursor);return;}
   if(element.id==='bank-query'){state.bankView.query=element.value;const cursor=element.selectionStart;renderContent();const next=$('bank-query') as HTMLInputElement;next.focus();next.setSelectionRange(cursor,cursor);return;}
   if(element.id==='quest-json')state.questDraft=element.value;
   if(element.id==='hunt-task-search'){state.huntSearch=element.value;const plan=state.plans.find(r=>r.master.id===state.selected);if(plan)$('hunt-task-results').innerHTML=renderLookup(data,plan,p(),state.huntSearch,offerRolls,state.compact);return;}
@@ -735,8 +742,8 @@ function addOwnedItem(id:number):void{
  const quantity=Number(input.value);if(!Number.isSafeInteger(quantity)||quantity<1){reportActionError('Enter a whole positive quantity.');return;}
  update(q=>{q.bank??=emptyBank();const bank=q.bank,group=state.bankView.group;
   q.combat??={...defaultCombat(),enabled:true};
-  const current=group?(bank.groupManual[id]??bank.snapshots.group_storage?.items[id]??0):(ownedQuantities({...bank,includeGroup:false})[id]||0);
-  (group?bank.groupManual:bank.manual)[id]=current+quantity;
+  const current=group?(groupQuantities(bank)[id]||0):(ownedQuantities({...bank,includeGroup:false})[id]||0);
+  setManualQuantity(bank,id,current+quantity,group);
  });
 }
 async function readBankFiles(input:HTMLInputElement):Promise<void>{

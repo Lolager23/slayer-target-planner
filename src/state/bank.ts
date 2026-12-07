@@ -83,6 +83,17 @@ export function ownedQuantities(bank:BankState):Record<string,number>{
  if(bank.includeGroup)for(const [id,qty]of Object.entries(group))personal[id]=(personal[id]||0)+qty;
  return personal;
 }
+export function groupQuantities(bank:BankState):Record<string,number>{
+ return ownedQuantities({...bank,snapshots:bank.snapshots.group_storage?{group_storage:bank.snapshots.group_storage}:{},manual:{},includeGroup:true});
+}
+/** One override for the whole equivalent charge family; imported facts survive. */
+export function setManualQuantity(bank:BankState,id:number,quantity:number|undefined,group=false):void{
+ if(quantity!==undefined&&(!Number.isSafeInteger(quantity)||quantity<0||quantity>2147483647))throw Error('Enter a whole quantity between 0 and 2147483647.');
+ id=canonicalInventoryId(id);if(!isGearId(id))throw Error('Choose a recognised equipment item.');
+ const manual=group?bank.groupManual:bank.manual;
+ for(const key of Object.keys(manual))if(canonicalInventoryId(Number(key))===id)delete manual[key];
+ if(quantity!==undefined)manual[id]=quantity;
+}
 export function parseCharacterLevels(text:string):{levels:Record<string,number>;account:string|null}{
  if(text.length>5_000_000)throw Error('Character file exceeds 5 MB.');
  const v=JSON.parse(text.replace(/^\uFEFF/,''));safe(v);const stats=v.stats??v.skills;

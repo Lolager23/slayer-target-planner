@@ -10,11 +10,12 @@ const plainStatNames=new Set([
   'fremennik helm','fremennik shield','rock-shell helm','rock-shell plate','rock-shell legs','spined helm','spined body','spined chaps','spined gloves','spined boots',
   'skeletal helm','skeletal top','skeletal bottoms','skeletal gloves','skeletal boots','granite helm','granite body','granite legs','granite shield',
   'bellator ring','ultor ring','magus ring','venator ring','avernic defender',
+  'cooking gauntlets','goldsmith gauntlets','dramen staff','staff','magic staff',
 ]);
 
 // Deliberate positive identification. Unreviewed effects, charges, set bonuses,
 // teleports, god protection and consumable items cannot establish dominance.
-function permanentStatGear(item:EquipmentItem):boolean{
+export function permanentStatGear(item:EquipmentItem):boolean{
  if(item.version&&!/^(normal|standard)$/i.test(item.version))return false;
  const name=item.name.replace(/ \((?:g|t|or)\)$/i,'');
  if(/^(bronze|iron|steel|black|mithril|adamant|rune|dragon|gilded) (full helm|med helm|chainbody|platebody|platelegs|plateskirt|sq shield|kiteshield|boots|gloves|defender)$/i.test(name))return true;
@@ -42,6 +43,13 @@ export function strictGearUpgrade(better:EquipmentItem,worse:EquipmentItem):bool
   }
  }
  return strict;
+}
+
+/** Input must already be usable by this character. Preserve intentional pins. */
+export function withoutStrictUpgrades(items:EquipmentItem[],keep:(item:EquipmentItem)=>boolean=()=>false):EquipmentItem[]{
+ const groups=new Map<string,EquipmentItem[]>(),key=(item:EquipmentItem)=>item.slot+(item.slot==='weapon'?'/'+item.category:'');
+ for(const item of items)if(permanentStatGear(item)){const group=groups.get(key(item))||[];group.push(item);groups.set(key(item),group);}
+ return items.filter(item=>keep(item)||!permanentStatGear(item)||!groups.get(key(item))?.some(better=>strictGearUpgrade(better,item)));
 }
 
 export function filterStrictUpgrades(rows:GearComparisonRow[],assumed:boolean):{rows:GearComparisonRow[];outclassed:GearComparisonRow[]}{

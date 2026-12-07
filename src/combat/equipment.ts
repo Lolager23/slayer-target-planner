@@ -6,6 +6,8 @@ import itemArt from '../ui/item-art.json';
 import type {EquipmentItem,EquipmentSlot,Loadout} from './types';
 import type {Profile} from '../domain/types';
 import {ownedQuantities,emptyBank} from '../state/bank';
+import {usableEquipmentState,temporaryEquipment} from './item-eligibility';
+export {temporaryEquipment} from './item-eligibility';
 
 export const ITEMS=equipment;
 export const ITEMS_BY_ID=new Map(ITEMS.map(item=>[item.id,item]));
@@ -21,7 +23,7 @@ const reviewed:Record<string,Record<string,number>>=Object.fromEntries(reviews.r
 export function equipmentItem(id:number):EquipmentItem|undefined{return ITEMS_BY_ID.get(canonicalInventoryId(id))||ITEMS_BY_ID.get(id);}
 /** Engine names omit poison suffixes, while inventory IDs remain distinct. */
 export function equipmentDisplayName(item:EquipmentItem):string{
- const poison=item.category==='Thrown'&&/ (?:dart|knife)$/i.test(item.name)&&/^Poison(\+{0,2})$/i.exec(item.version);
+ const poison=/^Poison(\+{0,2})$/i.exec(item.version);
  return poison?item.name+'(p'+poison[1]+')':item.name;
 }
 export function itemForLabel(label:string):EquipmentItem|undefined{
@@ -31,7 +33,7 @@ export function itemForLabel(label:string):EquipmentItem|undefined{
 }
 export function ownedItems(p:Profile):EquipmentItem[]{
  const owned=ownedQuantities(p.bank??emptyBank()),items=new Map<number,EquipmentItem>();
- for(const [id,n]of Object.entries(owned)){if(n<=0)continue;const item=equipmentItem(Number(id));if(item&&!/uncharged|empty|broken|inactive|\b0\b/i.test(item.version)&&!temporaryEquipment(item))items.set(item.id,item);}
+ for(const [id,n]of Object.entries(owned)){if(n<=0)continue;const item=equipmentItem(Number(id));if(item&&usableEquipmentState(item)&&!temporaryEquipment(item))items.set(item.id,item);}
  return [...items.values()].sort((a,b)=>a.id-b.id);
 }
 export function itemRequirements(item:EquipmentItem):Record<string,number>|null{
@@ -47,8 +49,3 @@ export function canEquip(item:EquipmentItem,p:Profile):boolean{
 }
 export const slotNames:Record<EquipmentSlot,string>={head:'Head',cape:'Cape',neck:'Neck',ammo:'Ammo',weapon:'Weapon',body:'Body',shield:'Off-hand',legs:'Legs',hands:'Hands',feet:'Feet',ring:'Ring'};
 export function loadoutItems(loadout:Loadout):EquipmentItem[]{return Object.values(loadout).flatMap(id=>{const item=equipmentItem(id!);return item?[item]:[];});}
-
-/** Temporary activity equipment cannot be carried into ordinary Slayer fights. */
-export function temporaryEquipment(item:EquipmentItem):boolean{
- return /\((basic|attuned|perfected)\)/i.test(item.name)||item.id>=22227&&item.id<=22230||/last man standing|emir.s arena|beta|tournament/i.test(item.version);
-}

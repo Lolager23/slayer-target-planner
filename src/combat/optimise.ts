@@ -1,4 +1,6 @@
 import {combatCandidate} from './combat-impact';
+import {ordinaryCombatEquipment} from './item-eligibility';
+import {withoutStrictUpgrades} from './strict-upgrades';
 import {canonicalId} from '../../vendor/osrs-dps/runtime.js';
 import {allowedAmmunition,leafyWeapon,specialistWeapon} from './encounter-weapons';
 import {weaponSupportsFamily,weaponStylesForFamily} from './weapon-family';
@@ -85,8 +87,8 @@ function search(p:Profile,record:GuideRecord,form:GuideForm,state:GuideState,loc
  const restriction=requestedFamily&&styleRestriction(record,requestedFamily);if(restriction)return emptyCombat(restriction);
  if(!p.bank&&!p.assumeAllGear)return emptyCombat('Import bank/equipment files or add your owned gear first.');
  const config=p.combat??defaultCombat(),requirements=requirementSlots(record,state,location,p),m=encounter(record);
- const relevant=(item:EquipmentItem)=>combatCandidate(item,requirements[item.slot]?.(item));
- const owned=availableItems(p).filter(i=>canEquip(i,p)&&relevant(i));
+ const relevant=(item:EquipmentItem)=>ordinaryCombatEquipment(item)&&combatCandidate(item,requirements[item.slot]?.(item));
+ const eligible=availableItems(p).filter(i=>canEquip(i,p)&&relevant(i));
  const mode=priority??fightPlan(record,form,state,location).defence;
  const allowed=m.allowed||['melee','ranged','magic'],requested=state.approach==='auto'?null:state.approach.split('-')[0];
  let best=emptyCombat('No compatible usable weapon/ammo setup was found. Check levels, spellbook and required protection.');
@@ -94,7 +96,8 @@ function search(p:Profile,record:GuideRecord,form:GuideForm,state:GuideState,loc
  for(const family of requested?[requested]:allowed){
   if(!allowed.includes(family as 'melee'|'ranged'|'magic'))continue;
   const recorded=p.gearOverrides?.[record.id]?.[family as Family]||{};
-  const pins:Loadout=Object.fromEntries(Object.entries(recorded).filter(([,id])=>{const item=equipmentItem(id);return !item||relevant(item);}));
+  const pins:Loadout=Object.fromEntries(Object.entries(recorded).filter(([,id])=>{const item=equipmentItem(id);return !item||relevant(item);}).map(([slot,id])=>[slot,equipmentItem(id)?.id??id]));
+  const owned=withoutStrictUpgrades(eligible,item=>Object.values(pins).includes(item.id)||!!requirements[item.slot]?.(item));
   const invalid=Object.entries(pins).find(([slot,id])=>{const item=owned.find(i=>i.id===id);return !item||item.slot!==slot&&!(slot==='ammo'&&item.slot==='weapon')||slot==='weapon'&&!weaponSupportsFamily(item,family);});
   if(invalid){if(requested)return emptyCombat('Saved '+slotNames[invalid[0] as EquipmentSlot]+' choice is no longer usable. Reset this style’s gear choices or update your bank.');continue;}
   const required=automaticRequirements(requirements,pins),forced:Loadout={};

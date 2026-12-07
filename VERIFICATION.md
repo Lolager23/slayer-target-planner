@@ -1,5 +1,19 @@
 # Verification
 
+## Bank and gear overhaul - 7 December 2026 (unreleased)
+
+- Build, TypeScript and all 224 affected checks passed across the bank/combat,
+  cache, requirement, gear/weapon/ammunition and related UI suites. Ten new
+  regressions cover pagination, sorting, filtering, charge families and old pins.
+- Isolated Electron interaction checks verified page/size/sort controls, keyboard
+  focus retention, immutable profile facts and scrolling icon results. Production
+  CSS previews at 1,440/600 pixels were inspected.
+- [Behaviour, eligibility policy, charge handling and limitations](docs/features/bank-gear-browser.md).
+  The offline requirement-coverage audit was refreshed; no new requirements or
+  game-mechanic formulas were introduced. Worker/cache signatures change once.
+- No full release suite, release, Desktop replacement, live account-data edit or
+  Wiki request was performed.
+
 ## Internal update staging - 7 December 2026 (unreleased)
 
 - PowerShell parsing, JavaScript syntax and all 67 affected checks passed,

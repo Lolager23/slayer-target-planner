@@ -3,6 +3,9 @@
 Start with the [project README](../README.md), [domain vocabulary](../CONTEXT.md)
 and [current verification record](../VERIFICATION.md).
 
+Unreleased: [Bank & gear browser](features/bank-gear-browser.md) adds sortable
+pagination, icon search, shared combat filtering and safe charge-family quantities.
+
 Unreleased: [internal update staging](features/internal-update-staging.md) keeps
 unpacked updates inside resources, with same-volume recovery directly in AppData.
 

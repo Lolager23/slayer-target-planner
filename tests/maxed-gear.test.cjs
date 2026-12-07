@@ -16,7 +16,8 @@ test('Maxed assumes ordinary gear and enables automatic timing without inventing
 test('all-gear availability excludes seasonal, activity-only and unobtainable equipment but retains ordinary items whose old IDs were reused',()=>{
  const names=new Set(c.availableItems(c.maxedProfile(d)).map(item=>item.name));
  for(const name of ['Wilderness champion amulet',"V's helm",'Crystal blessing','Drygore blowpipe','Corrupted halberd (perfected)','Torva platebody (unobtainable item)'])assert.equal(names.has(name),false,name);
- for(const name of ['Echo boots','Camulet','Rogue boots'])assert.equal(names.has(name),true,name);
+ for(const name of ['Echo boots','Rogue boots'])assert.equal(names.has(name),true,name);
+ for(const name of ['Camulet'])assert.equal(names.has(name),false,'No combat benefit: '+name);
 });
 
 test('custom characters and characters named Maxed still use only their actual recorded gear',()=>{

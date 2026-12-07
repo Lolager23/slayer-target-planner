@@ -83,3 +83,5 @@ export {TELEPORTS,teleportState,setTeleport,travelStock,learnImportedTeleports} 
 export {isDerivedArea} from './rules/access';
 
 export {CREATURE_ACCESS,CREATURE_ACCESS_VERSION,EXCLUDED_CREATURES,isDerivedCreature,creatureAccessLabel} from './rules/creature-access';
+
+export {ordinaryCombatEquipment,usableEquipmentState} from './combat/item-eligibility';

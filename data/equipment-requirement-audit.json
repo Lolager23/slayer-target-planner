@@ -1,16 +1,16 @@
 {
   "version": "2026-12-04.1",
   "engineCommit": "3da927f4280c73154fa59e4e90eb374af5123d32",
-  "scope": "Skill requirements only. Ordinary combat candidates use the existing activity/seasonal exclusions and engine alias deduplication. Quest, diary, boss-kill, charge and acquisition checks are separate.",
+  "scope": "Skill requirements only. Ordinary combat candidates exclude historical/non-combat/activity/seasonal items and use engine alias deduplication. Uncharged stat jewellery remains usable. Quest, diary, boss-kill, charge and acquisition checks are separate.",
   "allUsableCombat": {
-    "items": 3056,
-    "reviewed": 2823,
-    "unreviewed": 233
+    "items": 3071,
+    "reviewed": 2837,
+    "unreviewed": 234
   },
   "ordinaryCombat": {
-    "items": 2232,
-    "reviewed": 2080,
-    "unreviewed": 152
+    "items": 2222,
+    "reviewed": 2069,
+    "unreviewed": 153
   },
   "ordinaryUnreviewed": [
     {
@@ -644,6 +644,12 @@
       "slot": "ring"
     },
     {
+      "id": 28329,
+      "name": "Ring of shadows",
+      "version": "Uncharged",
+      "slot": "ring"
+    },
+    {
       "id": 28214,
       "name": "Rune felling axe",
       "version": "",
@@ -902,9 +908,9 @@
       "slot": "hands"
     },
     {
-      "id": 26726,
+      "id": 26725,
       "name": "Wristbands of the Arena",
-      "version": "Charged and Locked",
+      "version": "Charged",
       "slot": "hands"
     },
     {
@@ -914,9 +920,9 @@
       "slot": "hands"
     },
     {
-      "id": 26730,
+      "id": 26729,
       "name": "Wristbands of the Arena (i)",
-      "version": "Charged and Locked",
+      "version": "Charged",
       "slot": "hands"
     },
     {
@@ -1891,6 +1897,12 @@
       "id": 28327,
       "name": "Ring of shadows",
       "version": "Charged",
+      "slot": "ring"
+    },
+    {
+      "id": 28329,
+      "name": "Ring of shadows",
+      "version": "Uncharged",
       "slot": "ring"
     },
     {
