@@ -5,15 +5,32 @@ import {equipmentItem} from './equipment';
 export type ArmourPriority='tank'|'prayer';
 export interface ArmourContext {family:Family;priority:ArmourPriority;form:GuideForm}
 
-/** Equipment-bonus ranking against listed attacks, not an incoming-damage model. */
-export function defenceScore(item:EquipmentItem,form:GuideForm):number{
+const meleeDefences=['stab','slash','crush'];
+const allDefences=[...meleeDefences,'ranged','magic'];
+/** Hybrid attack names describe accuracy first, then the protection prayer.
+ * e.g. magical melee rolls against Magic defence, not melee armour bonuses. */
+export function defenceTypes(form:GuideForm):string[]{
  const style=(form['attack style']||'').toLowerCase(),keys=new Set<string>();
- if(/magic/.test(style))keys.add('magic');
- if(/ranged|missile/.test(style))keys.add('ranged');
- for(const key of ['stab','slash','crush'])if(style.includes(key))keys.add(key);
- if(/melee/.test(style)&&!['stab','slash','crush'].some(key=>style.includes(key)))for(const key of ['stab','slash','crush'])keys.add(key);
- if(!keys.size)for(const key of ['stab','slash','crush','ranged','magic'])keys.add(key);
- return [...keys].reduce((sum,key)=>sum+(item.defensive[key]||0),0)/keys.size;
+ if(style.trim()==='none')return [];
+ if(/\ball\b/.test(style))return allDefences;
+ for(const attack of style.split(/[,;]/)){
+  if(/\b(?:magical|magic(?:-based)?)\s+(?:melee|ranged)\b/.test(attack)){keys.add('magic');continue;}
+  if(/\branged(?:-based)?\s+(?:melee|magic)\b/.test(attack)){keys.add('ranged');continue;}
+  if(/magic/.test(attack))keys.add('magic');
+  if(/ranged|missile/.test(attack))keys.add('ranged');
+  const precise=meleeDefences.filter(key=>attack.includes(key));
+  for(const key of precise.length?precise:/melee/.test(attack)?meleeDefences:[])keys.add(key);
+ }
+ return keys.size?[...keys]:allDefences;
+}
+export function defenceBasis(form:GuideForm):string{
+ const keys=defenceTypes(form);
+ return keys.length?keys.map(key=>key[0].toUpperCase()+key.slice(1)).join(' / ')+' defence':'No listed incoming attacks';
+}
+/** Equipment-bonus ranking against listed accuracy rolls, not a damage model. */
+export function defenceScore(item:EquipmentItem,form:GuideForm):number{
+ const keys=defenceTypes(form);if(!keys.length)return 0;
+ return keys.reduce((sum,key)=>sum+(item.defensive[key]||0),0)/keys.length;
 }
 function offence(item:EquipmentItem,family:Family):number{
  return family==='magic'?item.offensive.magic:family==='ranged'?item.offensive.ranged:Math.max(item.offensive.stab,item.offensive.slash,item.offensive.crush);

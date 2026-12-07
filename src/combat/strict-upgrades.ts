@@ -1,6 +1,7 @@
 import type {EquipmentItem} from './types';
 import type {GearComparisonRow} from './comparisons';
 import {equipmentItem} from './equipment';
+import type {ArmourPriority} from './armour';
 
 const plainStatNames=new Set([
   'amulet of accuracy','amulet of defence','amulet of magic','amulet of power','amulet of strength','amulet of fury','amulet of torture','necklace of anguish','occult necklace',
@@ -65,7 +66,8 @@ export function filterStrictUpgrades(rows:GearComparisonRow[],assumed:boolean):{
  return {rows:visible,outclassed};
 }
 
-export function compareGearRows(a:GearComparisonRow,b:GearComparisonRow):number{
+export function compareGearRows(a:GearComparisonRow,b:GearComparisonRow,priority:ArmourPriority='prayer'):number{
  const dps=(b.aggregateDps??-1)-(a.aggregateDps??-1);
- return Number(b.selected)-Number(a.selected)||(Math.abs(dps)>1e-10?dps:0)||b.prayer-a.prayer||b.defence-a.defence||a.id-b.id||(a.ammoId??0)-(b.ammoId??0);
+ const sustain=priority==='tank'?b.defence-a.defence||b.prayer-a.prayer:b.prayer-a.prayer||b.defence-a.defence;
+ return Number(b.selected)-Number(a.selected)||(Math.abs(dps)>1e-10?dps:0)||sustain||a.id-b.id||(a.ammoId??0)-(b.ammoId??0);
 }

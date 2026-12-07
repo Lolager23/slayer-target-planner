@@ -8,7 +8,7 @@ import {availableItems} from './availability';
 import {isBlowpipe,isCrossbow,rangedWeaponCandidates,rangedAmmoSlotCandidates,isWeaponAmmunition,usableAmmo} from './ranged';
 export {usableAmmo} from './ranged';
 import {fightPlan} from '../guide/model';
-import {fallbackArmour,compareLoadoutSustain,type ArmourPriority,type ArmourContext} from './armour';
+import {fallbackArmour,compareLoadoutSustain,defenceBasis,type ArmourPriority,type ArmourContext} from './armour';
 import {applyAreaDamage} from './area-damage';
 import {automaticRequirements,equipmentRequirementWarnings,requirementDescription} from './gear-requirements';
 import type {Profile} from '../domain/types';
@@ -48,7 +48,7 @@ function slotCandidates(items:EquipmentItem[],family:string,context?:ArmourConte
  const sorted=items.sort((a,b)=>score(b,family)-score(a,family)||a.id-b.id);
  // Task and target multipliers can outweigh raw equipment bonuses.
  const specialists=sorted.filter(i=>/slayer helmet|black mask|salve amulet|berserker necklace/i.test(i.name));
- return [...new Map([...sorted.slice(0,8),...specialists,...(context&&items.some(i=>i.slot==='body'||i.slot==='legs')?fallbackArmour(items,context).slice(0,1):[])].map(i=>[i.id,i])).values()];
+ return [...new Map([...sorted.slice(0,8),...specialists,...(context&&items.some(i=>i.slot!=='weapon'&&i.slot!=='ammo')?fallbackArmour(items,context).slice(0,1):[])].map(i=>[i.id,i])).values()];
 }
 function setSeeds(base:Loadout,owned:EquipmentItem[],required:Partial<Record<EquipmentSlot,(i:EquipmentItem)=>boolean>>,family:string,weapon:EquipmentItem):Loadout[]{
  const result=[base];
@@ -161,6 +161,7 @@ function search(p:Profile,record:GuideRecord,form:GuideForm,state:GuideState,loc
  if(savedChoices&&Object.values(savedChoices).some(id=>{const item=equipmentItem(id!);return item&&!relevant(item);}))result.notes.push('Saved choices without combat benefit in this encounter were ignored. The bank and saved choices are unchanged; reset this style to clear those choices.');
  if(savedChoices)result.notes.push('Combat-relevant saved gear choices for this creature/style are held fixed; remaining slots are optimised automatically. Reset gear choices to restore automatic selection.');
  result.armourPriority=mode;result.armourFallback=best.armourFallback;
+ result.notes.push('Armour defence ranking: '+defenceBasis(form)+' for '+(form['attack style']||'unknown attack style')+'. Multiple relevant defence types are averaged equally; attack frequencies and damage taken are not modelled.');
  if(best.armourFallback?.length)result.notes.push('Armour fallback ('+(mode==='prayer'?'prayer bonus first':'defence against listed attacks first')+'): '+best.armourFallback.map(slot=>slotNames[slot]+' / '+equipmentItem(result.loadout[slot]!)!.name).join('; ')+'. These slots were not DPS upgrades. Displayed DPS and kill time include the selected armour and any accuracy penalties.');
  const emptyArmour=(['body','legs'] as const).filter(slot=>!result.loadout[slot]);
  if(emptyArmour.length)result.notes.push('No compatible wearable owned armour is available for: '+emptyArmour.map(slot=>slotNames[slot]).join(', ')+'. Check bank quantities, levels and unreviewed item requirements.');

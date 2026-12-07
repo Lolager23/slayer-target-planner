@@ -16,3 +16,15 @@ Verification on 20 November 2026:
 - Passed: Windows x64 / Electron 45.3.4 package startup showing 2.9.2 and completion of ten master calculations on the existing local profile. Native account fields were not edited and no synthetic inventory was imported there. Completion is distinct from eligibility; unavailable plans retain their requirement diagnostics.
 
 No game DPS or incoming-damage measurement was run. The owned search remains bounded, and manual/measured methods and documented boss fallbacks retain their established precedence. All test inventories and runtime evidence stay outside source control.
+
+## Relevant Tank defence correction
+
+Hybrid attack labels now map to the equipment defence used for their accuracy roll, independently of the prayer which protects against them. Magical melee and magical ranged use Magic defence; ranged melee and ranged magic use Ranged defence. Previously, matching each word independently incorrectly added unrelated melee or ranged bonuses to those scores. Separate attack clauses remain separate: `Melee, Magic` includes physical melee and Magic defence, whereas `Magical melee` includes only Magic defence. Prayer penetration does not remove the underlying accuracy defence.
+
+The ordinary offensive shortlist now retains the best style-compatible defensive/prayer candidate for every armour/accessory slot, rather than only body/legs. Tank still preserves DPS upgrades and explicit choices, then uses relevant defence before prayer for equal-DPS choices and armour fallback. Required protection, wearable-item checks and ammunition rules remain in force. The gear comparison table follows the chosen Tank/Prayer tie-break and names the actual defence basis in its explanation.
+
+Sources checked on 7 December 2026: [magical melee](https://oldschool.runescape.wiki/w/Magical_melee), [magical ranged](https://oldschool.runescape.wiki/w/Magical_ranged), [Dust devil](https://oldschool.runescape.wiki/w/Dust_devil) and [ranged magic](https://oldschool.runescape.wiki/w/Ranged_magic). These were targeted source lookups, not a creature-page crawl.
+
+When several defensive types genuinely apply, the score averages only those types equally. Attack frequency, positioning, special attacks and damage taken are not simulated. Generic unspecified melee uses its three physical defences; missing/unknown/all-style attacks retain the five-stat fallback. A creature explicitly listed as having no attacks has no defensive preference. The optimiser and calculation build fingerprint change, so saved results refresh with this correction; character and bank facts are unchanged.
+
+Passed: production build, TypeScript and 99 affected regressions, including Bloodveld versus Hellhound armour, hybrid-style mappings, the cape shortlist, Tank/Prayer comparison ordering, pinned armour, shared guide/hunter timing, required-equipment overrides, weapon previews, ammunition and cache reuse. No full release suite, packaged desktop walkthrough or in-game measurement was run. No Desktop application or saved character data was replaced.
