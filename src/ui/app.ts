@@ -3,6 +3,7 @@ import {version as APP_VERSION} from '../../package.json';
 import {DesktopUpdates,renderUpdateBanner,renderUpdateSettings,type UpdateBridge} from './updates';
 import {renderBrowserSettings} from './browser-settings';
 import {renderAccountFilter,resetDepartedAccountFilter} from './account-filter';
+import {BrowserExportPicker,type ExportPickerHost} from './export-picker';
 import {CalculationWorker} from './calculation-worker';
 import {calculationCache} from '../state/calculation-cache';
 import {setTeleport,TELEPORTS,teleportState,travelIdentity} from '../state/travel';
@@ -94,6 +95,7 @@ const select=(path:string,label:string,values:[string,string][],value:unknown,ki
 const bool=(path:string,label:string,value:boolean)=>`<label class="check toggle-card"><input type="checkbox" data-setting="${esc(path)}" ${value?'checked':''}>${esc(label)}</label>`;
 const gearSignature=(profile:Profile,guide:GuideState)=>JSON.stringify([profile.id,combatIdentity(profile),travelIdentity(profile),profile.gearOverrides?.[guide.variantId],guide]);
 const routes:[string,string][]=[['plan','Hunt planner'],['guide','Creature guide'],['bank','Bank & gear'],['settings','Settings'],['account','Account & access'],['tasks','Tasks & blocks'],['methods','Combat methods'],['compare','Compare characters'],['data','Data & sources']];
+const browserExportPicker=new BrowserExportPicker(window as unknown as ExportPickerHost);
 class AppState{
   exportDiscovery:ExportDiscoveryView={busy:false,message:'',folders:[]};exportFolders:Record<string,File[]>={};exportSearched=new Set<string>();
   firstLaunch=false;exportPreview:AccountExportPreview|null=null;exportRequest=0;
@@ -828,11 +830,25 @@ async function readAccountExports(input:HTMLInputElement):Promise<void>{
 }
 async function readAccountFolder(input:HTMLInputElement):Promise<void>{
  const files=[...(input.files||[])];input.value='';if(!files.length)return;resetExportDiscovery();
- const groups=groupExportFolders(files.map(file=>({name:file.name,relativePath:file.webkitRelativePath})));state.exportFolders=Object.fromEntries(Object.entries(groups).map(([folder,indexes])=>[folder,indexes.map(i=>files[i])]));
- const folders=Object.keys(groups).sort();
+ const groups=groupExportFolders(files.map(file=>({name:file.name,relativePath:file.webkitRelativePath})));
+ await reviewExportFolders(Object.fromEntries(Object.entries(groups).map(([folder,indexes])=>[folder,indexes.map(i=>files[i])])));
+}
+async function reviewExportFolders(groups:Record<string,File[]>):Promise<void>{
+ state.exportFolders=groups;const folders=Object.keys(groups).sort();
  if(!folders.length)throw Error('No character export files found. Choose the character subfolder containing character.json or bank.json.');
  if(folders.length===1){await reviewExportFiles(state.exportFolders[folders[0]],folders[0]);return;}
  state.exportRequest++;state.exportPreview=null;state.exportDiscovery={busy:false,message:'Several exported characters found. Select one below; other characters’ file contents are not read.',folders};renderContent();
+}
+
+async function chooseBrowserExports(kind:'folder'|'files'):Promise<void>{
+ const origin=lastOrigin,characterId=state.activeId,request=++state.exportRequest;
+ let selected:Record<string,File[]>|File[]|null;
+ try{
+  selected=kind==='folder'?await browserExportPicker.folder(()=>($('account-folder-import')as HTMLInputElement).click()):await browserExportPicker.files(()=>($('account-file-import')as HTMLInputElement).click());
+ }catch(error){if(characterId===state.activeId&&request===state.exportRequest)exportError(error,origin);return;}
+ if(!selected||characterId!==state.activeId||request!==state.exportRequest)return;
+ if(kind==='folder'){resetExportDiscovery();await reviewExportFolders(selected as Record<string,File[]>);}
+ else await reviewExportFiles(selected as File[]);
 }
 
 function startTutorial():void{
@@ -846,9 +862,9 @@ async function onboardingAction(name:string):Promise<boolean>{
  if(name==='refresh-access-checks'){resetAccessChecklist();renderContent();return true;}
  if(name==='resume-setup'){resetExportDiscovery();state.exportSearched.delete(state.activeId);state.exportRequest++;state.exportPreview=null;for(const channel of [...state.workers.keys()])if(channel!=='combat')state.cancel(channel);state.route='setup';update(q=>{q.setup??={version:2,step:0,complete:false,imports:[],tutorial:'pending'};q.setup.complete=false;});return true;}
  if(name==='pause-setup'){state.route='account';state.changed(false);return true;}
- if(name==='find-account-exports'){if(state.route!=='setup'){resetExportDiscovery();state.exportSearched.delete(state.activeId);state.route='setup';update(q=>{q.setup??={version:2,step:1,complete:false,imports:[],tutorial:'pending'};q.setup.step=1;q.setup.complete=false;});if(!window.slayerDesktop?.characterExports)($('account-folder-import')as HTMLInputElement).click();}else void findAccountExports('auto');return true;}
- if(name==='choose-account-folder'){if(window.slayerDesktop?.characterExports)void findAccountExports('choose');else ($('account-folder-import')as HTMLInputElement).click();return true;}
- if(name==='choose-account-exports'){($('account-file-import')as HTMLInputElement).click();return true;}
+ if(name==='find-account-exports'){if(state.route!=='setup'){resetExportDiscovery();state.exportSearched.delete(state.activeId);state.route='setup';update(q=>{q.setup??={version:2,step:1,complete:false,imports:[],tutorial:'pending'};q.setup.step=1;q.setup.complete=false;});if(!window.slayerDesktop?.characterExports)void chooseBrowserExports('folder').catch(error=>exportError(error));}else void findAccountExports('auto');return true;}
+ if(name==='choose-account-folder'){if(window.slayerDesktop?.characterExports)void findAccountExports('choose');else void chooseBrowserExports('folder').catch(error=>exportError(error));return true;}
+ if(name==='choose-account-exports'){if(window.slayerDesktop)($('account-file-import')as HTMLInputElement).click();else void chooseBrowserExports('files').catch(error=>exportError(error));return true;}
  if(name==='cancel-account-exports'){resetExportDiscovery();state.exportDiscovery.message='Review cancelled. Choose a folder or search again.';renderContent();return true;}
  if(name==='apply-account-exports'&&state.exportPreview){
   const preview=state.exportPreview;

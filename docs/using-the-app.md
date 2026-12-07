@@ -25,6 +25,8 @@ A manual value wins over an imported value. To follow a new snapshot, clear the 
 
 Planner requirement links can open Account & access with a filter, such as **Basilocked**. The shared filter is visible beside the area, quest, unlock and extension lists, with a **Clear filter** button. It stays active while you edit this page and clears when you navigate away. Unlock cards show searchable creature and affected-master tags, including replacement names such as Steve and Kuradal.
 
+The Windows export-folder picker starts in `.runelite/character-exporter`, or the closest existing parent. In supported browsers, folder and file selection share a remembered export location after you choose it once. A website cannot select your private RuneLite directory by path on the first visit; paste the displayed export path into the picker or use RuneLite's **Open Folder** to locate it. Other browsers use the standard file/folder chooser.
+
 Quest exports have three broad progress states, not detailed quest steps. Where the app cannot derive a partial quest stage or special requirement, review its named warning. Unknown quest names never invent access. Unanswered facts after a full import use conservative assumptions and warnings rather than requiring every account field before any hunt can run.
 
 ## Read a full hunt forecast

@@ -1,0 +1,13 @@
+# RuneLite export picker location — 7 December 2026
+
+Windows folder selection already passes an explicit native `defaultPath`: `.runelite/character-exporter`, then `.runelite`, then the user's home, choosing the nearest existing regular directory. A single exported character can still be discovered without a picker. This behaviour remains unchanged and is covered by the existing export-discovery regressions.
+
+The browser previously used generic HTML file/directory inputs. Supported secure-context browsers now use read-only File System Access pickers with one stable purpose ID (`slayer-runelite-exports`), shared by folder and individual-file selection. The browser can remember that purpose's directory between visits; after selecting a folder in this session, the actual handle is supplied as `startIn` for either picker. The app does not persist a filesystem path, request write access or automatically reopen/read the folder on startup.
+
+The first browser visit still requires selection: arbitrary private paths such as the RuneLite folder are not valid browser `startIn` strings. The setup text explains how to paste the displayed path into the native picker. Browsers without the API retain the standard input controls. Cancellation keeps existing review/character facts. Permission refusal reports an error without requesting broader access or automatically opening another dialog.
+
+Folder discovery checks only the six named export files in the chosen folder or its direct child character folders. It does not recurse into a character folder's backups. File contents remain unread until the character is selected for review. Selection/entry counts and the existing file-size limits remain bounded. A stale picker result cannot replace a review belonging to another character or newer import request.
+
+Validation: build/type checking, 38 focused tests across export-picker/export-discovery/setup-import-feedback/onboarding/account-filter/web-hosting, and `git diff --check`. Tests cover remembered options, the read-only mode, API absence, cancellation, refusal, whitelisted reads, ambiguous character folders, excessive selections, prototype-like folder names, stale results and actual setup action wiring. No full release suite, native Desktop replacement or new GitHub release was requested. Actual OS dialog-position acceptance remains untested while Cloudflare upload awaits the user's file selection.
+
+Primary references: [browser directory picker options](https://developer.mozilla.org/en-US/docs/Web/API/Window/showDirectoryPicker), [Chrome purpose IDs, startIn and file access](https://developer.chrome.com/docs/capabilities/web-apis/file-system-access).
