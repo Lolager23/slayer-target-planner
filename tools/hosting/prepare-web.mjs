@@ -17,7 +17,7 @@ async function ordinaryFile(file){
 }
 
 function page(title,content){
- return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} · Slayer Target Planner</title><link rel="stylesheet" href="style.css"></head><body><main><section class="card"><h1>${title}</h1>${content}<p><a href="/">Open Slayer Target Planner</a> · <a href="${repository}/releases/latest">Download Windows app</a></p></section></main></body></html>\n`;
+ return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} · Slayer Target Planner</title><link rel="stylesheet" href="style.css"></head><body><main><section class="card"><h1>${title}</h1>${content}<p><a href="/">Open Slayer Target Planner</a> · <a href="${repository}">GitHub</a> · <a href="${repository}/releases/latest">Download Windows app</a></p></section></main></body></html>\n`;
 }
 
 export async function prepareWebSite(root,revision){
@@ -41,7 +41,7 @@ export async function prepareWebSite(root,revision){
  await writeFile(path.join(output,'source.html'),page('Source and licences',`<p>This browser application is distributed under GPL-3.0-only. Its calculations run on your device.</p><p>Exact source revision: <a href="${repository}/tree/${revision}">${revision}</a>. <a href="${repository}/archive/${revision}.zip">Download corresponding source</a>, including the pinned combat-engine source and build instructions.</p><p><a href="LICENSE.txt">Application licence</a> · <a href="THIRD_PARTY_NOTICES.txt">Third-party notices and attribution</a></p>`));
  await writeFile(path.join(output,'404.html'),page('Page not found','<p>This address does not contain an application page.</p>'));
  const index=await readFile(path.join(output,'index.html'),'utf8');
- await writeFile(path.join(output,'index.html'),index.replace('</body>','<footer aria-label="Web distribution"><a href="source.html">Source and licences</a> · <a href="https://github.com/Lolager23/slayer-target-planner/releases/latest" target="_blank" rel="noopener noreferrer">Windows download</a></footer></body>'));
+ await writeFile(path.join(output,'index.html'),index.replace('</body>',`<footer aria-label="Web distribution"><a href="${repository}" target="_blank" rel="noopener noreferrer">GitHub</a> · <a href="source.html">Source and licences</a> · <a href="${repository}/releases/latest" target="_blank" rel="noopener noreferrer">Windows download</a></footer></body>`));
  const files={};
  for(const name of [...allowed].sort()){
   const bytes=await readFile(path.join(output,name));
