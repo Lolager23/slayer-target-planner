@@ -10,6 +10,10 @@ export function usableAmmo(weapon:EquipmentItem,ammo:EquipmentItem,family:string
  const applicability=ammoApplicability(canonicalId(weapon.id),canonicalId(ammo.id));
  return applicability!==AmmoApplicability.INVALID&&(family==='ranged'&&applicability===AmmoApplicability.INCLUDED||ammo.bonuses.prayer>0);
 }
+/** An ammo-slot prayer item can be wearable without being weapon ammunition. */
+export function isWeaponAmmunition(weapon:EquipmentItem,item:EquipmentItem):boolean{
+ return isBlowpipe(weapon)?usableAmmo(weapon,item,'ranged'):ammoApplicability(canonicalId(weapon.id),canonicalId(item.id))===AmmoApplicability.INCLUDED;
+}
 export function uniqueEquipment(items:EquipmentItem[]):EquipmentItem[]{
  return [...new Map(items.map(item=>[canonicalId(item.id),item])).values()];
 }
@@ -21,9 +25,16 @@ export function rangedWeaponCandidates(items:EquipmentItem[],usable:(item:Equipm
 }
 /** Crossbows retain their strongest non-enchanted bolt and every owned enchantment. */
 export function rangedAmmoCandidates(owned:EquipmentItem[],weapon:EquipmentItem,required:(item:EquipmentItem)=>boolean=()=>true):EquipmentItem[]{
- const compatible=uniqueEquipment(owned.filter(item=>(item.slot==='ammo'||isBlowpipe(weapon))&&usableAmmo(weapon,item,'ranged')&&required(item)))
+ const compatible=uniqueEquipment(owned.filter(item=>(item.slot==='ammo'||isBlowpipe(weapon))&&isWeaponAmmunition(weapon,item)&&required(item)))
   .sort((a,b)=>b.bonuses.ranged_str-a.bonuses.ranged_str||Number(/poison/i.test(a.version.replace('Unpoisoned','')))-Number(/poison/i.test(b.version.replace('Unpoisoned','')))||a.id-b.id);
  if(isBlowpipe(weapon))return compatible.slice(0,1);
  if(!isCrossbow(weapon))return compatible.slice(0,8);
  return [...compatible.filter(item=>!item.name.endsWith('(e)')).slice(0,1),...compatible.filter(item=>item.name.endsWith('(e)'))];
+}
+/** Select prayer utility separately, without creating blessing/DPS pairings. */
+export function rangedAmmoSlotCandidates(owned:EquipmentItem[],weapon:EquipmentItem,required:(item:EquipmentItem)=>boolean=()=>true):EquipmentItem[]{
+ const ammunition=rangedAmmoCandidates(owned,weapon,required);
+ if(ammunition.length)return ammunition;
+ return uniqueEquipment(owned.filter(item=>item.slot==='ammo'&&usableAmmo(weapon,item,'ranged')&&!isWeaponAmmunition(weapon,item)&&required(item)))
+  .sort((a,b)=>b.bonuses.prayer-a.bonuses.prayer||a.id-b.id).slice(0,1);
 }

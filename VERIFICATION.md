@@ -1,5 +1,16 @@
 # Verification
 
+## Ranged blessing pairings — 7 December 2026 (unreleased)
+
+- Production build, TypeScript and all 49 affected tests passed: ranged blessing
+  and ammunition selection, weapon previews, gear selection and comparisons.
+- Six new regressions verify blessings do not create weapon/ammunition DPS rows,
+  retain legitimate prayer utility and do not replace required ammunition. Both
+  fixed and rebuilt weapon comparisons retain the selected setup correctly.
+- Generated browser assets and the calculation fingerprint were rebuilt. No full
+  release suite or native walkthrough was run; no release, Desktop application or
+  character data was changed.
+
 ## Release 4.3.0 — 5 December 2026
 
 - Production build, TypeScript, the complete 698-test Node suite (all 72 test

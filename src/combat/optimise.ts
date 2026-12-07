@@ -3,7 +3,7 @@ import {canonicalId} from '../../vendor/osrs-dps/runtime.js';
 import {allowedAmmunition,leafyWeapon,specialistWeapon} from './encounter-weapons';
 import {weaponSupportsFamily,weaponStylesForFamily} from './weapon-family';
 import {availableItems} from './availability';
-import {isBlowpipe,isCrossbow,rangedWeaponCandidates,rangedAmmoCandidates,usableAmmo} from './ranged';
+import {isBlowpipe,isCrossbow,rangedWeaponCandidates,rangedAmmoSlotCandidates,isWeaponAmmunition,usableAmmo} from './ranged';
 export {usableAmmo} from './ranged';
 import {fightPlan} from '../guide/model';
 import {fallbackArmour,compareLoadoutSustain,type ArmourPriority,type ArmourContext} from './armour';
@@ -111,7 +111,7 @@ function search(p:Profile,record:GuideRecord,form:GuideForm,state:GuideState,loc
   const shortlist:CombatResult[]=[];
   const evaluate=(loadout:Loadout,style:CombatStyle,spell:string|null)=>applyAreaDamage(calculateCombat(p,record,form,loadout,style,spell,state.onTask,isWildernessCombat(record,location),false),record,location,state.stackSize);
   for(const weapon of weapons){
-   const choices=(slot:EquipmentSlot)=>pins[slot]?owned.filter(i=>i.id===pins[slot]):slot==='ammo'&&family==='ranged'?rangedAmmoCandidates(owned,weapon,i=>allowedAmmunition(record,i)):slotCandidates(owned.filter(i=>i.slot===slot&&(!required[slot]||required[slot]!(i))&&(slot!=='ammo'||usableAmmo(weapon,i,family))),family,context);
+   const choices=(slot:EquipmentSlot)=>pins[slot]?owned.filter(i=>i.id===pins[slot]):slot==='ammo'&&family==='ranged'?rangedAmmoSlotCandidates(owned,weapon,i=>allowedAmmunition(record,i)):slotCandidates(owned.filter(i=>i.slot===slot&&(!required[slot]||required[slot]!(i))&&(slot!=='ammo'||usableAmmo(weapon,i,family))),family,context);
    if(weapon.isTwoHanded&&pins.shield)continue;
    if(pins.ammo&&!usableAmmo(weapon,equipmentItem(pins.ammo)!,family))continue;
    const loadout:Loadout={...forced,...pins,weapon:weapon.id};
@@ -134,7 +134,9 @@ function search(p:Profile,record:GuideRecord,form:GuideForm,state:GuideState,loc
    const weapon=equipmentItem(seed.loadout.weapon!)!;
    for(let pass=0;pass<2;pass++)for(const slot of EQUIPMENT_SLOTS){
     if(slot==='weapon'||pins[slot]||slot==='shield'&&(weapon.isTwoHanded||record.id==='lobstrosity'))continue;
-    const choices=slot==='ammo'&&family==='ranged'?rangedAmmoCandidates(owned,weapon,i=>allowedAmmunition(record,i)):slotCandidates(owned.filter(i=>i.slot===slot&&(!required[slot]||required[slot]!(i))&&(slot!=='ammo'||usableAmmo(weapon,i,family))),family,context);
+    // Utility was chosen once by prayer bonus; it is not a DPS search dimension.
+    if(slot==='ammo'&&family==='ranged'&&(!seed.loadout.ammo||!isWeaponAmmunition(weapon,equipmentItem(seed.loadout.ammo)!)))continue;
+    const choices=slot==='ammo'&&family==='ranged'?rangedAmmoSlotCandidates(owned,weapon,i=>allowedAmmunition(record,i)):slotCandidates(owned.filter(i=>i.slot===slot&&(!required[slot]||required[slot]!(i))&&(slot!=='ammo'||usableAmmo(weapon,i,family))),family,context);
     for(const item of [...(required[slot]?[]:[undefined]),...choices]){
      const trial={...seed.loadout};if(item)trial[slot]=item.id;else delete trial[slot];
      const value=evaluate(trial,seed.style,seed.spell);

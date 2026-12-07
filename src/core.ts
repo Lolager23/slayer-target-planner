@@ -64,7 +64,7 @@ export * from './state/account-exports';
 export * from './state/first-hunt';
 export * from './state/export-folders';
 
-export {isBlowpipe,isCrossbow,rangedWeaponCandidates,rangedAmmoCandidates} from './combat/ranged';
+export {isBlowpipe,isCrossbow,isWeaponAmmunition,rangedWeaponCandidates,rangedAmmoCandidates,rangedAmmoSlotCandidates} from './combat/ranged';
 
 export * from './combat/weapon-family';
 

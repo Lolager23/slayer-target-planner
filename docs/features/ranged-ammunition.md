@@ -1,5 +1,22 @@
 # Ranged weapon and ammunition comparisons — 3.0.18
 
+## Blessing pairing correction — 7 December 2026 (unreleased)
+
+Wearable ammo-slot utility is now separate from weapon ammunition. Blessings no
+longer create DPS pairings for ammo-free ranged weapons such as crystal bows or
+hand-thrown darts. The optimiser selects the best compatible prayer utility once,
+without testing blessings as a DPS search dimension. Blessings remain selectable
+in the ammo-slot inspector; they cannot replace required bolts, arrows or loaded
+blowpipe darts. Weapon comparisons also normalise previously equipped blessings
+so the shown weapon retains one selected row with a zero DPS delta.
+
+Six new regressions cover all blessing variants, prayer selection with unchanged
+DPS, fixed and rebuilt weapon comparisons, previously equipped blessings, real
+bolt/dart pairings, missing ammunition and ammo-slot inspection. All 49 affected
+tests, the production build and TypeScript passed. The build's calculation
+fingerprint changes, invalidating saved results from the old search logic. No
+release or Desktop replacement was performed.
+
 Crossbows were vulnerable to the optimiser's generic raw-stat shortlist, and weapon inspection compared a crossbow with the currently equipped weapon's ammunition. Blowpipe darts are engine equipment items in the weapon slot, so the old ammo-slot-only search never loaded them. The calculator also rejected darts placed in the planner's virtual ammo slot before it could attach them to a blowpipe.
 
 ## Weapon pool and ammunition

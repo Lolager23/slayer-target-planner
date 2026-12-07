@@ -12,7 +12,7 @@ import {calculateCombat,isWildernessCombat,candidateSpells} from './calculate';
 import {bestOwnedGear,requirementSlots,usableAmmo} from './optimise';
 import {defenceScore} from './armour';
 import {applyAreaDamage} from './area-damage';
-import {isBlowpipe,rangedWeaponCandidates,rangedAmmoCandidates} from './ranged';
+import {isBlowpipe,isWeaponAmmunition,rangedWeaponCandidates,rangedAmmoCandidates} from './ranged';
 
 export interface GearComparisonRow {upgrade?:string;id:number;name:string;ammoId?:number;selected:boolean;owned:boolean;dps:number|null;aggregateDps:number|null;delta:number|null;prayer:number;defensive:Record<string,number>;defence:number;reason:string}
 export interface GearComparison {outclassed?:GearComparisonRow[];assumed?:boolean;rebuildsWeapons?:boolean;slot:EquipmentSlot;selectedId:number;reason:string;context:string;notes:string;rows:GearComparisonRow[]}
@@ -66,14 +66,16 @@ export function compareOwnedSlot(p:Profile,state:GuideState,result:CombatResult,
  const combatItems=availableItems(p).filter(relevant);
  const available=combatItems.filter(item=>slot!=='weapon'||weaponSupportsFamily(item,result.family)),usable=combatItems.filter(item=>canEquip(item,p));
  const currentWeapon=equipmentItem(result.loadout.weapon||0);
+ const currentAmmo=equipmentItem(result.loadout.ammo||0);
+ const selectedWeaponAmmo=currentWeapon&&currentAmmo&&isWeaponAmmunition(currentWeapon,currentAmmo)?currentAmmo.id:undefined;
  const owned=rangedWeapon?rangedWeaponCandidates(available.filter(item=>item.slot==='weapon'),item=>canEquip(item,p)):slot==='ammo'&&isBlowpipe(currentWeapon)?available.filter(item=>usableAmmo(currentWeapon,item,'ranged')):available.filter(item=>item.slot===slot),selectedItem=equipmentItem(selectedId);
  const items=selectedItem&&relevant(selectedItem)&&(slot!=='weapon'||weaponSupportsFamily(selectedItem,result.family))&&!owned.some(item=>item.id===selectedId)?[selectedItem,...owned]:owned;
  const rows=items.flatMap((item,index)=>{
   options.progress?.(index,items.length,item.name);
   const ammoOptions:(number|undefined)[]=rangedWeapon?rangedAmmoCandidates(usable,item,i=>allowedAmmunition(record,i)).map(ammo=>ammo.id):[undefined];
-  if(rangedWeapon&&item.id===selectedId&&result.loadout.ammo&&!ammoOptions.includes(result.loadout.ammo))ammoOptions.unshift(result.loadout.ammo);
+  if(rangedWeapon&&item.id===selectedId&&selectedWeaponAmmo&&!ammoOptions.includes(selectedWeaponAmmo))ammoOptions.unshift(selectedWeaponAmmo);
   return (ammoOptions.length?ammoOptions:[undefined]).map(ammoId=>{
-  const selected=item.id===selectedId&&(!rangedWeapon||ammoId===result.loadout.ammo),value=selected?{dps:result.dps,aggregateDps:result.aggregateDps??result.dps,reason:'Equipped recommendation.'}:evaluate(item,ammoId);
+  const selected=item.id===selectedId&&(!rangedWeapon||ammoId===selectedWeaponAmmo),value=selected?{dps:result.dps,aggregateDps:result.aggregateDps??result.dps,reason:'Equipped recommendation.'}:evaluate(item,ammoId);
   return {id:item.id,name:item.name,ammoId,selected,owned:actualOwned.has(item.id)&&(!ammoId||actualOwned.has(ammoId)),...value,delta:value.dps===null?null:value.dps-result.dps,prayer:item.bonuses.prayer,defensive:{...item.defensive},defence:defenceScore(item,form)};
   });
  }).sort(compareGearRows);
