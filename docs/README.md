@@ -3,6 +3,9 @@
 Start with the [project README](../README.md), [domain vocabulary](../CONTEXT.md)
 and [current verification record](../VERIFICATION.md).
 
+4.3.1: [ranged ammunition comparisons](features/ranged-ammunition.md) keep blessings
+out of weapon/ammunition DPS pairings while retaining compatible prayer utility.
+
 4.3.0: [fresh-user usability fixes](features/usability-review-fixes.md) improve
 navigation, setup progress, hunt forecasts and personalised creature preparation.
 The fresh-start follow-up adds master-focused manual questions, stable calculation

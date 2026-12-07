@@ -1,5 +1,14 @@
 # Verification
 
+## Release 4.3.1 — 7 December 2026
+
+- Full release verification passed: all 704 Node tests across 73 root test files,
+  17 Python tests, production build and TypeScript, with zero failures/skips.
+- Blessings no longer produce ranged weapon/ammunition DPS pairings; compatible
+  prayer utility and real ammunition choices remain supported.
+- [Release record](docs/verification/4.3.1.md) tracks final package, publication and
+  Desktop checks. Native user walkthrough was not run.
+
 ## Ranged blessing pairings — 7 December 2026 (unreleased)
 
 - Production build, TypeScript and all 49 affected tests passed: ranged blessing
