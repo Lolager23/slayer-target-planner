@@ -7,8 +7,12 @@
 - Explicit creature-equipment choices can override required protection with
   persistent warnings; automatic recommendations retain it. Existing character
   fields and scoped recalculation remain supported.
-- [Release record](docs/verification/4.3.2.md) tracks package, publication and
-  Desktop verification. Native user walkthrough was not run.
+- Published as latest stable. Both uploaded assets, public updater selection,
+  1,970 package hashes, corresponding source, runtime parity and ZIP integrity
+  passed. Desktop 4.3.2 is verified; all 24 stored-data hashes remained unchanged.
+- Automatic approval review blocked deleting the old 4.3.1 ZIP/checksum from the
+  updated folder's `share/`; they remain alongside the new sharing files.
+  [Release record](docs/verification/4.3.2.md). Native user walkthrough was not run.
 
 ## Required creature equipment overrides — 7 December 2026 (unreleased)
 
