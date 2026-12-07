@@ -3,16 +3,18 @@
 Start with the [project README](../README.md), [domain vocabulary](reference/glossary.md)
 and [current verification record](verification/history.md).
 
-Unreleased: [relevant Tank defence](features/armour-fallback.md#relevant-tank-defence-correction)
+[4.4.0 release verification](verification/4.4.0.md) batches the following changes.
+
+4.4.0: [relevant Tank defence](features/armour-fallback.md#relevant-tank-defence-correction)
 corrects hybrid attack accuracy and retains defensive candidates across gear slots.
 
-Unreleased: [unknown quest handling](features/quest-points.md#unrecognised-quest-records)
+4.4.0: [unknown quest handling](features/quest-points.md#unrecognised-quest-records)
 keeps imports and hunts usable, counts supplied QP and grants no assumed unlocks.
 
-Unreleased: [Bank & gear browser](features/bank-gear-browser.md) adds sortable
+4.4.0: [Bank & gear browser](features/bank-gear-browser.md) adds sortable
 pagination, icon search, shared combat filtering and safe charge-family quantities.
 
-Unreleased: [internal update staging](features/internal-update-staging.md) keeps
+4.4.0: [internal update staging](features/internal-update-staging.md) keeps
 unpacked updates inside resources, with same-volume recovery directly in AppData.
 
 [4.3.5 release verification](verification/4.3.5.md) covers the Lunar frost theme
