@@ -23,6 +23,8 @@ Start with the [illustrated installation and first-hunt guide](../README.md). Th
 
 A manual value wins over an imported value. To follow a new snapshot, clear the relevant override or return the control to Auto. Reimporting one gear container replaces that container's snapshot; other containers and manual quantities remain.
 
+Planner requirement links can open Account & access with a filter, such as **Basilocked**. The shared filter is visible beside the area, quest, unlock and extension lists, with a **Clear filter** button. It stays active while you edit this page and clears when you navigate away. Unlock cards show searchable creature and affected-master tags, including replacement names such as Steve and Kuradal.
+
 Quest exports have three broad progress states, not detailed quest steps. Where the app cannot derive a partial quest stage or special requirement, review its named warning. Unknown quest names never invent access. Unanswered facts after a full import use conservative assumptions and warnings rather than requiring every account field before any hunt can run.
 
 ## Read a full hunt forecast

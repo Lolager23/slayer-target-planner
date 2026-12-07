@@ -44,7 +44,8 @@ test('exceptions explain task removal, independent requirements and weight incre
 test('requirements filtering finds creature and master descriptions as well as reward names',()=>{
  const p=c.newCharacter(d,'Filter');
  for(const query of ['basilocked','BASILISK',' knights ']){const html=rewardCards(d,p,query);assert.equal((html.match(/data-fact-toggle=/g)||[]).length,1);assert.match(html,/data-key="basilocked"/);}
- const html=rewardCards(d,p,'Duradel');assert.equal((html.match(/data-fact-toggle=/g)||[]).length,11);
+ const html=rewardCards(d,p,'Duradel');assert.equal((html.match(/data-fact-toggle=/g)||[]).length,12);
+ assert.match(html,/data-key="stop-the-wyvern"/);assert.doesNotMatch(html,/data-key="wildy-more"/);
  assert.ok(html.indexOf('Seeing red')<html.indexOf('Watch the birdie'));
  assert.match(rewardCards(d,p,'no-such-reward'),/No task unlocks match this filter/);
 });

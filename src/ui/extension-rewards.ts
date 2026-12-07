@@ -11,10 +11,10 @@ export function extensionPurchaseState(p:Profile,id:string):{enabled:boolean;leg
  const enabled=p.extensions?.[id];
  return {enabled:enabled===true,legacy:enabled===undefined&&Object.entries(p.methods).some(([key,m])=>(key===id||key.startsWith(id+'::'))&&m.extended)};
 }
-export function renderExtensionRewards(data:Catalogue,p:Profile,query=''):string{
+export function renderExtensionRewards(data:Catalogue,p:Profile,query='',filterControls=''):string{
  const q=query.trim().toLowerCase();
  const rewards=EXTENSION_REWARDS.filter(r=>data.assignments.some(a=>a.id===r.assignmentId)&&[r.name,r.assignmentId,data.assignments.find(a=>a.id===r.assignmentId)?.name||''].some(label=>label.toLowerCase().includes(q)));
- return `<section class="extension-rewards" id="account-task-extensions" aria-labelledby="extension-rewards-title"><h2 id="extension-rewards-title">Purchased task extensions</h2><p>Listed in the Slayer Rewards <strong>Extend</strong> tab order. Record extensions you have already purchased. New characters start with these off; marking a purchase applies to every variant and master for that assignment. No Slayer points are spent here.</p><div class="fact-grid reward-grid">${rewards.map(reward=>{
+ return `<section class="extension-rewards" id="account-task-extensions" aria-labelledby="extension-rewards-title"><h2 id="extension-rewards-title">Purchased task extensions</h2>${filterControls}<p>Listed in the Slayer Rewards <strong>Extend</strong> tab order. Record extensions you have already purchased. New characters start with these off; marking a purchase applies to every variant and master for that assignment. No Slayer points are spent here.</p><div class="fact-grid reward-grid">${rewards.map(reward=>{
   const state=extensionPurchaseState(p,reward.assignmentId),assignment=data.assignments.find(a=>a.id===reward.assignmentId)!;
   const quantity=reward.quantity.extra?`+${reward.quantity.extra} assigned kills`:`${reward.quantity.minimum}–${reward.quantity.maximum} assigned kills`;
   const note=`${assignment.name} · ${reward.points} points · ${quantity}.${reward.toggleable?' Record whether enabled in game.':''}${state.legacy?' Saved methods use this extension; click to confirm it for the whole assignment.':''}`;
