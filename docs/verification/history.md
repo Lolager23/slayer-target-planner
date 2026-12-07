@@ -1,5 +1,15 @@
 # Verification history
 
+## Release 4.4.0 - 7 December 2026
+
+- [Release verification, artifact checksums and publication](4.4.0.md).
+- Build, TypeScript, all 770 Node tests and all 17 Python tests passed. All 1,986
+  package checksums and 1,454 corresponding source files passed verification.
+- Published as latest stable; the actual packaged public updater feed and
+  checksum checks passed. Isolated welcome and bank renderer checks passed.
+- Desktop remains 4.3.5. Character data was not edited, and no cleanup or live
+  updater installation/restart was performed.
+
 ## Folder organisation - 7 December 2026
 
 - Moved the glossary and this history under `docs/`; all historical content is
