@@ -3,6 +3,9 @@
 Start with the [project README](../README.md), [domain vocabulary](../CONTEXT.md)
 and [current verification record](../VERIFICATION.md).
 
+Unreleased: [required-equipment alternatives](features/creature-gear-selection.md)
+stay hidden until an unchecked comparison checkbox is enabled.
+
 Unreleased: [responsive comparison width](features/gear-comparison-persistence.md)
 lets the full table use wide windows while preserving scrolling on smaller ones.
 

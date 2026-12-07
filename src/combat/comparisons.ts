@@ -12,10 +12,10 @@ import {calculateCombat,isWildernessCombat,candidateSpells} from './calculate';
 import {bestOwnedGear,requirementSlots,usableAmmo} from './optimise';
 import {defenceScore} from './armour';
 import {applyAreaDamage} from './area-damage';
-import {equipmentRequirementWarnings} from './gear-requirements';
+import {equipmentRequirementWarnings,overridesRequiredEquipment} from './gear-requirements';
 import {isBlowpipe,isWeaponAmmunition,rangedWeaponCandidates,rangedAmmoCandidates} from './ranged';
 
-export interface GearComparisonRow {pendingEquipment?:boolean;equipmentWarnings?:string[];upgrade?:string;id:number;name:string;ammoId?:number;selected:boolean;owned:boolean;dps:number|null;aggregateDps:number|null;delta:number|null;prayer:number;defensive:Record<string,number>;defence:number;reason:string}
+export interface GearComparisonRow {requiresEquipmentOverride?:boolean;pendingEquipment?:boolean;equipmentWarnings?:string[];upgrade?:string;id:number;name:string;ammoId?:number;selected:boolean;owned:boolean;dps:number|null;aggregateDps:number|null;delta:number|null;prayer:number;defensive:Record<string,number>;defence:number;reason:string}
 export interface GearComparison {outclassed?:GearComparisonRow[];assumed?:boolean;rebuildsWeapons?:boolean;slot:EquipmentSlot;selectedId:number;reason:string;context:string;notes:string;rows:GearComparisonRow[]}
 interface ComparisonOptions {rebuildWeapons?:boolean;progress?:(done:number,total:number,current:string)=>void}
 
@@ -78,7 +78,7 @@ export function compareOwnedSlot(p:Profile,state:GuideState,result:CombatResult,
   if(rangedWeapon&&item.id===selectedId&&selectedWeaponAmmo&&!ammoOptions.includes(selectedWeaponAmmo))ammoOptions.unshift(selectedWeaponAmmo);
   return (ammoOptions.length?ammoOptions:[undefined]).map(ammoId=>{
   const selected=item.id===selectedId&&(!rangedWeapon||ammoId===selectedWeaponAmmo),value=selected&&result.supported?{dps:result.dps,aggregateDps:result.aggregateDps??result.dps,equipmentWarnings:equipmentRequirementWarnings(record,location,required,result.loadout),reason:'Equipped recommendation.'}:evaluate(item,ammoId);
-  return {id:item.id,name:equipmentDisplayName(item),ammoId,selected,owned:actualOwned.has(item.id)&&(!ammoId||actualOwned.has(ammoId)),...value,delta:!result.supported||value.dps===null?null:value.dps-result.dps,prayer:item.bonuses.prayer,defensive:{...item.defensive},defence:defenceScore(item,form)};
+  return {id:item.id,name:equipmentDisplayName(item),ammoId,selected,requiresEquipmentOverride:overridesRequiredEquipment(record,required,slot,item),owned:actualOwned.has(item.id)&&(!ammoId||actualOwned.has(ammoId)),...value,delta:!result.supported||value.dps===null?null:value.dps-result.dps,prayer:item.bonuses.prayer,defensive:{...item.defensive},defence:defenceScore(item,form)};
   });
  }).sort(compareGearRows);
  options.progress?.(items.length,items.length,'Comparison complete');

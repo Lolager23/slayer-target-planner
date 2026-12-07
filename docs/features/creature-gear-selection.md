@@ -1,5 +1,29 @@
 # Selectable creature gear — 3.0.21
 
+## Override alternatives require opt-in — 7 December 2026 (unreleased)
+
+The comparison table now has **Show alternatives that override required
+equipment** above it whenever such alternatives exist. The checkbox starts
+unchecked on each opening, including cached comparisons. Required-slot
+replacements and two-handed weapons that remove required shield protection are
+absent from both the main and outclassed lists until it is enabled. Warnings and
+**Use anyway** remain visible after opt-in.
+
+An already selected override stays visible with its warning. Warnings inherited
+from another slot do not hide ordinary choices in the slot being inspected.
+Unchecking filters alternatives without resetting saved gear. The toggle uses
+the cached comparison; it does not start workers or change character data, and
+preserves the defensive-column setting and checkbox focus. No empty toggle is
+added when the comparison has no override alternatives.
+
+Build, TypeScript and all 57 affected checks passed. Four added regressions cover
+default/outclassed filtering, existing overrides and unrelated warnings,
+two-handed/missing-gear cases and an isolated real Electron interaction. The
+renderer checks opt-in/opt-out, guarded selection, retained warnings/focus and
+defensive columns, cached reopening and no additional calculation requests.
+No full release suite, release, Desktop replacement or character-data change was
+performed.
+
 ## Item icon actions — 7 December 2026 (unreleased)
 
 Wiki links now contain only item text. Artwork sits beside the link, so clicking

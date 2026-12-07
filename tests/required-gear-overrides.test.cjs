@@ -64,7 +64,9 @@ test('multiple missing set pieces can be resolved one at a time without inventin
 
 test('warnings appear before selection and beside combat metrics and hunter timing',()=>{
  const t=fixture(['Abyssal whip','Mirror shield','Dragon defender']),safe=t.best(),inspector=ui('src/ui/gear-inspector.ts');
- const html=inspector.renderGearComparison(c.compareOwnedSlot(t.p,t.state,safe,'shield'),true);
+ const comparison=c.compareOwnedSlot(t.p,t.state,safe,'shield'),defaultHtml=inspector.renderGearComparison(comparison,true);
+ assert.match(defaultHtml,/data-gear-overrides/);assert.ok(!defaultHtml.includes('data-gear-pick="'+item('Dragon defender').id+'"'));
+ const html=inspector.renderGearComparison(comparison,true,{showEquipmentOverrides:true});
  assert.match(html,/notice error.*?Equipment warning/s);assert.match(html,/>Use anyway<\/button>/);assert.match(html,/missing-equipment penalties/);
  t.choose('Dragon defender');const result=t.best(),metrics=ui('src/ui/combat-gear.ts').renderCombatMetrics(result);
  assert.ok(metrics.indexOf('Equipment warning')<metrics.indexOf('Calculated combat metrics'));assert.match(metrics,/Mirror shield/);
@@ -80,4 +82,31 @@ test('manual overrides still enforce ownership, skills, ammunition and physical 
  assert.throws(()=>t.choose('Abyssal whip','shield'),/cannot be used/);
  const r=fixture(['Rune crossbow','Runite bolts','Mirror shield','Adamant javelin'],'basilisk-knight','ranged');
  assert.throws(()=>r.choose('Adamant javelin','ammo'),/cannot be used/);
+});
+
+test('override alternatives default to hidden, including inside outclassed gear lists',()=>{
+ const t=fixture(['Abyssal whip','Mirror shield','Dragon defender']),comparison=c.compareOwnedSlot(t.p,t.state,t.best(),'shield'),renderer=ui('src/ui/gear-inspector.ts');
+ const defender=all(comparison).find(row=>row.id===item('Dragon defender').id);assert.equal(defender.requiresEquipmentOverride,true);
+ const selected=all(comparison).find(row=>row.selected);assert.equal(selected.requiresEquipmentOverride,false);
+ for(const source of [comparison,{...comparison,rows:[selected],outclassed:[defender]}]){
+  const hidden=renderer.renderGearComparison(source,true);assert.match(hidden,/<input type="checkbox" data-gear-overrides\s*>/);assert.doesNotMatch(hidden,new RegExp('data-gear-pick="'+defender.id+'"'));
+  const shown=renderer.renderGearComparison(source,true,{showEquipmentOverrides:true});assert.match(shown,/<input type="checkbox" data-gear-overrides checked>/);assert.ok(shown.includes('data-gear-pick="'+defender.id+'"'));assert.match(shown,/Equipment warning/);
+ }
+});
+
+test('current overrides stay visible while unrelated gear warnings do not hide ordinary slot choices',()=>{
+ const t=fixture(['Abyssal whip','Mirror shield','Dragon defender','Rune kiteshield','Proselyte hauberk',"Torag's platebody"]);t.choose('Dragon defender');
+ const renderer=ui('src/ui/gear-inspector.ts'),result=t.best(),shields=c.compareOwnedSlot(t.p,t.state,result,'shield'),html=renderer.renderGearComparison(shields,true);
+ assert.ok(html.includes('data-gear-pick="'+item('Dragon defender').id+'"'));assert.match(html,/Equipment warning/);assert.doesNotMatch(html,new RegExp('data-gear-pick="'+item('Rune kiteshield').id+'"'));
+ const body=c.compareOwnedSlot(t.p,t.state,result,'body');assert.ok(body.rows.every(row=>row.equipmentWarnings.length&&!row.requiresEquipmentOverride));
+ const bodyHtml=renderer.renderGearComparison(body,true);assert.doesNotMatch(bodyHtml,/data-gear-overrides/);assert.ok(bodyHtml.includes('data-gear-pick="'+item('Proselyte hauberk').id+'"'));
+});
+
+test('two-handed shield overrides are gated and missing gear pickers explain the opt-in',()=>{
+ const t=fixture(['Abyssal whip','Mirror shield','Saradomin godsword']),renderer=ui('src/ui/gear-inspector.ts'),weapons=c.compareOwnedSlot(t.p,t.state,t.best(),'weapon',{rebuildWeapons:true});
+ const sword=all(weapons).find(row=>row.id===item('Saradomin godsword').id);assert.equal(sword.requiresEquipmentOverride,true);
+ assert.doesNotMatch(renderer.renderGearComparison(weapons,true),new RegExp('data-gear-pick="'+sword.id+'"'));
+ const missing=fixture(['Abyssal whip','Dragon defender']),comparison=c.compareOwnedSlot(missing.p,missing.state,missing.best(),'shield');
+ assert.match(renderer.renderGearComparison(comparison,true),/Enable the checkbox above to review overrides/);assert.match(renderer.renderGearComparison(comparison,true,{showEquipmentOverrides:true}),/Use anyway/);
+ const normal=fixture(['Abyssal whip','Saradomin godsword'],'hellhound'),ordinary=c.compareOwnedSlot(normal.p,normal.state,normal.best(),'weapon');assert.ok(all(ordinary).every(row=>!row.requiresEquipmentOverride));assert.doesNotMatch(renderer.renderGearComparison(ordinary,true),/data-gear-overrides/);
 });

@@ -5,6 +5,11 @@ import {equipmentItem,slotNames} from './equipment';
 
 export type GearRequirements=Partial<Record<EquipmentSlot,(item:EquipmentItem)=>boolean>>;
 
+/** Gate changes that replace a required item, not warnings inherited from other slots. */
+export function overridesRequiredEquipment(record:GuideRecord,required:GearRequirements,slot:EquipmentSlot,item:EquipmentItem):boolean{
+ return !!required[slot]&&!required[slot]!(item)||slot==='weapon'&&item.isTwoHanded&&!!required.shield&&record.id!=='lobstrosity';
+}
+
 /** Only explicit creature/style choices relax the automatic equipment rules. */
 export function automaticRequirements(required:GearRequirements,pins:Loadout):GearRequirements{
  const automatic={...required};

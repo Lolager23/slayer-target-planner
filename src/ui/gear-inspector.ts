@@ -25,10 +25,13 @@ function gearTable(comparison:GearComparison,rows:GearComparisonRow[],selectable
   return `<tr class="${row.selected?'equipped-comparison':''}"><td>${item?ownedItemLink(item):esc(row.name)}${ammo?'<small>with '+ownedItemLink(ammo)+'</small>':''}${(row.equipmentWarnings||[]).map(warning=>'<p class="notice error" role="status">'+esc(warning)+'</p>').join('')}${row.upgrade?'<small>Strict upgrade: '+esc(row.upgrade)+'</small>':''}${row.selected?'<span class="badge">Shown setup</span>':''}${!row.owned?`<span class="badge">${comparison.assumed?'Assumed available':'Example · not owned'}</span>`:''}${row.dps===null||comparison.slot==='weapon'?`<small>${esc(row.reason)}</small>`:''}</td>${selectable?`<td><button data-gear-pick="${row.id}" ${row.ammoId?`data-gear-ammo="${row.ammoId}"`:''} ${row.dps===null&&!row.pendingEquipment||!row.owned&&!comparison.assumed?'disabled':''} aria-pressed="${row.selected}" aria-label="Use ${esc(row.name)}${ammo?' with '+esc(ammo.name):''}">${row.selected?'Keep selected':row.equipmentWarnings?.length?'Use anyway':'Use item'}</button></td>`:''}<td>${row.dps===null?row.pendingEquipment?'Other equipment needed':'Unavailable':row.dps.toFixed(3)}</td><td>${row.delta===null?'—':signed(row.delta,3)}</td>${multi?`<td>${row.aggregateDps?.toFixed(3)??'—'}</td>`:''}${columns.map(([key])=>{const bonus=itemBonus(comparison,row,key);return `<td>${bonus>0?'+':''}${Number(bonus.toFixed(2))}${key==='magic_str'?'%':''}</td>`;}).join('')}<td>${signed(row.prayer)}</td>${['stab','slash','crush','magic','ranged'].map(key=>`<td class="gear-defence-column">${signed(row.defensive[key]||0)}</td>`).join('')}<td>${signed(row.defence,1)}</td></tr>`;
  }).join('')}</tbody></table>`;
 }
-export function renderGearComparison(comparison:GearComparison,selectable=false):string{
+interface ComparisonDisplay {showEquipmentOverrides?:boolean;showDefences?:boolean}
+export function renderGearComparison(comparison:GearComparison,selectable=false,display:ComparisonDisplay={}):string{
  const multi=[...comparison.rows,...(comparison.outclassed||[])].some(row=>row.aggregateDps!==null&&row.dps!==row.aggregateDps);
- const hidden=comparison.outclassed||[];
- return `<p class="gear-choice-reason">${esc(comparison.reason)}</p><p class="small muted">${esc(comparison.context)}</p><p class="small">Cosmetic/skilling-only gear without combat benefit is omitted. Required protection and useful zero-stat effects are kept. The shown setup stays first. Alternatives rank by DPS, then prayer, then average defence against this creature’s attack types. DPS and Δ describe the whole setup; prayer and defence are item bonuses.${selectable?' Use item saves this slot for this creature/style and refreshes its task timing and associated masters. Other slots are optimised around your choices. Missing required creature equipment is highlighted; choose Use anyway to override it.':''}</p>${hidden.length?`<p class="small muted">${hidden.length} strictly outclassed ${hidden.length===1?'item hidden':'items hidden'} · stat trade-offs, charged/consumable gear, special utility and your shown item are kept.</p>`:''}<label class="check"><input type="checkbox" data-gear-defences>Show individual defensive bonuses</label><div class="gear-comparison-scroll">${gearTable(comparison,comparison.rows,selectable,multi)}</div>${hidden.length?`<details class="outclassed-gear"><summary>Show ${hidden.length} strictly outclassed ${hidden.length===1?'item':'items'}</summary><p class="small muted">These have an available permanent upgrade with no worse bonuses, attack speed, weight or setup DPS. You can still select an intentional downgrade.</p><div class="gear-comparison-scroll">${gearTable(comparison,hidden,selectable,multi)}</div></details>`:''}<details><summary>Comparison assumptions</summary><p class="small muted">${esc(comparison.notes)}</p></details>`;
+ const all=[...comparison.rows,...comparison.outclassed||[]],overrideCount=all.filter(row=>row.requiresEquipmentOverride&&!row.selected).length;
+ const visible=(row:GearComparisonRow)=>display.showEquipmentOverrides||row.selected||!row.requiresEquipmentOverride;
+ const rows=comparison.rows.filter(visible),hidden=(comparison.outclassed||[]).filter(visible);
+ return `<p class="gear-choice-reason">${esc(comparison.reason)}</p><p class="small muted">${esc(comparison.context)}</p><p class="small">Cosmetic/skilling-only gear without combat benefit is omitted. Required protection and useful zero-stat effects are kept. The shown setup stays first. Alternatives rank by DPS, then prayer, then average defence against this creature’s attack types. DPS and Δ describe the whole setup; prayer and defence are item bonuses.${selectable?' Use item saves this slot for this creature/style and refreshes its task timing and associated masters. Other slots are optimised around your choices. Override alternatives are hidden until enabled below; their warnings remain visible when shown.':''}</p>${hidden.length?`<p class="small muted">${hidden.length} strictly outclassed ${hidden.length===1?'item hidden':'items hidden'} · stat trade-offs, charged/consumable gear, special utility and your shown item are kept.</p>`:''}${overrideCount?`<label class="check"><input type="checkbox" data-gear-overrides ${display.showEquipmentOverrides?'checked':''}>Show alternatives that override required equipment (${overrideCount})</label>`:''}<label class="check"><input type="checkbox" data-gear-defences ${display.showDefences?'checked':''}>Show individual defensive bonuses</label>${!rows.length&&!hidden.length&&overrideCount?'<p class="notice small">No alternatives retaining the required equipment are available. Enable the checkbox above to review overrides.</p>':''}<div class="gear-comparison-scroll">${gearTable(comparison,rows,selectable,multi)}</div>${hidden.length?`<details class="outclassed-gear"><summary>Show ${hidden.length} strictly outclassed ${hidden.length===1?'item':'items'}</summary><p class="small muted">These have an available permanent upgrade with no worse bonuses, attack speed, weight or setup DPS. You can still select an intentional downgrade.</p><div class="gear-comparison-scroll">${gearTable(comparison,hidden,selectable,multi)}</div></details>`:''}<details><summary>Comparison assumptions</summary><p class="small muted">${esc(comparison.notes)}</p></details>`;
 }
 
 interface InspectorContext {profile:Profile;guide:GuideState;results?:GuideCombat;key:string}
@@ -36,15 +39,24 @@ interface InspectorContext {profile:Profile;guide:GuideState;results?:GuideComba
 export class GearInspector {
  private panel=document.createElement('section');private anchor:HTMLElement|null=null;
  private worker?:CalculationWorker;private cache=new Map<string,GearComparison>();private contextKey='';private sequence=0;
+ private comparison?:GearComparison;private showEquipmentOverrides=false;
  private selectionContext?:{context:InspectorContext;result:CombatResult;family:Family;slot:EquipmentSlot;selectable:boolean};
  constructor(private source:string,private context:()=>InspectorContext,private select?:(choice:GearSelection,context:InspectorContext,result:CombatResult)=>void){
   this.panel.id='gear-comparison';this.panel.className='gear-comparison';this.panel.setAttribute('popover','manual');this.panel.setAttribute('role','dialog');this.panel.setAttribute('aria-label','Why this gear was selected');
   document.body.append(this.panel);
+  this.panel.addEventListener('change',event=>{
+   const input=event.target as HTMLInputElement;
+   if(!input.hasAttribute('data-gear-overrides')||!this.comparison)return;
+   this.showEquipmentOverrides=input.checked;this.show(this.comparison);
+   this.panel.querySelector<HTMLInputElement>('[data-gear-overrides]')?.focus({preventScroll:true});
+  });
   document.addEventListener('keydown',event=>{if(event.key==='Escape'){this.close();}});
   document.addEventListener('click',event=>{
    const target=event.target as HTMLElement,info=target.closest('[data-gear-info]');
    const pick=target.closest<HTMLElement>('[data-gear-pick]'),selection=this.selectionContext;
    if(pick&&selection&&selection.context.key===this.context().key&&selection.selectable){
+    const row=[...this.comparison?.rows||[],...this.comparison?.outclassed||[]].find(row=>row.id===Number(pick.dataset.gearPick)&&row.ammoId===(pick.dataset.gearAmmo?Number(pick.dataset.gearAmmo):undefined));
+    if(!row||row.requiresEquipmentOverride&&!row.selected&&!this.showEquipmentOverrides)return;
     this.select?.({family:selection.family,slot:selection.slot,id:Number(pick.dataset.gearPick),ammoId:pick.dataset.gearAmmo?Number(pick.dataset.gearAmmo):undefined},selection.context,selection.result);return;
    }
    if(info){const anchor=info.closest<HTMLElement>('[data-gear-slot]')!;if(this.anchor===anchor){this.close();return;}this.open(anchor);return;}
@@ -67,6 +79,7 @@ export class GearInspector {
  }
  private close():void{
   this.worker?.terminate();this.worker=undefined;this.sequence++;
+  this.comparison=undefined;this.showEquipmentOverrides=false;
   this.anchor?.querySelector('[data-gear-info]')?.setAttribute('aria-expanded','false');this.anchor=null;
   if(this.panel.matches(':popover-open'))this.panel.hidePopover();
  }
@@ -91,7 +104,14 @@ export class GearInspector {
   worker.onerror=()=>this.showError('Comparison failed. Close and click the gear slot again to retry.');
   worker.postMessage({id,kind:'gear-detail',profile:context.profile,guide:context.guide,combat:result satisfies CombatResult,slot});
  }
- private show(value:GearComparison):void{this.panel.querySelector('.gear-comparison-body')!.innerHTML=renderGearComparison(value,this.selectionContext?.selectable);enhanceSelectionSurfaces(this.panel);this.position();}
+ private show(value:GearComparison):void{
+  const showDefences=this.panel.querySelector<HTMLInputElement>('[data-gear-defences]')?.checked===true,scroll=this.panel.scrollTop;
+  const outclassedOpen=this.panel.querySelector<HTMLDetailsElement>('.outclassed-gear')?.open===true;
+  this.comparison=value;
+  this.panel.querySelector('.gear-comparison-body')!.innerHTML=renderGearComparison(value,this.selectionContext?.selectable,{showEquipmentOverrides:this.showEquipmentOverrides,showDefences});
+  const outclassed=this.panel.querySelector<HTMLDetailsElement>('.outclassed-gear');if(outclassed)outclassed.open=outclassedOpen;
+  enhanceSelectionSurfaces(this.panel);this.position();this.panel.scrollTop=scroll;
+ }
  private showError(message:string):void{this.worker?.terminate();this.worker=undefined;this.panel.querySelector('.gear-comparison-body')!.innerHTML='<p class="notice error">'+esc(message)+'</p>';}
  private position():void{
   if(!this.anchor?.isConnected||!this.panel.matches(':popover-open'))return;

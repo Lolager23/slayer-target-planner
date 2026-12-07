@@ -1,5 +1,17 @@
 # Verification
 
+## Required-equipment alternative checkbox — 7 December 2026 (unreleased)
+
+- Build, TypeScript and all 57 affected checks passed, including four new
+  regressions for default/outclassed filtering, selected overrides, inherited
+  warnings, two-handed/missing-gear choices and real renderer interactions.
+- Override alternatives require an unchecked-by-default comparison checkbox.
+  Existing selected overrides remain visible with warnings. Opt-in uses cached
+  results, preserves defensive-column/focus state and starts no new calculations.
+- [Behaviour and limits](docs/features/creature-gear-selection.md). Generated
+  assets/signature were rebuilt for the new comparison metadata. No full release
+  suite, release, Desktop replacement or real character-data change was performed.
+
 ## Gear table width — 7 December 2026 (unreleased)
 
 - Build, TypeScript and ten existing popup/renderer checks passed. Native Electron
