@@ -2,7 +2,7 @@
 
 The browser app and portable Windows app use the same calculation code. Hosting publishes only browser assets; Windows downloads and release notes stay in [GitHub Releases](https://github.com/Lolager23/slayer-target-planner/releases). A web deployment does not replace the Desktop installation or its character data.
 
-## Build a public upload
+## Build the public site
 
 Run the normal build, affected tests and type checking. Review and commit the changes, including generated `dist` files, then run:
 
@@ -14,23 +14,27 @@ The command requires a clean checkout so the source link identifies the exact re
 
 The public `source.html` page links the exact corresponding Git source and bundled dependency source. Push that commit before deploying. Cloudflare applies `_headers` to keep the existing blob-worker CSP, disallow framing and restrict browser permissions. Keep Pages' default ETag/revalidation, compression and CDN caching; assets have stable filenames and must not receive long immutable browser-cache lifetimes.
 
-## Publish on the free address
+## Automatic deployment from GitHub
 
-In Cloudflare **Workers & Pages**, create a **Pages** project with **Direct Upload**. Use `slayer-target-planner` if available, with the free `pages.dev` address. Upload the contents of the prepared `site` folder, with `index.html` at the archive root. Do not select a paid plan, custom domain, database or Functions.
+In Cloudflare **Workers & Pages → Create → Pages**, choose **Import an existing Git repository**. Install Cloudflare Workers and Pages for **only `Lolager23/slayer-target-planner`**, then select that repository. Use the free `pages.dev` address; no paid plan, custom domain, database or Functions are needed.
 
-For a ZIP upload on Windows:
+Configure the Git-connected project as follows:
 
-```powershell
-Compress-Archive -Path '.desktop-build/cloudflare/site/*' -DestinationPath '.desktop-build/cloudflare/site.zip' -Force
-```
+| Setting | Value |
+| --- | --- |
+| Production branch | `main` |
+| Framework preset | None |
+| Root directory | Repository root (leave blank) |
+| Build command | `npm run build:web` |
+| Build output directory | `.desktop-build/cloudflare/site` |
+| Environment variable | `NODE_VERSION=24.22.3` |
+| Environment variable | `ELECTRON_SKIP_BINARY_DOWNLOAD=1` |
 
-For later CLI deployments, authenticate the official Wrangler CLI, then use:
+Keep build dependencies enabled: esbuild and TypeScript are development dependencies. Electron's binary download is unnecessary for the web build. Do not add credentials to the repository or public output.
 
-```text
-npx wrangler pages deploy .desktop-build/cloudflare/site --project-name slayer-target-planner --branch main
-```
+Every push to `main` automatically builds and publishes production. Other branches may receive preview deployments; those have separate browser storage. Review Cloudflare's deployment status and source commit before treating a push as published. Browser users receive the current assets on reload; Windows users continue to download stable packages from GitHub Releases and use the native updater.
 
-Use the actual project name if Cloudflare assigned a different one. Direct Upload keeps publishing deliberate; pushing a small Git change alone does not publish it. Cloudflare recommends Workers Static Assets for new CLI projects, but Pages Direct Upload remains a supported static deployment method. Neither requires an application server here.
+A Direct Upload project cannot be converted to Git integration. The earlier unused `slayer-target-planner` Direct Upload project is separate; create a new Git-connected project rather than repeatedly uploading ZIP files or deleting an existing project to reuse its name.
 
 ## Verify the deployed site
 
@@ -40,4 +44,4 @@ The browser saves characters and calculation caches for that site's origin. Wind
 
 The web app calculates offline after its assets have loaded, but no service worker guarantees a fresh offline launch. Browser updates arrive on reload. Do not add sign-in, cloud sync, analytics, server-side calculations or billable services as part of a static redeploy.
 
-Official references: [Direct Upload](https://developers.cloudflare.com/pages/get-started/direct-upload/), [Headers](https://developers.cloudflare.com/pages/configuration/headers/), [Serving and caching](https://developers.cloudflare.com/pages/configuration/serving-pages/), [Limits](https://developers.cloudflare.com/pages/platform/limits/).
+Official references: [Git integration](https://developers.cloudflare.com/pages/get-started/git-integration/), [Build image and environment](https://developers.cloudflare.com/pages/configuration/build-image/), [Direct Upload limitations](https://developers.cloudflare.com/pages/get-started/direct-upload/), [Headers](https://developers.cloudflare.com/pages/configuration/headers/), [Serving and caching](https://developers.cloudflare.com/pages/configuration/serving-pages/), [Limits](https://developers.cloudflare.com/pages/platform/limits/).
