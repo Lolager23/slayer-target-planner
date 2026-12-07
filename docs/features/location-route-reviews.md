@@ -76,5 +76,5 @@ source revisions, deterministic generation, route aliases, hard quest/stat gates
 guild exteriors, alternative entrances, manually restricted areas, correction
 destinations, old Maxed characters and rendered source notes. Release build,
 TypeScript, complete-suite and artifact results are recorded in the root
-[verification record](../../VERIFICATION.md). No interactive UI or in-game route
+[verification record](../verification/history.md). No interactive UI or in-game route
 acceptance is inferred from these automated checks.

@@ -5,7 +5,9 @@ native Windows code under `desktop/`, browser output under `dist/`, regression
 tests under `tests/` and pinned engine code under `vendor/`. Documentation is
 indexed in `docs/README.md`; Windows release tools live in `tools/release/`.
 Root configuration, package manifests, licence and entry scripts remain at their
-conventional locations. `.desktop-build/` is ignored scratch space, not an archive
+conventional locations. Domain vocabulary lives in `docs/reference/glossary.md`
+and the chronological verification record in `docs/verification/history.md`,
+both linked from the documentation index. `.desktop-build/` is ignored scratch space, not an archive
 of previous releases or character backups.
 
 The shared Windows folder has this layout:
@@ -31,6 +33,12 @@ The share ZIP excludes the `share/` directory to avoid recursive packaging. Its
 external checksum verifies the complete ZIP, while `resources/SHA256SUMS.txt`
 verifies application contents. The updater expects this same layout and places
 its downloaded sharing copy under `share/` after installation.
+
+The local Desktop copy can use the stable folder name `Slayer Target Planner/`;
+its update manifest identifies the installed version. Updates can change the
+version without renaming that folder. Sharing ZIPs retain their versioned names
+under `share/`. Keep required runtime files beside the EXE rather than trying to
+hide or relocate individual DLLs or language resources.
 
 Character storage remains outside the application folder under Electron's
 unchanged user-data location. Git preserves source revisions, not local

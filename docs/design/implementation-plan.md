@@ -46,7 +46,7 @@ Confirmed limitations from source inspection:
 
 ## Design decisions for implementation
 
-Use the vocabulary in [CONTEXT.md](../../CONTEXT.md). In particular, keep assignment eligibility, variant eligibility and a player's preference separate. Removing a desired variant must not silently remove a still-assignable task from the denominator.
+Use the [domain vocabulary](../reference/glossary.md). In particular, keep assignment eligibility, variant eligibility and a player's preference separate. Removing a desired variant must not silently remove a still-assignable task from the denominator.
 
 Keep one application state owner and a pure, shared calculation core. Introduce a small TypeScript compilation/bundling step for typed records and generated browser assets; avoid a server or UI-framework rewrite. Proposed source responsibilities:
 

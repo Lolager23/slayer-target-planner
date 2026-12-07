@@ -1,4 +1,33 @@
-# Verification
+# Verification history
+
+## Folder organisation - 7 December 2026
+
+- Moved the glossary and this history under `docs/`; all historical content is
+  preserved. All 170 local links in affected documentation resolve.
+- Checked the three existing Desktop distributions against their retained file
+  checksums with no changed or unexpected non-sharing files. Renamed the current
+  4.3.5 copy to the stable `Slayer Target Planner` folder; its matching ZIP and
+  checksum remain in `share/`. No character data or application files were edited.
+- Removal of old release/test outputs was blocked by automatic approval review.
+  That deletion did not execute; old build outputs and two older Desktop folders
+  remain. No disk-space recovery is claimed.
+- Documentation/path checks only; no code change, full test run or release.
+
+## Relevant Tank defence - 7 December 2026 (unreleased)
+
+- Build, TypeScript and 99 affected regressions passed for corrected hybrid
+  attack defences, gear shortlist retention and Tank/Prayer comparison ordering.
+- [Behaviour, primary references and limits](../features/armour-fallback.md#relevant-tank-defence-correction).
+  Required protection, explicit choices and calculated timing remain covered.
+- No release, full release suite or Desktop application replacement.
+
+## Unknown quests and supplied QP - 7 December 2026 (unreleased)
+
+- Build, TypeScript and 87 affected regressions passed. A local export was
+  parsed read-only; unknown names do not grant access or block planning.
+- [Reward provenance, conservative defaults and cache behaviour](../features/quest-points.md#unrecognised-quest-records).
+  Missing unknown rewards add no guessed QP; supplied totals are counted once.
+- No release, full release suite, live character edit or Desktop replacement.
 
 ## Bank and gear overhaul - 7 December 2026 (unreleased)
 
@@ -8,7 +37,7 @@
 - Isolated Electron interaction checks verified page/size/sort controls, keyboard
   focus retention, immutable profile facts and scrolling icon results. Production
   CSS previews at 1,440/600 pixels were inspected.
-- [Behaviour, eligibility policy, charge handling and limitations](docs/features/bank-gear-browser.md).
+- [Behaviour, eligibility policy, charge handling and limitations](../features/bank-gear-browser.md).
   The offline requirement-coverage audit was refreshed; no new requirements or
   game-mechanic formulas were introduced. Worker/cache signatures change once.
 - No full release suite, release, Desktop replacement, live account-data edit or
@@ -23,7 +52,7 @@
   failed-copy preservation, occupied internal/recovery paths and fresh retries.
   The different-root recovery selection is simulated; moves/rollback are real
   on the fixture volume. No physical external-drive acceptance was performed.
-- [Workspace layout and limits](docs/features/internal-update-staging.md).
+- [Workspace layout and limits](../features/internal-update-staging.md).
   The installed helper supplies the next update, so the update delivering this
   change can still use the older layout. Calculation fingerprints are unchanged.
 - No full release suite, release, Desktop replacement, recovery-folder cleanup
@@ -37,7 +66,7 @@
 - Published as latest: all 1,977 package hashes, 1,445 corresponding source files,
   ZIP hashes/CRC and GitHub asset digests passed. The public packaged updater
   and checksum checks passed. Desktop copies remain untouched.
-  [Release record](docs/verification/4.3.5.md).
+  [Release record](4.3.5.md).
 
 ## Release 4.3.4 - 7 December 2026
 
@@ -47,7 +76,7 @@
   checks passed; public updater/checksum checks passed before 4.3.5 publication.
 - Desktop copies are intentionally unchanged for the user's updater test.
   Live-user foreground acceptance remains unrun.
-  [Release record](docs/verification/4.3.4.md).
+  [Release record](4.3.4.md).
 
 ## Restart presentation follow-up - 7 December 2026 (unreleased)
 
@@ -61,7 +90,7 @@
   fixtures still cover real installation/preparation and rollback.
 - The user's exact initial foreground failure is not proven by the overwritten
   historical record. A live updater attempt with this follow-up remains unrun.
-  [Evidence, changes and limits](docs/features/updater-restart-visibility.md).
+  [Evidence, changes and limits](../features/updater-restart-visibility.md).
 - No full release suite, release, Desktop replacement or live account-data write
   was performed. Native source changes do not alter calculation fingerprints.
 
@@ -75,7 +104,7 @@
   clean-root/runtime parity and ZIP checks passed. GitHub asset digests and the
   public updater/checksum matched; the packaged current-version check passed.
 - Desktop 4.3.3 is verified, with the ZIP/checksum in share/. All 22 inventoried
-  stored-data files remained unchanged. [Release record](docs/verification/4.3.3.md).
+  stored-data files remained unchanged. [Release record](4.3.3.md).
 
 ## Wider equipment warnings - 7 December 2026 (unreleased)
 
@@ -83,7 +112,7 @@
   checks separate warning rows, accessible associations and dynamic column spans.
 - Production-CSS Electron geometry checks verified wide warnings at 1,920/2,560
   pixels and viewport wrapping at 960/480. The wide rendering was inspected.
-  [Behaviour and limits](docs/features/gear-comparison-persistence.md).
+  [Behaviour and limits](../features/gear-comparison-persistence.md).
 - Calculation fingerprints are unchanged. No full release suite, release,
   Desktop replacement or real character-data change was performed.
 
@@ -95,7 +124,7 @@
 - Override alternatives require an unchecked-by-default comparison checkbox.
   Existing selected overrides remain visible with warnings. Opt-in uses cached
   results, preserves defensive-column/focus state and starts no new calculations.
-- [Behaviour and limits](docs/features/creature-gear-selection.md). Generated
+- [Behaviour and limits](../features/creature-gear-selection.md). Generated
   assets/signature were rebuilt for the new comparison metadata. No full release
   suite, release, Desktop replacement or real character-data change was performed.
 
@@ -106,7 +135,7 @@
   (including all fifteen expanded columns) and contained, scrollable tables at
   960/480 pixels. The wide rendering was visually inspected.
 - The fixed 800-pixel cap is removed; eight-pixel viewport margins remain.
-  [Layout evidence and limits](docs/features/gear-comparison-persistence.md).
+  [Layout evidence and limits](../features/gear-comparison-persistence.md).
   Calculation fingerprints are unchanged. No full release suite, release,
   Desktop replacement or real character-data change was performed.
 
@@ -117,7 +146,7 @@
   preview modes, genuine stat/speed/weight differences, ammo rules and labels.
 - Identical poisoned/unpoisoned dart and knife variants share one attack-DPS row;
   poison damage remains excluded. Actual bank IDs and explicit choices survive.
-  [Behaviour and limits](docs/features/ranged-ammunition.md).
+  [Behaviour and limits](../features/ranged-ammunition.md).
 - Generated assets and the calculation signature were rebuilt. No full release
   suite, release, Desktop replacement or real character-data change was performed.
 
@@ -127,7 +156,7 @@
   renderer verifies icon-versus-text clicks for owned gear and examples, one slot
   comparison per click and Escape dismissal. Markup checks keep every item icon
   outside its Wiki anchor; existing selection and equipment tests passed.
-- [Behaviour](docs/features/creature-gear-selection.md). No full release suite,
+- [Behaviour](../features/creature-gear-selection.md). No full release suite,
   release, Desktop replacement or real character-data modification was performed.
 
 ## Updater preparation and restart visibility — 7 December 2026 (unreleased)
@@ -140,7 +169,7 @@
   then raises the replacement window and flashes its taskbar if focus is refused.
   Health records visible/focused state separately. The calculation fingerprint
   remains unchanged.
-- [Diagnosis, compatibility and limits](docs/features/updater-restart-visibility.md).
+- [Diagnosis, compatibility and limits](../features/updater-restart-visibility.md).
   The user's prior attempt did launch 4.3.2, but that did not establish foreground
   presentation. No live update of the new code, full release suite, release,
   Desktop replacement or character-data change was performed.
@@ -157,7 +186,7 @@
   passed. Desktop 4.3.2 is verified; all 24 stored-data hashes remained unchanged.
 - Automatic approval review blocked deleting the old 4.3.1 ZIP/checksum from the
   updated folder's `share/`; they remain alongside the new sharing files.
-  [Release record](docs/verification/4.3.2.md). Native user walkthrough was not run.
+  [Release record](4.3.2.md). Native user walkthrough was not run.
 
 ## Required creature equipment overrides — 7 December 2026 (unreleased)
 
@@ -168,7 +197,7 @@
 - Required equipment remains automatic. Manual alternatives show warnings before
   selection and beside guide/method/planner timing, naming creature and location.
   Missing protection is not treated as a simulated defensive penalty.
-- [Behaviour and compatibility](docs/features/creature-gear-selection.md).
+- [Behaviour and compatibility](../features/creature-gear-selection.md).
   Generated assets and the calculation signature were rebuilt. No full release
   suite or native walkthrough was run. No release, Desktop copy or character
   data was changed.
@@ -183,7 +212,7 @@
   1,967 application hashes, corresponding source and ZIP integrity passed.
 - Desktop 4.3.1 and its sharing ZIP are verified; 24 stored-data hashes remained
   unchanged. The app was left closed. Automatic approval review blocked removal
-  of the old 4.3.0 folder, which remains. [Release record](docs/verification/4.3.1.md).
+  of the old 4.3.0 folder, which remains. [Release record](4.3.1.md).
   Native user walkthrough was not run.
 
 ## Ranged blessing pairings — 7 December 2026 (unreleased)
@@ -204,7 +233,7 @@
 - This release batches updater retry recovery and all four independent usability
   review follow-ups, including the smaller findings. Existing game-rule and
   calculation limits remain explicit in the feature records.
-- [Release verification](docs/verification/4.3.0.md) records compatibility and
+- [Release verification](4.3.0.md) records compatibility and
   the final Windows package/publication/Desktop checks as they complete.
 - Published as the latest stable release. Both uploaded asset sizes/digests,
   public updater selection, 1,965 package hashes and ZIP CRC passed. The Desktop
@@ -241,7 +270,7 @@
   reusable. No full release suite, packaged Windows validation, publication,
   Desktop replacement or personal data edits.
 
-[Behaviour and limits](docs/features/usability-review-fixes.md#smaller-findings-follow-up--5-december-2026).
+[Behaviour and limits](../features/usability-review-fixes.md#smaller-findings-follow-up--5-december-2026).
 
 ## Character-import usability review — 5 December 2026 (unreleased)
 
@@ -284,7 +313,7 @@
 - Full release suite and packaged Windows validation not run. Personal app data,
   source exports and the independent review instance were untouched.
 
-[Behaviour and limits](docs/features/usability-review-fixes.md#character-import-follow-up--5-december-2026).
+[Behaviour and limits](../features/usability-review-fixes.md#character-import-follow-up--5-december-2026).
 
 ## Clean-start usability review — 5 December 2026 (unreleased)
 
@@ -317,7 +346,7 @@
 - Calculation fingerprint unchanged. Full release suite and packaged Windows
   validation not run. No publication, Desktop replacement or personal data edits.
 
-[Behaviour and limits](docs/features/usability-review-fixes.md#clean-start-follow-up--5-december-2026).
+[Behaviour and limits](../features/usability-review-fixes.md#clean-start-follow-up--5-december-2026).
 
 ## Fresh-start usability follow-up — 5 December 2026 (unreleased)
 
@@ -347,7 +376,7 @@
 - Calculation fingerprint unchanged. Full release suite and packaged Windows
   validation not run; no release or personal Desktop update/data edits.
 
-[Behaviour and limits](docs/features/usability-review-fixes.md#fresh-start-follow-up--5-december-2026).
+[Behaviour and limits](../features/usability-review-fixes.md#fresh-start-follow-up--5-december-2026).
 
 ## Fresh-user usability review — 4 December 2026 (unreleased)
 
@@ -373,7 +402,7 @@
 - Full release suite and packaged Windows validation not run. No release or
   Desktop replacement; existing Desktop character data was not edited.
 
-[Behaviour, sources and limits](docs/features/usability-review-fixes.md).
+[Behaviour, sources and limits](../features/usability-review-fixes.md).
 
 ## Updater attempt recovery — 4 December 2026 (unreleased)
 
@@ -392,7 +421,7 @@
   startup. The agent did not perform that update or edit live character data.
   New retry code is not deployed or published.
 
-[Behaviour, compatibility and limits](docs/features/updater-attempt-recovery.md).
+[Behaviour, compatibility and limits](../features/updater-attempt-recovery.md).
 
 ## Release 4.2.0 — 4 December 2026
 
@@ -404,7 +433,7 @@ licences, EXE version 4.2.0, 1,944 file checksums and ZIP CRC. Uploaded asset di
 match; the anonymous public updater feed detects 4.2.0 from 4.1.5 with the correct
 size/hash. Published as latest stable, with Windows ZIP and matching SHA-256 asset.
 [PR #1](https://github.com/Lolager23/slayer-target-planner/pull/1) is merged and no
-open PRs remain. Desktop/live character storage remains unchanged. [Release acceptance](docs/verification/4.2.0.md).
+open PRs remain. Desktop/live character storage remains unchanged. [Release acceptance](4.2.0.md).
 
 ## Weapon audit fixes — 4 December 2026 (unreleased)
 
@@ -426,7 +455,7 @@ open PRs remain. Desktop/live character storage remains unchanged. [Release acce
   overwritten with unverified new rankings.
 - No release, push, Desktop replacement or live character-data mutation.
 
-[Changes, sources, tests and remaining limits](docs/features/weapon-audit-fixes.md).
+[Changes, sources, tests and remaining limits](../features/weapon-audit-fixes.md).
 
 ## Additional combat-area confirmations — 4 December 2026 (unreleased)
 
@@ -443,8 +472,8 @@ open PRs remain. Desktop/live character storage remains unchanged. [Release acce
   Offline generation/checks passed. Full release/native UI acceptance not run.
 - No release, push, Desktop replacement or character-data changes.
 
-[New confirmations and sources](docs/reference/location-combat-follow-up.csv),
-[current behaviour and limits](docs/features/location-combat-reviews.md).
+[New confirmations and sources](../reference/location-combat-follow-up.csv),
+[current behaviour and limits](../features/location-combat-reviews.md).
 
 ## Combat-area confirmations — 4 December 2026 (unreleased)
 
@@ -462,8 +491,8 @@ open PRs remain. Desktop/live character storage remains unchanged. [Release acce
 - This updates the calculation worker fingerprint once. Character facts, bank
   data and Desktop copy were not changed. No release or push.
 
-[Behaviour, sources and remaining gaps](docs/features/location-combat-reviews.md),
-[complete combat-area audit](docs/reference/location-combat-audit.csv).
+[Behaviour, sources and remaining gaps](../features/location-combat-reviews.md),
+[complete combat-area audit](../reference/location-combat-audit.csv).
 
 ## All-creature weapon comparison — 4 December 2026 (audit only)
 
@@ -486,8 +515,8 @@ open PRs remain. Desktop/live character storage remains unchanged. [Release acce
   Full release tests not run. Application source, calculation fingerprint,
   saved character data and Desktop installation unchanged; no release or push.
 
-[Findings and reproduction](docs/verification/weapon-ranking-audit.md),
-[searchable results](docs/verification/weapon-ranking-audit.html).
+[Findings and reproduction](weapon-ranking-audit.md),
+[searchable results](weapon-ranking-audit.html).
 
 ## Fang accuracy — 4 December 2026 (read-only check)
 
@@ -505,7 +534,7 @@ open PRs remain. Desktop/live character storage remains unchanged. [Release acce
 - Calculation fingerprint unchanged. Full suite/native acceptance not run.
   No release, push, Desktop replacement or live character-data edits performed.
 
-[Behaviour](docs/features/gear-comparison-persistence.md).
+[Behaviour](../features/gear-comparison-persistence.md).
 
 ## Sustainable default strategy — 4 December 2026 (unreleased)
 
@@ -516,7 +545,7 @@ open PRs remain. Desktop/live character storage remains unchanged. [Release acce
 - Calculation fingerprint unchanged. Full suite/live acceptance not run.
   No release, push, Desktop replacement or live character-data edits performed.
 
-[Behaviour](docs/features/setup-import-feedback.md#default-hunt-strategy).
+[Behaviour](../features/setup-import-feedback.md#default-hunt-strategy).
 
 ## Travel confirmation animation — 4 December 2026 (unreleased)
 
@@ -531,7 +560,7 @@ open PRs remain. Desktop/live character storage remains unchanged. [Release acce
   fingerprint unchanged. Full suite and live user acceptance not run. No release,
   push, Desktop replacement or live character-storage edits performed.
 
-[Behaviour and checks](docs/features/travel-confirmation-feedback.md).
+[Behaviour and checks](../features/travel-confirmation-feedback.md).
 
 ## DLP Sailing assumption — 4 December 2026 (unreleased)
 
@@ -545,7 +574,7 @@ open PRs remain. Desktop/live character storage remains unchanged. [Release acce
   rule change. Full suite/native acceptance not run. No release, push, Desktop
   replacement or live data edits performed.
 
-[Behaviour](docs/features/osrs-fairy-routes.md#dlp-sailing-assumption).
+[Behaviour](../features/osrs-fairy-routes.md#dlp-sailing-assumption).
 
 ## OSRS fairy-ring routes — 4 December 2026 (unreleased)
 
@@ -560,7 +589,7 @@ open PRs remain. Desktop/live character storage remains unchanged. [Release acce
 - Travel version and calculation fingerprint changed. Native user acceptance not
   run. No release, push, Desktop replacement or live character-data edits.
 
-[Behaviour and sources](docs/features/osrs-fairy-routes.md).
+[Behaviour and sources](../features/osrs-fairy-routes.md).
 
 ## Repeatable creature access — 4 December 2026 (unreleased)
 
@@ -580,7 +609,7 @@ open PRs remain. Desktop/live character storage remains unchanged. [Release acce
   for these eligibility rules; old results will be invalidated. Native user
   acceptance not run. No release, push, Desktop replacement or live data edits.
 
-[Behaviour, assumptions and audit](docs/features/repeatable-methods.md).
+[Behaviour, assumptions and audit](../features/repeatable-methods.md).
 
 ## Unanswered facts and concise quest points — 4 December 2026 (unreleased)
 
@@ -594,7 +623,7 @@ open PRs remain. Desktop/live character storage remains unchanged. [Release acce
 - Calculation fingerprint unchanged. No release, push, Desktop replacement or
   live character-data changes performed.
 
-[Behaviour and checks](docs/features/setup-import-feedback.md#unanswered-account-facts).
+[Behaviour and checks](../features/setup-import-feedback.md#unanswered-account-facts).
 
 ## Setup import feedback — 4 December 2026 (unreleased)
 
@@ -610,7 +639,7 @@ open PRs remain. Desktop/live character storage remains unchanged. [Release acce
 - Calculation fingerprint unchanged. Full suite and native UI acceptance not run.
   No release, push, Desktop replacement or live character-data changes performed.
 
-[Behaviour and checks](docs/features/setup-import-feedback.md).
+[Behaviour and checks](../features/setup-import-feedback.md).
 
 ## 4.1.5 release — 24 November 2026
 
@@ -641,7 +670,7 @@ the application's update-feed parser. Final read-only checks confirm Desktop
 EXE product version 4.1.3 and identical before/after EXE and app.asar hashes.
 No user-side update action, app launch or Desktop replacement was performed.
 
-[Behaviour, reproduced figures and limits](docs/features/gear-comparison-persistence.md).
+[Behaviour, reproduced figures and limits](../features/gear-comparison-persistence.md).
 
 ## Gear comparison implementation before 4.1.5 — 24 November 2026
 
@@ -667,7 +696,7 @@ No user-side update action, app launch or Desktop replacement was performed.
   popup/focus/timer simulations. Native pointer acceptance was not run. No release,
   Desktop replacement, live character change or Wiki request was performed.
 
-[Behaviour, reproduced figures and limits](docs/features/gear-comparison-persistence.md).
+[Behaviour, reproduced figures and limits](../features/gear-comparison-persistence.md).
 
 ## 4.1.4 release — 24 November 2026
 
@@ -696,7 +725,7 @@ No live updater action, app launch/restart, Desktop file change, character-stora
 replacement or private Site deployment was performed. The user's native restart
 test remains outstanding.
 
-[Behaviour and evidence limits](docs/features/updater-visible-restart.md).
+[Behaviour and evidence limits](../features/updater-visible-restart.md).
 
 ## Visible-restart investigation before 4.1.4 — 24 November 2026
 
@@ -716,7 +745,7 @@ test remains outstanding.
 - No live app input, Desktop replacement, new release or full-suite run was
   performed. Native foreground acceptance remains unverified.
 
-[Behaviour, evidence and limits](docs/features/updater-visible-restart.md).
+[Behaviour, evidence and limits](../features/updater-visible-restart.md).
 
 ## 4.1.3 release — 23 November 2026
 
@@ -780,7 +809,7 @@ live 4.1.2 → 4.1.3 update is claimed.
 - The full suite was not run, no new release was made, and the user's running
   Desktop copy, staged update and live character storage were not changed.
 
-[Cause, implementation and verification limits](docs/features/updater-restart-handoff.md).
+[Cause, implementation and verification limits](../features/updater-restart-handoff.md).
 
 ## 4.1.1 release — 23 November 2026
 
@@ -810,7 +839,7 @@ application's update-feed parser for a 4.1.0 caller. This was a read-only feed
 check; no updater download/install, Desktop launch/replacement, private Site
 deployment or live character-storage operation was performed.
 
-[Behaviour and focused verification](docs/features/import-progressive-planning.md).
+[Behaviour and focused verification](../features/import-progressive-planning.md).
 
 ## 4.1.0 release — 22 November 2026
 
@@ -852,7 +881,7 @@ not download or install a future version and did not run the main user window.
 The superseded 4.0.1 Desktop folder and duplicate 4.0.2 packaging artifacts were
 removed; live character storage was neither copied nor replaced. One Slayer
 application folder remains on the Desktop.
-[Scope and maintenance](docs/features/location-route-reviews.md).
+[Scope and maintenance](../features/location-route-reviews.md).
 
 ## 4.0.2 release — 22 November 2026
 
@@ -895,7 +924,7 @@ automated tests.
   prepared task-recording and worker block-review regressions.
 - The prior focused browser check recovered from a deliberately stalled database
   while the all-gear calculation ran, and navigation/block explanations remained
-  interactive. See [the feature record](docs/features/ui-responsiveness.md).
+  interactive. See [the feature record](../features/ui-responsiveness.md).
 - Worker calculation fingerprints invalidate the old plan shape once; the version
   bump alone does not change the worker fingerprint. Character storage and schema
   stay unchanged.
@@ -942,6 +971,6 @@ The actual future-release production auto-upgrade remains untested until a newer
 GitHub release exists. 3.x copies require this one manual 4.0.0 replacement.
 Native observation does not establish operation on another Windows computer.
 
-Historical evidence lives in [docs/verification](docs/verification/), beginning
-with the [initial release](docs/verification/initial-release.md). Feature-specific
-evidence and limitations remain in [docs/features](docs/features/).
+Historical evidence lives in [docs/verification](.), beginning
+with the [initial release](initial-release.md). Feature-specific
+evidence and limitations remain in [docs/features](../features).

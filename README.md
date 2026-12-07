@@ -440,7 +440,7 @@ python tools/release/package_share.py <distribution-folder> <new-zip-path>
 
 `src/domain`, `src/rules` and `src/analysis` provide the typed shared model. `src/state` validates and migrates profiles. `src/ui` owns one application state and cancellable offline workers; generated browser assets are in `dist`. Historical v1 engines/fixtures live under `tests/fixtures/v1` and are not deployed. `desktop` contains the isolated Electron shell and a narrow, validated public-hiscores bridge. The package uses an explicit allowlist and includes no personal profiles, credentials or hosting metadata.
 
-See the [documentation index](docs/README.md), [current verification](VERIFICATION.md), [the implementation plan](docs/design/implementation-plan.md), [glossary](CONTEXT.md) and [release verification](docs/verification/v2-verification.md). This implementation branch builds on the existing Windows packaging and plan commits without rewriting their history.
+See the [documentation index](docs/README.md), [current verification](docs/verification/history.md), [the implementation plan](docs/design/implementation-plan.md), [glossary](docs/reference/glossary.md) and [release verification](docs/verification/v2-verification.md). This implementation branch builds on the existing Windows packaging and plan commits without rewriting their history.
 
 ## Development checks and releases
 

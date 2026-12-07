@@ -182,7 +182,7 @@ Build, TypeScript and focused regressions passed. New regressions cover truthful
 manual setup status, noncombat missing fields, explicit hunt-to-guide transfer,
 gear order and labels, forecast identity and uncertainty, exact requirement links,
 Tower arrival/room directions, per-view scroll/disclosures and worker refreshes.
-See the current count and command in [the verification record](../../VERIFICATION.md).
+See the current count and command in [the verification record](../verification/history.md).
 
 In an isolated localhost preview, a synthetic character exercised first-character
 setup, step transitions, incomplete readiness, the hunt preparation shortcut,

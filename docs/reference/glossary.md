@@ -1,4 +1,4 @@
-# Slayer Target Planner
+# Slayer Target Planner vocabulary
 
 Vocabulary for planning Slayer assignments and creature hunts. These terms distinguish game rules from player preferences and planning estimates.
 
