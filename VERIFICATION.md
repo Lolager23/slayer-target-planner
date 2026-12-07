@@ -1,5 +1,15 @@
 # Verification
 
+## Release 4.3.2 — 7 December 2026
+
+- Full release verification passed: all 712 Node tests across 74 root test files,
+  17 Python tests, production build and TypeScript, with zero failures/skips.
+- Explicit creature-equipment choices can override required protection with
+  persistent warnings; automatic recommendations retain it. Existing character
+  fields and scoped recalculation remain supported.
+- [Release record](docs/verification/4.3.2.md) tracks package, publication and
+  Desktop verification. Native user walkthrough was not run.
+
 ## Required creature equipment overrides — 7 December 2026 (unreleased)
 
 - Build, TypeScript and all 133 affected tests passed, including eight new

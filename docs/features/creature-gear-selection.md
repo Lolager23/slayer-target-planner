@@ -1,6 +1,6 @@
 # Selectable creature gear — 3.0.21
 
-## Required-equipment overrides — 7 December 2026 (unreleased)
+## Required-equipment overrides — 4.3.2, 7 December 2026
 
 Manual creature/style choices can now replace required equipment, including a
 basilisk's mirror shield. The comparison shows a red warning and **Use anyway**
@@ -27,7 +27,9 @@ save/import/reset, absence of required gear, two-handed swaps, head/neck/boots,
 multiple missing set pieces, visible guide/method warnings and missing-slot popup
 access. Existing selection, preview, ammunition, cache, worker and UI tests were
 updated and passed. No full release suite or native walkthrough was run, and no
-release, Desktop replacement or character-data change was performed.
+release, Desktop replacement or character-data change was performed during that
+focused check. The [4.3.2 release record](../verification/4.3.2.md) covers subsequent
+full verification and delivery.
 
 The original 3.0.21 implementation and verification below describe its former
 mandatory-protection policy; manual overrides above supersede that restriction.
