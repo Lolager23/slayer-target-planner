@@ -202,6 +202,7 @@ Do not remove the character-storage folder when replacing the application. Saved
 
 ## More information
 
+- [Contribute a change](.github/CONTRIBUTING.md) — forks and pull requests welcome; Owen reviews and merges contributions.
 - [Field reference, forecasts and calculation limits](docs/using-the-app.md)
 - [Developer setup and packaging](docs/development.md)
 - [Technical documentation and source reviews](docs/README.md)
