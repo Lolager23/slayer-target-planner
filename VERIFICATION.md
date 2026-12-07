@@ -1,5 +1,12 @@
 # Verification
 
+## Release 4.3.5 - 7 December 2026
+
+- Production build, TypeScript, all 742 Node tests and 17 Python tests passed.
+- Adds Lunar frost for updater testing; calculation fingerprints are unchanged.
+  Theme persistence, seven colour-contrast pairs and native rendering checked.
+- Desktop copies remain untouched. [Release record](docs/verification/4.3.5.md).
+
 ## Release 4.3.4 - 7 December 2026
 
 - Production build, TypeScript, all 742 Node tests and 17 Python tests passed.

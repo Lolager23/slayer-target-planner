@@ -5,6 +5,7 @@ export const THEMES = [
   ['amethyst', 'Amethyst'],
   ['daylight', 'Daylight'],
   ['desert', 'Desert parchment'],
+  ['lunar', 'Lunar frost'],
   ['contrast', 'High contrast'],
 ] as const;
 

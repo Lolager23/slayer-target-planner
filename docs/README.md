@@ -3,6 +3,9 @@
 Start with the [project README](../README.md), [domain vocabulary](../CONTEXT.md)
 and [current verification record](../VERIFICATION.md).
 
+[4.3.5 release verification](verification/4.3.5.md) covers the Lunar frost theme
+and the latest updater test target.
+
 [4.3.4 release verification](verification/4.3.4.md).
 
 4.3.4: [restart window follow-up](features/updater-restart-visibility.md)
