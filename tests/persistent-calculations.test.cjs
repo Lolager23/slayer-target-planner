@@ -28,7 +28,7 @@ test('complete plans survive a new cache instance and preserve Infinity without 
 });
 
 test('hunt, gear, setup and simulation changes invalidate relevant jobs while cosmetic and export metadata changes do not',async()=>{
- const cache=new CalculationCache(new MemoryStorage(),'one'),r=fixture(),original=await cache.key(r),p=r.profile;
+ const cache=new CalculationCache(new MemoryStorage(),'one'),r=fixture();r.profile.questImport={states:{}};const original=await cache.key(r),p=r.profile;
  p.name='Renamed';p.notes=['cosmetic'];p.setup={version:2,step:6,complete:true,imports:[],tutorial:'complete'};p.questImport={states:{},at:'later'};p.bank.snapshots.bank={items:{},account:'Cache QA',at:'later',label:'new file'};
  assert.equal(await cache.key(r),original);
  for(const mutate of [q=>q.profile.levels.ranged++,q=>q.profile.combat={...c.defaultCombat(),potions:'standard'},q=>q.profile.bank.manual[9185]=1,q=>q.profile.goal.quantity++,q=>q.profile.simulation.seed++,q=>q.profile.strategy='funded',q=>q.profile.gearOverrides={hellhound:{ranged:{weapon:9185}}},q=>q.profile.bank.snapshots.bank.travelItems={2552:1}]){const q=structuredClone(r);mutate(q);assert.notEqual(await cache.key(q),original);}

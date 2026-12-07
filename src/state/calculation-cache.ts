@@ -6,6 +6,7 @@ import catalogue from '../../data/catalogue.json';
 import type {Catalogue} from '../domain/types';
 import {IndexedCalculationStorage,type CalculationStorage} from './calculation-storage';
 import {travelIdentity} from './travel';
+import {questPointAllowance} from '../rules/quest-points';
 declare const CALCULATION_BUILD:string;
 export const CALCULATION_VERSION=typeof CALCULATION_BUILD==='string'?CALCULATION_BUILD:'test-build';
 export interface CalculationRequest {id:number;kind:string;profile:Profile;[key:string]:any}
@@ -26,7 +27,7 @@ export function calculationInputs(request:CalculationRequest):unknown{
  if(request.kind==='gear'||request.kind==='gear-detail')return [settings,{...combat,gear:profile.gearOverrides?.[guide?.variantId]},guide];
  // The guide is only a priority pre-calculation for plans, never a hunt input.
  const {variantId,variantIds,...plannerSettings}=settings;
- return [request.kind==='gear-selection'?settings:plannerSettings,{...facts,travel:travelIdentity(profile),bank:combatIdentity(profile),importedQuests:Object.fromEntries([...new Set([...Object.keys(profile.quests),...Object.keys(questImport?.states||{})])].map(key=>[key,profile.quests[key]??questImport?.states[key]??null]))},request.kind==='gear-selection'?guide:undefined];
+ return [request.kind==='gear-selection'?settings:plannerSettings,{...facts,questPointAllowance:questPointAllowance(profile),travel:travelIdentity(profile),bank:combatIdentity(profile),importedQuests:Object.fromEntries([...new Set([...Object.keys(profile.quests),...Object.keys(questImport?.states||{})])].map(key=>[key,profile.quests[key]??questImport?.states[key]??null]))},request.kind==='gear-selection'?guide:undefined];
 }
 async function digest(value:string):Promise<string>{
  if(typeof crypto==='undefined'||!crypto.subtle)return value;

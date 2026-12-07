@@ -3,7 +3,6 @@ import {retireQuestSelections} from './retired-creatures';
 import {EQUIPMENT_SLOTS} from '../combat/types';
 import {equipmentItem} from '../combat/equipment';
 import {AREA_VERSION} from '../rules/access';
-import {pointQuestNames,questNameKey} from '../rules/quest-points';
 import {validateBank,validateCombat} from './bank';
 import type {Catalogue,Profile,Method} from '../domain/types';
 export const SCHEMA=2;
@@ -108,9 +107,11 @@ export function validateProfile(data:Catalogue,value:unknown):Profile{
     for(const date of [q.exportedAt,q.importedAt])if(date!==null&&(typeof date!=='string'||!Number.isFinite(Date.parse(date))))throw Error('Invalid quest import date.');
     if(Object.keys(q.states).length>1000)throw Error('Too many imported quests.');
     for(const [name,state]of Object.entries(q.states))if(name.length>120||!name||!Number.isInteger(state)||state<0||state>2)throw Error('Invalid imported quest state.');
-    if(q.pointStates!==undefined&&(!q.pointStates||typeof q.pointStates!=='object'||Array.isArray(q.pointStates)||Object.keys(q.pointStates).length>1000||Object.entries(q.pointStates).some(([name,state])=>!pointQuestNames.has(questNameKey(name))||!Number.isInteger(state)||state<0||state>2)))throw Error('Invalid quest point states.');
+    if(q.pointStates!==undefined&&(!q.pointStates||typeof q.pointStates!=='object'||Array.isArray(q.pointStates)||Object.keys(q.pointStates).length>1000||Object.entries(q.pointStates).some(([name,state])=>!name||name.length>120||!Number.isInteger(state)||state<0||state>2)))throw Error('Invalid quest point states.');
     if(q.unknownPointQuests!==undefined&&(!Array.isArray(q.unknownPointQuests)||q.unknownPointQuests.length>1000||q.unknownPointQuests.some(name=>typeof name!=='string'||!name||name.length>120)))throw Error('Invalid unknown quest point records.');
-    p.questImport={...(q.pointStates!==undefined?{pointStates:q.pointStates}:{}),...(q.unknownPointQuests!==undefined?{unknownPointQuests:q.unknownPointQuests}:{}),format:q.format,playerName:q.playerName,exportedAt:q.exportedAt,importedAt:q.importedAt,states:q.states};
+    for(const [field,maximum]of [['unknownStates',2],['pointRewards',1000]] as const){const values=q[field];if(values!==undefined&&(!values||typeof values!=='object'||Array.isArray(values)||Object.keys(values).length>1000||Object.entries(values).some(([name,n])=>!name||name.length>120||!Number.isSafeInteger(n)||n<0||n>maximum)))throw Error('Invalid imported '+field+'.');}
+    if(q.reportedQuestPoints!==undefined&&(!Number.isSafeInteger(q.reportedQuestPoints)||q.reportedQuestPoints<0||q.reportedQuestPoints>1000))throw Error('Invalid imported quest-point total.');
+    p.questImport={...(q.unknownStates!==undefined?{unknownStates:q.unknownStates}:{}),...(q.pointRewards!==undefined?{pointRewards:q.pointRewards}:{}),...(q.reportedQuestPoints!==undefined?{reportedQuestPoints:q.reportedQuestPoints}:{}),...(q.pointStates!==undefined?{pointStates:q.pointStates}:{}),...(q.unknownPointQuests!==undefined?{unknownPointQuests:q.unknownPointQuests}:{}),format:q.format,playerName:q.playerName,exportedAt:q.exportedAt,importedAt:q.importedAt,states:q.states};
   }
   if(p.gearOverrides!==undefined){
     if(!p.gearOverrides||typeof p.gearOverrides!=='object'||Array.isArray(p.gearOverrides))throw Error('Invalid creature gear choices.');
