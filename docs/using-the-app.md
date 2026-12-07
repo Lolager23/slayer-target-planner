@@ -1,0 +1,73 @@
+# Using Slayer Target Planner
+
+Start with the [illustrated installation and first-hunt guide](../README.md). This reference explains the account fields and results that most often need interpretation. [Downloads and release notes](https://github.com/Lolager23/slayer-target-planner/releases) live in GitHub Releases.
+
+## After an import
+
+![Account setup after a synthetic import, with Slayer points, reserve and normal task streak highlighted.](images/account-facts.png)
+
+1. **Current Slayer points:** enter the balance shown in game. An export supplies no balance; blank remains unknown. Zero is a real answer if you have no points.
+2. **Points to keep in reserve:** the part of your balance the planner must preserve. A skip must be affordable before its action.
+3. **Normal task streak:** enter the real streak. New-character zeroes are starting assumptions, not imported account facts. Wilderness and Mortimer streaks have separate fields.
+
+| Field or checklist | Meaning |
+| --- | --- |
+| Base combat skills | Imported base levels, with combat level derived automatically unless manually overridden |
+| Quest points | Known completed-quest rewards, plus supplied rewards/totals for unknown names; enter an in-game total to override |
+| Elite diaries | Confirmed completion of the supported elite diary, rather than lower tiers |
+| Unlocked prayers | Prayers you actually unlocked; review these after importing |
+| Purchased task unlocks | Rewards bought or enabled in game; high stats or completed quests do not purchase them |
+| Task extensions | Extensions you bought; these apply across masters and variants for that assignment |
+| Area access | Ordinary entrances default open; known quest/skill gates derive from account facts |
+| Travel options | Detected or manually enabled routes. Consumable teleports remain switchable |
+
+A manual value wins over an imported value. To follow a new snapshot, clear the relevant override or return the control to Auto. Reimporting one gear container replaces that container's snapshot; other containers and manual quantities remain.
+
+Quest exports have three broad progress states, not detailed quest steps. Where the app cannot derive a partial quest stage or special requirement, review its named warning. Unknown quest names never invent access. Unanswered facts after a full import use conservative assumptions and warnings rather than requiring every account field before any hunt can run.
+
+## Read a full hunt forecast
+
+![Simulated hunt showing time and session-success metrics, average assigned kills and task counts, and the cumulative success curve.](images/simulation.png)
+
+1. Read **Median**, **90th percentile** and **Success within session** together. A long tail can make the mean much higher than the median. None of these figures guarantees the outcome of one hunt.
+2. **Average per hunt** reports assigned kills, actual creatures killed, tasks completed and tasks skipped. These include intervening tasks; assigned kills are not the same as target kills.
+
+The curve shows the chance of reaching the stopping event by a given time. Session hours set the session-success question. Trial count controls simulation sampling; the random seed makes the same scenario repeatable.
+
+**Offer goals** stop at a compatible task offer, before target combat or its completion reward. **Kill goals** include reaching the target quantity. **Drop goals** also include drop randomness. Choose the stopping event before comparing time estimates.
+
+Unfinished trials stay in success-probability denominators. When the run cannot resolve a requested quantile, that value is withheld rather than made up. Sampling intervals do not cover errors in gear, task timings, drop rates or other modelling inputs. Increase the offer horizon or review the setup when unresolved trials matter.
+
+An analytical master-table estimate is a long-run comparison, not the same result as a finite-budget simulation. Use the forecast for funded skips, boosting, resets, current tasks and kill/drop goals. The selected master stays the forecast's master until you choose another.
+
+## Gear DPS and task time
+
+**Best in your Slots** performs a bounded search of usable owned gear, or assumed ordinary gear when that setting is enabled. It checks supported styles, ammunition, reviewed equipment requirements and required creature/location items. Explicit gear choices stay pinned while other slots are re-optimised.
+
+For DPS-neutral armour choices, **Tank** favours defence against the creature's actual attack accuracy types, then prayer. **Prayer** reverses those two priorities. Hybrid names matter: magical melee uses Magic defence. When several defence types genuinely apply, their bonuses are averaged equally. This is not a simulation of incoming damage, attack frequency or survival.
+
+The swap list's DPS belongs to the **whole resulting setup**. Prayer and defensive columns show item bonuses. Weapon previews can rebuild the remaining unpinned gear, while most other one-slot comparisons hold the rest fixed. Read the comparison's own explanation for its scope.
+
+**Mid-level** and **high-end** gear are curated equipment examples. Their displayed DPS is calculated at the active character's levels; the example's item unlocks are assumed. They do not assert that you own those items.
+
+Task time combines combat with configured attack uptime, between-kill delay and travel/banking. If **Combat methods** retains a measured/manual timing, that can take precedence over a DPS estimate. Some boss encounters retain full-fight timings because continuous attack DPS does not model all phases.
+
+Estimates do not generally include special-attack rotations, thralls, healing, movement or every encounter mechanic. Multi-target throughput needs an appropriate location and pod size. Reviewed limitations are shown with the setup; changing a figure does not verify that it is achievable in game.
+
+## Blocks, skips and extensions
+
+- **Actual blocks** are the list recorded as active in game. **Proposed blocks** are a possible future list; review and record them after making the real change.
+- A paid skip costs points before completion rewards can be earned. Removing a block is not a refund.
+- **Sometimes skip** describes a long-run fraction. The task lookup uses the current balance/reserve and keeps a once-per-offer decision until you request a new offer.
+- **Turael boosting** completes filler tasks before a main-master milestone. **Turael resets** replace tasks and change the normal streak. Their times include the filler/replacement work.
+- Confirm purchased extensions in setup or Account & access. Kills-per-hour comparisons can show the difference an extension makes; an in-app recommendation does not buy it.
+
+## Storage and privacy
+
+Character JSON exports contain account facts, owned items and hunt settings. They can reveal your account name and bank. Calculation caches and appearance preferences are separate. Keep character exports private unless you intend to share that information.
+
+The app reads selected local exports and does not upload your bank or quest data. Online actions include GitHub update checks/downloads, optional public hiscores lookup for an entered name, and source links you open. Offline calculations use bundled data and a pinned combat engine; they do not scrape the Wiki while you plan.
+
+The Windows app's character storage is `%APPDATA%\Slayer Target Planner\`. Browser and local-file copies have their own storage. Replacing the application folder keeps the Windows character store; transferring to a different device or storage environment requires Export/Import.
+
+For a problem, use [Give feedback](https://github.com/Lolager23/slayer-target-planner/issues/new) and include the installed version, target, selected master, settings needed to reproduce it and the exact warning. An example character export can help if you have reviewed it for private data.

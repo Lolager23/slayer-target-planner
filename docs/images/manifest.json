@@ -1,0 +1,70 @@
+{
+  "application": "4.4.0",
+  "syntheticDataOnly": true,
+  "screens": [
+    {
+      "file": "first-launch.png",
+      "callouts": [
+        "Your character",
+        "Maxed example"
+      ]
+    },
+    {
+      "file": "import-review.png",
+      "callouts": [
+        "Find or choose your exports",
+        "Check the character and files",
+        "Apply after reviewing"
+      ]
+    },
+    {
+      "file": "account-facts.png",
+      "callouts": [
+        "Enter Slayer points",
+        "Set your reserve",
+        "Check the task streak"
+      ]
+    },
+    {
+      "file": "hunt-planner.png",
+      "callouts": [
+        "Assignment + exact creature",
+        "Choose the stopping event",
+        "Choose a task strategy",
+        "Choose what to rank"
+      ]
+    },
+    {
+      "file": "task-decisions.png",
+      "callouts": [
+        "Look up the task you rolled",
+        "Follow the affordable action",
+        "Full and partial skips are separate"
+      ]
+    },
+    {
+      "file": "simulation.png",
+      "callouts": [
+        "Read success and time together",
+        "Tasks and kills per hunt"
+      ]
+    },
+    {
+      "file": "creature-gear.png",
+      "callouts": [
+        "Required protection is retained",
+        "Apply this style to task timing",
+        "Click the icon to compare swaps"
+      ]
+    },
+    {
+      "file": "bank-gear.png",
+      "callouts": [
+        "Choose visible rows",
+        "Filter by gear slot",
+        "Click a heading to sort",
+        "Manual quantity is an owned total"
+      ]
+    }
+  ]
+}

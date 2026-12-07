@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="340" viewBox="0 0 1200 340" role="img" aria-labelledby="title desc">
+  <title id="title">Install Slayer Target Planner on Windows</title>
+  <desc id="desc">Download the Windows ZIP from the latest GitHub release, extract the complete folder, then open Slayer Target Planner.exe. Keep the runtime files with the executable.</desc>
+  <rect width="1200" height="340" rx="18" fill="#0d1913"/>
+  <g font-family="Segoe UI,Arial,sans-serif" fill="#e8eee6">
+    <text x="30" y="40" font-size="16" fill="#e2ba64" font-weight="700" letter-spacing="2">THREE STEPS TO YOUR FIRST HUNT</text>
+    <g fill="#192c1e" stroke="#496044"><rect x="28" y="65" width="355" height="207" rx="12"/><rect x="422" y="65" width="355" height="207" rx="12"/><rect x="816" y="65" width="355" height="207" rx="12"/></g>
+    <g fill="#ffd166"><circle cx="62" cy="101" r="18"/><circle cx="456" cy="101" r="18"/><circle cx="850" cy="101" r="18"/></g>
+    <g fill="#102016" font-size="20" font-weight="700" text-anchor="middle"><text x="62" y="108">1</text><text x="456" y="108">2</text><text x="850" y="108">3</text></g>
+    <g font-size="23" font-weight="700"><text x="92" y="108">Download the ZIP</text><text x="486" y="108">Extract all</text><text x="880" y="108">Open the app</text></g>
+    <g font-size="17"><text x="50" y="156">Latest release → Assets</text><text x="50" y="186">Choose the portable Windows ZIP.</text><text x="50" y="233" fill="#bfd0b9">Source archives are for developers.</text><text x="444" y="156">Right-click the ZIP → Extract All…</text><text x="444" y="186">Open the extracted folder.</text><text x="444" y="233" fill="#bfd0b9">Keep its DLLs and folders together.</text><text x="838" y="156">Slayer Target Planner.exe</text><text x="838" y="186">Create a character or use Maxed.</text><text x="838" y="233" fill="#bfd0b9">No installer or Node.js needed.</text></g>
+    <g font-size="30" fill="#e2ba64" text-anchor="middle"><text x="403" y="180">→</text><text x="797" y="180">→</text></g>
+    <text x="30" y="313" font-size="16" fill="#bfd0b9">Your characters are saved separately from the application folder. Export them from the sidebar when moving to another PC.</text>
+  </g>
+</svg>
