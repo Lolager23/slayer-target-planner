@@ -1,5 +1,33 @@
 # Ranged weapon and ammunition comparisons — 3.0.18
 
+## Duplicate throwables — 7 December 2026 (unreleased)
+
+The engine stores normal, poisoned, poison+ and poison++ darts/knives under
+different inventory IDs but the same base name. They previously appeared as
+several identical weapon rows. The current attack-DPS model excludes poison
+damage, so otherwise equal variants now share one candidate per throwable tier
+in both automatic screening and comparison lists.
+
+An explicitly shown/selected variant takes priority. Otherwise a usable
+unpoisoned version is preferred; poison-only ownership retains an actual owned
+variant, preferring poison++ then poison+ then poison. Bank records and inventory
+IDs are unchanged. A retained poisoned item displays its `(p)`, `(p+)` or `(p++)`
+suffix in the comparison and linked gear text. Comparison assumptions explain
+the poison exclusion.
+
+Grouping requires equal base name, attack bonuses, strength/prayer bonuses,
+defences, speed, handedness and weight. Different tiers and any stat/speed/weight
+trade-offs remain separate. Compatible arrows, bolts/enchantments, blowpipe
+loading and the exclusion of blessings from ammunition pairings are unchanged.
+The calculation fingerprint changes so older search results refresh.
+
+Build, TypeScript and all 50 affected tests passed. Seven new regressions cover
+all ordinary poisoned dart/knife groups, actual poison-only ownership, explicit
+selection in fixed/rebuilt previews, Maxed all-gear rows, real trade-offs,
+blowpipe/crossbow compatibility and visible poison suffixes. Existing gear
+selection, preview, item-link and renderer-action tests also passed. No full
+release suite, release or Desktop replacement was performed.
+
 ## Blessing pairing correction — 4.3.1, 7 December 2026
 
 Wearable ammo-slot utility is now separate from weapon ammunition. Blessings no

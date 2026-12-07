@@ -3,6 +3,9 @@
 Start with the [project README](../README.md), [domain vocabulary](../CONTEXT.md)
 and [current verification record](../VERIFICATION.md).
 
+Unreleased: [duplicate throwable rows](features/ranged-ammunition.md) are grouped
+by equal attack stats, with selected poison variants preserved and labelled.
+
 Unreleased: [gear icon actions](features/creature-gear-selection.md) open slot
 comparisons while Wiki links are limited to item text.
 

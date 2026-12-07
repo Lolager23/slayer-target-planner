@@ -19,6 +19,11 @@ const additions:Record<string,Record<string,number>>={
 const reqs:Record<string,Record<string,number>>=requirements.requirements;
 const reviewed:Record<string,Record<string,number>>=Object.fromEntries(reviews.reviews.flatMap(review=>review.ids.map(id=>[id,review.requirements as Record<string,number>])));
 export function equipmentItem(id:number):EquipmentItem|undefined{return ITEMS_BY_ID.get(canonicalInventoryId(id))||ITEMS_BY_ID.get(id);}
+/** Engine names omit poison suffixes, while inventory IDs remain distinct. */
+export function equipmentDisplayName(item:EquipmentItem):string{
+ const poison=item.category==='Thrown'&&/ (?:dart|knife)$/i.test(item.name)&&/^Poison(\+{0,2})$/i.exec(item.version);
+ return poison?item.name+'(p'+poison[1]+')':item.name;
+}
 export function itemForLabel(label:string):EquipmentItem|undefined{
  const alias=Object.entries(itemArt.aliases).find(([name])=>name.toLowerCase()===label.toLowerCase())?.[1];
  if(alias?.itemId)return equipmentItem(alias.itemId);

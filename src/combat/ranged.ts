@@ -17,9 +17,23 @@ export function isWeaponAmmunition(weapon:EquipmentItem,item:EquipmentItem):bool
 export function uniqueEquipment(items:EquipmentItem[]):EquipmentItem[]{
  return [...new Map(items.map(item=>[canonicalId(item.id),item])).values()];
 }
-/** Collapse only the ordinary metal progression; retain distinct ammunition families. */
-export function rangedWeaponCandidates(items:EquipmentItem[],usable:(item:EquipmentItem)=>boolean=()=>true):EquipmentItem[]{
- const unique=uniqueEquipment(items),ordinary=(item:EquipmentItem)=>/^(?:Crossbow|Phoenix crossbow|(?:Bronze|Blurite|Iron|Steel|Mithril|Adamant|Rune) crossbow(?: \(or\))?)$/.test(item.name);
+/** Poison does not contribute to the attack-DPS model. Keep actual inventory IDs
+ * but screen each otherwise identical dart/knife once; explicit choices survive. */
+function uniqueThrowables(items:EquipmentItem[],usable:(item:EquipmentItem)=>boolean,selectedId?:number):EquipmentItem[]{
+ const groups=new Map<string,EquipmentItem>();
+ const stats=(value:object)=>Object.entries(value).sort(([a],[b])=>a.localeCompare(b));
+ const poisonRank=(item:EquipmentItem)=>/^unpoisoned$|^$/i.test(item.version)?0:/^poison\+\+$/i.test(item.version)?1:/^poison\+$/i.test(item.version)?2:3;
+ const ranked=[...items].sort((a,b)=>Number(b.id===selectedId)-Number(a.id===selectedId)||Number(usable(b))-Number(usable(a))||poisonRank(a)-poisonRank(b)||a.id-b.id);
+ for(const item of ranked){
+  const throwable=item.category==='Thrown'&&/ (?:dart|knife)$/i.test(item.name)&&/^(?:unpoisoned|poison\+{0,2})?$/i.test(item.version);
+  const key=throwable?JSON.stringify([item.name.toLowerCase(),item.speed,item.isTwoHanded,item.weight,stats(item.bonuses),stats(item.offensive),stats(item.defensive)]):'id:'+item.id;
+  if(!groups.has(key))groups.set(key,item);
+ }
+ const retained=new Set([...groups.values()].map(item=>item.id));return items.filter(item=>retained.has(item.id));
+}
+/** Collapse ordinary metal crossbows and attack-equivalent poison throwables. */
+export function rangedWeaponCandidates(items:EquipmentItem[],usable:(item:EquipmentItem)=>boolean=()=>true,selectedId?:number):EquipmentItem[]{
+ const unique=uniqueThrowables(uniqueEquipment(items),usable,selectedId),ordinary=(item:EquipmentItem)=>/^(?:Crossbow|Phoenix crossbow|(?:Bronze|Blurite|Iron|Steel|Mithril|Adamant|Rune) crossbow(?: \(or\))?)$/.test(item.name);
  const best=unique.filter(item=>ordinary(item)&&usable(item)).sort((a,b)=>b.offensive.ranged-a.offensive.ranged||a.id-b.id)[0];
  return unique.filter(item=>!ordinary(item)||item.id===best?.id);
 }

@@ -1,5 +1,16 @@
 # Verification
 
+## Duplicate throwable candidates — 7 December 2026 (unreleased)
+
+- Build, TypeScript and all 50 affected tests passed. Seven new regressions cover
+  ordinary poison variants, owned-only and Maxed lists, selected variants in both
+  preview modes, genuine stat/speed/weight differences, ammo rules and labels.
+- Identical poisoned/unpoisoned dart and knife variants share one attack-DPS row;
+  poison damage remains excluded. Actual bank IDs and explicit choices survive.
+  [Behaviour and limits](docs/features/ranged-ammunition.md).
+- Generated assets and the calculation signature were rebuilt. No full release
+  suite, release, Desktop replacement or real character-data change was performed.
+
 ## Gear icon and Wiki actions — 7 December 2026 (unreleased)
 
 - Build, TypeScript and all 50 affected checks passed. A real isolated Electron
