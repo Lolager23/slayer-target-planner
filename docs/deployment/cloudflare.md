@@ -16,6 +16,8 @@ The public `source.html` page links the exact corresponding Git source and bundl
 
 ## Automatic deployment from GitHub
 
+Production: **https://slayer-target-planner-web.pages.dev/**. Project: `slayer-target-planner-web`, connected to `Lolager23/slayer-target-planner`.
+
 In Cloudflare **Workers & Pages → Create → Pages**, choose **Import an existing Git repository**. Install Cloudflare Workers and Pages for **only `Lolager23/slayer-target-planner`**, then select that repository. Use the free `pages.dev` address; no paid plan, custom domain, database or Functions are needed.
 
 Configure the Git-connected project as follows:

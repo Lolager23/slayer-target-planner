@@ -2,11 +2,19 @@
 
 Choose the creature you want to kill, find a suitable Slayer master, and prepare your gear and route. Import your RuneLite character exports or explore with the built-in Maxed character.
 
-**[Download for Windows](https://github.com/Lolager23/slayer-target-planner/releases/latest)** · [Release notes](https://github.com/Lolager23/slayer-target-planner/releases) · [Give feedback](https://github.com/Lolager23/slayer-target-planner/issues/new)
+**[Open in your browser](https://slayer-target-planner-web.pages.dev/)** · **[Download for Windows](https://github.com/Lolager23/slayer-target-planner/releases/latest)** · [Release notes](https://github.com/Lolager23/slayer-target-planner/releases) · [Give feedback](https://github.com/Lolager23/slayer-target-planner/issues/new)
 
 [Install](#install-on-windows) · [Import your character](#import-your-character) · [First hunt](#your-first-hunt-basilisk-knights) · [Gear and locations](#prepare-your-gear-and-route) · [Bank updates](#keep-your-owned-gear-up-to-date) · [Help](#troubleshooting)
 
 The app compares task chance, waiting time and target kills per hour; explains blocks and skips; and provides creature stats, equipment choices, calculated DPS, locations and supplies. Characters stay on your device. It does not play the game or change your in-game account.
+
+## Use in your browser
+
+Open **[Slayer Target Planner](https://slayer-target-planner-web.pages.dev/)** and create a character or explore with Maxed. No installation is needed. In the import wizard, choose your RuneLite character folder or individual export files; the browser remembers this picker's location where supported. On the first selection, navigate to the export folder shown below.
+
+Your characters and calculations stay in this browser for this site. They are separate from the Windows app and other devices; use **Export / Import** to move characters or keep a backup. Clearing site data can remove saved characters. Reload to receive web updates. Windows remains available with automatic export discovery and its native updater.
+
+The website automatically builds from GitHub `main`; Windows packages and release notes remain in GitHub Releases.
 
 ## Install on Windows
 
