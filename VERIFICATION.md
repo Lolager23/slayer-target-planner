@@ -1,5 +1,13 @@
 # Verification
 
+## Release 4.3.3 - 7 December 2026
+
+- Production build, TypeScript, all 738 Node tests across 76 root test files and
+  all 17 Python tests passed. No failures or skipped checks.
+- Batches updater preparation/window presentation and gear-comparison fixes.
+  Live user updater/foreground acceptance remains unrun.
+- [Release record and remaining artifact checks](docs/verification/4.3.3.md).
+
 ## Wider equipment warnings - 7 December 2026 (unreleased)
 
 - Build, TypeScript and all 57 affected checks passed. The renderer regression

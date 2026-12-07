@@ -3,22 +3,25 @@
 Start with the [project README](../README.md), [domain vocabulary](../CONTEXT.md)
 and [current verification record](../VERIFICATION.md).
 
-Unreleased: [wider equipment warnings](features/gear-comparison-persistence.md)
+4.3.3: [release verification](verification/4.3.3.md) covers updater restart and
+gear-comparison fixes. The development notes below retain their original dates.
+
+Included in 4.3.3: [wider equipment warnings](features/gear-comparison-persistence.md)
 span the comparison table and wrap to fit smaller windows.
 
-Unreleased: [required-equipment alternatives](features/creature-gear-selection.md)
+Included in 4.3.3: [required-equipment alternatives](features/creature-gear-selection.md)
 stay hidden until an unchecked comparison checkbox is enabled.
 
-Unreleased: [responsive comparison width](features/gear-comparison-persistence.md)
+Included in 4.3.3: [responsive comparison width](features/gear-comparison-persistence.md)
 lets the full table use wide windows while preserving scrolling on smaller ones.
 
-Unreleased: [duplicate throwable rows](features/ranged-ammunition.md) are grouped
+Included in 4.3.3: [duplicate throwable rows](features/ranged-ammunition.md) are grouped
 by equal attack stats, with selected poison variants preserved and labelled.
 
-Unreleased: [gear icon actions](features/creature-gear-selection.md) open slot
+Included in 4.3.3: [gear icon actions](features/creature-gear-selection.md) open slot
 comparisons while Wiki links are limited to item text.
 
-Unreleased: [visible updater preparation and restart](features/updater-restart-visibility.md)
+Included in 4.3.3: [visible updater preparation and restart](features/updater-restart-visibility.md)
 keep the planner open through package checks and improve window/taskbar feedback.
 
 4.3.2: [required creature equipment overrides](features/creature-gear-selection.md)
