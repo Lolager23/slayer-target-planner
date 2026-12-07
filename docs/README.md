@@ -3,6 +3,9 @@
 Start with the [project README](../README.md), [domain vocabulary](../CONTEXT.md)
 and [current verification record](../VERIFICATION.md).
 
+Unreleased: [internal update staging](features/internal-update-staging.md) keeps
+unpacked updates inside resources, with same-volume recovery directly in AppData.
+
 [4.3.5 release verification](verification/4.3.5.md) covers the Lunar frost theme
 and the latest updater test target.
 

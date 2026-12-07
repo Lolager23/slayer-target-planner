@@ -61,8 +61,16 @@ try{
  if(-not $mutexHeld){throw 'An update installer is already running for this application folder. Close the app to let it finish, then check for updates again if needed.'}
  AssertNotCancelled
  $parent=[IO.Path]::GetDirectoryName($install)
- $stage=NormalPath (Join-Path $parent ('.stp-update-'+$config.id));$backup=NormalPath (Join-Path $parent ('.stp-previous-'+$config.id));$failedCopy=NormalPath (Join-Path $parent ('.stp-failed-'+$config.id))
- foreach($target in @($stage,$backup,$failedCopy)){if([IO.Path]::GetDirectoryName($target) -ne $parent -or $target -eq $install -or (Test-Path -LiteralPath $target)){throw 'A previous update attempt occupies its staging or backup folder. Check for updates to retry with a fresh attempt; existing recovery folders were kept.'};AssertNoLinks $target}
+ $stageRelative='resources\.stp-update-'+$config.id
+ $stage=NormalPath (Join-Path $install $stageRelative)
+ # Same-volume renames retain the complete-folder rollback boundary. On the
+ # normal Desktop/AppData volume, recovery files never need a Desktop sibling.
+ $recoveryRoot=if([IO.Path]::GetPathRoot($install) -eq [IO.Path]::GetPathRoot($jobRoot)){$jobRoot}else{$parent}
+ $backup=NormalPath (Join-Path $recoveryRoot $(if($recoveryRoot -eq $jobRoot){'previous'}else{'.stp-previous-'+$config.id}))
+ $failedCopy=NormalPath (Join-Path $recoveryRoot $(if($recoveryRoot -eq $jobRoot){'failed'}else{'.stp-failed-'+$config.id}))
+ if(-not(Below $install $stage) -or [IO.Path]::GetDirectoryName($backup) -ne $recoveryRoot -or [IO.Path]::GetDirectoryName($failedCopy) -ne $recoveryRoot){throw 'Unsafe update workspace.'}
+ $legacy=@('.stp-update-','.stp-previous-','.stp-failed-') | ForEach-Object {Join-Path $parent ($_+$config.id)}
+ foreach($target in @($stage,$backup,$failedCopy)+$legacy){if($target -eq $install -or (Test-Path -LiteralPath $target)){throw 'A previous update attempt occupies its staging or backup folder. Check for updates to retry with a fresh attempt; existing recovery folders were kept.'};AssertNoLinks $target}
  $archivePath=Join-Path $jobRoot 'package.zip';AssertNoLinks $archivePath
  if((Get-Item -LiteralPath $archivePath).Length -ne $config.size -or (FileHash $archivePath) -ne $config.sha256){$archiveInvalid=$true;throw 'The staged ZIP failed SHA-256 or size verification.'}
  AssertNotCancelled
@@ -127,6 +135,10 @@ try{
  AssertNotCancelled
  AssertNoLinks $install;AssertNoLinks $stage;AssertNoLinks $backup
  Move-Item -LiteralPath $install -Destination $backup;$oldMoved=$true
+ # Staging travelled inside the old app. Promote only that verified child;
+ # the old runtime remains complete in its recovery directory.
+ $stage=NormalPath (Join-Path $backup $stageRelative);AssertNoLinks $stage
+ if(-not(Below $backup $stage)){throw 'Staging escaped its recovery directory.'}
  Move-Item -LiteralPath $stage -Destination $install;$newMoved=$true
  # Keep sharing files out of the launcher's top-level runtime files.
  $shareName='Slayer Target Planner '+$config.version+' - Windows.zip'
@@ -152,7 +164,7 @@ try{
  # Keep the previous complete copy, including any user-added files, outside the
  # Desktop when the storage volume permits the move. Never delete that copy.
  $savedBackup=Join-Path $jobRoot 'previous'
- try{if(-not(Below $jobRoot $savedBackup) -or (Test-Path -LiteralPath $savedBackup)){throw 'Backup storage is not empty.'};AssertNoLinks $savedBackup;Move-Item -LiteralPath $backup -Destination $savedBackup;$backup=$savedBackup}catch{}
+ try{if($backup -ne $savedBackup){if(-not(Below $jobRoot $savedBackup) -or (Test-Path -LiteralPath $savedBackup)){throw 'Backup storage is not empty.'};AssertNoLinks $savedBackup;Move-Item -LiteralPath $backup -Destination $savedBackup;$backup=$savedBackup}}catch{}
  SaveResult 'installed' 'Update installed. The previous application copy is retained for recovery.'
  # Cache cleanup is optional; a locked download must not undo a valid install.
  try{if((NormalPath $archivePath) -eq (NormalPath (Join-Path $jobRoot 'package.zip')) -and (Below $jobRoot $archivePath)){Remove-Item -LiteralPath $archivePath -Force}}catch{}
@@ -162,13 +174,13 @@ try{
  if($oldMoved -and (Test-Path -LiteralPath $backup) -and -not(RunningInstall)){
   try{
    AssertNoLinks $install;AssertNoLinks $backup
-   if($newMoved -and (Test-Path -LiteralPath $install)){if([IO.Path]::GetDirectoryName($failedCopy) -ne [IO.Path]::GetDirectoryName($install) -or (Test-Path -LiteralPath $failedCopy)){throw 'Unsafe rollback destination.'};Move-Item -LiteralPath $install -Destination $failedCopy}
-   if(-not(Test-Path -LiteralPath $install)){Move-Item -LiteralPath $backup -Destination $install;$rolledBack=$true;$backup=$null}
+   if($newMoved -and (Test-Path -LiteralPath $install)){if([IO.Path]::GetDirectoryName($failedCopy) -ne $recoveryRoot -or (Test-Path -LiteralPath $failedCopy)){throw 'Unsafe rollback destination.'};Move-Item -LiteralPath $install -Destination $failedCopy}
+   if(-not(Test-Path -LiteralPath $install)){Move-Item -LiteralPath $backup -Destination $install;$rolledBack=$true;$backup=$null;if(-not $newMoved){$stage=NormalPath (Join-Path $install $stageRelative)}}
   }catch{$reason+=' Rollback needs manual review; both copies were retained.'}
  }
  SaveResult 'failed' $reason
  if($stageCreated -and -not $newMoved -and (Test-Path -LiteralPath $stage)){
-  try{if([IO.Path]::GetDirectoryName($stage) -ne [IO.Path]::GetDirectoryName($install) -or [IO.Path]::GetFileName($stage) -cne ('.stp-update-'+$config.id)){throw 'Unsafe staging cleanup.'};AssertNoLinks $stage;if(Get-ChildItem -LiteralPath $stage -Recurse -Force | Where-Object {$_.Attributes -band [IO.FileAttributes]::ReparsePoint}){throw 'Linked staging contents.'};Remove-Item -LiteralPath $stage -Recurse -Force}catch{}
+  try{if($stage -ne (NormalPath (Join-Path $install $stageRelative)) -or -not(Below $install $stage)){throw 'Unsafe staging cleanup.'};AssertNoLinks $stage;if(Get-ChildItem -LiteralPath $stage -Recurse -Force | Where-Object {$_.Attributes -band [IO.FileAttributes]::ReparsePoint}){throw 'Linked staging contents.'};Remove-Item -LiteralPath $stage -Recurse -Force}catch{}
  }
  if(-not $cancelled -and $config.restart -and -not(RunningInstall) -and ($rolledBack -or -not $oldMoved -and (Test-Path -LiteralPath (Join-Path $install 'Slayer Target Planner.exe')))){try{Start-Process -FilePath (Join-Path $install 'Slayer Target Planner.exe') -WorkingDirectory $install -WindowStyle Normal}catch{}}
  exit 1

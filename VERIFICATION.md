@@ -1,5 +1,20 @@
 # Verification
 
+## Internal update staging - 7 December 2026 (unreleased)
+
+- PowerShell parsing, JavaScript syntax and all 67 affected checks passed,
+  including the real Electron-ASAR boundary and four new regressions.
+- Actual Windows fixtures verify preparation inside resources without sibling
+  staging, direct same-volume recovery to AppData, cancellation cleanup, rollback,
+  failed-copy preservation, occupied internal/recovery paths and fresh retries.
+  The different-root recovery selection is simulated; moves/rollback are real
+  on the fixture volume. No physical external-drive acceptance was performed.
+- [Workspace layout and limits](docs/features/internal-update-staging.md).
+  The installed helper supplies the next update, so the update delivering this
+  change can still use the older layout. Calculation fingerprints are unchanged.
+- No full release suite, release, Desktop replacement, recovery-folder cleanup
+  or live account-data write was performed.
+
 ## Release 4.3.5 - 7 December 2026
 
 - Production build, TypeScript, all 742 Node tests and 17 Python tests passed.

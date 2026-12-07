@@ -105,8 +105,9 @@ with ZipFile(job/'package.zip','w') as z:
  const archive=fs.readFileSync(path.join(job,'package.zip')),config={schema:1,id,parentPid:2147483647,installDir:f.install,userData:f.data,version:'4.0.1',sha256:crypto.createHash('sha256').update(archive).digest('hex'),size:archive.length,restart:false};if(scenario==='zip-corrupt')config.sha256='0'.repeat(64);
  const file=path.join(job,'job.json');fs.writeFileSync(file,JSON.stringify(config));return {...f,job,file,config};
 }
-function apply(job,prefix='',interrupt=false){
+function apply(job,prefix='',interrupt=false,siblingRecovery=false){
  let source=fs.readFileSync(path.join(__dirname,'../desktop/apply-update.ps1'),'utf8');
+ if(siblingRecovery)source=source.replace("$recoveryRoot=if([IO.Path]::GetPathRoot($install) -eq [IO.Path]::GetPathRoot($jobRoot))","$recoveryRoot=if($false)");
  if(interrupt)source=source.replace('Move-Item -LiteralPath $stage -Destination $install;',"throw 'Synthetic interruption between folder renames.';Move-Item -LiteralPath $stage -Destination $install;");
  const result=spawnSync(path.join(process.env.SystemRoot,'System32','WindowsPowerShell','v1.0','powershell.exe'),['-NoProfile','-NonInteractive','-Command',prefix+'\n'+source],{env:{...process.env,SLAYER_UPDATE_JOB:job.file},encoding:'utf8',timeout:20000,windowsHide:true});
  const status=JSON.parse(fs.readFileSync(path.join(job.job,'result.json'),'utf8').replace(/^\uFEFF/,''));return {result,status};
@@ -115,6 +116,7 @@ function apply(job,prefix='',interrupt=false){
 test('Windows helper installs a complete checksum-verified fixture and retains old app, extra files and character storage',{skip:process.platform!=='win32'},()=>{
  const f=applyFixture('good'),out=apply(f);assert.equal(out.result.status,0,JSON.stringify(out));assert.equal(out.status.status,'installed');assert.equal(fs.readFileSync(path.join(f.install,'resources/app.asar'),'utf8'),'new-app');assert.equal(fs.readFileSync(path.join(f.job,'previous','my-notes.txt'),'utf8'),'keep this');assert.equal(fs.readFileSync(path.join(f.data,'character-backup.json'),'utf8'),'private fixture facts');
  const zip=path.join(f.install,'share','Slayer Target Planner 4.0.1 - Windows.zip');assert.equal(crypto.createHash('sha256').update(fs.readFileSync(zip)).digest('hex'),f.config.sha256);assert.ok(fs.readFileSync(zip+'.sha256.txt','utf8').startsWith(f.config.sha256));assert.equal(fs.existsSync(path.join(f.install,path.basename(zip))),false);
+ assert.equal(out.status.backup,path.join(f.job,'previous'));assert.equal(fs.existsSync(path.join(f.job,'previous','resources','.stp-update-'+f.config.id)),false);assert.equal(fs.readdirSync(f.root).some(name=>name.startsWith('.stp-')),false);
 });
 test('Windows helper refuses corrupt ZIP/files, wrong version, traversal, duplicates, symlinks and unlisted files before replacing anything',{skip:process.platform!=='win32'},()=>{
  const expected={'zip-corrupt':/SHA-256/,'file-corrupt':/checksum/,'wrong-version':/wrong version/,'traversal':/Unsafe archive/,'duplicate':/Duplicate archive/,'symlink':/Links are not allowed/,'unlisted':/missing from the checksum/};
@@ -135,10 +137,10 @@ test('Windows helper accepts an acknowledged new version; process launching is a
  assert.equal(out.result.status,0,JSON.stringify(out));assert.equal(out.status.status,'installed');assert.equal(out.status.startup.version,f.config.version);assert.equal(fs.readFileSync(f.executable,'utf8'),'new-exe');
 });
 
-async function helperResult(f){
+async function helperResult(f,retired=false){
  const deadline=Date.now()+15000;
  while(Date.now()<deadline){
-  try{return JSON.parse(fs.readFileSync(path.join(f.job,'result.json'),'utf8').replace(/^\uFEFF/,''));}catch(error){if(error.code!=='ENOENT'&&!(error instanceof SyntaxError))throw error;}
+  try{const result=JSON.parse(fs.readFileSync(path.join(f.job,'result.json'),'utf8').replace(/^\uFEFF/,''));if(!retired||fs.existsSync(path.join(f.job,'helper-finished.json')))return result;}catch(error){if(error.code!=='ENOENT'&&!(error instanceof SyntaxError))throw error;}
   await new Promise(resolve=>setTimeout(resolve,50));
  }
  throw Error('The real Windows update helper did not finish the disposable fixture.');
@@ -160,10 +162,10 @@ test('real Windows preparation completes before requesting the old app exit and 
  try{
   await launchHelper(f.file,progress=>reports.push(progress));
   const prepared=JSON.parse(fs.readFileSync(path.join(f.job,'prepared.json'),'utf8'));assert.equal(prepared.id,f.config.id);assert.equal(prepared.parentPid,process.pid);
-  const stage=path.join(f.root,'.stp-update-'+f.config.id);assert.equal(fs.readFileSync(path.join(stage,'Slayer Target Planner.exe'),'utf8'),'new-exe');assert.equal(fs.readFileSync(f.executable,'utf8'),'old-exe');assert.equal(fs.existsSync(path.join(f.job,'result.json')),false);
-  assert.equal(reports.at(-1).phase,'prepared');assert.equal(reports.at(-1).percent,100);
- }finally{fs.writeFileSync(path.join(f.job,'cancel.json'),'{}');await helperResult(f);}
- assert.equal(fs.readFileSync(f.executable,'utf8'),'old-exe');assert.equal(fs.readFileSync(path.join(f.data,'character-backup.json'),'utf8'),'private fixture facts');
+  const stage=path.join(f.install,'resources','.stp-update-'+f.config.id);assert.equal(fs.readFileSync(path.join(stage,'Slayer Target Planner.exe'),'utf8'),'new-exe');assert.equal(fs.readFileSync(f.executable,'utf8'),'old-exe');assert.equal(fs.existsSync(path.join(f.job,'result.json')),false);
+  assert.equal(reports.at(-1).phase,'prepared');assert.equal(reports.at(-1).percent,100);assert.equal(fs.readdirSync(f.root).some(name=>name.startsWith('.stp-')),false);
+ }finally{fs.writeFileSync(path.join(f.job,'cancel.json'),'{}');await helperResult(f,true);}
+ assert.equal(fs.readFileSync(f.executable,'utf8'),'old-exe');assert.equal(fs.readFileSync(path.join(f.data,'character-backup.json'),'utf8'),'private fixture facts');assert.equal(fs.existsSync(path.join(f.install,'resources','.stp-update-'+f.config.id)),false);
 });
 
 test('an exiting duplicate launcher can forward its restart token before health is published',{skip:process.platform!=='win32'},()=>{
@@ -296,4 +298,40 @@ test('a retired helper PID reused by an unrelated live process does not block re
  const f=fixture(),t=updater(f);await t.app.initialize();await t.app.check();const id=t.app.pending.id,job=path.join(t.app.root,id);
  fs.writeFileSync(path.join(job,'helper-process.json'),JSON.stringify({pid:process.pid}));fs.writeFileSync(path.join(job,'helper-finished.json'),JSON.stringify({schema:1,id,pid:process.pid}));
  await t.app.install(false);assert.equal(t.app.state.phase,'installing');assert.notEqual(t.app.pending.id,id);assert.equal(fs.readFileSync(f.executable,'utf8'),'old-exe');
+});
+
+
+test('retry isolates occupied internal staging and AppData recovery directories without modifying them',async()=>{
+ for(const kind of ['stage','previous','failed']){
+  const f=fixture(),t=updater(f);await t.app.initialize();await t.app.check();const id=t.app.pending.id,job=path.join(t.app.root,id);
+  const occupied=kind==='stage'?path.join(f.install,'resources','.stp-update-'+id):path.join(job,kind);
+  fs.mkdirSync(occupied);fs.writeFileSync(path.join(occupied,'retained.txt'),'recovery files');
+  await t.app.install(false);assert.notEqual(t.app.pending.id,id);assert.equal(fs.readFileSync(path.join(occupied,'retained.txt'),'utf8'),'recovery files');
+ }
+});
+
+test('native helper refuses occupied internal staging and AppData recovery before acknowledgement',{skip:process.platform!=='win32'},async()=>{
+ for(const kind of ['stage','previous','failed']){
+  const f=applyFixture('good'),occupied=kind==='stage'?path.join(f.install,'resources','.stp-update-'+f.config.id):path.join(f.job,kind);
+  fs.mkdirSync(occupied);fs.writeFileSync(path.join(occupied,'retained.txt'),'keep');
+  await assert.rejects(launchHelper(f.file),/previous update attempt occupies/);assert.equal(fs.existsSync(path.join(f.job,'helper-ready.json')),false);
+  assert.equal(fs.readFileSync(path.join(occupied,'retained.txt'),'utf8'),'keep');assert.equal(fs.readFileSync(f.executable,'utf8'),'old-exe');
+ }
+});
+
+test('nested staging is removed after rollback between renames and failed versions stay in AppData',{skip:process.platform!=='win32'},()=>{
+ const f=applyFixture('good'),out=apply(f,'',true);assert.equal(out.status.status,'failed');assert.equal(fs.readFileSync(f.executable,'utf8'),'old-exe');
+ assert.equal(fs.existsSync(path.join(f.install,'resources','.stp-update-'+f.config.id)),false);assert.equal(fs.readdirSync(f.root).some(name=>name.startsWith('.stp-')),false);
+ const restart=applyFixture('good');restart.config.restart=true;fs.writeFileSync(restart.file,JSON.stringify(restart.config));
+ const failed=apply(restart,"function Start-Process {throw 'Synthetic restart refusal.'}");assert.equal(failed.status.status,'failed');
+ assert.equal(fs.readFileSync(restart.executable,'utf8'),'old-exe');assert.equal(fs.readFileSync(path.join(restart.job,'failed','Slayer Target Planner.exe'),'utf8'),'new-exe');
+ assert.equal(fs.readdirSync(restart.root).some(name=>name.startsWith('.stp-')),false);
+});
+
+test('the different-volume recovery fallback keeps same-volume swap and rollback semantics',{skip:process.platform!=='win32'},()=>{
+ // Force only volume selection; actual file moves and verification still run.
+ const f=applyFixture('good'),out=apply(f,'',false,true);assert.equal(out.status.status,'installed');assert.equal(fs.readFileSync(f.executable,'utf8'),'new-exe');
+ assert.equal(fs.readFileSync(path.join(f.job,'previous','my-notes.txt'),'utf8'),'keep this');
+ const interrupted=applyFixture('good'),rolledBack=apply(interrupted,'',true,true);assert.equal(rolledBack.status.status,'failed');assert.equal(fs.readFileSync(interrupted.executable,'utf8'),'old-exe');
+ assert.equal(fs.existsSync(path.join(interrupted.install,'resources','.stp-update-'+interrupted.config.id)),false);
 });

@@ -42,3 +42,9 @@ An interrupted folder swap or a failed relaunch restores the previous folder whe
 - All 26 focused checks passed, along with TypeScript and the production build. A disposable packaged 4.0.0 app was inspected for native updater/helper source parity, UI assets and version/manifest parity; the updater-only increment left the calculation fingerprint unchanged. The release also corrects combat-cache identity, so that calculation change receives a new fingerprint. The anonymous live GitHub feed check passed without downloading an older release. A synthetic browser preview verified progress, ready/restart and opt-out feedback. The requested 4.0.0 release also runs the full suite; see the current verification record. A live production upgrade to a future GitHub release remains untested until such a release exists.
 
 Primary references: [Electron's supported native Windows updater formats](https://www.electronjs.org/docs/latest/api/auto-updater), [GitHub releases API and asset digests](https://docs.github.com/en/rest/releases/releases). The existing app is a portable ZIP rather than an MSIX/Squirrel installation, so its updater handles that distribution format directly.
+
+
+The unreleased [internal staging update](internal-update-staging.md) moves
+extraction under the application resources directory and sends same-volume
+recovery copies directly to AppData. That record describes portable-drive
+fallbacks and when installed updater code begins using the new layout.

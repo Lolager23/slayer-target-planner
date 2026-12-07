@@ -216,7 +216,9 @@ class PortableUpdater{
   const job=path.join(this.root,this.pending.id);noLinks(job);
   if(helperRunning(job))throw Error(ACTIVE_INSTALLER);
   const used=['job.json','cancel.json','result.json','helper-process.json','helper-ready.json'].some(name=>fs.existsSync(path.join(job,name)));
-  const occupied=['.stp-update-','.stp-previous-','.stp-failed-'].some(prefix=>fs.existsSync(path.join(path.dirname(installDir),prefix+this.pending.id)));
+  const occupied=fs.existsSync(path.join(installDir,'resources','.stp-update-'+this.pending.id))||
+   ['previous','failed'].some(name=>fs.existsSync(path.join(job,name)))||
+   ['.stp-update-','.stp-previous-','.stp-failed-'].some(prefix=>fs.existsSync(path.join(path.dirname(installDir),prefix+this.pending.id)));
   if(!used&&!occupied)return job;
   // Preserve old staging/rollback folders and diagnostic records. Reusing the
   // same download identity for an installation attempt caused retry collisions.
