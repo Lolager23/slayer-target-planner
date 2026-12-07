@@ -1,5 +1,21 @@
 # Stable popups and equipped weapon previews — 4.1.5
 
+## Responsive table width — 7 December 2026 (unreleased)
+
+The comparison popup no longer stops growing at 800 pixels. It uses the available
+window width with eight-pixel edge margins, allowing the full table to appear
+when there is room. Horizontal scrolling remains available on narrower windows;
+vertical scrolling, click-only opening and dismissal behaviour are unchanged.
+
+Build, TypeScript and ten existing popup/real-renderer checks passed. An isolated
+Electron layout check used the production offline stylesheet and a comparison
+containing all three offensive bonuses, stack DPS and optional defensive columns.
+At 1,920 pixels, both the default ten columns and expanded fifteen columns fit
+without horizontal scrolling. All fifteen also fit at 2,560 pixels. At 960 and
+480 pixels, the table scrolls while the popup remains inside the window edges.
+The wide rendering was visually inspected. Calculation fingerprints are unchanged.
+No release, Desktop replacement or real character-data change was performed.
+
 ## Click-only opening — unreleased, 4 December 2026
 
 Gear comparison/swap lists now open only by clicking the slot's comparison button

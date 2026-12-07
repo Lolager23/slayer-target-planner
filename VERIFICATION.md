@@ -1,5 +1,16 @@
 # Verification
 
+## Gear table width — 7 December 2026 (unreleased)
+
+- Build, TypeScript and ten existing popup/renderer checks passed. Native Electron
+  geometry checks with production CSS verified full tables at 1,920/2,560 pixels
+  (including all fifteen expanded columns) and contained, scrollable tables at
+  960/480 pixels. The wide rendering was visually inspected.
+- The fixed 800-pixel cap is removed; eight-pixel viewport margins remain.
+  [Layout evidence and limits](docs/features/gear-comparison-persistence.md).
+  Calculation fingerprints are unchanged. No full release suite, release,
+  Desktop replacement or real character-data change was performed.
+
 ## Duplicate throwable candidates — 7 December 2026 (unreleased)
 
 - Build, TypeScript and all 50 affected tests passed. Seven new regressions cover

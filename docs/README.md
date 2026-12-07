@@ -3,6 +3,9 @@
 Start with the [project README](../README.md), [domain vocabulary](../CONTEXT.md)
 and [current verification record](../VERIFICATION.md).
 
+Unreleased: [responsive comparison width](features/gear-comparison-persistence.md)
+lets the full table use wide windows while preserving scrolling on smaller ones.
+
 Unreleased: [duplicate throwable rows](features/ranged-ammunition.md) are grouped
 by equal attack stats, with selected poison variants preserved and labelled.
 
