@@ -1,8 +1,13 @@
-# Slayer Target Planner 4.3.3
+# Slayer Target Planner 4.3.4
 
 An offline-capable creature hunt planner for the private website, local browser and portable Windows app.
 
 ## Start
+
+Version 4.3.4 shows restarted windows before renderer loading, improves Windows
+foreground presentation, and preserves the first startup-health record so a
+manual reopen cannot disguise a failed presentation.
+[Release verification](docs/verification/4.3.4.md).
 
 Version 4.3.3 keeps update preparation visible until restart is ready, improves
 restarted-window presentation, and makes gear comparisons clearer: icons open
@@ -63,9 +68,9 @@ Version 4.0.1 responsiveness fixes move block explanations/reviews out of the UI
 thread, bound saved-calculation lookup, display completed results before storage
 finishes, and reduce progress/redraw traffic. [Details and focused verification](docs/features/ui-responsiveness.md).
 
-[Download the Windows release](https://github.com/Lolager23/slayer-target-planner/releases/tag/v4.3.3). The portable app checks for future stable releases at startup. Copies through 4.1.1 need one manual upgrade to receive the corrected restart handoff.
+[Download the Windows release](https://github.com/Lolager23/slayer-target-planner/releases/tag/v4.3.4). The portable app checks for future stable releases at startup. Copies through 4.1.1 need one manual upgrade to receive the corrected restart handoff.
 
-Extract the complete **Slayer Target Planner 4.3.3 - Windows** archive and open `Slayer Target Planner.exe`. Keep the complete application folder together. No installation, administrator access, Node.js or site login is needed. The Windows x64 binary is unsigned.
+Extract the complete **Slayer Target Planner 4.3.4 - Windows** archive and open `Slayer Target Planner.exe`. Keep the complete application folder together. No installation, administrator access, Node.js or site login is needed. The Windows x64 binary is unsigned.
 
 For the browser copy, open `Open Planner.cmd` or `dist/index.html`. The private site is [Slayer Target Planner](https://slayer-target-planner-owen.heaaga.chatgpt.site). Web, local-file and desktop storage are independent; use character JSON export/import to transfer plans.
 

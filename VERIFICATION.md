@@ -1,5 +1,13 @@
 # Verification
 
+## Release 4.3.4 - 7 December 2026
+
+- Production build, TypeScript, all 742 Node tests and 17 Python tests passed.
+  Real Windows/Electron visibility and updater install/rollback fixtures passed.
+- Desktop copies are intentionally unchanged for the user's updater test.
+  Live-user foreground acceptance remains unrun.
+  [Release record](docs/verification/4.3.4.md).
+
 ## Restart presentation follow-up - 7 December 2026 (unreleased)
 
 - JavaScript syntax checks and all 62 affected desktop/updater tests passed,

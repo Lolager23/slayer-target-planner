@@ -3,7 +3,9 @@
 Start with the [project README](../README.md), [domain vocabulary](../CONTEXT.md)
 and [current verification record](../VERIFICATION.md).
 
-Unreleased: [restart window follow-up](features/updater-restart-visibility.md)
+[4.3.4 release verification](verification/4.3.4.md).
+
+4.3.4: [restart window follow-up](features/updater-restart-visibility.md)
 shows the native window before renderer loading and preserves initial startup evidence.
 
 4.3.3: [release verification](verification/4.3.3.md) covers updater restart and
