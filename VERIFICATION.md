@@ -5,12 +5,17 @@
 - Production build, TypeScript, all 742 Node tests and 17 Python tests passed.
 - Adds Lunar frost for updater testing; calculation fingerprints are unchanged.
   Theme persistence, seven colour-contrast pairs and native rendering checked.
-- Desktop copies remain untouched. [Release record](docs/verification/4.3.5.md).
+- Published as latest: all 1,977 package hashes, 1,445 corresponding source files,
+  ZIP hashes/CRC and GitHub asset digests passed. The public packaged updater
+  and checksum checks passed. Desktop copies remain untouched.
+  [Release record](docs/verification/4.3.5.md).
 
 ## Release 4.3.4 - 7 December 2026
 
 - Production build, TypeScript, all 742 Node tests and 17 Python tests passed.
   Real Windows/Electron visibility and updater install/rollback fixtures passed.
+- Published: all 1,976 package hashes, 1,444 corresponding source files and ZIP
+  checks passed; public updater/checksum checks passed before 4.3.5 publication.
 - Desktop copies are intentionally unchanged for the user's updater test.
   Live-user foreground acceptance remains unrun.
   [Release record](docs/verification/4.3.4.md).
