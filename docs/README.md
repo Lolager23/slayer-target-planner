@@ -3,6 +3,9 @@
 Start with the [project README](../README.md), [domain vocabulary](../CONTEXT.md)
 and [current verification record](../VERIFICATION.md).
 
+Unreleased: [wider equipment warnings](features/gear-comparison-persistence.md)
+span the comparison table and wrap to fit smaller windows.
+
 Unreleased: [required-equipment alternatives](features/creature-gear-selection.md)
 stay hidden until an unchecked comparison checkbox is enabled.
 

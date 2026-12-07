@@ -251,3 +251,5 @@ button.character-delete{color:var(--red);border-color:var(--error-border)}
 
 .import-container-group{display:grid;gap:8px;margin:16px 0}.import-container-notes{padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--input-bg);font-size:14px}.import-container-notes summary{font-weight:600;line-height:1.6;min-height:30px}.import-container-notes ul{margin:10px 0 0;padding-left:20px}.import-container-notes summary::marker{color:var(--gold)}
 .combat-metrics{min-block-size:250px}.metrics-pending .gear-dps strong{color:var(--muted)}.gear-dps small{font-size:12px}.gear-selection-status{font-size:14px}.owned-style-grid .selected-style{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}.gear-comparison p,.gear-comparison summary,.gear-comparison label{font-size:14px;line-height:1.6}.gear-comparison label{min-height:38px}.gear-comparison td small{font-size:14px}
+
+.gear-comparison .gear-warning-row td{padding-top:0;text-align:left;white-space:normal}.gear-comparison .gear-warning-row .notice{margin:0;max-inline-size:min(100%,calc(100vw - 80px));white-space:normal}

@@ -1,5 +1,20 @@
 # Stable popups and equipped weapon previews — 4.1.5
 
+## Wider equipment warnings — 7 December 2026 (unreleased)
+
+Equipment warnings occupy a separate row below their item, spanning every visible
+comparison column. They remain attached to the selection button for assistive
+technology. Optional defensive columns update the span without new calculations.
+On narrow windows warning text wraps within the viewport while the table scrolls.
+
+Build, TypeScript and all 57 affected checks passed. The real-renderer regression
+checks warning placement, button association and both defensive-column states.
+An isolated Electron check using production CSS verified warning widths of 1,840
+pixels at a 1,920-pixel viewport, 880 at 960 and 400 at 480; all fifteen columns
+still fit at 1,920/2,560 pixels. The wide rendering was visually inspected.
+Calculation fingerprints are unchanged. No full release suite, release, Desktop
+replacement or real character-data change was performed.
+
 ## Responsive table width — 7 December 2026 (unreleased)
 
 The comparison popup no longer stops growing at 800 pixels. It uses the available

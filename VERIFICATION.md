@@ -1,5 +1,15 @@
 # Verification
 
+## Wider equipment warnings - 7 December 2026 (unreleased)
+
+- Build, TypeScript and all 57 affected checks passed. The renderer regression
+  checks separate warning rows, accessible associations and dynamic column spans.
+- Production-CSS Electron geometry checks verified wide warnings at 1,920/2,560
+  pixels and viewport wrapping at 960/480. The wide rendering was inspected.
+  [Behaviour and limits](docs/features/gear-comparison-persistence.md).
+- Calculation fingerprints are unchanged. No full release suite, release,
+  Desktop replacement or real character-data change was performed.
+
 ## Required-equipment alternative checkbox — 7 December 2026 (unreleased)
 
 - Build, TypeScript and all 57 affected checks passed, including four new
