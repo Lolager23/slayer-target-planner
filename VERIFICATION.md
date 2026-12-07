@@ -1,5 +1,20 @@
 # Verification
 
+## Updater preparation and restart visibility — 7 December 2026 (unreleased)
+
+- Build, TypeScript and all 59 affected updater/desktop checks passed, including
+  13 new regressions. Real Windows fixtures verify preparation while the old
+  process remains alive, original-file preservation, cancellation and duplicate
+  launcher handoff. Focus refusal and early window races are simulated.
+- Restart keeps the planner open with progress until preparation is complete,
+  then raises the replacement window and flashes its taskbar if focus is refused.
+  Health records visible/focused state separately. The calculation fingerprint
+  remains unchanged.
+- [Diagnosis, compatibility and limits](docs/features/updater-restart-visibility.md).
+  The user's prior attempt did launch 4.3.2, but that did not establish foreground
+  presentation. No live update of the new code, full release suite, release,
+  Desktop replacement or character-data change was performed.
+
 ## Release 4.3.2 — 7 December 2026
 
 - Full release verification passed: all 712 Node tests across 74 root test files,

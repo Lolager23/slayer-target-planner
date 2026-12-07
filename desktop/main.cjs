@@ -8,7 +8,9 @@ const {allowedExternal, sameDocument} = require('./navigation.cjs');
 app.setName('Slayer Target Planner');
 app.setAppUserModelId('OwenWelch.SlayerTargetPlanner');
 let mainWindow;
+let windowReady=false;
 let updater;
+let updateArguments=process.argv;
 let normalWindowState=null;
 const {compactWindow}=require('./compact.cjs');
 ipcMain.handle('compact-mode',(event,enabled,pin)=>{
@@ -47,14 +49,25 @@ function openSource(url) {
   }
 }
 
-function revealWindow() {
+function revealWindow(attention=false) {
   if (!mainWindow || mainWindow.isDestroyed()) return false;
   if (mainWindow.isMinimized()) mainWindow.restore();
   mainWindow.show(); mainWindow.focus();
+  if(attention&&process.platform==='win32'){
+    mainWindow.moveTop();app.focus();mainWindow.focus();
+    if(!mainWindow.isFocused())mainWindow.flashFrame(true);
+  }
   return mainWindow.isVisible() && !mainWindow.isMinimized();
 }
 
+function acknowledgeUpdate(args){
+  if(!args.some(arg=>/^--slayer-updated=[a-f0-9]{32}$/.test(arg)))return;
+  if(windowReady&&mainWindow&&!mainWindow.isDestroyed()&&mainWindow.isVisible()&&!mainWindow.isMinimized())
+    void updater.healthy(args,{visible:true,focused:mainWindow.isFocused()});
+}
+
 function createWindow() {
+  windowReady=false;
   const documentPath = path.join(__dirname, 'web', 'index.html');
   const documentUrl = pathToFileURL(documentPath).href;
   mainWindow = new BrowserWindow({
@@ -77,16 +90,18 @@ function createWindow() {
   mainWindow.webContents.on('did-fail-load', (_event, code) => {
     if (code !== -3) dialog.showErrorBox('Planner could not load', 'Extract the entire ZIP into a folder, then run Slayer Target Planner.exe from that folder.');
   });
-  mainWindow.once('ready-to-show', () => {if (revealWindow()) void updater.healthy(process.argv);});
-  mainWindow.on('closed', () => { mainWindow = null; });
+  mainWindow.once('ready-to-show', () => {windowReady=true;if(revealWindow(updateArguments.some(arg=>/^--slayer-updated=[a-f0-9]{32}$/.test(arg))))acknowledgeUpdate(updateArguments);});
+  mainWindow.on('focus',()=>mainWindow.flashFrame(false));
+  mainWindow.on('closed', () => { mainWindow = null;windowReady=false; });
   mainWindow.loadFile(documentPath);
 }
 
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
-  app.on('second-instance', () => {
-    revealWindow();
+  app.on('second-instance', (_event,args=[]) => {
+    if(args.some(arg=>/^--slayer-updated=[a-f0-9]{32}$/.test(arg)))updateArguments=args;
+    if(windowReady&&revealWindow(true))acknowledgeUpdate(updateArguments);
   });
   app.whenReady().then(() => {
     session.defaultSession.setPermissionRequestHandler((_contents, _permission, callback) => callback(false));

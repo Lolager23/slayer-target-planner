@@ -3,6 +3,9 @@
 Start with the [project README](../README.md), [domain vocabulary](../CONTEXT.md)
 and [current verification record](../VERIFICATION.md).
 
+Unreleased: [visible updater preparation and restart](features/updater-restart-visibility.md)
+keep the planner open through package checks and improve window/taskbar feedback.
+
 4.3.2: [required creature equipment overrides](features/creature-gear-selection.md)
 allow deliberate swaps with visible warnings while automatic protection stays on.
 

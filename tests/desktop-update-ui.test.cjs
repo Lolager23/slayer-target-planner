@@ -10,6 +10,11 @@ test('update controls show progress, restart, opt-out, recovery and the installe
  const off=renderUpdateBanner({...state,enabled:false});assert.match(off,/installation on close is off/);assert.doesNotMatch(off,/Or close normally/);
  assert.match(renderUpdateSettings({...state,phase:'error',message:'<untrusted>'}),/&lt;untrusted&gt;/);
 });
+
+test('preparing an update shows a bounded percentage while the planner remains open',()=>{
+ const html=renderUpdateBanner({...state,phase:'installing',progress:73,message:'Checking application files · 73%.'});
+ assert.match(html,/Update preparation progress/);assert.match(html,/value="73"/);assert.match(html,/73%/);assert.doesNotMatch(html,/data-update-action="restart"/);
+});
 test('an initial state response cannot overwrite a newer event and update choices are separate from characters',async()=>{
  let callback,resolveInitial,changes=0;const calls=[],bridge={onUpdateState:fn=>{callback=fn;return ()=>{};},updates:(action,value)=>{calls.push([action,value]);return action==='state'?new Promise(resolve=>resolveInitial=resolve):Promise.resolve({...state,enabled:value??true});}};
  const controller=new DesktopUpdates(bridge,()=>changes++);callback({...state,phase:'downloading',progress:42});resolveInitial({...state,phase:'idle'});await Promise.resolve();assert.equal(controller.state.phase,'downloading');assert.equal(controller.state.progress,42);
@@ -21,23 +26,52 @@ test('update failures keep actionable installer text without the Electron IPC wr
 });
 function mainHarness(options={}){
  const handlers={},events={},windowEvents={},calls=[];let visible=false,minimized=options.minimized===true;
- const window={webContents:{setWindowOpenHandler(){},on(){}},setMenu(){},once:(key,fn)=>windowEvents[key]=fn,on(){},loadFile(){},isDestroyed:()=>false,isMinimized:()=>minimized,isVisible:()=>visible,restore(){calls.push(['restore']);minimized=false;},show(){calls.push(['show']);visible=!options.blockVisibility;},focus(){calls.push(['focus']);}};
- const updater={snapshot:()=>state,check:async manual=>{calls.push(['check',manual]);return state;},setEnabled:async value=>{calls.push(['enabled',value]);return state;},install:async restart=>{calls.push(['install',restart]);updater.shouldInstallOnQuit=()=>false;},shouldInstallOnQuit:()=>true,healthy:async args=>calls.push(['healthy',args])};
- const electron={app:{setName(){},setAppUserModelId(){},requestSingleInstanceLock:()=>true,on:(key,value)=>events[key]=value,whenReady:()=>({then(){}}),quit:()=>calls.push(['quit'])},BrowserWindow:function(){return window;},dialog:{},shell:{},session:{},ipcMain:{handle:(name,fn)=>handlers[name]=fn}};
- const source=fs.readFileSync('desktop/main.cjs','utf8')+'\nmainWindow=globalThis.testWindow;updater=globalThis.testUpdater;globalThis.testCreateWindow=createWindow;';
- const args=['planner.exe','--slayer-updated='+'a'.repeat(32)],context={testWindow:window,testUpdater:updater,process:{argv:args},__dirname:'/app',require:name=>name==='electron'?electron:name==='./navigation.cjs'?require('../desktop/navigation.cjs'):name.startsWith('./')?{}:require(name)};
+ const window={webContents:{setWindowOpenHandler(){},on(){}},setMenu(){},once:(key,fn)=>windowEvents[key]=fn,on:(key,fn)=>windowEvents[key]=fn,loadFile(){},isDestroyed:()=>false,isMinimized:()=>minimized,isVisible:()=>visible,isFocused:()=>!options.blockFocus,moveTop(){calls.push(['move-top']);},flashFrame(value){calls.push(['flash',value]);},restore(){calls.push(['restore']);minimized=false;},show(){calls.push(['show']);visible=!options.blockVisibility;},focus(){calls.push(['focus']);}};
+ const updater={snapshot:()=>state,check:async manual=>{calls.push(['check',manual]);return state;},setEnabled:async value=>{calls.push(['enabled',value]);return state;},install:async restart=>{calls.push(['install',restart]);updater.shouldInstallOnQuit=()=>false;},shouldInstallOnQuit:()=>true,healthy:async(args,visibility)=>calls.push(['healthy',args,structuredClone(visibility)])};
+ const electron={app:{setName(){},setAppUserModelId(){},focus:()=>calls.push(['app-focus']),requestSingleInstanceLock:()=>true,on:(key,value)=>events[key]=value,whenReady:()=>({then(){}}),quit:()=>calls.push(['quit'])},BrowserWindow:function(){return window;},dialog:{},shell:{},session:{},ipcMain:{handle:(name,fn)=>handlers[name]=fn}};
+ const source=fs.readFileSync('desktop/main.cjs','utf8')+'\nmainWindow='+(options.beforeWindow?'undefined':'globalThis.testWindow')+';windowReady='+(!options.beforeWindow)+';updater=globalThis.testUpdater;globalThis.testCreateWindow=createWindow;';
+ const args=['planner.exe','--slayer-updated='+'a'.repeat(32)],context={testWindow:window,testUpdater:updater,process:{argv:args,platform:'win32'},__dirname:'/app',require:name=>name==='electron'?electron:name==='./navigation.cjs'?require('../desktop/navigation.cjs'):name.startsWith('./')?{}:require(name)};
  vm.runInNewContext(source,context);
  const event={sender:window.webContents,senderFrame:{url:require('node:url').pathToFileURL('/app/web/index.html').href}};return {handlers,events,calls,event,updater,create:context.testCreateWindow,windowEvents,args};
 }
 
 test('updated startup shows, restores and focuses its window before acknowledging health',()=>{
- for(const minimized of [false,true]){const h=mainHarness({minimized});h.create();h.windowEvents['ready-to-show']();assert.deepEqual(h.calls,[...(minimized?[['restore']]:[]),['show'],['focus'],['healthy',h.args]]);}
+ for(const minimized of [false,true]){const h=mainHarness({minimized});h.create();h.windowEvents['ready-to-show']();assert.deepEqual(h.calls,[...(minimized?[['restore']]:[]),['show'],['focus'],['move-top'],['app-focus'],['focus'],['healthy',h.args,{visible:true,focused:true}]]);}
 });
 test('a ready-to-show event without a visible window cannot acknowledge a successful restart',()=>{
- const h=mainHarness({blockVisibility:true});h.create();h.windowEvents['ready-to-show']();assert.deepEqual(h.calls,[['show'],['focus']]);
+ const h=mainHarness({blockVisibility:true});h.create();h.windowEvents['ready-to-show']();assert.deepEqual(h.calls,[['show'],['focus'],['move-top'],['app-focus'],['focus']]);
 });
 test('opening the EXE again restores and focuses the existing planner window',()=>{
- const h=mainHarness({minimized:true});h.events['second-instance']();assert.deepEqual(h.calls,[['restore'],['show'],['focus']]);
+ const h=mainHarness({minimized:true});h.events['second-instance']();assert.deepEqual(h.calls.slice(0,6),[['restore'],['show'],['focus'],['move-top'],['app-focus'],['focus']]);
+});
+
+test('a restarted window that cannot take focus is raised, flashes its taskbar and records that limit',()=>{
+ const h=mainHarness({blockFocus:true});h.create();h.windowEvents['ready-to-show']();
+ assert.deepEqual(h.calls.slice(-2),[['flash',true],['healthy',h.args,{visible:true,focused:false}]]);
+ assert.ok(h.calls.some(call=>call[0]==='move-top'));h.windowEvents.focus();assert.deepEqual(h.calls.at(-1),['flash',false]);
+});
+
+test('a matching second-instance restart token is forwarded after revealing the existing window',()=>{
+ const h=mainHarness();h.create();h.windowEvents['ready-to-show']();h.calls.length=0;h.events['second-instance']({},h.args);
+ assert.deepEqual(h.calls.at(-1),['healthy',h.args,{visible:true,focused:true}]);assert.ok(h.calls.some(call=>call[0]==='move-top'));
+});
+
+test('a restart token arriving before window creation is retained until ready-to-show',()=>{
+ const h=mainHarness({beforeWindow:true}),forwarded=['planner.exe','--slayer-updated='+'b'.repeat(32)];
+ h.events['second-instance']({},forwarded);assert.equal(h.calls.length,0);h.create();h.windowEvents['ready-to-show']();
+ assert.deepEqual(h.calls.at(-1),['healthy',forwarded,{visible:true,focused:true}]);
+});
+
+test('an early second instance cannot acknowledge a visible but not-yet-ready replacement window',()=>{
+ const h=mainHarness(),forwarded=['planner.exe','--slayer-updated='+'c'.repeat(32)];h.create();
+ h.events['second-instance']({},forwarded);assert.equal(h.calls.some(call=>call[0]==='healthy'),false);
+ h.windowEvents['ready-to-show']();assert.deepEqual(h.calls.at(-1),['healthy',forwarded,{visible:true,focused:true}]);
+});
+
+test('the restart IPC does not quit during update preparation',async()=>{
+ const h=mainHarness();let prepared;h.updater.install=()=>new Promise(resolve=>prepared=resolve);
+ const action=h.handlers['app-update'](h.event,'restart');await Promise.resolve();assert.equal(h.calls.some(call=>call[0]==='quit'),false);
+ prepared();await action;assert.equal(h.calls.some(call=>call[0]==='quit'),true);
 });
 test('native IPC accepts only the packaged main frame and a fixed set of update actions',async()=>{
  const h=mainHarness(),invoke=h.handlers['app-update'];

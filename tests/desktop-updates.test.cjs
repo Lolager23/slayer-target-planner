@@ -46,6 +46,23 @@ test('install job uses only native-owned paths, waits for app exit, and is queue
  const f=fixture();let file;const t=updater(f,{launch:async value=>{file=value;}});await t.app.initialize();await t.app.check();await t.app.install(true);const job=JSON.parse(fs.readFileSync(file,'utf8'));
  assert.equal(job.installDir,f.install);assert.equal(job.userData,f.data);assert.equal(job.parentPid,process.pid);assert.equal(job.restart,true);assert.equal(job.sha256,choice().sha256);assert.equal(t.app.state.phase,'installing');assert.equal(t.app.shouldInstallOnQuit(),false);await assert.rejects(t.app.install(true),/No verified/);
 });
+
+test('production install requests preparation before closing and publishes extraction/check progress',async()=>{
+ const f=fixture();let prepared,started;const launched=new Promise(resolve=>started=resolve);
+ const t=updater(f,{launch:async(file,progress)=>{assert.equal(JSON.parse(fs.readFileSync(file,'utf8')).prepareBeforeQuit,true);progress({phase:'verifying',percent:82});started();await new Promise(resolve=>prepared=resolve);}});
+ await t.app.initialize();await t.app.check();let complete=false;const installing=t.app.install(true).then(()=>complete=true);await launched;
+ assert.equal(complete,false);assert.equal(t.app.state.progress,82);assert.match(t.app.state.message,/Checking application files/);assert.equal(fs.readFileSync(f.executable,'utf8'),'old-exe');
+ prepared();await installing;assert.equal(t.app.state.progress,100);assert.match(t.app.state.message,/reopening the planner/);
+});
+
+test('startup health records visible versus focused and refuses another installation or version',async()=>{
+ const f=fixture(),t=updater(f);await t.app.initialize();const id='d'.repeat(32),job=path.join(f.data,'updates',id);fs.mkdirSync(job);
+ const file=path.join(job,'job.json'),args=['--slayer-updated='+id];fs.writeFileSync(file,JSON.stringify({version:'4.0.0',installDir:f.install}));
+ await t.app.healthy(args,{visible:false,focused:false});assert.equal(fs.existsSync(path.join(job,'healthy.json')),false);
+ await t.app.healthy(args,{visible:true,focused:false});assert.deepEqual(JSON.parse(fs.readFileSync(path.join(job,'healthy.json'),'utf8')),{version:'4.0.0',pid:process.pid,visible:true,focused:false});
+ fs.unlinkSync(path.join(job,'healthy.json'));fs.writeFileSync(file,JSON.stringify({version:'4.0.0',installDir:f.root}));await t.app.healthy(args,{visible:true,focused:true});assert.equal(fs.existsSync(path.join(job,'healthy.json')),false);
+ fs.writeFileSync(file,JSON.stringify({version:'9.0.0',installDir:f.install}));await t.app.healthy(args,{visible:true,focused:true});assert.equal(fs.existsSync(path.join(job,'healthy.json')),false);
+});
 test('development builds do not contact GitHub; errors leave the installed app intact and remain retryable',async()=>{
  const f=fixture(),dev=updater(f,{packaged:false,latest:async()=>{throw Error('must not run');}});await dev.app.initialize();await dev.app.check(true);assert.equal(dev.app.state.phase,'unsupported');
  const t=updater(f,{latest:async()=>{throw Error('offline fixture');}});await t.app.initialize();await t.app.check();assert.equal(t.app.state.phase,'error');assert.equal(fs.readFileSync(f.executable,'utf8'),'old-exe');t.app.options.latest=async()=>null;await t.app.check(true);assert.equal(t.app.state.phase,'up-to-date');
@@ -135,6 +152,23 @@ test('production Windows launcher receives a fresh helper acknowledgement and co
  assert.equal(fs.existsSync(path.join(f.job,'healthy.json')),false);
  assert.equal((await helperResult(f)).status,'installed');assert.equal(fs.readFileSync(f.executable,'utf8'),'new-exe');assert.equal(fs.readFileSync(path.join(f.data,'character-backup.json'),'utf8'),'private fixture facts');
 });
+
+test('real Windows preparation completes before requesting the old app exit and leaves its files untouched',{skip:process.platform!=='win32'},async()=>{
+ const f=applyFixture('good');f.config.prepareBeforeQuit=true;f.config.parentPid=process.pid;fs.writeFileSync(f.file,JSON.stringify(f.config));const reports=[];
+ try{
+  await launchHelper(f.file,progress=>reports.push(progress));
+  const prepared=JSON.parse(fs.readFileSync(path.join(f.job,'prepared.json'),'utf8'));assert.equal(prepared.id,f.config.id);assert.equal(prepared.parentPid,process.pid);
+  const stage=path.join(f.root,'.stp-update-'+f.config.id);assert.equal(fs.readFileSync(path.join(stage,'Slayer Target Planner.exe'),'utf8'),'new-exe');assert.equal(fs.readFileSync(f.executable,'utf8'),'old-exe');assert.equal(fs.existsSync(path.join(f.job,'result.json')),false);
+  assert.equal(reports.at(-1).phase,'prepared');assert.equal(reports.at(-1).percent,100);
+ }finally{fs.writeFileSync(path.join(f.job,'cancel.json'),'{}');await helperResult(f);}
+ assert.equal(fs.readFileSync(f.executable,'utf8'),'old-exe');assert.equal(fs.readFileSync(path.join(f.data,'character-backup.json'),'utf8'),'private fixture facts');
+});
+
+test('an exiting duplicate launcher can forward its restart token before health is published',{skip:process.platform!=='win32'},()=>{
+ const f=applyFixture('good');f.config.restart=true;fs.writeFileSync(f.file,JSON.stringify(f.config));
+ const prefix=String.raw`function Start-Process {$p=[pscustomobject]@{HasExited=$true};$p|Add-Member -MemberType ScriptMethod -Name Refresh -Value {};return $p};function Start-Sleep {param($Milliseconds);[IO.File]::WriteAllText((Join-Path $jobRoot 'healthy.json'),('{"version":"'+$config.version+'"}'))}`;
+ const out=apply(f,prefix);assert.equal(out.result.status,0,JSON.stringify(out));assert.equal(out.status.status,'installed');
+});
 test('production launcher reports pre-handoff validation failure instead of telling the app to quit',{skip:process.platform!=='win32'},async()=>{
  const f=applyFixture('zip-corrupt');
  await assert.rejects(launchHelper(f.file),/SHA-256 or size verification/);
@@ -202,6 +236,35 @@ test('startup timeout persists cancellation before returning an error, and a con
  await ready;
  const helper=fs.readFileSync(path.join(f.job,'helper.ps1'),'utf8');await assert.rejects(m.exports.launchHelper(f.file),/installer is already running/);assert.equal(fs.readFileSync(path.join(f.job,'helper.ps1'),'utf8'),helper);
  deadline();await rejection;assert.equal(JSON.parse(fs.readFileSync(path.join(f.job,'cancel.json'),'utf8')).id,f.config.id);assert.equal(fs.readFileSync(f.executable,'utf8'),'old-exe');
+});
+
+async function preparationHandoff(){
+ const vm=require('node:vm'),{EventEmitter}=require('node:events'),f=applyFixture('good'),timers=new Map();let poll,sequence=0,observed;
+ f.config.prepareBeforeQuit=true;fs.writeFileSync(f.file,JSON.stringify(f.config));
+ const ready={schema:1,id:f.config.id,version:f.config.version,parentPid:f.config.parentPid,pid:12345};
+ const child=new EventEmitter();child.unref=()=>{};child.kill=()=>{};
+ const progressSeen=new Promise(resolve=>observed=resolve),m={exports:{}};
+ const spawn=()=>{fs.writeFileSync(path.join(f.job,'helper-process.json'),JSON.stringify({pid:ready.pid}));fs.writeFileSync(path.join(f.job,'helper-ready.json'),JSON.stringify(ready));fs.writeFileSync(path.join(f.job,'progress.json'),JSON.stringify({schema:1,id:ready.id,version:ready.version,phase:'verifying',percent:76}));queueMicrotask(()=>poll());return child;};
+ vm.runInNewContext(fs.readFileSync('desktop/updates.cjs','utf8'),{module:m,__dirname:path.resolve('desktop'),process,Buffer,setInterval:fn=>{poll=fn;return 1;},clearInterval(){},setTimeout:(fn,delay)=>{const id=++sequence;timers.set(id,{fn,delay});return id;},clearTimeout:id=>timers.delete(id),require:name=>name==='node:child_process'?{spawn}:name==='./update-feed.cjs'?feed:require(name)});
+ const promise=m.exports.launchHelper(f.file,observed);const rejection=promise.catch(()=>{});await progressSeen;
+ return {f,ready,promise,rejection,poll:()=>poll(),timers};
+}
+
+test('startup acknowledgement alone cannot close the app before checksum preparation completes',{timeout:5000},async()=>{
+ const h=await preparationHandoff();let finished=false;h.promise.then(()=>finished=true);assert.equal(finished,false);assert.ok([...h.timers.values()].some(timer=>timer.delay===600000));
+ fs.writeFileSync(path.join(h.f.job,'prepared.json'),JSON.stringify(h.ready));h.poll();await h.promise;assert.equal(finished,true);assert.equal(h.timers.size,0);assert.equal(fs.readFileSync(h.f.executable,'utf8'),'old-exe');
+});
+
+test('stalled preparation is bounded and cancelled without closing or replacing the old application',{timeout:5000},async()=>{
+ const h=await preparationHandoff(),rejected=assert.rejects(h.promise,/preparation did not finish within 10 minutes/);
+ [...h.timers.values()].find(timer=>timer.delay===600000).fn();await rejected;
+ assert.equal(JSON.parse(fs.readFileSync(path.join(h.f.job,'cancel.json'),'utf8')).id,h.f.config.id);assert.equal(fs.readFileSync(h.f.executable,'utf8'),'old-exe');
+});
+
+test('a mismatched prepared-job identity is rejected and cancelled before the application closes',{timeout:5000},async()=>{
+ const h=await preparationHandoff(),rejected=assert.rejects(h.promise,/prepared update acknowledgement is invalid/);
+ fs.writeFileSync(path.join(h.f.job,'prepared.json'),JSON.stringify({...h.ready,id:'0'.repeat(32)}));h.poll();await rejected;
+ assert.equal(fs.existsSync(path.join(h.f.job,'cancel.json')),true);assert.equal(fs.readFileSync(h.f.executable,'utf8'),'old-exe');
 });
 
 test('a transient Windows sharing lock while reading startup state is retried rather than failing the handoff',{timeout:5000},async()=>{

@@ -32,6 +32,11 @@ function WriteJobJson([string]$name,$value){
 function SaveResult([string]$status,[string]$message){
  if($jobRoot){WriteJobJson 'result.json' @{status=$status;message=$message;version=$config.version;backup=$backup;redownload=$archiveInvalid}}
 }
+function UpdateProgress([string]$phase,[int]$percent){
+ $key=$phase+'/'+$percent
+ if($script:lastProgress -eq $key){return};$script:lastProgress=$key
+ WriteJobJson 'progress.json' @{schema=1;id=$config.id;version=$config.version;phase=$phase;percent=$percent}
+}
 function AssertNotCancelled{
  $flag=Join-Path $jobRoot 'cancel.json';AssertNoLinks $flag
  if(Test-Path -LiteralPath $flag){throw [OperationCanceledException]::new('This update attempt was cancelled before installation. Check for updates to retry.')}
@@ -41,6 +46,7 @@ try{
  $jobRoot=NormalPath ([IO.Path]::GetDirectoryName($jobFile));AssertNoLinks $jobRoot
  $config=Get-Content -LiteralPath $jobFile -Raw -Encoding UTF8 | ConvertFrom-Json
  if($config.schema -ne 1 -or $config.id -notmatch '^[a-f0-9]{32}$' -or [IO.Path]::GetFileName($jobRoot) -ne $config.id -or $config.version -notmatch '^(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})$' -or $config.sha256 -notmatch '^[a-f0-9]{64}$' -or $config.size -le 0 -or $config.size -gt 536870912 -or $config.parentPid -le 0 -or $config.restart -isnot [bool]){throw 'Invalid update job.'}
+ if($null -ne $config.prepareBeforeQuit -and $config.prepareBeforeQuit -isnot [bool]){throw 'Invalid preparation preference.'}
  $data=NormalPath $config.userData;$install=NormalPath $config.installDir;AssertNoLinks $data;AssertNoLinks $install
  if((NormalPath (Join-Path $data ('updates\'+$config.id))) -ne $jobRoot){throw 'Update job is outside application update storage.'}
  $forbidden=@([IO.Path]::GetPathRoot($install).TrimEnd('\'),$env:USERPROFILE,$env:SystemRoot,$env:ProgramFiles,${env:ProgramFiles(x86)},$env:ProgramData,[Environment]::GetFolderPath('DesktopDirectory'),[Environment]::GetFolderPath('MyDocuments'))
@@ -67,6 +73,7 @@ try{
  if((Test-Path -LiteralPath $ready) -or (Test-Path -LiteralPath $readyTemporary)){throw 'Updater startup acknowledgement already exists.'}
  @{schema=1;id=$config.id;version=$config.version;parentPid=$config.parentPid;pid=$PID} | ConvertTo-Json | Set-Content -LiteralPath $readyTemporary -Encoding UTF8
  [IO.File]::Move($readyTemporary,$ready)
+ UpdateProgress 'extracting' 0
  $archive=[IO.Compression.ZipFile]::OpenRead($archivePath)
  try{
   if($archive.Entries.Count -gt 10000){throw 'The update archive has too many entries.'}
@@ -84,6 +91,7 @@ try{
    $files+=@{entry=$entry;relative=$relative;target=$target}
   }
   [void](New-Item -ItemType Directory -Path $stage);$stageCreated=$true
+  [long]$extracted=0
   foreach($file in $files){
    AssertNotCancelled
    [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($file.target))
@@ -93,18 +101,24 @@ try{
     while(($read=$inputStream.Read($buffer,0,$buffer.Length)) -gt 0){$written+=$read;if($written -gt $file.entry.Length){throw 'Expanded file exceeds its declared size.'};$outputStream.Write($buffer,0,$read)}
     if($written -ne $file.entry.Length){throw 'Expanded file is truncated.'}
    }finally{$inputStream.Dispose();$outputStream.Dispose()}
+   $extracted+=$written;UpdateProgress 'extracting' ([int][Math]::Floor(70*$extracted/[Math]::Max(1,$expanded)))
   }
  }finally{$archive.Dispose()}
  $manifest=Get-Content -LiteralPath (Join-Path $stage 'resources\update-manifest.json') -Raw -Encoding UTF8 | ConvertFrom-Json
  if($manifest.schema -ne 1 -or $manifest.version -cne $config.version -or $manifest.platform -cne 'win32' -or $manifest.arch -cne 'x64' -or $manifest.repository -cne 'Lolager23/slayer-target-planner'){throw 'The downloaded package has the wrong version or platform.'}
  foreach($required in @('Slayer Target Planner.exe','resources\app.asar','resources\update-manifest.json')){if(-not(Test-Path -LiteralPath (Join-Path $stage $required) -PathType Leaf)){throw 'The downloaded application is incomplete.'}}
- $hashes=@{}
- foreach($line in Get-Content -LiteralPath (Join-Path $stage 'resources\SHA256SUMS.txt') -Encoding UTF8){
+ $hashes=@{};$hashLines=@(Get-Content -LiteralPath (Join-Path $stage 'resources\SHA256SUMS.txt') -Encoding UTF8);UpdateProgress 'verifying' 70
+ foreach($line in $hashLines){
+  AssertNotCancelled
   if($line -notmatch '^([a-f0-9]{64})  (.+)$'){throw 'Invalid application checksum manifest.'}
   $sha=$Matches[1];$relative=SafeRelative $Matches[2];if($hashes.ContainsKey($relative)){throw 'Duplicate application checksum.'}
   $target=NormalPath (Join-Path $stage $relative.Replace('/','\'));if(-not(Below $stage $target) -or -not(Test-Path -LiteralPath $target -PathType Leaf) -or (FileHash $target) -ne $sha){throw 'An application file failed checksum verification.'};$hashes[$relative]=$sha
+  UpdateProgress 'verifying' (70+[int][Math]::Floor(29*$hashes.Count/[Math]::Max(1,$hashLines.Count)))
  }
  foreach($file in $files){if($file.relative -ne 'resources/SHA256SUMS.txt' -and -not $hashes.ContainsKey($file.relative)){throw 'An application file is missing from the checksum manifest.'}}
+ AssertNotCancelled
+ UpdateProgress 'prepared' 100
+ WriteJobJson 'prepared.json' @{schema=1;id=$config.id;version=$config.version;parentPid=$config.parentPid;pid=$PID}
  $deadline=[DateTime]::UtcNow.AddSeconds(120)
  while((Get-Process -Id $config.parentPid -ErrorAction SilentlyContinue) -or (RunningInstall)){
   AssertNotCancelled
@@ -125,9 +139,11 @@ try{
  if($config.restart){
   # The installer is hidden; the interactive planner must reopen normally.
   $launched=Start-Process -FilePath (Join-Path $install 'Slayer Target Planner.exe') -ArgumentList ('--slayer-updated='+$config.id) -WorkingDirectory $install -WindowStyle Normal -PassThru
-  $health=Join-Path $jobRoot 'healthy.json';$deadline=[DateTime]::UtcNow.AddSeconds(45)
+  $health=Join-Path $jobRoot 'healthy.json';$deadline=[DateTime]::UtcNow.AddSeconds(45);$exitedDeadline=$null
   while(-not(Test-Path -LiteralPath $health)){
-   if($launched.HasExited){throw 'The updated application exited before startup completed.'}
+   # A second instance can exit after forwarding the update token to the window
+   # that won the single-instance lock. Give that instance time to acknowledge.
+   if($launched.HasExited){if(-not $exitedDeadline){$exitedDeadline=[DateTime]::UtcNow.AddSeconds(3)}elseif([DateTime]::UtcNow -gt $exitedDeadline){throw 'The updated application exited before startup completed, or another application copy prevented its restart.'}}
    if([DateTime]::UtcNow -gt $deadline){throw 'The updated application did not confirm startup; its previous copy was retained.'};Start-Sleep -Milliseconds 250;$launched.Refresh()
   }
   $confirmed=Get-Content -LiteralPath $health -Raw -Encoding UTF8 | ConvertFrom-Json

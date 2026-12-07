@@ -46,16 +46,16 @@ function helperRunning(directory){
  return false;
 }
 const startingHelpers=new Set();
-async function launchHelper(configuration){
+async function launchHelper(configuration,onProgress=()=>{}){
  const key=path.resolve(configuration);if(startingHelpers.has(key))throw Error(ACTIVE_INSTALLER);
- startingHelpers.add(key);try{return await startHelper(key);}finally{startingHelpers.delete(key);}
+ startingHelpers.add(key);try{return await startHelper(key,onProgress);}finally{startingHelpers.delete(key);}
 }
-async function startHelper(configuration){
+async function startHelper(configuration,onProgress){
  const powershell=path.join(process.env.SystemRoot||'C:\\Windows','System32','WindowsPowerShell','v1.0','powershell.exe');
  const directory=path.dirname(configuration),config=JSON.parse(await fsp.readFile(configuration,'utf8'));
  if(helperRunning(directory))throw Error(ACTIVE_INSTALLER);
  if(fs.existsSync(path.join(directory,'cancel.json')))throw Error('This installer attempt was cancelled. Check for updates to prepare a fresh attempt.');
- for(const name of ['helper-ready.json','helper-ready.json.tmp','helper-process.json','helper-process.json.tmp','helper-finished.json','helper.ps1','result.json','healthy.json']){
+ for(const name of ['helper-ready.json','helper-ready.json.tmp','helper-process.json','helper-process.json.tmp','helper-finished.json','prepared.json','progress.json','helper.ps1','result.json','healthy.json']){
   const file=path.join(directory,name);
   try{noLinks(file);if(!fs.lstatSync(file).isFile())throw Error('Invalid updater handoff file.');await fsp.unlink(file);}catch(error){if(error.code!=='ENOENT')throw error;}
  }
@@ -69,8 +69,16 @@ async function startHelper(configuration){
  const bootstrap="$ErrorActionPreference='Stop';$helper=Start-Process -FilePath (Join-Path $PSHOME 'powershell.exe') -ArgumentList @('-NoProfile','-NonInteractive','-EncodedCommand','"+command+"') -WindowStyle Hidden -PassThru;$file=Join-Path ([IO.Path]::GetDirectoryName($env:SLAYER_UPDATE_JOB)) 'helper-process.json';[IO.File]::WriteAllText(($file+'.tmp'),('{\"pid\":'+$helper.Id+'}'));[IO.File]::Move(($file+'.tmp'),$file)";
  return new Promise((resolve,reject)=>{
   const child=spawn(powershell,['-NoProfile','-NonInteractive','-Command',bootstrap],{cwd:directory,windowsHide:true,stdio:'ignore',env:{...process.env,SLAYER_UPDATE_JOB:configuration,SLAYER_UPDATE_SCRIPT:helper}});
-  let settled=false,timedOut=false,timer,poll;
+  let settled=false,timedOut=false,acknowledged=false,lastProgress='',timer,poll;
   const finish=error=>{if(settled)return;settled=true;clearTimeout(timer);clearInterval(poll);child.unref();error?reject(error):resolve();};
+  const cancel=()=>{
+   timedOut=true;clearInterval(poll);
+   // The hidden installer outlives its bootstrap. Cancel before permitting retry.
+   void atomicJson(path.join(directory,'cancel.json'),{schema:1,id:config.id}).then(()=>{
+    child.kill();finish(Error(acknowledged?'Update preparation did not finish within 10 minutes. This attempt was cancelled; check for updates to retry.':'The installer did not confirm startup within 30 seconds. This attempt was cancelled; the app has not been closed. Check for updates to retry.'));
+   },()=>finish(Error('The installer did not confirm startup and could not be cancelled. Wait for it to stop before retrying; the app has not been closed.')));
+  };
+  const valid=record=>record.schema===1&&record.id===config.id&&record.version===config.version&&record.parentPid===config.parentPid;
   const inspect=async(exited=false,code)=>{
    if(settled||timedOut)return;
    try{
@@ -78,20 +86,33 @@ async function startHelper(configuration){
     if(result?.status==='failed')throw Error(String(result.message||'The installer failed before startup.').slice(0,300));
     const launched=JSON.parse(await fsp.readFile(path.join(directory,'helper-process.json'),'utf8'));
     const ready=JSON.parse((await fsp.readFile(path.join(directory,'helper-ready.json'),'utf8')).replace(/^\uFEFF/,''));
-    if(!Number.isSafeInteger(launched.pid)||launched.pid<1||ready.schema!==1||ready.id!==config.id||ready.version!==config.version||ready.parentPid!==config.parentPid||ready.pid!==launched.pid)throw Error('The installer startup acknowledgement is invalid.');
+    if(!Number.isSafeInteger(launched.pid)||launched.pid<1||!valid(ready)||ready.pid!==launched.pid)throw Error('The installer startup acknowledgement is invalid.');
+    if(config.prepareBeforeQuit===true){
+     if(!acknowledged){acknowledged=true;clearTimeout(timer);timer=setTimeout(cancel,10*60*1000);}
+     const progressFile=path.join(directory,'progress.json');
+     try{
+      noLinks(progressFile);if((await fsp.stat(progressFile)).size>4096)throw Error('Invalid update progress record.');
+      const progress=JSON.parse(await fsp.readFile(progressFile,'utf8'));
+      if(progress.schema!==1||progress.id!==config.id||progress.version!==config.version||!['extracting','verifying','prepared'].includes(progress.phase)||!Number.isSafeInteger(progress.percent)||progress.percent<0||progress.percent>100)throw Error('Invalid update progress record.');
+      const key=progress.phase+'/'+progress.percent;if(key!==lastProgress){lastProgress=key;onProgress(progress);}
+     }catch(error){if(!['ENOENT','EBUSY','EACCES','EPERM'].includes(error.code))throw error;}
+     const file=path.join(directory,'prepared.json');noLinks(file);
+     const prepared=JSON.parse(await fsp.readFile(file,'utf8'));
+     if(!valid(prepared)||prepared.pid!==launched.pid)throw Error('The prepared update acknowledgement is invalid.');
+     if(lastProgress!=='prepared/100')onProgress({schema:1,id:config.id,version:config.version,phase:'prepared',percent:100});
+    }
     if(!timedOut)finish();
-   }catch(error){if(timedOut)return;if(!['ENOENT','EBUSY','EACCES','EPERM'].includes(error.code))finish(error);else if(exited)finish(Error('The installer exited before confirming startup (exit '+code+'). The app has not been closed.'));}
+   }catch(error){
+    if(timedOut)return;
+    if(!['ENOENT','EBUSY','EACCES','EPERM'].includes(error.code)){
+     if(config.prepareBeforeQuit===true)try{await atomicJson(path.join(directory,'cancel.json'),{schema:1,id:config.id});}catch{finish(Error('Invalid installer handoff; cancellation could not be confirmed. Keep the app open until the installer stops.'));return;}
+     finish(error);
+    }else if(exited)finish(Error('The installer exited before confirming startup (exit '+code+'). The app has not been closed.'));
+   }
   };
   child.once('error',finish);child.once('exit',code=>{void inspect(code!==0,code);});
   poll=setInterval(()=>{if(!settled)void inspect();},100);
-  timer=setTimeout(()=>{
-   timedOut=true;clearInterval(poll);
-   // Killing the short launcher does not stop its detached helper. Cancel the
-   // attempt before allowing a retry, so a late helper cannot install behind us.
-   void atomicJson(path.join(directory,'cancel.json'),{schema:1,id:config.id}).then(()=>{
-    child.kill();finish(Error('The installer did not confirm startup within 30 seconds. This attempt was cancelled; the app has not been closed. Check for updates to retry.'));
-   },()=>finish(Error('The installer did not confirm startup and could not be cancelled. Wait for it to stop before retrying; the app has not been closed.')));
-  },30000);
+  timer=setTimeout(cancel,30000);
  });
 }
 class PortableUpdater{
@@ -168,20 +189,21 @@ class PortableUpdater{
   return this.snapshot();
  }
  shouldInstallOnQuit(){return !!this.pending&&this.state.enabled&&!this.quitHandled&&this.state.phase==='ready';}
- async healthy(args){
+ async healthy(args,windowState={}){
+  if(windowState.visible!==true)return;
   const id=args.find(value=>/^--slayer-updated=[a-f0-9]{32}$/.test(value))?.split('=')[1];if(!id)return;
-  try{const job=path.join(this.root,id);noLinks(job);const config=JSON.parse(await fsp.readFile(path.join(job,'job.json'),'utf8'));if(config.version===this.options.version&&path.resolve(config.installDir)===path.dirname(this.options.executable))await atomicJson(path.join(job,'healthy.json'),{version:this.options.version});}catch{/* The helper retains its rollback copy if startup cannot be confirmed. */}
+  try{const job=path.join(this.root,id);noLinks(job);const config=JSON.parse(await fsp.readFile(path.join(job,'job.json'),'utf8'));if(config.version===this.options.version&&path.resolve(config.installDir)===path.dirname(this.options.executable))await atomicJson(path.join(job,'healthy.json'),{version:this.options.version,pid:process.pid,visible:windowState.visible===true,focused:windowState.focused===true});}catch{/* The helper retains its rollback copy if startup cannot be confirmed. */}
  }
  async install(restart){
   if(!this.pending||this.state.phase!=='ready'||this.quitHandled)throw Error('No verified update is ready to install.');
   this.quitHandled=true;
-  this.publish({phase:'installing',message:'Preparing to close and install the verified update…'});
+  this.publish({phase:'installing',progress:0,message:'Preparing the update. The app stays open while files are extracted and checked…'});
   try{
    const installDir=installLocation(this.options.executable,this.options.userData),job=await this.attemptDirectory(installDir);
    const configuration=path.join(job,'job.json');
-   await atomicJson(configuration,{schema:1,id:this.pending.id,parentPid:process.pid,installDir,userData:this.options.userData,version:this.pending.release.version,sha256:this.pending.release.sha256,size:this.pending.release.size,restart:restart===true});
-   await (this.options.launch||launchHelper)(configuration);
-   this.publish({phase:'installing',message:'Closing the app to install the verified update…'});return true;
+   await atomicJson(configuration,{schema:1,id:this.pending.id,parentPid:process.pid,installDir,userData:this.options.userData,version:this.pending.release.version,sha256:this.pending.release.sha256,size:this.pending.release.size,restart:restart===true,prepareBeforeQuit:true});
+   await (this.options.launch||launchHelper)(configuration,progress=>this.publish({phase:'installing',progress:progress.percent,message:(progress.phase==='extracting'?'Extracting update files':progress.phase==='verifying'?'Checking application files':'Update prepared')+' · '+progress.percent+'%. The app will close only when the update is ready.'}));
+   this.publish({phase:'installing',progress:100,message:restart?'Update prepared. Closing briefly, then reopening the planner…':'Update prepared. Closing to finish installation…'});return true;
   }catch(error){this.publish({phase:'error',message:'Could not start the updater. The installed app was kept. '+error.message});throw error;}
  }
  async attemptDirectory(installDir){
