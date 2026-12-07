@@ -117,7 +117,7 @@ async function startHelper(configuration,onProgress){
 }
 class PortableUpdater{
  constructor(options){
-  this.options=options;this.root=path.join(options.userData,'updates');this.pendingFile=path.join(this.root,'pending.json');this.settingsFile=path.join(this.root,'settings.json');this.pending=null;this.running=null;this.quitHandled=false;this.retryRequired=false;
+  this.options=options;this.root=path.join(options.userData,'updates');this.pendingFile=path.join(this.root,'pending.json');this.settingsFile=path.join(this.root,'settings.json');this.pending=null;this.running=null;this.quitHandled=false;this.retryRequired=false;this.healthRecorded=new Set();
   this.state={phase:options.platform==='win32'&&options.packaged?'idle':'unsupported',enabled:true,currentVersion:options.version,message:'Updates are available in the packaged Windows application.',releaseUrl:feed.RELEASES};
  }
  publish(change){this.state={...this.state,...change};this.options.notify?.(this.snapshot());}
@@ -191,9 +191,15 @@ class PortableUpdater{
  shouldInstallOnQuit(){return !!this.pending&&this.state.enabled&&!this.quitHandled&&this.state.phase==='ready';}
  async healthy(args,windowState={}){
   if(windowState.visible!==true)return;
-  const id=args.find(value=>/^--slayer-updated=[a-f0-9]{32}$/.test(value))?.split('=')[1];if(!id)return;
-  try{const job=path.join(this.root,id);noLinks(job);const config=JSON.parse(await fsp.readFile(path.join(job,'job.json'),'utf8'));if(config.version===this.options.version&&path.resolve(config.installDir)===path.dirname(this.options.executable))await atomicJson(path.join(job,'healthy.json'),{version:this.options.version,pid:process.pid,visible:windowState.visible===true,focused:windowState.focused===true});}catch{/* The helper retains its rollback copy if startup cannot be confirmed. */}
+  const id=args.find(value=>/^--slayer-updated=[a-f0-9]{32}$/.test(value))?.split('=')[1];if(!id||this.healthRecorded.has(id))return;
+  try{
+   const job=path.join(this.root,id);noLinks(job);const config=JSON.parse(await fsp.readFile(path.join(job,'job.json'),'utf8'));
+   if(config.version!==this.options.version||path.resolve(config.installDir)!==path.dirname(this.options.executable)||this.healthRecorded.has(id))return;
+   this.healthRecorded.add(id);
+   await atomicJson(path.join(job,'healthy.json'),{version:this.options.version,pid:process.pid,visible:true,focused:windowState.focused===true,trigger:windowState.trigger||'startup',recordedAt:new Date().toISOString()});
+  }catch{this.healthRecorded.delete(id);/* A failed write may be retried, never overwrite a successful acknowledgement. */}
  }
+
  async install(restart){
   if(!this.pending||this.state.phase!=='ready'||this.quitHandled)throw Error('No verified update is ready to install.');
   this.quitHandled=true;

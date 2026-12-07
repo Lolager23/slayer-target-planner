@@ -59,9 +59,11 @@ test('startup health records visible versus focused and refuses another installa
  const f=fixture(),t=updater(f);await t.app.initialize();const id='d'.repeat(32),job=path.join(f.data,'updates',id);fs.mkdirSync(job);
  const file=path.join(job,'job.json'),args=['--slayer-updated='+id];fs.writeFileSync(file,JSON.stringify({version:'4.0.0',installDir:f.install}));
  await t.app.healthy(args,{visible:false,focused:false});assert.equal(fs.existsSync(path.join(job,'healthy.json')),false);
- await t.app.healthy(args,{visible:true,focused:false});assert.deepEqual(JSON.parse(fs.readFileSync(path.join(job,'healthy.json'),'utf8')),{version:'4.0.0',pid:process.pid,visible:true,focused:false});
- fs.unlinkSync(path.join(job,'healthy.json'));fs.writeFileSync(file,JSON.stringify({version:'4.0.0',installDir:f.root}));await t.app.healthy(args,{visible:true,focused:true});assert.equal(fs.existsSync(path.join(job,'healthy.json')),false);
- fs.writeFileSync(file,JSON.stringify({version:'9.0.0',installDir:f.install}));await t.app.healthy(args,{visible:true,focused:true});assert.equal(fs.existsSync(path.join(job,'healthy.json')),false);
+ await t.app.healthy(args,{visible:true,focused:false});const first=JSON.parse(fs.readFileSync(path.join(job,'healthy.json'),'utf8'));assert.deepEqual({...first,recordedAt:undefined},{version:'4.0.0',pid:process.pid,visible:true,focused:false,trigger:'startup',recordedAt:undefined});assert.ok(Number.isFinite(Date.parse(first.recordedAt)));
+ await t.app.healthy(args,{visible:true,focused:true,trigger:'second-instance'});assert.deepEqual(JSON.parse(fs.readFileSync(path.join(job,'healthy.json'),'utf8')),first);
+ fs.unlinkSync(path.join(job,'healthy.json'));const invalid=updater(f).app;fs.writeFileSync(file,JSON.stringify({version:'4.0.0',installDir:f.root}));await invalid.healthy(args,{visible:true,focused:true});assert.equal(fs.existsSync(path.join(job,'healthy.json')),false);
+ fs.writeFileSync(file,JSON.stringify({version:'9.0.0',installDir:f.install}));await invalid.healthy(args,{visible:true,focused:true});assert.equal(fs.existsSync(path.join(job,'healthy.json')),false);
+ fs.writeFileSync(file,JSON.stringify({version:'4.0.0',installDir:f.install}));await invalid.healthy(args,{visible:true,focused:true});assert.equal(fs.existsSync(path.join(job,'healthy.json')),true);
 });
 test('development builds do not contact GitHub; errors leave the installed app intact and remain retryable',async()=>{
  const f=fixture(),dev=updater(f,{packaged:false,latest:async()=>{throw Error('must not run');}});await dev.app.initialize();await dev.app.check(true);assert.equal(dev.app.state.phase,'unsupported');
@@ -130,7 +132,7 @@ test('Windows helper rolls back a failed relaunch; process launching is a mocked
 test('Windows helper accepts an acknowledged new version; process launching is a mocked boundary',{skip:process.platform!=='win32'},()=>{
  const f=applyFixture('good');f.config.restart=true;fs.writeFileSync(f.file,JSON.stringify(f.config));
  const out=apply(f,"function Start-Process {param($FilePath,$ArgumentList,$WorkingDirectory,$WindowStyle,[switch]$PassThru);if($WindowStyle -ne 'Normal'){throw 'The interactive planner must launch normally.'};[IO.File]::WriteAllText((Join-Path $jobRoot 'healthy.json'),('{\"version\":\"'+$config.version+'\"}'));return [pscustomobject]@{HasExited=$false}}");
- assert.equal(out.result.status,0,JSON.stringify(out));assert.equal(out.status.status,'installed');assert.equal(fs.readFileSync(f.executable,'utf8'),'new-exe');
+ assert.equal(out.result.status,0,JSON.stringify(out));assert.equal(out.status.status,'installed');assert.equal(out.status.startup.version,f.config.version);assert.equal(fs.readFileSync(f.executable,'utf8'),'new-exe');
 });
 
 async function helperResult(f){

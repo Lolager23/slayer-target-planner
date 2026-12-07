@@ -25,47 +25,47 @@ test('update failures keep actionable installer text without the Electron IPC wr
  const controller=new DesktopUpdates(bridge,()=>{});await assert.rejects(controller.action('restart'),{message:'An update installer is already running. Close this app to let it finish.'});
 });
 function mainHarness(options={}){
- const handlers={},events={},windowEvents={},calls=[];let visible=false,minimized=options.minimized===true;
- const window={webContents:{setWindowOpenHandler(){},on(){}},setMenu(){},once:(key,fn)=>windowEvents[key]=fn,on:(key,fn)=>windowEvents[key]=fn,loadFile(){},isDestroyed:()=>false,isMinimized:()=>minimized,isVisible:()=>visible,isFocused:()=>!options.blockFocus,moveTop(){calls.push(['move-top']);},flashFrame(value){calls.push(['flash',value]);},restore(){calls.push(['restore']);minimized=false;},show(){calls.push(['show']);visible=!options.blockVisibility;},focus(){calls.push(['focus']);}};
+ const handlers={},events={},windowEvents={},contentsEvents={},calls=[];let creationOptions;let visible=false,minimized=options.minimized===true;
+ const window={webContents:{setWindowOpenHandler(){},on(){},once:(key,fn)=>contentsEvents[key]=fn},setMenu(){},once:(key,fn)=>windowEvents[key]=fn,on:(key,fn)=>windowEvents[key]=fn,loadFile(){},isDestroyed:()=>false,isMinimized:()=>minimized,isVisible:()=>visible,isFocused:()=>!options.blockFocus,isAlwaysOnTop:()=>options.pinned===true,setAlwaysOnTop:value=>calls.push(['topmost',value]),moveTop(){calls.push(['move-top']);},flashFrame(value){calls.push(['flash',value]);},restore(){calls.push(['restore']);minimized=false;},show(){calls.push(['show']);visible=!options.blockVisibility;},focus(){calls.push(['focus']);}};
  const updater={snapshot:()=>state,check:async manual=>{calls.push(['check',manual]);return state;},setEnabled:async value=>{calls.push(['enabled',value]);return state;},install:async restart=>{calls.push(['install',restart]);updater.shouldInstallOnQuit=()=>false;},shouldInstallOnQuit:()=>true,healthy:async(args,visibility)=>calls.push(['healthy',args,structuredClone(visibility)])};
- const electron={app:{setName(){},setAppUserModelId(){},focus:()=>calls.push(['app-focus']),requestSingleInstanceLock:()=>true,on:(key,value)=>events[key]=value,whenReady:()=>({then(){}}),quit:()=>calls.push(['quit'])},BrowserWindow:function(){return window;},dialog:{},shell:{},session:{},ipcMain:{handle:(name,fn)=>handlers[name]=fn}};
+ const electron={app:{setName(){},setAppUserModelId(){},focus:()=>calls.push(['app-focus']),requestSingleInstanceLock:()=>true,on:(key,value)=>events[key]=value,whenReady:()=>({then(){}}),quit:()=>calls.push(['quit'])},BrowserWindow:function(value){creationOptions=value;return window;},dialog:{},shell:{},session:{},ipcMain:{handle:(name,fn)=>handlers[name]=fn}};
  const source=fs.readFileSync('desktop/main.cjs','utf8')+'\nmainWindow='+(options.beforeWindow?'undefined':'globalThis.testWindow')+';windowReady='+(!options.beforeWindow)+';updater=globalThis.testUpdater;globalThis.testCreateWindow=createWindow;';
- const args=['planner.exe','--slayer-updated='+'a'.repeat(32)],context={testWindow:window,testUpdater:updater,process:{argv:args,platform:'win32'},__dirname:'/app',require:name=>name==='electron'?electron:name==='./navigation.cjs'?require('../desktop/navigation.cjs'):name.startsWith('./')?{}:require(name)};
+ const args=options.normalLaunch?['planner.exe']:['planner.exe','--slayer-updated='+'a'.repeat(32)],context={testWindow:window,testUpdater:updater,process:{argv:args,platform:'win32'},__dirname:'/app',require:name=>name==='electron'?electron:name==='./navigation.cjs'?require('../desktop/navigation.cjs'):name.startsWith('./')?{}:require(name)};
  vm.runInNewContext(source,context);
- const event={sender:window.webContents,senderFrame:{url:require('node:url').pathToFileURL('/app/web/index.html').href}};return {handlers,events,calls,event,updater,create:context.testCreateWindow,windowEvents,args};
+ const event={sender:window.webContents,senderFrame:{url:require('node:url').pathToFileURL('/app/web/index.html').href}};return {handlers,events,calls,event,updater,create:context.testCreateWindow,windowEvents,contentsEvents,args,creationOptions:()=>creationOptions};
 }
 
 test('updated startup shows, restores and focuses its window before acknowledging health',()=>{
- for(const minimized of [false,true]){const h=mainHarness({minimized});h.create();h.windowEvents['ready-to-show']();assert.deepEqual(h.calls,[...(minimized?[['restore']]:[]),['show'],['focus'],['move-top'],['app-focus'],['focus'],['healthy',h.args,{visible:true,focused:true}]]);}
+ for(const minimized of [false,true]){const h=mainHarness({minimized});h.create();assert.equal(h.creationOptions().show,true);assert.equal(h.calls.some(call=>call[0]==='restore'),minimized);assert.equal(h.calls.some(call=>call[0]==='healthy'),false);h.calls.length=0;h.windowEvents['ready-to-show']();assert.deepEqual(h.calls,[['show'],['focus'],['topmost',true],['move-top'],['app-focus'],['focus'],['topmost',false],['healthy',h.args,{visible:true,focused:true,trigger:'startup'}]]);}
 });
 test('a ready-to-show event without a visible window cannot acknowledge a successful restart',()=>{
- const h=mainHarness({blockVisibility:true});h.create();h.windowEvents['ready-to-show']();assert.deepEqual(h.calls,[['show'],['focus'],['move-top'],['app-focus'],['focus']]);
+ const h=mainHarness({blockVisibility:true});h.create();h.calls.length=0;h.windowEvents['ready-to-show']();assert.deepEqual(h.calls,[['show'],['focus'],['topmost',true],['move-top'],['app-focus'],['focus'],['topmost',false]]);
 });
 test('opening the EXE again restores and focuses the existing planner window',()=>{
- const h=mainHarness({minimized:true});h.events['second-instance']();assert.deepEqual(h.calls.slice(0,6),[['restore'],['show'],['focus'],['move-top'],['app-focus'],['focus']]);
+ const h=mainHarness({minimized:true});h.events['second-instance']();assert.deepEqual(h.calls.slice(0,8),[['restore'],['show'],['focus'],['topmost',true],['move-top'],['app-focus'],['focus'],['topmost',false]]);
 });
 
 test('a restarted window that cannot take focus is raised, flashes its taskbar and records that limit',()=>{
- const h=mainHarness({blockFocus:true});h.create();h.windowEvents['ready-to-show']();
- assert.deepEqual(h.calls.slice(-2),[['flash',true],['healthy',h.args,{visible:true,focused:false}]]);
+ const h=mainHarness({blockFocus:true});h.create();h.calls.length=0;h.windowEvents['ready-to-show']();
+ assert.deepEqual(h.calls.slice(-2),[['flash',true],['healthy',h.args,{visible:true,focused:false,trigger:'startup'}]]);
  assert.ok(h.calls.some(call=>call[0]==='move-top'));h.windowEvents.focus();assert.deepEqual(h.calls.at(-1),['flash',false]);
 });
 
 test('a matching second-instance restart token is forwarded after revealing the existing window',()=>{
- const h=mainHarness();h.create();h.windowEvents['ready-to-show']();h.calls.length=0;h.events['second-instance']({},h.args);
- assert.deepEqual(h.calls.at(-1),['healthy',h.args,{visible:true,focused:true}]);assert.ok(h.calls.some(call=>call[0]==='move-top'));
+ const h=mainHarness();h.create();h.calls.length=0;h.windowEvents['ready-to-show']();h.calls.length=0;h.events['second-instance']({},h.args);
+ assert.deepEqual(h.calls.at(-1),['healthy',h.args,{visible:true,focused:true,trigger:'second-instance'}]);assert.ok(h.calls.some(call=>call[0]==='move-top'));
 });
 
 test('a restart token arriving before window creation is retained until ready-to-show',()=>{
  const h=mainHarness({beforeWindow:true}),forwarded=['planner.exe','--slayer-updated='+'b'.repeat(32)];
- h.events['second-instance']({},forwarded);assert.equal(h.calls.length,0);h.create();h.windowEvents['ready-to-show']();
- assert.deepEqual(h.calls.at(-1),['healthy',forwarded,{visible:true,focused:true}]);
+ h.events['second-instance']({},forwarded);assert.equal(h.calls.length,0);h.create();h.calls.length=0;h.windowEvents['ready-to-show']();
+ assert.deepEqual(h.calls.at(-1),['healthy',forwarded,{visible:true,focused:true,trigger:'startup'}]);
 });
 
 test('an early second instance cannot acknowledge a visible but not-yet-ready replacement window',()=>{
  const h=mainHarness(),forwarded=['planner.exe','--slayer-updated='+'c'.repeat(32)];h.create();
  h.events['second-instance']({},forwarded);assert.equal(h.calls.some(call=>call[0]==='healthy'),false);
- h.windowEvents['ready-to-show']();assert.deepEqual(h.calls.at(-1),['healthy',forwarded,{visible:true,focused:true}]);
+ h.windowEvents['ready-to-show']();assert.deepEqual(h.calls.at(-1),['healthy',forwarded,{visible:true,focused:true,trigger:'startup'}]);
 });
 
 test('the restart IPC does not quit during update preparation',async()=>{
@@ -103,4 +103,22 @@ test('a spawned helper without acknowledgement times out instead of allowing the
  vm.runInNewContext(fs.readFileSync('desktop/updates.cjs','utf8'),{module:m,process,Buffer,setTimeout:(fn,delay)=>setTimeout(fn,delay===30000?40:delay),clearTimeout,setInterval,clearInterval,__dirname:path.resolve('desktop'),require:name=>name==='node:child_process'?{spawn}:name==='./update-feed.cjs'?require('../desktop/update-feed.cjs'):require(name)});
  const rejected=assert.rejects(m.exports.launchHelper(job),/did not confirm startup within 30 seconds/);
  await didSpawn;assert.equal(unreferenced,false,'spawning alone is not a successful handoff');await rejected;assert.equal(killed,true);assert.equal(unreferenced,true);
+});
+
+
+test('a manual reopen cannot overwrite restart health with the retained update token',()=>{
+ const h=mainHarness();h.create();h.windowEvents['ready-to-show']();h.calls.length=0;
+ h.events['second-instance']({},['planner.exe']);
+ assert.ok(h.calls.some(call=>call[0]==='show'));assert.equal(h.calls.some(call=>call[0]==='healthy'),false);
+});
+
+test('completed load reveals and acknowledges once even when first-paint notification is absent or late',()=>{
+ const h=mainHarness();h.create();h.calls.length=0;h.contentsEvents['did-finish-load']();h.windowEvents['ready-to-show']();
+ assert.equal(h.calls.filter(call=>call[0]==='healthy').length,1);
+});
+
+test('the foreground reveal restores an existing compact-window pin and normal launch stays hidden until loaded',()=>{
+ const pinned=mainHarness({pinned:true});pinned.create();assert.deepEqual(pinned.calls.filter(call=>call[0]==='topmost'),[['topmost',true],['topmost',true]]);
+ const normal=mainHarness({normalLaunch:true});normal.create();assert.equal(normal.creationOptions().show,false);assert.equal(normal.calls.length,0);
+ normal.windowEvents['ready-to-show']();assert.deepEqual(normal.calls,[['show'],['focus']]);
 });

@@ -1,7 +1,7 @@
 $ErrorActionPreference='Stop'
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $jobFile=$env:SLAYER_UPDATE_JOB
-$jobRoot=$null;$stage=$null;$backup=$null;$install=$null;$oldMoved=$false;$newMoved=$false;$failedCopy=$null;$stageCreated=$false;$rolledBack=$false;$installMutex=$null;$mutexHeld=$false;$cancelled=$false;$archiveInvalid=$false
+$jobRoot=$null;$stage=$null;$backup=$null;$install=$null;$oldMoved=$false;$newMoved=$false;$failedCopy=$null;$stageCreated=$false;$rolledBack=$false;$installMutex=$null;$mutexHeld=$false;$cancelled=$false;$archiveInvalid=$false;$confirmed=$null
 function NormalPath([string]$value){return [IO.Path]::GetFullPath($value).TrimEnd([IO.Path]::DirectorySeparatorChar)}
 function AssertNoLinks([string]$value){
  $current=NormalPath $value
@@ -30,7 +30,7 @@ function WriteJobJson([string]$name,$value){
  if(Test-Path -LiteralPath $file){[IO.File]::Replace($temporary,$file,[NullString]::Value)}else{[IO.File]::Move($temporary,$file)}
 }
 function SaveResult([string]$status,[string]$message){
- if($jobRoot){WriteJobJson 'result.json' @{status=$status;message=$message;version=$config.version;backup=$backup;redownload=$archiveInvalid}}
+ if($jobRoot){WriteJobJson 'result.json' @{status=$status;message=$message;version=$config.version;backup=$backup;redownload=$archiveInvalid;startup=$confirmed}}
 }
 function UpdateProgress([string]$phase,[int]$percent){
  $key=$phase+'/'+$percent

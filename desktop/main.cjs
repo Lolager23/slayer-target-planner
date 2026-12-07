@@ -54,26 +54,31 @@ function revealWindow(attention=false) {
   if (mainWindow.isMinimized()) mainWindow.restore();
   mainWindow.show(); mainWindow.focus();
   if(attention&&process.platform==='win32'){
-    mainWindow.moveTop();app.focus();mainWindow.focus();
+    // A hidden installer can leave a normal window behind another application.
+    // Pulse the topmost band, then restore the user's existing pin preference.
+    const pinned=mainWindow.isAlwaysOnTop();
+    try{mainWindow.setAlwaysOnTop(true);mainWindow.moveTop();app.focus();mainWindow.focus();}
+    finally{mainWindow.setAlwaysOnTop(pinned);}
     if(!mainWindow.isFocused())mainWindow.flashFrame(true);
   }
   return mainWindow.isVisible() && !mainWindow.isMinimized();
 }
 
-function acknowledgeUpdate(args){
+function acknowledgeUpdate(args,trigger='startup'){
   if(!args.some(arg=>/^--slayer-updated=[a-f0-9]{32}$/.test(arg)))return;
   if(windowReady&&mainWindow&&!mainWindow.isDestroyed()&&mainWindow.isVisible()&&!mainWindow.isMinimized())
-    void updater.healthy(args,{visible:true,focused:mainWindow.isFocused()});
+    void updater.healthy(args,{visible:true,focused:mainWindow.isFocused(),trigger});
 }
 
 function createWindow() {
   windowReady=false;
+  const restarting=updateArguments.some(arg=>/^--slayer-updated=[a-f0-9]{32}$/.test(arg));
   const documentPath = path.join(__dirname, 'web', 'index.html');
   const documentUrl = pathToFileURL(documentPath).href;
   mainWindow = new BrowserWindow({
     title: 'Slayer Target Planner', width: 1440, height: 980,
     minWidth: 420, minHeight: 620, backgroundColor: '#0c1512',
-    icon: path.join(__dirname, 'assets', 'icon.ico'), show: false,
+    icon: path.join(__dirname, 'assets', 'icon.ico'), show: restarting,
     autoHideMenuBar: true,
     webPreferences: {preload:path.join(__dirname,'preload.cjs'),nodeIntegration: false, contextIsolation: true, sandbox: true,
       webSecurity: true, devTools: false, spellcheck: false},
@@ -90,7 +95,15 @@ function createWindow() {
   mainWindow.webContents.on('did-fail-load', (_event, code) => {
     if (code !== -3) dialog.showErrorBox('Planner could not load', 'Extract the entire ZIP into a folder, then run Slayer Target Planner.exe from that folder.');
   });
-  mainWindow.once('ready-to-show', () => {windowReady=true;if(revealWindow(updateArguments.some(arg=>/^--slayer-updated=[a-f0-9]{32}$/.test(arg))))acknowledgeUpdate(updateArguments);});
+  const loaded=()=>{
+    if(windowReady)return;
+    windowReady=true;
+    if(revealWindow(updateArguments.some(arg=>/^--slayer-updated=[a-f0-9]{32}$/.test(arg))))acknowledgeUpdate(updateArguments);
+  };
+  mainWindow.once('ready-to-show',loaded);
+  mainWindow.webContents.once('did-finish-load',loaded);
+  // Show restarted windows before loading the renderer; first paint can be late.
+  if(restarting)revealWindow(true);
   mainWindow.on('focus',()=>mainWindow.flashFrame(false));
   mainWindow.on('closed', () => { mainWindow = null;windowReady=false; });
   mainWindow.loadFile(documentPath);
@@ -100,8 +113,10 @@ if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
   app.on('second-instance', (_event,args=[]) => {
-    if(args.some(arg=>/^--slayer-updated=[a-f0-9]{32}$/.test(arg)))updateArguments=args;
-    if(windowReady&&revealWindow(true))acknowledgeUpdate(updateArguments);
+    const updated=args.some(arg=>/^--slayer-updated=[a-f0-9]{32}$/.test(arg));
+    if(updated)updateArguments=args;
+    // A manual reopen reveals the window but cannot certify the earlier restart.
+    if(windowReady&&revealWindow(true)&&updated)acknowledgeUpdate(args,'second-instance');
   });
   app.whenReady().then(() => {
     session.defaultSession.setPermissionRequestHandler((_contents, _permission, callback) => callback(false));

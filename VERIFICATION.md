@@ -1,5 +1,21 @@
 # Verification
 
+## Restart presentation follow-up - 7 December 2026 (unreleased)
+
+- JavaScript syntax checks and all 62 affected desktop/updater tests passed,
+  including four new regressions and strengthened first-health/result assertions.
+- The real pinned Electron window fixture starts from hidden Windows PowerShell.
+  The 4.3.3 baseline fails its early-visibility assertion; the changed window is
+  visible before delayed renderer completion and returns to its original pin
+  state. Manual reopening cannot overwrite startup health. Installer/network
+  state is stubbed only in that window test; separate Windows updater regression
+  fixtures still cover real installation/preparation and rollback.
+- The user's exact initial foreground failure is not proven by the overwritten
+  historical record. A live updater attempt with this follow-up remains unrun.
+  [Evidence, changes and limits](docs/features/updater-restart-visibility.md).
+- No full release suite, release, Desktop replacement or live account-data write
+  was performed. Native source changes do not alter calculation fingerprints.
+
 ## Release 4.3.3 - 7 December 2026
 
 - Production build, TypeScript, all 738 Node tests across 76 root test files and
