@@ -6,7 +6,11 @@
   all 17 Python tests passed. No failures or skipped checks.
 - Batches updater preparation/window presentation and gear-comparison fixes.
   Live user updater/foreground acceptance remains unrun.
-- [Release record and remaining artifact checks](docs/verification/4.3.3.md).
+- Published v4.3.3: all 1,974 package hashes, 1,442 corresponding source files,
+  clean-root/runtime parity and ZIP checks passed. GitHub asset digests and the
+  public updater/checksum matched; the packaged current-version check passed.
+- Desktop 4.3.3 is verified, with the ZIP/checksum in share/. All 22 inventoried
+  stored-data files remained unchanged. [Release record](docs/verification/4.3.3.md).
 
 ## Wider equipment warnings - 7 December 2026 (unreleased)
 
