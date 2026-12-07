@@ -1,5 +1,14 @@
 # Verification
 
+## Gear icon and Wiki actions — 7 December 2026 (unreleased)
+
+- Build, TypeScript and all 50 affected checks passed. A real isolated Electron
+  renderer verifies icon-versus-text clicks for owned gear and examples, one slot
+  comparison per click and Escape dismissal. Markup checks keep every item icon
+  outside its Wiki anchor; existing selection and equipment tests passed.
+- [Behaviour](docs/features/creature-gear-selection.md). No full release suite,
+  release, Desktop replacement or real character-data modification was performed.
+
 ## Updater preparation and restart visibility — 7 December 2026 (unreleased)
 
 - Build, TypeScript and all 59 affected updater/desktop checks passed, including

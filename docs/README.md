@@ -3,6 +3,9 @@
 Start with the [project README](../README.md), [domain vocabulary](../CONTEXT.md)
 and [current verification record](../VERIFICATION.md).
 
+Unreleased: [gear icon actions](features/creature-gear-selection.md) open slot
+comparisons while Wiki links are limited to item text.
+
 Unreleased: [visible updater preparation and restart](features/updater-restart-visibility.md)
 keep the planner open through package checks and improve window/taskbar feedback.
 

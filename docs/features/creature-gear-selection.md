@@ -1,5 +1,20 @@
 # Selectable creature gear — 3.0.21
 
+## Item icon actions — 7 December 2026 (unreleased)
+
+Wiki links now contain only item text. Artwork sits beside the link, so clicking
+an icon in a gear slot follows that slot's existing comparison/swap action.
+Owned gear remains selectable in the popup; example sets retain their reference
+comparisons. Text clicks keep the Wiki action, and hovering does not open menus.
+The existing information button remains available for keyboard use.
+
+Build, TypeScript and all 50 affected checks passed. A real isolated Electron
+renderer verifies owned/example icon clicks open one correct slot comparison,
+text clicks retain their Wiki destination, and Escape closes the popup. A markup
+regression covers owned, unknown and compound/example item references. Existing
+selection, popup, ammunition and required-equipment override tests also passed.
+No release, Desktop replacement or character-data change was performed.
+
 ## Required-equipment overrides — 4.3.2, 7 December 2026
 
 Manual creature/style choices can now replace required equipment, including a

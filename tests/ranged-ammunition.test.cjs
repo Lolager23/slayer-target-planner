@@ -64,7 +64,7 @@ test('curated blowpipe examples resolve their dart labels into loaded ammunition
 });
 test('weapon inspection renders each paired ammunition item with its own icon and Wiki link',()=>{
  const t=setup(['Rune crossbow','Runite bolts','Ruby bolts (e)']),r=t.best(),comparison=c.compareOwnedSlot(t.p,t.state,r,'weapon');const code=buildSync({entryPoints:['src/ui/gear-inspector.ts'],bundle:true,write:false,format:'cjs',platform:'node'}).outputFiles[0].text,m={exports:{}};new Function('module','exports',code)(m,m.exports);
- const html=m.exports.renderGearComparison(comparison);assert.match(html,/with <a/);assert.match(html,/Ruby_bolts/);assert.match(html,/Runite_bolts/);
+ const html=m.exports.renderGearComparison(comparison);assert.match(html,/with <span class="item-reference">/);assert.match(html,/Ruby_bolts/);assert.match(html,/Runite_bolts/);
 });
 
 test('high-HP enchanted-bolt screening is retained by the optimiser before finalist refinement',()=>{

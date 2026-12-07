@@ -14,7 +14,7 @@ export function itemText(text:string):string{
     const index=match.index!,ref=aliases[match[0].toLowerCase()],entry=ref.itemId===null?undefined:entries[ref.itemId];
     const icon=entry?`<span class="item-icon" aria-hidden="true" style="--item-col:${entry.frame%atlas.columns};--item-row:${Math.floor(entry.frame/atlas.columns)};--item-cols:${atlas.columns};--item-rows:${atlas.rows}"></span>`:'';
     const hint=entry?`Open ${ref.page} on the Wiki. Icon: ${entry.name}.`:`Open ${ref.page} on the Wiki.`;
-    html+=esc(text.slice(cursor,index))+`<a class="item-link" href="${esc(itemWikiUrl(ref.page))}" target="_blank" rel="noopener noreferrer" title="${esc(hint)}">${icon}<span>${esc(match[0])}</span></a>`;
+    html+=esc(text.slice(cursor,index))+`<span class="item-reference">${icon}<a class="item-link" href="${esc(itemWikiUrl(ref.page))}" target="_blank" rel="noopener noreferrer" title="${esc(hint)}"><span>${esc(match[0])}</span></a></span>`;
     cursor=index+match[0].length;
   }
   return html+esc(text.slice(cursor));

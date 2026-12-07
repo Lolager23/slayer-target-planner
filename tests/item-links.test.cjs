@@ -31,6 +31,16 @@ test('compound recommendations link each real item once, retain prose and escape
  assert.doesNotMatch(itemText('None — two-handed weapon'),/<a /);
 });
 
+test('item artwork stays outside Wiki anchors in examples, compound text and owned gear',()=>{
+ const ownedCode=buildSync({entryPoints:['src/ui/owned-items.ts'],bundle:true,write:false,format:'cjs',platform:'node'}).outputFiles[0].text,m={exports:{}};
+ new Function('module','exports',ownedCode)(m,m.exports);
+ for(const html of [itemText('Abyssal whip with Dragon defender'),itemText("V's shield"),m.exports.ownedItemLink({id:4151,name:'Abyssal whip'}),m.exports.ownedItemLink({id:-1,name:'Unknown <item>'})]){
+  assert.match(html,/class="item-reference"/);assert.match(html,/<a class="item-link"/);
+  for(const match of html.matchAll(/<a\b[^>]*>([\s\S]*?)<\/a>/g))assert.doesNotMatch(match[1],/class="(?:owned-item-icon|item-icon|unknown-item-icon)"/);
+  assert.ok(html.indexOf('aria-hidden="true"')<html.indexOf('<a '));
+ }
+});
+
 test('every generated gear item has an icon, while spells link without posing as inventory items',()=>{
  for(const record of Object.values(g.GUIDE.records))for(const approach of g.APPROACHES)for(const onTask of [true,false]){
   const state={...g.defaultGuideState(),variantId:record.id,formId:record.defaultForm,approach,onTask};
