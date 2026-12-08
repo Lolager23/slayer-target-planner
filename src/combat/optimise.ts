@@ -1,3 +1,6 @@
+import {ammunitionMinimumIssue,ammunitionMinimumKey,meetsCombatAmmunitionMinimum} from './ammunition-minimum';
+import {combatPreferenceScore,prayerDpsValue,prayerCandidates,loadoutPrayer} from './prayer-preference';
+import {isElementalAmulet} from './elemental-spells';
 import {combatCandidate} from './combat-impact';
 import {ordinaryCombatEquipment} from './item-eligibility';
 import {withoutStrictUpgrades} from './strict-upgrades';
@@ -20,12 +23,12 @@ import {calculateCombat,emptyCombat,isWildernessCombat,candidateSpells} from './
 import {encounter,styleRestriction} from '../guide/encounters';
 import {defaultCombat} from '../state/bank';
 import art from '../ui/item-art.json';
-import {CombatCacheStore,combatIdentity,type CombatCacheSnapshot} from './cache';
+import {CombatCacheStore,combatCacheIdentity,type CombatCacheSnapshot} from './cache';
 
 const cache=new CombatCacheStore();
 let cacheObserver:((identity:string,key:string,result:CombatResult)=>void)|undefined;
 export function observeCombatCache(observer:typeof cacheObserver):void{cacheObserver=observer;}
-export function restoreCombatCache(p:Profile,snapshot?:CombatCacheSnapshot):void{cache.restore(combatIdentity(p),snapshot);}
+export function restoreCombatCache(p:Profile,snapshot?:CombatCacheSnapshot):void{cache.restore(combatCacheIdentity(p),snapshot);}
 export function clearCombatCache():void{cache.clear();}
 export function requirementSlots(record:GuideRecord,state:GuideState,location?:LocationPlan,p?:Profile):Partial<Record<EquipmentSlot,(i:EquipmentItem)=>boolean>>{
  const m=encounter(record),slots:Partial<Record<EquipmentSlot,(i:EquipmentItem)=>boolean>>={};
@@ -44,11 +47,11 @@ export function requirementSlots(record:GuideRecord,state:GuideState,location?:L
  return slots;
 }
 const score=(item:EquipmentItem,family:string)=>family==='melee'?item.bonuses.str*5+Math.max(item.offensive.stab,item.offensive.slash,item.offensive.crush):family==='ranged'?item.bonuses.ranged_str*5+item.offensive.ranged:item.bonuses.magic_str*30+item.offensive.magic;
-function slotCandidates(items:EquipmentItem[],family:string,context?:ArmourContext):EquipmentItem[]{
+function slotCandidates(items:EquipmentItem[],family:string,context?:ArmourContext,prayerValue=0):EquipmentItem[]{
  const sorted=items.sort((a,b)=>score(b,family)-score(a,family)||a.id-b.id);
- // Task and target multipliers can outweigh raw equipment bonuses.
- const specialists=sorted.filter(i=>/slayer helmet|black mask|salve amulet|berserker necklace/i.test(i.name));
- return [...new Map([...sorted.slice(0,8),...specialists,...(context&&items.some(i=>i.slot!=='weapon'&&i.slot!=='ammo')?fallbackArmour(items,context).slice(0,1):[])].map(i=>[i.id,i])).values()];
+ // Task multipliers and elemental base-hit effects can outweigh raw bonuses.
+ const specialists=sorted.filter(i=>/slayer helmet|black mask|salve amulet|berserker necklace/i.test(i.name)||family==='magic'&&isElementalAmulet(i));
+ return [...new Map([...sorted.slice(0,8),...prayerCandidates(sorted,prayerValue),...specialists,...(context&&items.some(i=>i.slot!=='weapon'&&i.slot!=='ammo')?fallbackArmour(items,context).slice(0,1):[])].map(i=>[i.id,i])).values()];
 }
 function setSeeds(base:Loadout,owned:EquipmentItem[],required:Partial<Record<EquipmentSlot,(i:EquipmentItem)=>boolean>>,family:string,weapon:EquipmentItem):Loadout[]{
  const result=[base];
@@ -72,13 +75,13 @@ function setSeeds(base:Loadout,owned:EquipmentItem[],required:Partial<Record<Equ
 function ownedCacheKey(p:Profile,record:GuideRecord,form:GuideForm,state:GuideState,location?:LocationPlan,priority?:ArmourPriority):string{
  const mode=priority??fightPlan(record,form,state,location).defence;
  const family=state.approach==='auto'?'auto':state.approach.split('-')[0];
- return JSON.stringify([record.id,form.id,family,mode,state.onTask,location?.name,state.stackSize,family==='auto'?p.gearOverrides?.[record.id]:p.gearOverrides?.[record.id]?.[family as Family]]);
+ return JSON.stringify([record.id,form.id,family,ammunitionMinimumKey(p,family),mode,state.onTask,location?.name,state.stackSize,family==='auto'?p.gearOverrides?.[record.id]:p.gearOverrides?.[record.id]?.[family as Family],family==='auto'||family==='magic'?p.spellOverrides?.[record.id]:undefined]);
 }
 export function cachedOwnedGear(p:Profile,record:GuideRecord,form:GuideForm,state:GuideState,location?:LocationPlan,priority?:ArmourPriority):CombatResult|undefined{
- return cache.get(combatIdentity(p),ownedCacheKey(p,record,form,state,location,priority));
+ return cache.get(combatCacheIdentity(p),ownedCacheKey(p,record,form,state,location,priority));
 }
 export function bestOwnedGear(p:Profile,record:GuideRecord,form:GuideForm,state:GuideState,location?:LocationPlan,priority?:ArmourPriority):CombatResult{
- const signature=combatIdentity(p),key=ownedCacheKey(p,record,form,state,location,priority);
+ const signature=combatCacheIdentity(p),key=ownedCacheKey(p,record,form,state,location,priority);
  const saved=cache.get(signature,key);if(saved)return saved;
  const result=search(p,record,form,state,location,priority);cache.put(signature,key,result);cacheObserver?.(signature,key,structuredClone(result));return structuredClone(result);
 }
@@ -91,13 +94,19 @@ function search(p:Profile,record:GuideRecord,form:GuideForm,state:GuideState,loc
  const eligible=availableItems(p).filter(i=>canEquip(i,p)&&relevant(i));
  const mode=priority??fightPlan(record,form,state,location).defence;
  const allowed=m.allowed||['melee','ranged','magic'],requested=state.approach==='auto'?null:state.approach.split('-')[0];
- let best=emptyCombat('No compatible usable weapon/ammo setup was found. Check levels, spellbook and required protection.');
- const rank=(r:CombatResult)=>r.aggregateDps??r.dps;
+ const filteredAmmo=eligible.some(item=>!meetsCombatAmmunitionMinimum(p,item,requested??'ranged'));
+ const selectedSpell=p.spellOverrides?.[record.id];
+ let best:CombatResult={...emptyCombat((selectedSpell&&requested!=='melee'&&requested!=='ranged'?'Selected spell '+selectedSpell+': no compatible usable autocasting setup. Check Magic level, spellbook and pinned weapon choices. ':'')+'No compatible usable weapon/ammo setup was found. Check levels, spellbook and required protection.'+(filteredAmmo?' Ammunition below your minimum is excluded. Review Minimum ammunition in Settings or add compatible higher-tier ammunition.':'')),family:requested??'melee',ammunitionMinimum:filteredAmmo};
+ const prayerValue=prayerDpsValue(p),rank=(r:CombatResult)=>combatPreferenceScore(p,r);
+ const sustain=(a:Loadout,b:Loadout,context:ArmourContext)=>(prayerValue>0?loadoutPrayer(a)-loadoutPrayer(b):0)||compareLoadoutSustain(a,b,context);
  for(const family of requested?[requested]:allowed){
   if(!allowed.includes(family as 'melee'|'ranged'|'magic'))continue;
   const recorded=p.gearOverrides?.[record.id]?.[family as Family]||{};
   const pins:Loadout=Object.fromEntries(Object.entries(recorded).filter(([,id])=>{const item=equipmentItem(id);return !item||relevant(item);}).map(([slot,id])=>[slot,equipmentItem(id)?.id??id]));
-  const owned=withoutStrictUpgrades(eligible,item=>Object.values(pins).includes(item.id)||!!requirements[item.slot]?.(item));
+  const minimumPin=Object.values(pins).map(id=>equipmentItem(id!)).filter((item):item is EquipmentItem=>!!item).find(item=>!meetsCombatAmmunitionMinimum(p,item,family));
+  if(minimumPin){const issue={...emptyCombat(ammunitionMinimumIssue(p,minimumPin)!,pins),family,ammunitionMinimum:true};if(requested)return issue;if(!best.supported)best=issue;continue;}
+  const permitted=eligible.filter(item=>meetsCombatAmmunitionMinimum(p,item,family));
+  const owned=withoutStrictUpgrades(permitted,item=>Object.values(pins).includes(item.id)||!!requirements[item.slot]?.(item));
   const invalid=Object.entries(pins).find(([slot,id])=>{const item=owned.find(i=>i.id===id);return !item||item.slot!==slot&&!(slot==='ammo'&&item.slot==='weapon')||slot==='weapon'&&!weaponSupportsFamily(item,family);});
   if(invalid){if(requested)return emptyCombat('Saved '+slotNames[invalid[0] as EquipmentSlot]+' choice is no longer usable. Reset this style’s gear choices or update your bank.');continue;}
   const required=automaticRequirements(requirements,pins),forced:Loadout={};
@@ -113,11 +122,12 @@ function search(p:Profile,record:GuideRecord,form:GuideForm,state:GuideState,loc
   const candidates=owned.filter(i=>i.slot==='weapon'&&(!required.weapon||required.weapon(i))&&(!required.shield||!i.isTwoHanded)&&weaponSupportsFamily(i,family)).sort((a,b)=>(score(b,family)+320)/(b.speed||4)-(score(a,family)+320)/(a.speed||4));
   const retained=pins.weapon?candidates.filter(i=>i.id===pins.weapon):family==='ranged'?rangedWeaponCandidates(candidates):candidates;
   const specialists=retained.filter(i=>specialistWeapon(i)||isCrossbow(i)||isBlowpipe(i)||/Powered/i.test(i.category)||/Twisted bow|faerdhinen|Scythe|fang|Arclight|Emberlight|Darklight|Silverlight|Scorching bow|Purging staff|Dragon hunter|Keris|Inquisitor.s mace|rat|Bone (mace|staff|shortbow)|leaf-bladed|obsidian|toktz/i.test(i.name)||m.weapon?.some(n=>n.toLowerCase()===i.name.toLowerCase()));
-  const weapons=[...new Map([...retained.slice(0,12),...specialists].map(i=>[i.id,i])).values()];
+  const weapons=[...new Map([...retained.slice(0,12),...prayerCandidates(retained,prayerValue),...specialists].map(i=>[i.id,i])).values()];
   const shortlist:CombatResult[]=[];
   const evaluate=(loadout:Loadout,style:CombatStyle,spell:string|null)=>applyAreaDamage(calculateCombat(p,record,form,loadout,style,spell,state.onTask,isWildernessCombat(record,location),false),record,location,state.stackSize);
   for(const weapon of weapons){
-   const choices=(slot:EquipmentSlot)=>pins[slot]?owned.filter(i=>i.id===pins[slot]):slot==='ammo'&&family==='ranged'?rangedAmmoSlotCandidates(owned,weapon,i=>allowedAmmunition(record,i)):slotCandidates(owned.filter(i=>i.slot===slot&&(!required[slot]||required[slot]!(i))&&(slot!=='ammo'||usableAmmo(weapon,i,family))),family,context);
+   if(family==='magic'&&p.spellOverrides?.[record.id]&&/Powered/i.test(weapon.category))continue;
+   const choices=(slot:EquipmentSlot)=>pins[slot]?owned.filter(i=>i.id===pins[slot]):slot==='ammo'&&family==='ranged'?rangedAmmoSlotCandidates(owned,weapon,i=>allowedAmmunition(record,i)):slotCandidates(owned.filter(i=>i.slot===slot&&(!required[slot]||required[slot]!(i))&&(slot!=='ammo'||usableAmmo(weapon,i,family))),family,context,prayerValue);
    if(weapon.isTwoHanded&&pins.shield)continue;
    if(pins.ammo&&!usableAmmo(weapon,equipmentItem(pins.ammo)!,family))continue;
    const loadout:Loadout={...forced,...pins,weapon:weapon.id};
@@ -130,7 +140,7 @@ function search(p:Profile,record:GuideRecord,form:GuideForm,state:GuideState,loc
    let seed=emptyCombat('No damaging style for this weapon.');
    const ammo=(isCrossbow(weapon)||isBlowpipe(weapon))?choices('ammo'):[undefined];
    for(const initial of setSeeds(loadout,owned,required,family,weapon).filter(seed=>Object.entries(pins).every(([slot,id])=>seed[slot as EquipmentSlot]===id)))for(const ammunition of ammo)for(const style of styles)for(const spell of spells){
-    const value=evaluate(ammunition?{...initial,ammo:ammunition.id}:initial,style,spell);if(value.supported&&rank(value)>rank(seed))seed=value;
+    const value=evaluate(ammunition?{...initial,ammo:ammunition.id}:initial,style,spell);if(value.supported&&(rank(value)>rank(seed)||prayerValue>0&&Math.abs(rank(value)-rank(seed))<1e-10&&sustain(value.loadout,seed.loadout,context)>0))seed=value;
    }
    if(seed.supported)shortlist.push(seed);
   }
@@ -142,15 +152,15 @@ function search(p:Profile,record:GuideRecord,form:GuideForm,state:GuideState,loc
     if(slot==='weapon'||pins[slot]||slot==='shield'&&(weapon.isTwoHanded||record.id==='lobstrosity'))continue;
     // Utility was chosen once by prayer bonus; it is not a DPS search dimension.
     if(slot==='ammo'&&family==='ranged'&&(!seed.loadout.ammo||!isWeaponAmmunition(weapon,equipmentItem(seed.loadout.ammo)!)))continue;
-    const choices=slot==='ammo'&&family==='ranged'?rangedAmmoSlotCandidates(owned,weapon,i=>allowedAmmunition(record,i)):slotCandidates(owned.filter(i=>i.slot===slot&&(!required[slot]||required[slot]!(i))&&(slot!=='ammo'||usableAmmo(weapon,i,family))),family,context);
+    const choices=slot==='ammo'&&family==='ranged'?rangedAmmoSlotCandidates(owned,weapon,i=>allowedAmmunition(record,i)):slotCandidates(owned.filter(i=>i.slot===slot&&(!required[slot]||required[slot]!(i))&&(slot!=='ammo'||usableAmmo(weapon,i,family))),family,context,prayerValue);
     for(const item of [...(required[slot]?[]:[undefined]),...choices]){
      const trial={...seed.loadout};if(item)trial[slot]=item.id;else delete trial[slot];
      const value=evaluate(trial,seed.style,seed.spell);
-     if(value.supported&&(rank(value)>rank(seed)+1e-10||Math.abs(rank(value)-rank(seed))<1e-10&&compareLoadoutSustain(value.loadout,seed.loadout,context)>0))seed=value;
+     if(value.supported&&(rank(value)>rank(seed)+1e-10||Math.abs(rank(value)-rank(seed))<1e-10&&sustain(value.loadout,seed.loadout,context)>0))seed=value;
     }
    }
-   seed=completeArmour(seed,owned,{...required,...Object.fromEntries(Object.keys(pins).map(slot=>[slot,()=>true]))},context,evaluate);
-   if(rank(seed)>rank(best)||Math.abs(rank(seed)-rank(best))<1e-10&&compareLoadoutSustain(seed.loadout,best.loadout,context)>0)best=seed;
+   seed=completeArmour(seed,owned,{...required,...Object.fromEntries(Object.keys(pins).map(slot=>[slot,()=>true]))},context,evaluate,prayerValue>0?rank:undefined);
+   if(rank(seed)>rank(best)||Math.abs(rank(seed)-rank(best))<1e-10&&sustain(seed.loadout,best.loadout,context)>0)best=seed;
   }
  }
  if(!best.supported)return best;
@@ -160,6 +170,7 @@ function search(p:Profile,record:GuideRecord,form:GuideForm,state:GuideState,loc
  result.notes.push(...result.equipmentWarnings);
  if(savedChoices&&Object.values(savedChoices).some(id=>{const item=equipmentItem(id!);return item&&!relevant(item);}))result.notes.push('Saved choices without combat benefit in this encounter were ignored. The bank and saved choices are unchanged; reset this style to clear those choices.');
  if(savedChoices)result.notes.push('Combat-relevant saved gear choices for this creature/style are held fixed; remaining slots are optimised automatically. Reset gear choices to restore automatic selection.');
+ if(prayerValue>0)result.notes.push('Prayer preference: '+prayerValue+' DPS per net prayer bonus. Recommendation score = '+(result.aggregateDps??result.dps).toFixed(3)+' actual '+((result.targets??1)>1?'aggregate ':'')+'DPS + '+loadoutPrayer(result.loadout)+' total prayer x '+prayerValue+' = '+rank(result).toFixed(3)+'. Preference score is not damage; displayed DPS and kill time use the actual setup. Pinned gear and required protection remain in force.');
  result.armourPriority=mode;result.armourFallback=best.armourFallback;
  result.notes.push('Armour defence ranking: '+defenceBasis(form)+' for '+(form['attack style']||'unknown attack style')+'. Multiple relevant defence types are averaged equally; attack frequencies and damage taken are not modelled.');
  if(best.armourFallback?.length)result.notes.push('Armour fallback ('+(mode==='prayer'?'prayer bonus first':'defence against listed attacks first')+'): '+best.armourFallback.map(slot=>slotNames[slot]+' / '+equipmentItem(result.loadout[slot]!)!.name).join('; ')+'. These slots were not DPS upgrades. Displayed DPS and kill time include the selected armour and any accuracy penalties.');
@@ -170,7 +181,7 @@ function search(p:Profile,record:GuideRecord,form:GuideForm,state:GuideState,loc
  if(m.boss||m.hybrid)result.notes.push('Encounter/phase DPS only; configured hunter timing is retained.');
  return result;
 }
-function completeArmour(seed:CombatResult,owned:EquipmentItem[],required:Partial<Record<EquipmentSlot,(i:EquipmentItem)=>boolean>>,context:ArmourContext,evaluate:(loadout:Loadout,style:CombatStyle,spell:string|null)=>CombatResult):CombatResult{
+function completeArmour(seed:CombatResult,owned:EquipmentItem[],required:Partial<Record<EquipmentSlot,(i:EquipmentItem)=>boolean>>,context:ArmourContext,evaluate:(loadout:Loadout,style:CombatStyle,spell:string|null)=>CombatResult,rank?:((result:CombatResult)=>number)):CombatResult{
  const fallback:EquipmentSlot[]=[];
  for(const slot of ['body','legs'] as const){
   if(required[slot])continue;
@@ -179,8 +190,8 @@ function completeArmour(seed:CombatResult,owned:EquipmentItem[],required:Partial
   if(!unarmoured.supported||seed.dps>unarmoured.dps+1e-10)continue;
   for(const item of fallbackArmour(owned.filter(i=>i.slot===slot),context)){
    const value=evaluate({...seed.loadout,[slot]:item.id},seed.style,seed.spell);
-   if(!value.supported)continue;
-   seed=value;fallback.push(slot);break;
+   if(!value.supported||rank&&(rank(value)<rank(seed)-1e-10||Math.abs(rank(value)-rank(seed))<1e-10&&loadoutPrayer(value.loadout)<loadoutPrayer(seed.loadout)))continue;
+   seed=value;if(!rank)fallback.push(slot);break;
   }
  }
  return {...seed,armourFallback:fallback,armourPriority:context.priority};

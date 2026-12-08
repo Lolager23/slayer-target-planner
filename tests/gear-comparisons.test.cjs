@@ -41,7 +41,9 @@ test('required-protection alternatives and two-handed swaps carry equipment warn
 });
 
 test('incompatible ammunition and other combat families are excluded from fixed-slot comparisons',()=>{
- const t=setup(['Magic shortbow (i)','Amethyst arrows','Adamant javelin','Abyssal whip'],'hellhound','ranged-tank'),r=best(t);
+ const t=setup(['Magic shortbow (i)','Amethyst arrows','Adamant javelin','Abyssal whip'],'hellhound','ranged-tank');
+ // Keep this fixture about compatibility, independently of automatic ammo floors.
+ t.p.combat.ammunitionMinimums={javelins:'all'};const r=best(t);
  const ammo=c.compareOwnedSlot(t.p,t.state,r,'ammo').rows.find(row=>row.id===id('Adamant javelin'));assert.equal(ammo.dps,null);assert.match(ammo.reason,/incompatible/);
  const whip=c.compareOwnedSlot(t.p,t.state,r,'weapon').rows.find(row=>row.id===id('Abyssal whip'));assert.equal(whip,undefined);
 });

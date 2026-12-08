@@ -1,20 +1,24 @@
 import type {Profile} from '../domain/types';
 import type {CombatResult} from './types';
 import {defaultCombat} from '../state/bank';
+import {ammunitionMinimumKey} from './ammunition-minimum';
 import {availableItems} from './availability';
 import {isOpenArea} from '../rules/access';
 import {creatureAccessRule} from '../rules/creature-access';
 
 export interface CombatCacheSnapshot {identity:string;entries:[string,CombatResult][]}
 /** Hunt goals/method preferences do not change the underlying combat inputs. */
-export function combatIdentity(p:Profile):string{
+export function combatIdentity(p:Profile):string{return JSON.stringify([combatCacheIdentity(p),ammunitionMinimumKey(p)]);}
+/** Slot searches key ranged floors separately so melee/magic survive a policy edit. */
+export function combatCacheIdentity(p:Profile):string{
+ const {ammunitionMinimums,...combat}={...defaultCombat(),...p.combat};
  const gear=p.assumeAllGear?[]:availableItems(p).map(item=>item.id).sort((a,b)=>a-b),questKeys=new Set([...Object.keys(p.quests),...Object.keys(p.questImport?.states||{})]);
  const sorted=(value:Record<string,unknown>)=>Object.fromEntries(Object.entries(value).sort(([a],[b])=>a.localeCompare(b)));
  const quests=Object.fromEntries([...questKeys].sort().map(key=>[key,p.quests[key]??p.questImport?.states[key]??null]));
  // Ordinary entrance overrides are dormant outside restricted-account mode.
  // Retired creature confirmations are also dormant; actual gated routes still matter.
  const access=Object.fromEntries(Object.entries(p.access).filter(([key])=>p.restrictBasicAccess||!isOpenArea(key)&&key!=='boss-pool-method'&&!(key.startsWith('variant:')&&creatureAccessRule(key))));
- return JSON.stringify([p.assumeAllGear===true,gear,sorted(p.levels),sorted({...defaultCombat(),...p.combat}),p.diaries.kourend,quests,p.restrictBasicAccess===true,sorted(access),p.negativeUnknowns??!!p.questImport]);
+ return JSON.stringify([p.assumeAllGear===true,gear,sorted(p.levels),sorted(combat),p.diaries.kourend,quests,p.restrictBasicAccess===true,sorted(access),p.negativeUnknowns??!!p.questImport]);
 }
 /** In-memory LRU, restored from disposable calculation storage by UI workers. */
 export class CombatCacheStore {

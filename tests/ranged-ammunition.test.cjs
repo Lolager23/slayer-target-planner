@@ -2,7 +2,7 @@ const test=require('node:test'),assert=require('node:assert/strict'),{buildSync}
 const c=require('../.desktop-build/core.cjs'),g=require('../.desktop-build/guide.cjs'),d=c.catalogue;
 const item=name=>{const i=c.itemForLabel(name);assert.ok(i,name);return i;};
 function setup(names,id='hellhound'){
- const p=c.maxedProfile(d);p.assumeAllGear=false;p.combat={...c.defaultCombat(),enabled:true};p.bank=c.emptyBank();for(const name of names)p.bank.manual[item(name).id]=1;
+ const p=c.maxedProfile(d);p.assumeAllGear=false;p.combat={...c.defaultCombat(),ammunitionMinimums:Object.fromEntries(Object.keys(c.AMMUNITION_FAMILIES).map(f=>[f,'all'])),enabled:true};p.bank=c.emptyBank();for(const name of names)p.bank.manual[item(name).id]=1;
  const record=g.GUIDE.records[id],state={...g.defaultGuideState(),variantId:id,formId:record.defaultForm,approach:'ranged-tank'},form=g.guideForm(record,state),location=g.selectedLocation(record,form,state,p);
  return {p,record,state,form,location,best:()=>c.bestOwnedGear(p,record,form,state,location)};
 }

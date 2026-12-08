@@ -3,12 +3,14 @@ import type {GuideState,Family} from '../guide/types';
 import type {CombatResult,EquipmentSlot} from './types';
 import {compareOwnedSlot} from './comparisons';
 import {configuredMethod} from './priority';
+import {creatureSpellChoices} from './calculate';
+import {GUIDE} from '../guide/model';
 import {equipmentItem} from './equipment';
 
 export interface GearSelection {family:Family;slot:EquipmentSlot;id:number;ammoId?:number}
 /** Accept a validated one-slot swap, never DPS figures supplied by the UI. */
 export function selectCreatureGear(data:Catalogue,p:Profile,state:GuideState,result:CombatResult,choice:GearSelection):void{
- if(result.source!=='bank'||result.family!==choice.family||!result.supported&&result.missingEquipment!==choice.slot&&!(result.missingEquipment&&choice.slot==='weapon'))throw Error('Choose an available character gear setup first.');
+ if(result.source!=='bank'||result.family!==choice.family||!result.supported&&!(result.ammunitionMinimum&&(choice.slot==='ammo'||choice.slot==='weapon'))&&result.missingEquipment!==choice.slot&&!(result.missingEquipment&&choice.slot==='weapon'))throw Error('Choose an available character gear setup first.');
  const comparison=compareOwnedSlot(p,state,result,choice.slot);
  const row=[...comparison.rows,...(comparison.outclassed||[])].find(row=>row.id===choice.id&&row.ammoId===choice.ammoId);
  if(!row||row.dps===null&&!row.pendingEquipment||!row.owned&&!p.assumeAllGear)throw Error('This item cannot be used in the current setup. Review its levels and ammunition.');
@@ -21,11 +23,7 @@ export function selectCreatureGear(data:Catalogue,p:Profile,state:GuideState,res
  // Selecting gear also selects this style for each assignment of this creature.
  // This action opts only these methods into calculated timing; retain rate fields
  // so measured/manual values can still be restored in Combat methods.
- const variant=data.variants.find(v=>v.id===state.variantId)!;
- for(const assignment of variant.assignmentIds){
-  const method=configuredMethod(data,p,assignment,variant.id);
-  p.methods[assignment+'::'+variant.id]={...method,combatStyle:choice.family,combatDefence:result.armourPriority,stackSize:state.stackSize??method.stackSize,timing:'dps',manualCombat:false,useSelectedGear:true};
- }
+ useCreatureTiming(data,p,state,choice.family,result.armourPriority);
 }
 
 /** Include filler dependencies: changing a Turael task can change other masters. */
@@ -40,4 +38,20 @@ export function gearAffectedMasters(data:Catalogue,p:Profile,variantId:string):M
 export function resetCreatureGear(p:Profile,variantId:string,family:Family):void{
  delete p.gearOverrides?.[variantId]?.[family];
  if(p.gearOverrides?.[variantId]&&!Object.keys(p.gearOverrides[variantId]).length)delete p.gearOverrides[variantId];
+}
+
+/** A spell is a creature-specific magic choice, independent of gear slot pins. */
+export function selectCreatureSpell(data:Catalogue,p:Profile,state:GuideState,spell:string,priority?:'tank'|'prayer'):void{
+ const record=GUIDE.records[state.variantId];
+ if(!record||spell&&!creatureSpellChoices(p,record).includes(spell))throw Error('Choose an available spell for this creature, Magic level and spellbook.');
+ p.spellOverrides??={};
+ if(spell)p.spellOverrides[state.variantId]=spell;else delete p.spellOverrides[state.variantId];
+ useCreatureTiming(data,p,state,'magic',priority);
+}
+function useCreatureTiming(data:Catalogue,p:Profile,state:GuideState,family:Family,priority?:'tank'|'prayer'):void{
+ const variant=data.variants.find(v=>v.id===state.variantId)!;
+ for(const assignment of variant.assignmentIds){
+  const method=configuredMethod(data,p,assignment,variant.id);
+  p.methods[assignment+'::'+variant.id]={...method,combatStyle:family,combatDefence:priority,stackSize:state.stackSize??method.stackSize,timing:'dps',manualCombat:false,useSelectedGear:true};
+ }
 }

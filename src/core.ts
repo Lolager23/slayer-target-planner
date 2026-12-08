@@ -47,6 +47,8 @@ export * from './analysis/reset-estimate';
 
 export * from './analysis/boost-estimate';
 export * from './analysis/offer-moments';
+export * from './analysis/creature-rewards';
+export * from './analysis/assignment-comparison';
 
 export * from './combat/area-damage';
 export * from './combat/guide';
@@ -54,9 +56,12 @@ export * from './combat/guide';
 export * from './combat/autocast';
 
 export * from './combat/armour';
+export * from './combat/prayer-preference';
 export * from './combat/comparisons';
 export * from './combat/priority';
 export * from './combat/cache';
+export * from './combat/elemental-spells';
+export * from './combat/ammunition-minimum';
 export * from './combat/availability';
 
 export * from './state/onboarding';
@@ -70,9 +75,9 @@ export * from './combat/weapon-family';
 
 export * from './combat/method-preview';
 
-export {selectCreatureGear,resetCreatureGear,gearAffectedMasters} from './combat/gear-selection';
+export {selectCreatureSpell,selectCreatureGear,resetCreatureGear,gearAffectedMasters} from './combat/gear-selection';
 
-export {strictGearUpgrade,filterStrictUpgrades,compareGearRows} from './combat/strict-upgrades';
+export {strictGearUpgrade,filterStrictUpgrades,compareGearRows,permanentStatGear,withoutStrictUpgrades,STRICT_UPGRADE_POLICY_VERSION} from './combat/strict-upgrades';
 
 export {hasCombatImpact,combatCandidate} from './combat/combat-impact';
 
@@ -85,3 +90,7 @@ export {isDerivedArea} from './rules/access';
 export {CREATURE_ACCESS,CREATURE_ACCESS_VERSION,EXCLUDED_CREATURES,isDerivedCreature,creatureAccessLabel} from './rules/creature-access';
 
 export {ordinaryCombatEquipment,usableEquipmentState} from './combat/item-eligibility';
+
+export * from './analysis/xp-hunts';
+
+export * from './analysis/hunt-xp';

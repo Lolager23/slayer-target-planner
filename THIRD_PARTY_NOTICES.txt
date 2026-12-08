@@ -1,5 +1,14 @@
 SLAYER TARGET PLANNER - THIRD-PARTY NOTICES
 
+Slayer XP and direct-drop extracts in data/creature-rewards.json use retained
+Wiki page revisions under the Wiki terms below. The offline extraction tool keeps
+source URLs, revisions and timestamps. Public OSRS Wiki/RuneLite GE price facts
+were captured on 8 December 2026 from:
+https://prices.runescape.wiki/api/v1/osrs/mapping
+https://prices.runescape.wiki/api/v1/osrs/latest
+Retained responses and capture metadata are in data/reward-sources/. Prices are
+a dated snapshot; no live price service is used during planning.
+
 Positive-only outdoor spawn confirmations also use the normal-world Multi Lines
 boundary data, pinned at commit 694b258744a4dcb2c9d19b18a7aae38875eb9113:
 https://github.com/tsbreuer/Multi-Lines

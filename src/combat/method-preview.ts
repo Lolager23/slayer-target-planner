@@ -5,7 +5,7 @@ import {withCalculatedTiming} from './timing';
 import {travelIdentity} from '../state/travel';
 
 export function methodPreviewKey(p:Profile,assignment:string,method:Method):string{
- return JSON.stringify([p.id,combatIdentity(p),travelIdentity(p),p.gearOverrides?.[method.variantId],assignment,method]);
+ return JSON.stringify([p.id,combatIdentity(p),travelIdentity(p),p.gearOverrides?.[method.variantId],p.spellOverrides?.[method.variantId],assignment,method]);
 }
 /** Resolve the editor selection directly; planner rows can use other variants. */
 export function calculateMethodPreview(data:Catalogue,p:Profile,assignment:string,variantId:string):Method{

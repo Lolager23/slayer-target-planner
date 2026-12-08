@@ -1,16 +1,16 @@
 {
-  "version": "2026-12-04.1",
+  "version": "2026-12-08.2",
   "engineCommit": "3da927f4280c73154fa59e4e90eb374af5123d32",
   "scope": "Skill requirements only. Ordinary combat candidates exclude historical/non-combat/activity/seasonal items and use engine alias deduplication. Uncharged stat jewellery remains usable. Quest, diary, boss-kill, charge and acquisition checks are separate.",
   "allUsableCombat": {
     "items": 3071,
-    "reviewed": 2837,
-    "unreviewed": 234
+    "reviewed": 2850,
+    "unreviewed": 221
   },
   "ordinaryCombat": {
     "items": 2222,
-    "reviewed": 2069,
-    "unreviewed": 153
+    "reviewed": 2082,
+    "unreviewed": 140
   },
   "ordinaryUnreviewed": [
     {
@@ -26,32 +26,8 @@
       "slot": "weapon"
     },
     {
-      "id": 34407,
-      "name": "Amulet of air",
-      "version": "",
-      "slot": "neck"
-    },
-    {
-      "id": 34419,
-      "name": "Amulet of earth",
-      "version": "",
-      "slot": "neck"
-    },
-    {
-      "id": 34425,
-      "name": "Amulet of fire",
-      "version": "",
-      "slot": "neck"
-    },
-    {
       "id": 34762,
       "name": "Amulet of sight",
-      "version": "",
-      "slot": "neck"
-    },
-    {
-      "id": 34413,
-      "name": "Amulet of water",
       "version": "",
       "slot": "neck"
     },
@@ -692,60 +668,6 @@
       "slot": "cape"
     },
     {
-      "id": 33577,
-      "name": "Seeking adamant arrow",
-      "version": "",
-      "slot": "ammo"
-    },
-    {
-      "id": 33589,
-      "name": "Seeking amethyst arrow",
-      "version": "",
-      "slot": "ammo"
-    },
-    {
-      "id": 33601,
-      "name": "Seeking broad arrows",
-      "version": "",
-      "slot": "ammo"
-    },
-    {
-      "id": 33553,
-      "name": "Seeking bronze arrow",
-      "version": "",
-      "slot": "ammo"
-    },
-    {
-      "id": 33595,
-      "name": "Seeking dragon arrow",
-      "version": "",
-      "slot": "ammo"
-    },
-    {
-      "id": 33559,
-      "name": "Seeking iron arrow",
-      "version": "",
-      "slot": "ammo"
-    },
-    {
-      "id": 33571,
-      "name": "Seeking mithril arrow",
-      "version": "",
-      "slot": "ammo"
-    },
-    {
-      "id": 33583,
-      "name": "Seeking rune arrow",
-      "version": "",
-      "slot": "ammo"
-    },
-    {
-      "id": 33565,
-      "name": "Seeking steel arrow",
-      "version": "",
-      "slot": "ammo"
-    },
-    {
       "id": 33800,
       "name": "Silvthrill ballista",
       "version": "",
@@ -970,32 +892,8 @@
       "slot": "weapon"
     },
     {
-      "id": 34407,
-      "name": "Amulet of air",
-      "version": "",
-      "slot": "neck"
-    },
-    {
-      "id": 34419,
-      "name": "Amulet of earth",
-      "version": "",
-      "slot": "neck"
-    },
-    {
-      "id": 34425,
-      "name": "Amulet of fire",
-      "version": "",
-      "slot": "neck"
-    },
-    {
       "id": 34762,
       "name": "Amulet of sight",
-      "version": "",
-      "slot": "neck"
-    },
-    {
-      "id": 34413,
-      "name": "Amulet of water",
       "version": "",
       "slot": "neck"
     },
@@ -1964,60 +1862,6 @@
       "name": "Sailing cape",
       "version": "Trimmed",
       "slot": "cape"
-    },
-    {
-      "id": 33577,
-      "name": "Seeking adamant arrow",
-      "version": "",
-      "slot": "ammo"
-    },
-    {
-      "id": 33589,
-      "name": "Seeking amethyst arrow",
-      "version": "",
-      "slot": "ammo"
-    },
-    {
-      "id": 33601,
-      "name": "Seeking broad arrows",
-      "version": "",
-      "slot": "ammo"
-    },
-    {
-      "id": 33553,
-      "name": "Seeking bronze arrow",
-      "version": "",
-      "slot": "ammo"
-    },
-    {
-      "id": 33595,
-      "name": "Seeking dragon arrow",
-      "version": "",
-      "slot": "ammo"
-    },
-    {
-      "id": 33559,
-      "name": "Seeking iron arrow",
-      "version": "",
-      "slot": "ammo"
-    },
-    {
-      "id": 33571,
-      "name": "Seeking mithril arrow",
-      "version": "",
-      "slot": "ammo"
-    },
-    {
-      "id": 33583,
-      "name": "Seeking rune arrow",
-      "version": "",
-      "slot": "ammo"
-    },
-    {
-      "id": 33565,
-      "name": "Seeking steel arrow",
-      "version": "",
-      "slot": "ammo"
     },
     {
       "id": 33253,

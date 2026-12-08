@@ -3,7 +3,7 @@ const c=require('../.desktop-build/core.cjs'),g=require('../.desktop-build/guide
 const item=name=>{const i=c.itemForLabel(name);assert.ok(i,name);return i;};
 const blessingNames=['Holy blessing','Unholy blessing','Ancient blessing','War blessing','Peaceful blessing','Honourable blessing',"Rada's blessing 2","Rada's blessing 3","Rada's blessing 4"];
 function scenario(names,weapon){
- const p=c.maxedProfile(d);p.assumeAllGear=false;p.combat={...c.defaultCombat(),enabled:true};p.bank=c.emptyBank();
+ const p=c.maxedProfile(d);p.assumeAllGear=false;p.combat={...c.defaultCombat(),ammunitionMinimums:Object.fromEntries(Object.keys(c.AMMUNITION_FAMILIES).map(f=>[f,'all'])),enabled:true};p.bank=c.emptyBank();
  for(const name of names)p.bank.manual[item(name).id]=1;
  p.gearOverrides={hellhound:{ranged:{weapon:item(weapon).id}}};
  const record=g.GUIDE.records.hellhound,state={...g.defaultGuideState(),variantId:record.id,formId:record.defaultForm,approach:'ranged-prayer'},form=g.guideForm(record,state),location=g.selectedLocation(record,form,state,p);

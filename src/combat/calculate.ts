@@ -1,5 +1,7 @@
 import {Calc,bonuses,speed,styles,spells,monsters,monsterInputs,PotionMap,ammoApplicability,AmmoApplicability,BurnImmunity,burnImmuneIds} from '../../vendor/osrs-dps/runtime.js';
+import {elementalFragmentBuffs,elementalSpellNotes} from './elemental-spells';
 import {eclipseBurnDps,eclipseKillTime} from './eclipse';
+import {ammunitionMinimumIssue,meetsCombatAmmunitionMinimum} from './ammunition-minimum';
 import {isBlowpipe,usableAmmo} from './ranged';
 import type {Profile} from '../domain/types';
 import type {GuideRecord,GuideForm,Family} from '../guide/types';
@@ -59,6 +61,9 @@ export function calculateCombat(p:Profile,record:GuideRecord,form:GuideForm,load
  if(isBlowpipe(weapon)&&weapon.version!=='Charged')return emptyCombat('A charged blowpipe with compatible loaded darts is required.',loadout);
  if(familyOf(style)==='magic'&&spell&&!canAutocast(weapon,spell.name,loadout))return emptyCombat('This weapon cannot autocast '+spell.name+'. Manual casting is not assumed.',loadout);
  if(equipment.ammo&&!isBlowpipe(weapon)&&ammoApplicability(weapon?.id,equipment.ammo.id)!==AmmoApplicability.INCLUDED&&equipment.ammo.bonuses.prayer===0){delete loadout.ammo;equipment.ammo=null;}
+ for(const item of [weapon,equipment.ammo]){
+  const issue=item&&!meetsCombatAmmunitionMinimum(p,item,familyOf(style))&&ammunitionMinimumIssue(p,item);if(issue)return {...emptyCombat(issue,loadout),family:familyOf(style),ammunitionMinimum:true};
+ }
  if(weapon?.isTwoHanded&&equipment.shield)return emptyCombat('A two-handed weapon cannot use an off-hand item.',loadout);
  // Blowpipe darts are contained in the weapon, not a worn ammunition slot.
  if(isBlowpipe(weapon)&&(!equipment.ammo||!usableAmmo(weapon,equipment.ammo,'ranged')))return emptyCombat('A blowpipe requires compatible unpoisoned darts loaded into it.',loadout);
@@ -77,7 +82,7 @@ export function calculateCombat(p:Profile,record:GuideRecord,form:GuideForm,load
   if(family==='ranged'){if(config.prayer==='unlocked'&&config.rigour&&level>=74&&skills.def>=70)prayers.push(14);else add(highest([[44,10],[26,6],[8,2]]));}
   if(family==='magic'){if(config.prayer==='unlocked'&&config.augury&&level>=77&&skills.def>=70)prayers.push(15);else add(highest([[45,11],[27,7],[9,3]]));}
  }
- const player:any={uuid:'planner',name:'Planner',skills,boosts,equipment,style,prayers,spell:spellName?spells.find(s=>s.name===spellName)||null:null,attackSpeed:4,buffs:{potions:[],onSlayerTask:onTask,inWilderness:wilderness,forinthrySurge:false,soulreaperStacks:config.soulreaperStacks??5,baAttackerLevel:0,chinchompaDistance:4,kandarinDiary:false,chargeSpell:false,markOfDarknessSpell:config.markOfDarkness===true&&skills.magic>=59,usingSunfireRunes:false,fragmentOfWind:false,fragmentOfWater:false,fragmentOfEarth:false,fragmentOfFire:false}};
+ const player:any={uuid:'planner',name:'Planner',skills,boosts,equipment,style,prayers,spell:spellName?spells.find(s=>s.name===spellName)||null:null,attackSpeed:4,buffs:{potions:[],onSlayerTask:onTask,inWilderness:wilderness,forinthrySurge:false,soulreaperStacks:config.soulreaperStacks??5,baAttackerLevel:0,chinchompaDistance:4,kandarinDiary:false,chargeSpell:false,markOfDarknessSpell:config.markOfDarkness===true&&skills.magic>=59,usingSunfireRunes:false,...elementalFragmentBuffs(config)}};
  Object.assign(player,bonuses(player,monster));player.attackSpeed=speed(player,monster);
  try{
   const calc=new Calc(player,monster),eclipse=family==='ranged'&&['Eclipse Moon helm','Eclipse Moon chestplate','Eclipse Moon tassets','Eclipse atlatl'].every(name=>Object.values(equipment).some(item=>item?.name===name));
@@ -96,6 +101,7 @@ export function calculateCombat(p:Profile,record:GuideRecord,form:GuideForm,load
   }
   if(full&&(!Number.isFinite(ttk)||ttk<=0))return emptyCombat('The engine could not produce a finite kill time.',loadout);
   const notes:string[]=issues.map(code=>/recoil/.test(code)?'Recoil damage is not included.':/monster/.test(code)?'The creature has encounter mechanics beyond a stationary attack calculation.':'The engine reports an additional equipment-effect limitation.');
+  notes.push(...elementalSpellNotes(config,spell?.element,equipment.neck));
   if(specialWarnings.length)notes.push('Normal attacks are calculated. Unsupported special-attack effects are excluded.');
   let burn:CombatResult['burn'];
   if(eclipse){
@@ -112,10 +118,18 @@ export function calculateCombat(p:Profile,record:GuideRecord,form:GuideForm,load
  }catch(error){return emptyCombat('DPS engine could not evaluate this combination: '+(error instanceof Error?error.message:'invalid inputs'),loadout);}
 }
 
-export function candidateSpells(p:Profile,weapon?:EquipmentItem,record?:GuideRecord):string[]{
- const choices=spellChoices(p.levels.magic??1,(p.combat??defaultCombat()).spellbook,p),groups=new Map<string,string>();
+/** All supported spell tiers, before the automatic search keeps its strongest candidates. */
+export function creatureSpellChoices(p:Profile,record?:GuideRecord):string[]{
+ const choices=spellChoices(p.levels.magic??1,(p.combat??defaultCombat()).spellbook,p);
  if(record?.id==='porazdir')return choices.filter(name=>name==='Flames of Zamorak');
  if(record&&['turoth','kurask'].includes(record.id))return choices.filter(name=>name==='Magic Dart');
+ return choices;
+}
+
+export function candidateSpells(p:Profile,weapon?:EquipmentItem,record?:GuideRecord):string[]{
+ const choices=creatureSpellChoices(p,record),groups=new Map<string,string>();
+ const selected=record&&p.spellOverrides?.[record.id];
+ if(selected)return choices.includes(selected)?[selected]:[];
  for(const name of choices){
   const key=weapon?.name==='Twinflame staff'&&/ (Bolt|Blast|Wave)$/.test(name)?name:/^(Wind|Water|Earth|Fire) /.test(name)?name.split(' ')[0]:/Burst|Barrage/.test(name)?'ancient-area':/Demonbane/.test(name)?'demonbane':name;
   const previous=groups.get(key);if(!previous||(spells.find(s=>s.name===name)?.max_hit??0)>(spells.find(s=>s.name===previous)?.max_hit??0))groups.set(key,name);

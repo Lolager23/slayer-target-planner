@@ -111,6 +111,6 @@ test('manual setup has a direct entry, top Continue and keeps a newly confirmed 
 test('gear comparison retains optional detailed defences while using one scrolling panel',()=>{
  const {renderGearComparison}=ui('src/ui/gear-inspector.ts');
  const comparison={slot:'weapon',selectedId:4151,context:'Gargoyle',reason:'Best DPS',notes:'Synthetic',rows:[{id:4151,name:'Abyssal whip',selected:true,owned:true,dps:4,delta:0,aggregateDps:4,prayer:0,defensive:{stab:0,slash:0,crush:0,magic:0,ranged:0},defence:0,reason:'Current'}]};
- const html=renderGearComparison(comparison,true);assert.match(html,/Show individual defensive bonuses/);assert.match(html,/gear-defence-column">Stab/);assert.match(html,/Relevant defence/);assert.match(html,/Melee STR/);
+ const html=renderGearComparison(comparison,true);assert.match(html,/Show individual defensive bonuses/);assert.match(html,/gear-defence-column" aria-sort="none"><button data-gear-sort="defence:stab"/);assert.match(html,/Relevant defence/);assert.match(html,/Melee STR/);
  const css=fs.readFileSync('src/ui/style.css','utf8');assert.match(css,/\.gear-comparison-scroll\{max-height:none;overflow:visible\}/);assert.match(css,/\.tutorial-highlight \.skip-list\{max-height:none;overflow:visible\}/);assert.match(css,/\.tutorial-footer\{position:sticky;bottom:0/);
 });

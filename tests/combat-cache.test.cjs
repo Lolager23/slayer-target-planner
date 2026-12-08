@@ -5,7 +5,7 @@ const c=require('../.desktop-build/core.cjs'),g=require('../.desktop-build/guide
 const workerSource=buildSync({entryPoints:['src/worker.ts'],bundle:true,write:false,format:'iife',platform:'browser'}).outputFiles[0].text;
 function profile(){const p=ownedScenario(d);p.bank=c.emptyBank();p.combat={...c.defaultCombat(),enabled:true};p.bank.manual[c.itemForLabel('Abyssal whip').id]=1;p.goal.targets=[{assignmentId:'hellhounds',variantId:'hellhound',priority:1}];return p;}
 function run(p,snapshot,guide,interrupt=false){
- const messages=[],store=new c.CombatCacheStore(),identity=c.combatIdentity(p);
+ const messages=[],store=new c.CombatCacheStore(),identity=c.combatCacheIdentity(p);
  if(snapshot)store.restore(identity,snapshot);
  const self={postMessage(message){messages.push(structuredClone(message));if(message.kind==='combat-cache'){store.put(identity,message.key,message.result);if(interrupt)throw Error('Test interruption');}}};
  vm.runInNewContext(workerSource,{self,structuredClone,console});self.onmessage({data:{id:1,kind:'plans',profile:p,combatCache:snapshot,guide}});

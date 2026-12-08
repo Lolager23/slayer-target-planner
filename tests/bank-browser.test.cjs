@@ -25,9 +25,9 @@ test('filters reset pagination, page size is bounded and sorting never edits a c
 
 test('bank and add picker omit non-combat, historical and unusable gear but keep protection and ammo',()=>{
  const p=profile(['Black partyhat','Lumberjack top','Abyssal whip','Facemask','Atlatl dart','Cooking gauntlets','Barrows gloves']);p.bank.manual[4223]=1;p.bank.manual[11908]=1;
- const names=bankRows(p).rows.map(row=>row.item.name);for(const name of ['Black partyhat','Lumberjack top','Cooking gauntlets'])assert.ok(!names.includes(name));
- for(const name of ['Abyssal whip','Facemask','Atlatl dart','Barrows gloves'])assert.ok(names.includes(name),name);
- assert.equal(bankSuggestions(p,'partyhat').length,0);assert.equal(bankSuggestions(p,'historical').length,0);assert.equal(bankSuggestions(p,'Cooking gauntlets').length,0);
+ const names=bankRows(p).rows.map(row=>row.item.name);for(const name of ['Black partyhat','Lumberjack top'])assert.ok(!names.includes(name));
+ for(const name of ['Abyssal whip','Facemask','Atlatl dart','Barrows gloves','Cooking gauntlets'])assert.ok(names.includes(name),name);
+ assert.equal(bankSuggestions(p,'partyhat').length,0);assert.equal(bankSuggestions(p,'historical').length,0);assert.equal(bankSuggestions(p,'Cooking gauntlets').length,1);
  assert.ok(!c.availableItems(p).some(i=>/historical|partyhat|Lumberjack/.test(i.name)));assert.equal(p.bank.manual[4223],1);
 });
 
