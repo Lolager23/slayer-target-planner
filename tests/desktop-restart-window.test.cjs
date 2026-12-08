@@ -1,6 +1,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{spawnSync}=require('node:child_process');
 
 test('a hidden Windows launcher shows the real restart window before a delayed renderer finishes',{skip:process.platform!=='win32'},()=>{
+ fs.mkdirSync(path.resolve('.desktop-build/updater-tests'),{recursive:true});
  const root=fs.mkdtempSync(path.resolve('.desktop-build/updater-tests/native-window-'));
  fs.mkdirSync(path.join(root,'web'));fs.mkdirSync(path.join(root,'data'));
  fs.writeFileSync(path.join(root,'web/index.html'),'<html><body>Restart fixture<script>const until=Date.now()+1200;while(Date.now()<until){}</script></body></html>');

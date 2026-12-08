@@ -87,7 +87,7 @@ test('kill/drop forecast labels describe the selected stopping event and offer t
  const {huntGoalLabel,renderPracticalForecast}=ui('src/ui/hunt-summary.ts'),{renderRecommendationMetric}=ui('src/ui/planner-ranking.ts');
  const p=c.maxedProfile(d);p.goal.targets=[{assignmentId:'gargoyles',variantId:'gargoyle',priority:1}];p.goal.kind='kills';p.goal.quantity=200;
  assert.equal(huntGoalLabel(d,p),'200 Gargoyle kills');
- const plan={master:{id:'nieve',name:'Nieve / Steve'},hours:.9};
+ const plan={master:{id:'nieve',name:'Nieve / Steve',group:'normal',streakGroup:'normal',skipCost:30},blocks:[],setupCost:0,hours:.9};
  const metric=renderRecommendationMetric(plan,p,String);assert.match(metric,/Secondary: time to first target offer/);assert.doesNotMatch(metric,/<strong>/);
  const html=renderPracticalForecast(plan,p,undefined,false,String,huntGoalLabel(d,p));assert.match(html,/<h3>200 Gargoyle kills<\/h3>/);assert.match(html,/<strong>Run forecast/);
  p.goal.kind='drop';p.goal.dropId='';assert.match(huntGoalLabel(d,p),/^Obtain the selected drop from Gargoyle/);

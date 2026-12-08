@@ -15,7 +15,7 @@ function harness(){
   travelAcceptance:{capture(){},pending:()=>new Map(),finishRender(){}},travelScope:()=>'',TELEPORTS:[],preservePage:()=>()=>{},methodPreview:{deactivate(){}},gearInspector:{refresh(){}},actionNotice:{refresh(){}},
   enhanceCreaturePickers(){},enhanceSelectionSurfaces(){},renderPlan:()=>'',renderTasks:()=>'',renderMethods:()=>'',renderCompare:()=>'',renderData:()=>'',renderCreatureGuide:()=>'',
   head:(_eyebrow,title)=>'<h1>'+title+'</h1>',esc:ui('html').escapeHtml,renderQuestImport:()=>'',renderQuestPoints:()=>'',input:()=>'',bool:()=>'',blockSlots:()=>({slots:0}),visibleFactKeys:()=>[],visibleQuestNames:()=>[],relevantQuests:()=>[],renderSpecialAccess:()=>'',accessKeys:()=>[],
-  renderAreaAccess:ui('account-import').renderAreaAccess,renderExtensionRewards:ui('extension-rewards').renderExtensionRewards,rewardCards,questLabel:()=>'',resolveAccess:c.resolveAccess,locationPoolKeys:()=>[],
+  renderElementalUnlocks:ui('elemental-unlocks').renderElementalUnlocks,renderAreaAccess:ui('account-import').renderAreaAccess,renderExtensionRewards:ui('extension-rewards').renderExtensionRewards,rewardCards,questLabel:()=>'',resolveAccess:c.resolveAccess,locationPoolKeys:()=>[],
   captureAction:()=>null,focusCorrection:()=>{},accountRequirementControl:()=>control('requirement'),CSS:{escape:value=>value},window:{matchMedia:()=>({matches:true})},
   document:{addEventListener:(name,listener)=>listeners[name]=listener,getElementById:id=>id==='app'?{}:control(id),querySelector:()=>control('requirement')},$:id=>id==='content'?content:control(id)};
  vm.createContext(context);vm.runInContext(code,context);context.renderShell=()=>context.renderTestContent();context.renderTestContent();
