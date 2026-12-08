@@ -58,6 +58,8 @@ For DPS-neutral armour choices, **Tank** favours defence against the creature's 
 
 The swap list's DPS belongs to the **whole resulting setup**. Prayer and defensive columns show item bonuses. Weapon previews can rebuild the remaining unpinned gear, while most other one-slot comparisons hold the rest fixed. Read the comparison's own explanation for its scope.
 
+Enable **Show individual attack bonuses** to compare stab, slash, crush, magic and ranged accuracy alongside the optional defensive bonuses. Weapon rows include their listed ammunition in attack bonuses. Click an item/stat heading to sort, then click again to reverse it. Unavailable DPS stays at the bottom in either direction. **Reset order** restores the default recommendation order with the shown setup first. These display controls do not change gear or recalculate DPS.
+
 **Mid-level** and **high-end** gear are curated equipment examples. Their displayed DPS is calculated at the active character's levels; the example's item unlocks are assumed. They do not assert that you own those items.
 
 Task time combines combat with configured attack uptime, between-kill delay and travel/banking. If **Combat methods** retains a measured/manual timing, that can take precedence over a DPS estimate. Some boss encounters retain full-fight timings because continuous attack DPS does not model all phases.

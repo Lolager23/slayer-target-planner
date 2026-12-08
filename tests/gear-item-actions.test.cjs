@@ -54,7 +54,7 @@ globalThis.fixtureCheck=async()=>{
  open();await Promise.resolve();const panel=document.getElementById('gear-comparison'),before=JSON.stringify(profile);
  check(!panel.querySelector('[data-gear-overrides]').checked,'Override checkbox defaults on');check(!pick(override.id)&&!pick(outclassed.id),'Overrides revealed before opt-in');check(!panel.querySelector('.outclassed-gear'),'Outclassed disclosure leaked override rows');
  const forged=document.createElement('button');forged.dataset.gearPick=String(override.id);panel.append(forged);forged.click();check(picked.length===0,'Disabled override was selectable');forged.remove();
- panel.querySelector('[data-gear-defences]').click();panel.querySelector('[data-gear-overrides]').click();
+ panel.querySelector('[data-gear-attacks]').click();panel.querySelector('[data-gear-defences]').click();panel.querySelector('[data-gear-overrides]').click();
  check(panel.querySelector('[data-gear-overrides]').checked,'Opt-in did not remain checked');check(panel.querySelector('[data-gear-defences]').checked,'Defence choice was lost');check(document.activeElement===panel.querySelector('[data-gear-overrides]'),'Checkbox focus was lost');
  check(pick(override.id)&&pick(outclassed.id),'Opt-in did not reveal both override lists');check(panel.textContent.includes('Missing required mirror shield'),'Warning disappeared');
  const warning=document.getElementById(pick(override.id).getAttribute('aria-describedby')),table=warning.closest('table'),headers=table.querySelectorAll('th').length;
@@ -64,3 +64,28 @@ globalThis.fixtureCheck=async()=>{
  panel.querySelector('[data-gear-overrides]').click();check(!pick(override.id)&&!pick(outclassed.id),'Unchecking did not hide overrides');check(panel.querySelector('[data-gear-defences]').checked,'Defences reset after hiding');check(calculations===1,'Toggling started new calculations');check(JSON.stringify(profile)===before,'Toggling changed character data');
  panel.querySelector('[data-gear-close]').click();open();check(!panel.querySelector('[data-gear-overrides]').checked&&!pick(override.id),'Cached reopening retained opt-in');check(calculations===1,'Cached reopening recalculated');return 'GEAR_OVERRIDE_TOGGLE_PASSED';
 };`,'GEAR_OVERRIDE_TOGGLE_PASSED'));
+
+
+test('real renderer sorts comparison headers without recalculating, retains disclosures and resets recommendation order',{skip:process.platform!=='win32'},()=>verifyBrowser(`
+import {GearInspector} from './src/ui/gear-inspector';
+import {itemForLabel} from './src/combat/equipment';
+import {calculationCache} from './src/state/calculation-cache';
+Object.defineProperty(calculationCache,'available',{get:()=>false});
+const items=['Mirror shield','Dragon defender',"Mage's book"].map(itemForLabel),values=[2,10,9];
+const row=(item,index)=>({id:item.id,name:item.name,selected:index===0,owned:true,dps:values[index],aggregateDps:values[index],delta:values[index]-2,prayer:item.bonuses.prayer,defence:0,defensive:item.defensive,reason:'fixture',equipmentWarnings:index===1?['Defender warning']:[]});
+const comparison={slot:'shield',selectedId:items[0].id,reason:'fixture',context:'fixture',notes:'fixture',rows:items.map(row),outclassed:[row(items[0],0)]};
+let calculations=0,picked=0;window.Worker=class{postMessage(request){calculations++;queueMicrotask(()=>this.onmessage({data:{id:request.id,kind:'gear-detail',result:comparison}}))}terminate(){}};
+document.body.innerHTML='<div data-gear-slot="shield" data-gear-family="melee"><button data-gear-info>Compare</button></div>';
+const result={supported:true,family:'melee',loadout:{shield:items[0].id}},context={key:'fixture',profile:{id:'fixture'},guide:{variantId:'hellhound'},results:{styles:{melee:result}}};new GearInspector('fixture',()=>context,()=>picked++);
+globalThis.fixtureCheck=async()=>{
+ const check=(condition,message)=>{if(!condition)throw Error(message)},open=()=>document.querySelector('[data-gear-info]').click();open();await Promise.resolve();
+ const panel=document.getElementById('gear-comparison'),sort=key=>panel.querySelector('[data-gear-sort="'+key+'"]'),order=()=>[...panel.querySelector('.gear-comparison-scroll').querySelectorAll('[data-gear-pick]')].map(button=>Number(button.dataset.gearPick));
+ check(!panel.querySelector('[data-gear-attacks]').checked,'Attack details default on');panel.querySelector('[data-gear-attacks]').click();check(panel.querySelector('[data-gear-attacks]').checked,'Attack toggle lost');
+ panel.querySelector('.outclassed-gear').open=true;sort('attack:magic').click();check(order()[0]===items[2].id,'Magic accuracy descending sort failed');check(sort('attack:magic').parentElement.getAttribute('aria-sort')==='descending','Descending state missing');check(document.activeElement===sort('attack:magic'),'Header focus lost');
+ sort('attack:magic').click();check(order()[0]===items[1].id,'Magic accuracy ascending sort failed');check(sort('attack:magic').parentElement.getAttribute('aria-sort')==='ascending','Ascending state missing');
+ sort('dps').click();check(order().join(',')===[items[1].id,items[2].id,items[0].id].join(','),'Numeric DPS sort pinned selected row or sorted lexically');
+ const warning=panel.querySelector('.gear-warning-row');check(warning.previousElementSibling.querySelector('[data-gear-pick]').dataset.gearPick===String(items[1].id),'Warning detached from item');
+ panel.querySelector('[data-gear-defences]').click();check(panel.querySelector('[data-gear-attacks]').checked,'Attacks lost on defence toggle');check(sort('dps').parentElement.getAttribute('aria-sort')==='descending','Sort lost on toggle');check(panel.querySelector('.outclassed-gear').open,'Disclosure lost on rerender');
+ panel.querySelector('[data-gear-sort-reset]').click();check(order()[0]===items[0].id,'Reset failed to restore recommended order');check(!panel.querySelector('[data-gear-sort-reset]'),'Reset did not clear sort');check(calculations===1&&picked===0,'Display controls selected gear or reran calculations');
+ panel.querySelector('[data-gear-close]').click();open();check(order()[0]===items[0].id,'Cached reopening changed default order');check(!panel.querySelector('[data-gear-attacks]').checked,'Cached reopening retained attack toggle');check(calculations===1,'Cached reopening recalculated');return 'GEAR_SORTING_PASSED';
+};`,'GEAR_SORTING_PASSED'));
