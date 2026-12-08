@@ -44,6 +44,10 @@ Unfinished trials stay in success-probability denominators. When the run cannot 
 
 An analytical master-table estimate is a long-run comparison, not the same result as a finite-budget simulation. Use the forecast for funded skips, boosting, resets, current tasks and kill/drop goals. The selected master stays the forecast's master until you choose another.
 
+The **Starts from your saved character** panel beside the forecast and simulator lists your starting points, reserve, affordable skips and relevant task streak. Check these against your in-game account: Character Export does not supply points or streaks. At a low ordinary streak, the panel explains the remaining completions that award no points. Unaffordable skips become completed tasks in the simulation.
+
+Check the block assumption too. A proposed block list can differ from your recorded list. When **Pay for new blocks before the hunt** is off, the simulation assumes the proposal is already in place without deducting its setup cost; when on, that cost reduces your available points. The panel links directly to the controls for editing these starting conditions.
+
 ## Gear DPS and task time
 
 **Best in your Slots** performs a bounded search of usable owned gear, or assumed ordinary gear when that setting is enabled. It checks supported styles, ammunition, reviewed equipment requirements and required creature/location items. Explicit gear choices stay pinned while other slots are re-optimised.
