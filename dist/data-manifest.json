@@ -1,10 +1,10 @@
 {
-  "calculationVersion": "b445f9b42b0d43508aafee251fded7941eaa98a515fcd8e8d16328d524cd400e",
+  "calculationVersion": "17e35c069dc8928a8b54ca0f3611c4b5154890bd4dbeb0b5b38dea0f8f020e18",
   "locationCombatReviews": "2026-12-04.2",
   "locationReviews": "2026-12-04.1",
   "creatureAccess": "2026-12-04.1",
   "travelOptions": "2026-12-04.2",
-  "equipmentRequirementReviews": "2026-12-04.1",
+  "equipmentRequirementReviews": "2026-12-08.1",
   "slayerUnlocks": "2026-11-21.1",
   "slayerExtensions": "2026-11-21.1",
   "konarLocations": "2026-11-21.1",

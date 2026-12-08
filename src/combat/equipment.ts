@@ -15,9 +15,15 @@ const additions:Record<string,Record<string,number>>={
  '29589':{attack:77},'29591':{ranged:77},'29594':{attack:50,magic:77},
  '31575':{ranged:45},'31579':{ranged:55},'31583':{ranged:65},
  '26374':{ranged:80},'28869':{ranged:66,hunter:50},'34681':{ranged:80},
- '9177':{ranged:26},'21012':{ranged:70}
+ '9177':{ranged:26},'21012':{ranged:70},
+ // Wiki Arrows equipment table (checked 8 December 2026). Fletching and
+ // The Blood Moon Rises unlock creation; they are not equip requirements.
+ // https://oldschool.runescape.wiki/w/Arrows#Seeking_arrows
+ '33553':{ranged:1},'33559':{ranged:1},'33565':{ranged:5},
+ '33571':{ranged:20},'33577':{ranged:30},'33583':{ranged:40},
+ '33589':{ranged:50},'33595':{ranged:60},'33601':{ranged:50,slayer:55}
 };
-// Reviewed Wiki requirements for synapse weapons, crossbows and Sailing blowpipes.
+// Explicit reviewed additions cover newer equipment missing from the snapshot.
 const reqs:Record<string,Record<string,number>>=requirements.requirements;
 const reviewed:Record<string,Record<string,number>>=Object.fromEntries(reviews.reviews.flatMap(review=>review.ids.map(id=>[id,review.requirements as Record<string,number>])));
 export function equipmentItem(id:number):EquipmentItem|undefined{return ITEMS_BY_ID.get(canonicalInventoryId(id))||ITEMS_BY_ID.get(id);}
