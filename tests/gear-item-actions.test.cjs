@@ -109,3 +109,20 @@ const result=bestOwnedGear(p,record,form,state,location);check(result.supported&
 document.body.innerHTML=renderOwnedGear(p,record,form,state,location);check(document.querySelector('[data-creature-spell]').value==='Fire Strike','Rerender lost choice');
 p.levels.magic=1;document.body.innerHTML=renderOwnedGear(p,record,form,state,location);const missing=document.querySelector('[data-creature-spell]');check(missing.selectedOptions[0].disabled,'Unavailable choice silently replaced');check(missing.textContent.includes('currently unavailable'),'Unavailable choice has no label');
 `,'CREATURE_SPELL_SELECTOR_PASSED'));
+
+test('settings exposes a decimal prayer preference and comparisons label its score separately from damage',{skip:process.platform!=='win32'},()=>verifyBrowser(`
+import {renderSettings} from './src/ui/settings';
+import {renderGearComparison} from './src/ui/gear-inspector';
+import {maxedProfile,catalogue,validateCombat,emptyBank,defaultCombat,itemForLabel,bestOwnedGear,compareOwnedSlot} from './src/core';
+import {GUIDE,defaultGuideState,guideForm,selectedLocation} from './src/guide/model';
+const check=(ok,text)=>{if(!ok)throw Error(text)};
+const p=maxedProfile(catalogue);p.assumeAllGear=false;p.bank=emptyBank();p.combat={...defaultCombat(),enabled:true};
+for(const name of ['Abyssal whip','Fighter torso','Proselyte hauberk'])p.bank.manual[itemForLabel(name).id]=1;
+document.body.innerHTML=renderSettings(p,{},'forest');const input=document.querySelector('[data-setting="combat.prayerDpsValue"]');
+check(input&&input.value==='0','Missing zero-default setting');input.value='0.05';check(input.checkValidity(),'Decimal value failed browser validation');p.combat=validateCombat({...p.combat,prayerDpsValue:Number(input.value)});input.value='0.005';check(input.checkValidity(),'Finer decimal value rejected');
+input.value='-0.01';check(!input.checkValidity(),'Negative value accepted');input.value='100.01';check(!input.checkValidity(),'Out-of-range value accepted');
+check(document.querySelector('#prayer-preference-help').textContent.includes('0.4 DPS'),'Threshold example missing');
+const record=GUIDE.records.hellhound,state={...defaultGuideState(),variantId:record.id,formId:record.defaultForm,approach:'melee-tank'},form=guideForm(record,state),location=selectedLocation(record,form,state,p),result=bestOwnedGear(p,record,form,state,location),comparison=compareOwnedSlot(p,state,result,'body');
+check(result.loadout.body===itemForLabel('Proselyte hauberk').id,'Prayer setting did not reach recommendation');
+document.body.innerHTML=renderGearComparison(comparison,true);check(document.querySelector('[data-gear-sort="preferenceScore"]'),'Missing sortable preference score');check(document.querySelector('[data-gear-sort="dps"]'),'Actual DPS header replaced');check(document.body.textContent.includes('not extra damage'),'Score not distinguished from DPS');
+`,'PRAYER_PREFERENCE_UI_PASSED'));

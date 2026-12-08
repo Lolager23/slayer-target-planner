@@ -59,7 +59,7 @@ export function withoutStrictUpgrades(items:EquipmentItem[],keep:(item:Equipment
 
 function usableDps(value:GearComparisonRow):boolean{
  const aggregate=value.aggregateDps??value.dps;
- return value.dps!==null&&aggregate!==null&&Number.isFinite(value.dps)&&value.dps>=0&&Number.isFinite(aggregate)&&aggregate>=0;
+ return value.dps!==null&&aggregate!==null&&Number.isFinite(value.dps)&&value.dps>=0&&Number.isFinite(aggregate)&&aggregate>=0&&(value.preferenceScore===undefined||Number.isFinite(value.preferenceScore));
 }
 export function filterStrictUpgrades(rows:GearComparisonRow[],assumed:boolean):{rows:GearComparisonRow[];outclassed:GearComparisonRow[]}{
  const visible:GearComparisonRow[]=[],outclassed:GearComparisonRow[]=[];
@@ -67,6 +67,7 @@ export function filterStrictUpgrades(rows:GearComparisonRow[],assumed:boolean):{
   const item=equipmentItem(row.id);
   const upgrade=!row.selected&&usableDps(row)&&item?rows.find(other=>{
    if(!usableDps(other)||other.dps===null||!other.owned&&!assumed||other.ammoId!==row.ammoId||other.dps+1e-10<row.dps!||(other.aggregateDps??other.dps)+1e-10<(row.aggregateDps??row.dps!))return false;
+   if(row.preferenceScore!==undefined&&(other.preferenceScore===undefined||other.preferenceScore+1e-10<row.preferenceScore))return false;
    if(other.pendingEquipment||other.requiresEquipmentOverride&&!row.requiresEquipmentOverride||(other.equipmentWarnings||[]).some(warning=>!row.equipmentWarnings?.includes(warning)))return false;
    const candidate=equipmentItem(other.id);return candidate&&strictGearUpgrade(candidate,item);
   }):undefined;
@@ -76,7 +77,7 @@ export function filterStrictUpgrades(rows:GearComparisonRow[],assumed:boolean):{
 }
 
 export function compareGearRows(a:GearComparisonRow,b:GearComparisonRow,priority:ArmourPriority='prayer'):number{
- const dps=(b.aggregateDps??-1)-(a.aggregateDps??-1);
+ const dps=(b.preferenceScore??b.aggregateDps??-1)-(a.preferenceScore??a.aggregateDps??-1);
  const sustain=priority==='tank'?b.defence-a.defence||b.prayer-a.prayer:b.prayer-a.prayer||b.defence-a.defence;
  return Number(b.selected)-Number(a.selected)||(Math.abs(dps)>1e-10?dps:0)||sustain||a.id-b.id||(a.ammoId??0)-(b.ammoId??0);
 }
