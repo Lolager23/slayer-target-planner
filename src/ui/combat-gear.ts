@@ -1,5 +1,4 @@
-import {creatureXp,combatKillRate,requiresFullEncounter} from '../analysis/creature-rewards';
-import {encounter} from '../guide/encounters';
+import {creatureXp,combatKillRate} from '../analysis/creature-rewards';
 import {creatureSpellChoices} from '../combat/calculate';
 import {styleRestriction} from '../guide/encounters';
 import {fightPlan} from '../guide/model';
@@ -46,6 +45,5 @@ export function renderSpellSelector(p:Profile,record:GuideRecord):string{
 
 export function renderGuideXp(p:Profile,record:GuideRecord,form:GuideForm,state:GuideState,result?:CombatResult):string{
  const xp=creatureXp(record.id,form.id,state.onTask),rate=result?combatKillRate(p,result):null;
- const boss=state.onTask&&(encounter(record).boss||encounter(record).hybrid||requiresFullEncounter(record.id));
- return `<p class="notice small"><strong>Slayer XP / kill: ${xp??'Unreviewed'}</strong> &middot; <strong>Combat Slayer XP / h: ${boss?'Needs full-encounter timing':xp===0?'0':xp!==null&&rate!==null?Math.round(xp*rate).toLocaleString():'Calculating / unavailable'}</strong><br>${!state.onTask?'Off-task Slayer XP is zero.':boss?'Use measured kills/hour or full-task minutes in Combat methods, then compare assignment variants.':'Combat-only estimate at your attack uptime and stack size; excludes travel, respawns, gathering and configured between-kill delay. Hunt and variant tables include configured task overhead.'}</p>`;
+ return `<p class="notice small"><strong>Slayer XP / kill: ${xp??'Unreviewed'}</strong> &middot; <strong>Combat Slayer XP / h: ${xp===0?'0':xp!==null&&rate!==null?Math.round(xp*rate).toLocaleString():'Calculating / unavailable'}</strong><br>${!state.onTask?'Off-task Slayer XP is zero.':'Combat-only estimate at your attack uptime and stack size; excludes travel, respawns, gathering and configured between-kill delay. Hunt and variant tables include configured task overhead. Override timing in Combat methods when needed.'}</p>`;
 }

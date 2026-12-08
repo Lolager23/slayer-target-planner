@@ -6,7 +6,6 @@ export interface EconomyOverride {lootGpPerKill?:number;suppliesGpPerKill?:numbe
 interface RewardRecord {measuredEncounter:boolean;forms:Record<string,{value:number|null;status:string}>;lootGpPerKill:number|null;lootStatus:string;pricedRows:number;omittedRows:number;source:{url:string};conditional:boolean}
 const records=rewards.records as Record<string,RewardRecord>;
 export const REWARD_DATA=rewards;
-export function requiresFullEncounter(variantId:string):boolean{return records[variantId]?.measuredEncounter===true||/^reanimated-|skeleton-hellhound|greater-skeleton-hellhound/.test(variantId);}
 export function creatureXp(variantId:string,formId?:string,onTask=true):number|null{
  if(!onTask)return 0;
  const id=formId??GUIDE.records[variantId]?.defaultForm;

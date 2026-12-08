@@ -5,7 +5,7 @@ function row(id='hellhounds',vid='hellhound',extra={}){const variant=d.variants.
 const ui=file=>{const m={exports:{}};vm.runInNewContext(buildSync({entryPoints:[file],bundle:true,write:false,format:'cjs',platform:'node'}).outputFiles[0].text,{module:m,exports:m.exports,require,structuredClone,console});return m.exports;};
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,`${a} != ${b}`);
 test('retained source XP handles exceptions to Hitpoints and off-task kills award no Slayer XP',()=>{
- assert.equal(c.creatureXp('cerberus'),690);assert.equal(c.creatureXp('tztok-jad'),25250);assert.equal(c.creatureXp('blue-dragon'),105);assert.equal(c.creatureXp('hellhound'),116);assert.equal(c.creatureXp('hellhound',undefined,false),0);assert.equal(c.creatureXp('boss-pool'),null);assert.equal(c.requiresFullEncounter('kree-arra'),true);assert.equal(c.measuredEncounter(profile(),'aviansie','kree-arra'),false);
+ assert.equal(c.creatureXp('cerberus'),690);assert.equal(c.creatureXp('tztok-jad'),25250);assert.equal(c.creatureXp('blue-dragon'),105);assert.equal(c.creatureXp('hellhound'),116);assert.equal(c.creatureXp('hellhound',undefined,false),0);assert.equal(c.creatureXp('boss-pool'),null);
  const result={...c.emptyCombat('fixture'),supported:true,ttk:2,effectiveTtk:.25};const p=profile();p.combat.uptime=50;assert.equal(c.combatKillRate(p,result),7200);assert.equal(c.combatKillRate(p,result,.5),3600);
 });
 test('loot and net profit use editable costs, preserve unknowns and allow a real zero or loss',()=>{
@@ -19,9 +19,9 @@ test('economy and hunt mode persist and reject invalid inputs without mutating u
  for(const economy of [[],{unknown:{lootGpPerKill:1}},{hellhound:{lootGpPerKill:NaN}},{hellhound:{suppliesGpPerHour:-1}},{hellhound:{wrong:1}}])assert.throws(()=>c.validateProfile(d,{...p,economy}),/economy|GP/);
  assert.throws(()=>c.validateProfile(d,{...p,huntMode:'other'}),/hunt mode/);
 });
-test('variant comparisons retain manual full-encounter timing and do not treat a boss phase as a complete kill',()=>{
- const p=profile(),before=JSON.stringify(p),first=c.compareAssignment(d,p,'hellhounds','duradel');const cerb=first.rows.find(r=>r.variantId==='cerberus');assert.equal(cerb.killsPerHour,null);assert.match(cerb.reason,/full-encounter/);assert.equal(JSON.stringify(p),before);
- assert.equal(first.rows.find(r=>r.variantId==='hellhound').xpPerKill,116);assert.equal(first.rows.find(r=>r.variantId.startsWith('skeleton-hellhound')).killsPerHour,null);
+test('variant comparisons allow configured boss estimates and retain measured overrides',()=>{
+ const p=profile(),before=JSON.stringify(p),first=c.compareAssignment(d,p,'hellhounds','duradel');const cerb=first.rows.find(r=>r.variantId==='cerberus');assert.ok(cerb.killsPerHour>0);assert.equal(cerb.timingSource,'Manual/default DPS');assert.doesNotMatch(cerb.reason,/full-encounter/);assert.equal(JSON.stringify(p),before);
+ assert.equal(first.rows.find(r=>r.variantId==='hellhound').xpPerKill,116);assert.ok(first.rows.find(r=>r.variantId.startsWith('skeleton-hellhound')).killsPerHour>0);
  p.methods['hellhounds::cerberus']={...c.defaultMethod(d,p,'hellhounds'),variantId:'cerberus',timing:'kills-hour',rate:60,travel:0};const measured=c.compareAssignment(d,p,'hellhounds','duradel').rows.find(r=>r.variantId==='cerberus');assert.equal(measured.killsPerHour,60);assert.equal(measured.slayerXpPerHour,41400);assert.equal(measured.timingSource,'Measured kills/hour');
 });
 test('full-cycle XP counts all completed creatures, partial skips, requests and boosting/reset filler',()=>{
@@ -65,7 +65,7 @@ test('comparison and guide UI distinguish full task rates, combat rates, partial
  const p=profile(),comparison=c.compareAssignment(d,p,'hellhounds','duradel'),view=ui('src/ui/reward-views.ts');const html=view.renderAssignmentComparison(d,p,'hellhounds','duradel','auto',comparison);
  assert.match(html,/Slayer XP \/ h/);assert.match(html,/Partial estimate/);assert.match(html,/Supply GP per kill/);assert.match(html,/Unknown/);assert.match(html,/gear and economy assumptions/);
  const {renderGuideXp}=ui('src/ui/combat-gear.ts'),r=g.GUIDE.records.hellhound,state={...g.defaultGuideState(),variantId:r.id,formId:r.defaultForm},gear={...c.emptyCombat('fixture'),supported:true,ttk:2,effectiveTtk:2};const guide=renderGuideXp(p,r,g.guideForm(r,state),state,gear);assert.match(guide,/Combat Slayer XP/);assert.match(guide,/excludes travel/);
- const boss=g.GUIDE.records.cerberus;assert.match(renderGuideXp(p,boss,g.guideForm(boss,{...state,formId:boss.defaultForm}),state,gear),/Needs full-encounter timing/);
+ const boss=g.GUIDE.records.cerberus,bossHtml=renderGuideXp(p,boss,g.guideForm(boss,{...state,formId:boss.defaultForm}),state,gear);assert.match(bossHtml,/1,242,000/);assert.doesNotMatch(bossHtml,/Needs full-encounter timing/);
 });
 
 test('actual worker publishes XP plans and variant comparisons with progress and compatible saved-result shapes',()=>{

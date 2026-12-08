@@ -4,8 +4,13 @@ Creature guides show sourced Slayer XP per kill and a combat-only XP/hour estima
 for each available gear style. Combat rates use actual kill time, attack uptime
 and stacked targets, excluding travel, gathering, respawns and configured delays.
 Off-task kills give zero Slayer XP. XP is not assumed to equal Hitpoints: Cerberus,
-for example, gives 690 XP. Bosses, encounter phases and reanimation methods need
-measured full-encounter timing before hourly rates are used in comparisons.
+for example, gives 690 XP. Bosses, encounter phases, switches and reanimation
+methods use calculated DPS timing by default, just like other mapped creatures.
+Measured kills/hour, task minutes and explicit manual DPS in **Combat methods**
+take priority. Damage estimates use the selected creature's stats; extra phases,
+summons, gathering and encounter downtime are not inferred. Set an override when
+you want those reflected in the task rate. Missing NPC/equipment mappings and
+unknown sourced XP retain their normal explanations rather than invented values.
 
 Target hunts show Slayer XP/hour over complete task cycles, including intervening
 and applicable boost/reset filler tasks, requests, skips and travel. Simulated XP

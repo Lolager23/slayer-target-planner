@@ -79,7 +79,7 @@ The strict-upgrade filter applies only to reviewed permanent stat gear. A candid
 
 **Mid-level** and **high-end** gear are curated equipment examples. Their displayed DPS is calculated at the active character's levels; the example's item unlocks are assumed. They do not assert that you own those items.
 
-Task time combines combat with configured attack uptime, between-kill delay and travel/banking. If **Combat methods** retains a measured/manual timing, that can take precedence over a DPS estimate. Some boss encounters retain full-fight timings because continuous attack DPS does not model all phases.
+Task time combines combat with configured attack uptime, between-kill delay and travel/banking. If **Combat methods** retains a measured/manual timing, that can take precedence over a DPS estimate. Bosses, phases, switches and reanimation methods use calculated combat estimates by default as well. These estimates use the listed creature stats and do not infer extra encounter phases, summons or downtime; override the method when you want a measured full-fight rate.
 
 Estimates do not generally include special-attack rotations, thralls, healing, movement or every encounter mechanic. Multi-target throughput needs an appropriate location and pod size. Reviewed limitations are shown with the setup; changing a figure does not verify that it is achievable in game.
 

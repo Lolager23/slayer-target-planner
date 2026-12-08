@@ -103,11 +103,11 @@ test('calculated timing uses expected hits-to-kill, uptime and delay once, witho
  const row=c.prepareRows(d,master,{...p,goal:{...p.goal,targets:[{assignmentId:'hellhounds',variantId:v.id,priority:1}]}}).find(r=>r.id==='hellhounds');assert.ok(row.method.calculated);
  for(const strategy of ['boost-turael','boost-mazchna','reset-turael']){const q={...p,strategy};const filler=d.masters.find(m=>m.id=== (strategy==='boost-mazchna'?'mazchna':'turael'));assert.ok(c.prepareRows(d,filler,q).some(row=>row.method.calculated));}
 });
-test('measured/manual rates and boss encounters retain explicit full-fight timing',()=>{
+test('measured/manual rates retain priority while boss encounters use calculated timing',()=>{
  const p=profile(['Abyssal whip']),v=d.variants.find(v=>v.id==='hellhound'),method={...c.defaultMethod(d,p,'hellhounds'),variantId:v.id};
  assert.equal(c.withCalculatedTiming(p,v,{...method,timing:'kills-hour',rate:100}).calculated,undefined);
  assert.equal(c.withCalculatedTiming(p,v,{...method,manualCombat:true}).calculated,undefined);
- const boss=d.variants.find(v=>v.id==='cerberus');const result=c.withCalculatedTiming(p,boss,{...method,variantId:boss.id});assert.equal(result.calculated,undefined);assert.match(result.combatNote,/Boss/);
+ const boss=d.variants.find(v=>v.id==='cerberus');const result=c.withCalculatedTiming(p,boss,{...method,variantId:boss.id});assert.ok(result.calculated?.dps>0,result.combatNote);
 });
 test('a deterministic full simulation consumes the same calculated row time',()=>{
  const p=profile(['Abyssal whip']),original=d.masters.find(m=>m.id==='nieve'),entry=original.tasks.find(t=>t.id==='hellhounds');
