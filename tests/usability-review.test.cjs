@@ -43,14 +43,14 @@ test('guide jumps land on focusable sections, personalised gear precedes example
 
 test('practical forecast stays next to its own master and distinguishes finite-point results from offer estimates',()=>{
  const p=c.maxedProfile(d);p.points=120;p.reserve=50;p.simulation.sessionHours=4;
- const plan={master:{id:'nieve',name:'Nieve / Steve'}};
+ const plan={master:{id:'nieve',name:'Nieve / Steve',group:'normal',streakGroup:'normal',skipCost:30},blocks:[],setupCost:0};
  let html=summary.renderPracticalForecast(plan,p,undefined,false,h=>h===null?'Unavailable':h+' hours');
  assert.match(html,/120 starting points/);assert.match(html,/data-forecast-master="nieve"/);assert.doesNotMatch(html,/Simulated median goal time/);
  const result={medianHours:3,sessionChance:.599,sessionInterval:[.57,.62],successes:2000,trials:2000,unresolved:0};
  html=summary.renderPracticalForecast(plan,p,result,true,h=>h+' hours');
  assert.match(html,/Simulated median goal time/);assert.match(html,/59.9%/);assert.match(html,/Forecast running…/);assert.match(html,/data-forecast-master="nieve" disabled/);
  assert.match(html,/data-forecast-details="nieve"/);assert.match(html,/finite-point forecast can differ/);
- const unknown=summary.renderPracticalForecast(plan,{...p,points:null},undefined,false,String);assert.match(unknown,/points unknown/);
+ const unknown=summary.renderPracticalForecast(plan,{...p,points:null},undefined,false,String);assert.match(unknown,/Enter current Slayer points/);
 });
 
 test('requirement recovery finds the exact quest, reward or skill after the import forms',()=>{
