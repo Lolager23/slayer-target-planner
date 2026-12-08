@@ -144,11 +144,11 @@
       "variantIds": [
         "grizzly-bear",
         "black-bear",
+        "callisto",
+        "artio",
         "grizzly-bear-cub",
         "bear-cub",
-        "reanimated-bear",
-        "callisto",
-        "artio"
+        "reanimated-bear"
       ],
       "source": {
         "title": "Slayer task/Bears",
@@ -161,13 +161,14 @@
       "name": "Birds",
       "variantIds": [
         "chicken",
-        "terrorbird",
-        "rooster",
         "chompy-bird",
-        "seagull",
-        "penguin-monster",
         "duck",
-        "duckling"
+        "duckling",
+        "penguin-monster",
+        "rooster",
+        "seagull",
+        "terrorbird",
+        "undead-chicken"
       ],
       "source": {
         "title": "Slayer task/Birds",
@@ -1064,10 +1065,10 @@
       "name": "Monkeys",
       "variantIds": [
         "monkey-monster",
+        "demonic-gorilla",
         "monkey-guard",
         "monkey-archer",
         "monkey-zombie",
-        "demonic-gorilla",
         "tortured-gorilla"
       ],
       "source": {
@@ -1172,11 +1173,11 @@
       "variantIds": [
         "giant-rat",
         "rat",
+        "scurrius",
         "dungeon-rat",
         "crypt-rat",
         "brine-rat",
-        "giant-crypt-rat",
-        "scurrius"
+        "giant-crypt-rat"
       ],
       "source": {
         "title": "Slayer task/Rats",
@@ -1254,10 +1255,10 @@
       "name": "Scorpions",
       "variantIds": [
         "scorpion",
+        "scorpia",
         "king-scorpion",
         "poison-scorpion",
         "pit-scorpion",
-        "scorpia",
         "lobstrosity",
         "reanimated-scorpion",
         "scorpia-s-offspring-monster",
@@ -1328,12 +1329,12 @@
       "name": "Skeletons",
       "variantIds": [
         "skeleton",
-        "skeleton-mage",
         "vet-ion",
+        "calvar-ion",
+        "skeleton-mage",
         "skogre",
         "skeleton-shayzien-crypts",
-        "skeleton-fremennik",
-        "calvar-ion"
+        "skeleton-fremennik"
       ],
       "source": {
         "title": "Slayer task/Skeletons",
@@ -1372,13 +1373,14 @@
       "variantIds": [
         "giant-spider",
         "spider",
-        "shadow-spider",
-        "giant-crypt-spider",
-        "sarachnis",
-        "temple-spider",
+        "araxxor",
+        "araxyte",
         "venenatis",
         "spindel",
-        "araxxor"
+        "sarachnis",
+        "shadow-spider",
+        "giant-crypt-spider",
+        "temple-spider"
       ],
       "source": {
         "title": "Slayer task/Spiders",
@@ -1580,14 +1582,14 @@
       "name": "Zombies",
       "variantIds": [
         "zombie",
+        "vorkath",
         "monkey-zombie",
         "undead-chicken",
         "undead-cow",
         "undead-druid",
         "undead-one",
         "zombie-rat",
-        "zogre",
-        "vorkath"
+        "zogre"
       ],
       "source": {
         "title": "Slayer task/Zombies",
@@ -1697,7 +1699,8 @@
       "id": "araxyte",
       "name": "Araxyte",
       "assignmentIds": [
-        "araxytes"
+        "araxytes",
+        "spiders"
       ],
       "hp": 60,
       "multiplier": 1,
@@ -4865,6 +4868,9 @@
         "nieve": [
           "araxytes"
         ],
+        "turael": [
+          "spiders"
+        ],
         "spria": [
           "spiders"
         ],
@@ -5399,6 +5405,9 @@
       "masterAssignments": {
         "nieve": [
           "blue dragons"
+        ],
+        "turael": [
+          "zombies"
         ],
         "spria": [
           "zombies"
@@ -6118,6 +6127,9 @@
         "nieve": [
           "kalphite"
         ],
+        "turael": [
+          "kalphite"
+        ],
         "spria": [
           "kalphite"
         ],
@@ -6168,6 +6180,9 @@
         "nieve": [
           "kalphite"
         ],
+        "turael": [
+          "kalphite"
+        ],
         "spria": [
           "kalphite"
         ],
@@ -6216,6 +6231,9 @@
       "drops": [],
       "masterAssignments": {
         "nieve": [
+          "kalphite"
+        ],
+        "turael": [
           "kalphite"
         ],
         "spria": [
@@ -6942,15 +6960,12 @@
       "drops": [],
       "masterAssignments": {
         "nieve": [
-          "tzhaar",
           "tzhaar"
         ],
         "chaeldar": [
-          "tzhaar",
           "tzhaar"
         ],
         "duradel": [
-          "tzhaar",
           "tzhaar"
         ]
       }
@@ -6986,15 +7001,12 @@
       "drops": [],
       "masterAssignments": {
         "nieve": [
-          "tzhaar",
           "tzhaar"
         ],
         "chaeldar": [
-          "tzhaar",
           "tzhaar"
         ],
         "duradel": [
-          "tzhaar",
           "tzhaar"
         ]
       }
@@ -7293,6 +7305,9 @@
       "status": "sourced-alternative-access-unreviewed",
       "drops": [],
       "masterAssignments": {
+        "turael": [
+          "banshees"
+        ],
         "spria": [
           "banshees"
         ],
@@ -7331,6 +7346,9 @@
       "status": "sourced-alternative-access-unreviewed",
       "drops": [],
       "masterAssignments": {
+        "turael": [
+          "bats"
+        ],
         "spria": [
           "bats"
         ],
@@ -7369,6 +7387,9 @@
       "status": "sourced-alternative-access-unreviewed",
       "drops": [],
       "masterAssignments": {
+        "turael": [
+          "bats"
+        ],
         "spria": [
           "bats"
         ],
@@ -7408,6 +7429,10 @@
       "status": "sourced-alternative-access-unreviewed",
       "drops": [],
       "masterAssignments": {
+        "turael": [
+          "bats",
+          "ghosts"
+        ],
         "spria": [
           "bats",
           "ghosts"
@@ -7415,117 +7440,6 @@
         "mazchna": [
           "bats",
           "ghosts"
-        ]
-      }
-    },
-    {
-      "id": "grizzly-bear-cub",
-      "name": "Grizzly bear cub",
-      "assignmentIds": [
-        "bears"
-      ],
-      "hp": 35,
-      "multiplier": 1,
-      "requirements": [
-        {
-          "kind": "skill",
-          "key": "slayer",
-          "min": 0,
-          "label": "Slayer"
-        },
-        {
-          "kind": "access",
-          "key": "variant:grizzly-bear-cub",
-          "min": 1,
-          "label": "Confirm access and repeatable method for Grizzly bear cub"
-        }
-      ],
-      "source": {
-        "title": "Grizzly bear cub",
-        "url": "https://oldschool.runescape.wiki/w/Grizzly_bear_cub",
-        "revision": 15199984
-      },
-      "status": "sourced-alternative-access-unreviewed",
-      "drops": [],
-      "masterAssignments": {
-        "spria": [
-          "bears"
-        ],
-        "mazchna": [
-          "bears"
-        ]
-      }
-    },
-    {
-      "id": "bear-cub",
-      "name": "Bear Cub",
-      "assignmentIds": [
-        "bears"
-      ],
-      "hp": 20,
-      "multiplier": 1,
-      "requirements": [
-        {
-          "kind": "skill",
-          "key": "slayer",
-          "min": 0,
-          "label": "Slayer"
-        },
-        {
-          "kind": "access",
-          "key": "variant:bear-cub",
-          "min": 1,
-          "label": "Confirm access and repeatable method for Bear Cub"
-        }
-      ],
-      "source": {
-        "title": "Bear Cub",
-        "url": "https://oldschool.runescape.wiki/w/Bear_Cub",
-        "revision": 15210521
-      },
-      "status": "sourced-alternative-access-unreviewed",
-      "drops": [],
-      "masterAssignments": {
-        "spria": [
-          "bears"
-        ],
-        "mazchna": [
-          "bears"
-        ]
-      }
-    },
-    {
-      "id": "reanimated-bear",
-      "name": "Reanimated bear",
-      "assignmentIds": [
-        "bears"
-      ],
-      "hp": 15,
-      "multiplier": 1,
-      "requirements": [
-        {
-          "kind": "skill",
-          "key": "slayer",
-          "min": 0,
-          "label": "Slayer"
-        },
-        {
-          "kind": "access",
-          "key": "variant:reanimated-bear",
-          "min": 1,
-          "label": "Confirm access and repeatable method for Reanimated bear"
-        }
-      ],
-      "source": {
-        "title": "Reanimated bear",
-        "url": "https://oldschool.runescape.wiki/w/Reanimated_bear",
-        "revision": 15290828
-      },
-      "status": "sourced-alternative-access-unreviewed",
-      "drops": [],
-      "masterAssignments": {
-        "spria": [
-          "bears"
         ]
       }
     },
@@ -7559,6 +7473,9 @@
       "status": "sourced-alternative-access-unreviewed",
       "drops": [],
       "masterAssignments": {
+        "turael": [
+          "bears"
+        ],
         "spria": [
           "bears"
         ],
@@ -7597,18 +7514,21 @@
       "status": "sourced-alternative-access-unreviewed",
       "drops": [],
       "masterAssignments": {
+        "turael": [
+          "bears"
+        ],
         "spria": [
           "bears"
         ]
       }
     },
     {
-      "id": "terrorbird",
-      "name": "Terrorbird",
+      "id": "grizzly-bear-cub",
+      "name": "Grizzly bear cub",
       "assignmentIds": [
-        "birds"
+        "bears"
       ],
-      "hp": 34,
+      "hp": 35,
       "multiplier": 1,
       "requirements": [
         {
@@ -7619,31 +7539,37 @@
         },
         {
           "kind": "access",
-          "key": "variant:terrorbird",
+          "key": "variant:grizzly-bear-cub",
           "min": 1,
-          "label": "Confirm access and repeatable method for Terrorbird"
+          "label": "Confirm access and repeatable method for Grizzly bear cub"
         }
       ],
       "source": {
-        "title": "Terrorbird",
-        "url": "https://oldschool.runescape.wiki/w/Terrorbird",
-        "revision": 15406496
+        "title": "Grizzly bear cub",
+        "url": "https://oldschool.runescape.wiki/w/Grizzly_bear_cub",
+        "revision": 15199984
       },
       "status": "sourced-alternative-access-unreviewed",
       "drops": [],
       "masterAssignments": {
+        "turael": [
+          "bears"
+        ],
         "spria": [
-          "birds"
+          "bears"
+        ],
+        "mazchna": [
+          "bears"
         ]
       }
     },
     {
-      "id": "rooster",
-      "name": "Rooster",
+      "id": "bear-cub",
+      "name": "Bear Cub",
       "assignmentIds": [
-        "birds"
+        "bears"
       ],
-      "hp": 5,
+      "hp": 20,
       "multiplier": 1,
       "requirements": [
         {
@@ -7654,21 +7580,65 @@
         },
         {
           "kind": "access",
-          "key": "variant:rooster",
+          "key": "variant:bear-cub",
           "min": 1,
-          "label": "Confirm access and repeatable method for Rooster"
+          "label": "Confirm access and repeatable method for Bear Cub"
         }
       ],
       "source": {
-        "title": "Rooster",
-        "url": "https://oldschool.runescape.wiki/w/Rooster",
-        "revision": 15406631
+        "title": "Bear Cub",
+        "url": "https://oldschool.runescape.wiki/w/Bear_Cub",
+        "revision": 15210521
       },
       "status": "sourced-alternative-access-unreviewed",
       "drops": [],
       "masterAssignments": {
+        "turael": [
+          "bears"
+        ],
         "spria": [
-          "birds"
+          "bears"
+        ],
+        "mazchna": [
+          "bears"
+        ]
+      }
+    },
+    {
+      "id": "reanimated-bear",
+      "name": "Reanimated bear",
+      "assignmentIds": [
+        "bears"
+      ],
+      "hp": 15,
+      "multiplier": 1,
+      "requirements": [
+        {
+          "kind": "skill",
+          "key": "slayer",
+          "min": 0,
+          "label": "Slayer"
+        },
+        {
+          "kind": "access",
+          "key": "variant:reanimated-bear",
+          "min": 1,
+          "label": "Confirm access and repeatable method for Reanimated bear"
+        }
+      ],
+      "source": {
+        "title": "Reanimated bear",
+        "url": "https://oldschool.runescape.wiki/w/Reanimated_bear",
+        "revision": 15290828
+      },
+      "status": "sourced-alternative-access-unreviewed",
+      "drops": [],
+      "masterAssignments": {
+        "turael": [
+          "bears"
+        ],
+        "spria": [
+          "bears"
         ]
       }
     },
@@ -7702,76 +7672,9 @@
       "status": "sourced-alternative-access-unreviewed",
       "drops": [],
       "masterAssignments": {
-        "spria": [
+        "turael": [
           "birds"
-        ]
-      }
-    },
-    {
-      "id": "seagull",
-      "name": "Seagull",
-      "assignmentIds": [
-        "birds"
-      ],
-      "hp": 6,
-      "multiplier": 1,
-      "requirements": [
-        {
-          "kind": "skill",
-          "key": "slayer",
-          "min": 0,
-          "label": "Slayer"
-        },
-        {
-          "kind": "access",
-          "key": "variant:seagull",
-          "min": 1,
-          "label": "Confirm access and repeatable method for Seagull"
-        }
-      ],
-      "source": {
-        "title": "Seagull",
-        "url": "https://oldschool.runescape.wiki/w/Seagull",
-        "revision": 15406500
-      },
-      "status": "sourced-alternative-access-unreviewed",
-      "drops": [],
-      "masterAssignments": {
-        "spria": [
-          "birds"
-        ]
-      }
-    },
-    {
-      "id": "penguin-monster",
-      "name": "Penguin (monster)",
-      "assignmentIds": [
-        "birds"
-      ],
-      "hp": 4,
-      "multiplier": 1,
-      "requirements": [
-        {
-          "kind": "skill",
-          "key": "slayer",
-          "min": 0,
-          "label": "Slayer"
-        },
-        {
-          "kind": "access",
-          "key": "variant:penguin-monster",
-          "min": 1,
-          "label": "Confirm access and repeatable method for Penguin (monster)"
-        }
-      ],
-      "source": {
-        "title": "Penguin (monster)",
-        "url": "https://oldschool.runescape.wiki/w/Penguin_%28monster%29",
-        "revision": 15342942
-      },
-      "status": "sourced-alternative-access-unreviewed",
-      "drops": [],
-      "masterAssignments": {
+        ],
         "spria": [
           "birds"
         ]
@@ -7807,6 +7710,9 @@
       "status": "sourced-alternative-access-unreviewed",
       "drops": [],
       "masterAssignments": {
+        "turael": [
+          "birds"
+        ],
         "spria": [
           "birds"
         ]
@@ -7842,8 +7748,206 @@
       "status": "sourced-alternative-access-unreviewed",
       "drops": [],
       "masterAssignments": {
+        "turael": [
+          "birds"
+        ],
         "spria": [
           "birds"
+        ]
+      }
+    },
+    {
+      "id": "penguin-monster",
+      "name": "Penguin (monster)",
+      "assignmentIds": [
+        "birds"
+      ],
+      "hp": 4,
+      "multiplier": 1,
+      "requirements": [
+        {
+          "kind": "skill",
+          "key": "slayer",
+          "min": 0,
+          "label": "Slayer"
+        },
+        {
+          "kind": "access",
+          "key": "variant:penguin-monster",
+          "min": 1,
+          "label": "Confirm access and repeatable method for Penguin (monster)"
+        }
+      ],
+      "source": {
+        "title": "Penguin (monster)",
+        "url": "https://oldschool.runescape.wiki/w/Penguin_%28monster%29",
+        "revision": 15342942
+      },
+      "status": "sourced-alternative-access-unreviewed",
+      "drops": [],
+      "masterAssignments": {
+        "turael": [
+          "birds"
+        ],
+        "spria": [
+          "birds"
+        ]
+      }
+    },
+    {
+      "id": "rooster",
+      "name": "Rooster",
+      "assignmentIds": [
+        "birds"
+      ],
+      "hp": 5,
+      "multiplier": 1,
+      "requirements": [
+        {
+          "kind": "skill",
+          "key": "slayer",
+          "min": 0,
+          "label": "Slayer"
+        },
+        {
+          "kind": "access",
+          "key": "variant:rooster",
+          "min": 1,
+          "label": "Confirm access and repeatable method for Rooster"
+        }
+      ],
+      "source": {
+        "title": "Rooster",
+        "url": "https://oldschool.runescape.wiki/w/Rooster",
+        "revision": 15406631
+      },
+      "status": "sourced-alternative-access-unreviewed",
+      "drops": [],
+      "masterAssignments": {
+        "turael": [
+          "birds"
+        ],
+        "spria": [
+          "birds"
+        ]
+      }
+    },
+    {
+      "id": "seagull",
+      "name": "Seagull",
+      "assignmentIds": [
+        "birds"
+      ],
+      "hp": 6,
+      "multiplier": 1,
+      "requirements": [
+        {
+          "kind": "skill",
+          "key": "slayer",
+          "min": 0,
+          "label": "Slayer"
+        },
+        {
+          "kind": "access",
+          "key": "variant:seagull",
+          "min": 1,
+          "label": "Confirm access and repeatable method for Seagull"
+        }
+      ],
+      "source": {
+        "title": "Seagull",
+        "url": "https://oldschool.runescape.wiki/w/Seagull",
+        "revision": 15406500
+      },
+      "status": "sourced-alternative-access-unreviewed",
+      "drops": [],
+      "masterAssignments": {
+        "turael": [
+          "birds"
+        ],
+        "spria": [
+          "birds"
+        ]
+      }
+    },
+    {
+      "id": "terrorbird",
+      "name": "Terrorbird",
+      "assignmentIds": [
+        "birds"
+      ],
+      "hp": 34,
+      "multiplier": 1,
+      "requirements": [
+        {
+          "kind": "skill",
+          "key": "slayer",
+          "min": 0,
+          "label": "Slayer"
+        },
+        {
+          "kind": "access",
+          "key": "variant:terrorbird",
+          "min": 1,
+          "label": "Confirm access and repeatable method for Terrorbird"
+        }
+      ],
+      "source": {
+        "title": "Terrorbird",
+        "url": "https://oldschool.runescape.wiki/w/Terrorbird",
+        "revision": 15406496
+      },
+      "status": "sourced-alternative-access-unreviewed",
+      "drops": [],
+      "masterAssignments": {
+        "turael": [
+          "birds"
+        ],
+        "spria": [
+          "birds"
+        ]
+      }
+    },
+    {
+      "id": "undead-chicken",
+      "name": "Undead chicken",
+      "assignmentIds": [
+        "birds",
+        "zombies"
+      ],
+      "hp": 3,
+      "multiplier": 1,
+      "requirements": [
+        {
+          "kind": "skill",
+          "key": "slayer",
+          "min": 0,
+          "label": "Slayer"
+        },
+        {
+          "kind": "access",
+          "key": "variant:undead-chicken",
+          "min": 1,
+          "label": "Confirm access and repeatable method for Undead chicken"
+        }
+      ],
+      "source": {
+        "title": "Undead chicken",
+        "url": "https://oldschool.runescape.wiki/w/Undead_chicken",
+        "revision": 15331040
+      },
+      "status": "sourced-alternative-access-unreviewed",
+      "drops": [],
+      "masterAssignments": {
+        "turael": [
+          "birds",
+          "zombies"
+        ],
+        "spria": [
+          "zombies"
+        ],
+        "mazchna": [
+          "zombies"
         ]
       }
     },
@@ -7877,6 +7981,9 @@
       "status": "sourced-alternative-access-unreviewed",
       "drops": [],
       "masterAssignments": {
+        "turael": [
+          "cows"
+        ],
         "spria": [
           "cows"
         ]
@@ -7912,6 +8019,9 @@
       "status": "sourced-alternative-access-unreviewed",
       "drops": [],
       "masterAssignments": {
+        "turael": [
+          "cows"
+        ],
         "spria": [
           "cows"
         ]
@@ -7947,6 +8057,9 @@
       "status": "sourced-alternative-access-unreviewed",
       "drops": [],
       "masterAssignments": {
+        "turael": [
+          "cows"
+        ],
         "spria": [
           "cows"
         ]
@@ -7983,6 +8096,10 @@
       "status": "sourced-alternative-access-unreviewed",
       "drops": [],
       "masterAssignments": {
+        "turael": [
+          "cows",
+          "zombies"
+        ],
         "spria": [
           "cows",
           "zombies"
@@ -8022,6 +8139,9 @@
       "status": "sourced-alternative-access-unreviewed",
       "drops": [],
       "masterAssignments": {
+        "turael": [
+          "dogs"
+        ],
         "spria": [
           "dogs"
         ],
@@ -8060,6 +8180,9 @@
       "status": "sourced-alternative-access-unreviewed",
       "drops": [],
       "masterAssignments": {
+        "turael": [
+          "dogs"
+        ],
         "spria": [
           "dogs"
         ],
@@ -8098,6 +8221,9 @@
       "status": "sourced-alternative-access-unreviewed",
       "drops": [],
       "masterAssignments": {
+        "turael": [
+          "dogs"
+        ],
         "spria": [
           "dogs"
         ]
@@ -8133,6 +8259,9 @@
       "status": "sourced-alternative-access-unreviewed",
       "drops": [],
       "masterAssignments": {
+        "turael": [
+          "dwarves"
+        ],
         "spria": [
           "dwarves"
         ]
@@ -8168,6 +8297,9 @@
       "status": "sourced-alternative-access-unreviewed",
       "drops": [],
       "masterAssignments": {
+        "turael": [
+          "dwarves"
+        ],
         "spria": [
           "dwarves"
         ]
@@ -8203,6 +8335,9 @@
       "status": "sourced-alternative-access-unreviewed",
       "drops": [],
       "masterAssignments": {
+        "turael": [
+          "dwarves"
+        ],
         "spria": [
           "dwarves"
         ]
@@ -8238,6 +8373,9 @@
       "status": "sourced-alternative-access-unreviewed",
       "drops": [],
       "masterAssignments": {
+        "turael": [
+          "ghosts"
+        ],
         "spria": [
           "ghosts"
         ],
@@ -8276,6 +8414,9 @@
       "status": "sourced-alternative-access-unreviewed",
       "drops": [],
       "masterAssignments": {
+        "turael": [
+          "ghosts"
+        ],
         "spria": [
           "ghosts"
         ],
@@ -8314,6 +8455,9 @@
       "status": "sourced-alternative-access-unreviewed",
       "drops": [],
       "masterAssignments": {
+        "turael": [
+          "goblins"
+        ],
         "spria": [
           "goblins"
         ]
@@ -8349,6 +8493,9 @@
       "status": "sourced-alternative-access-unreviewed",
       "drops": [],
       "masterAssignments": {
+        "turael": [
+          "goblins"
+        ],
         "spria": [
           "goblins"
         ]
@@ -8384,6 +8531,9 @@
       "status": "sourced-alternative-access-unreviewed",
       "drops": [],
       "masterAssignments": {
+        "turael": [
+          "goblins"
+        ],
         "spria": [
           "goblins"
         ]
@@ -8419,6 +8569,9 @@
       "status": "sourced-alternative-access-unreviewed",
       "drops": [],
       "masterAssignments": {
+        "turael": [
+          "goblins"
+        ],
         "spria": [
           "goblins"
         ]
@@ -8454,6 +8607,9 @@
       "status": "sourced-alternative-access-unreviewed",
       "drops": [],
       "masterAssignments": {
+        "turael": [
+          "lizards"
+        ],
         "spria": [
           "lizards"
         ],
@@ -8492,6 +8648,9 @@
       "status": "sourced-alternative-access-unreviewed",
       "drops": [],
       "masterAssignments": {
+        "turael": [
+          "lizards"
+        ],
         "spria": [
           "lizards"
         ],
@@ -8530,6 +8689,9 @@
       "status": "sourced-alternative-access-unreviewed",
       "drops": [],
       "masterAssignments": {
+        "turael": [
+          "lizards"
+        ],
         "spria": [
           "lizards"
         ],
@@ -8568,6 +8730,9 @@
       "status": "sourced-alternative-access-unreviewed",
       "drops": [],
       "masterAssignments": {
+        "turael": [
+          "monkeys"
+        ],
         "spria": [
           "monkeys"
         ]
@@ -8603,6 +8768,9 @@
       "status": "sourced-alternative-access-unreviewed",
       "drops": [],
       "masterAssignments": {
+        "turael": [
+          "monkeys"
+        ],
         "spria": [
           "monkeys"
         ]
@@ -8639,6 +8807,10 @@
       "status": "sourced-alternative-access-unreviewed",
       "drops": [],
       "masterAssignments": {
+        "turael": [
+          "monkeys",
+          "zombies"
+        ],
         "spria": [
           "monkeys",
           "zombies"
@@ -8678,8 +8850,49 @@
       "status": "sourced-alternative-access-unreviewed",
       "drops": [],
       "masterAssignments": {
+        "turael": [
+          "monkeys"
+        ],
         "spria": [
           "monkeys"
+        ]
+      }
+    },
+    {
+      "id": "scurrius",
+      "name": "Scurrius",
+      "assignmentIds": [
+        "rats"
+      ],
+      "hp": 500,
+      "multiplier": 1,
+      "requirements": [
+        {
+          "kind": "skill",
+          "key": "slayer",
+          "min": 0,
+          "label": "Slayer"
+        },
+        {
+          "kind": "access",
+          "key": "variant:scurrius",
+          "min": 1,
+          "label": "Confirm access and repeatable method for Scurrius"
+        }
+      ],
+      "source": {
+        "title": "Scurrius",
+        "url": "https://oldschool.runescape.wiki/w/Scurrius",
+        "revision": 15402984
+      },
+      "status": "sourced-alternative-access-unreviewed",
+      "drops": [],
+      "masterAssignments": {
+        "turael": [
+          "rats"
+        ],
+        "spria": [
+          "rats"
         ]
       }
     },
@@ -8713,6 +8926,9 @@
       "status": "sourced-alternative-access-unreviewed",
       "drops": [],
       "masterAssignments": {
+        "turael": [
+          "rats"
+        ],
         "spria": [
           "rats"
         ]
@@ -8748,6 +8964,9 @@
       "status": "sourced-alternative-access-unreviewed",
       "drops": [],
       "masterAssignments": {
+        "turael": [
+          "rats"
+        ],
         "spria": [
           "rats"
         ]
@@ -8783,18 +9002,21 @@
       "status": "sourced-alternative-access-unreviewed",
       "drops": [],
       "masterAssignments": {
+        "turael": [
+          "rats"
+        ],
         "spria": [
           "rats"
         ]
       }
     },
     {
-      "id": "scurrius",
-      "name": "Scurrius",
+      "id": "scorpia",
+      "name": "Scorpia",
       "assignmentIds": [
-        "rats"
+        "scorpions"
       ],
-      "hp": 500,
+      "hp": 200,
       "multiplier": 1,
       "requirements": [
         {
@@ -8805,21 +9027,27 @@
         },
         {
           "kind": "access",
-          "key": "variant:scurrius",
+          "key": "variant:scorpia",
           "min": 1,
-          "label": "Confirm access and repeatable method for Scurrius"
+          "label": "Confirm access and repeatable method for Scorpia"
         }
       ],
       "source": {
-        "title": "Scurrius",
-        "url": "https://oldschool.runescape.wiki/w/Scurrius",
-        "revision": 15402984
+        "title": "Scorpia",
+        "url": "https://oldschool.runescape.wiki/w/Scorpia",
+        "revision": 15362166
       },
       "status": "sourced-alternative-access-unreviewed",
       "drops": [],
       "masterAssignments": {
+        "turael": [
+          "scorpions"
+        ],
         "spria": [
-          "rats"
+          "scorpions"
+        ],
+        "mazchna": [
+          "scorpions"
         ]
       }
     },
@@ -8853,6 +9081,9 @@
       "status": "sourced-alternative-access-unreviewed",
       "drops": [],
       "masterAssignments": {
+        "turael": [
+          "scorpions"
+        ],
         "spria": [
           "scorpions"
         ],
@@ -8891,6 +9122,9 @@
       "status": "sourced-alternative-access-unreviewed",
       "drops": [],
       "masterAssignments": {
+        "turael": [
+          "scorpions"
+        ],
         "spria": [
           "scorpions"
         ],
@@ -8929,44 +9163,9 @@
       "status": "sourced-alternative-access-unreviewed",
       "drops": [],
       "masterAssignments": {
-        "spria": [
+        "turael": [
           "scorpions"
         ],
-        "mazchna": [
-          "scorpions"
-        ]
-      }
-    },
-    {
-      "id": "scorpia",
-      "name": "Scorpia",
-      "assignmentIds": [
-        "scorpions"
-      ],
-      "hp": 200,
-      "multiplier": 1,
-      "requirements": [
-        {
-          "kind": "skill",
-          "key": "slayer",
-          "min": 0,
-          "label": "Slayer"
-        },
-        {
-          "kind": "access",
-          "key": "variant:scorpia",
-          "min": 1,
-          "label": "Confirm access and repeatable method for Scorpia"
-        }
-      ],
-      "source": {
-        "title": "Scorpia",
-        "url": "https://oldschool.runescape.wiki/w/Scorpia",
-        "revision": 15362166
-      },
-      "status": "sourced-alternative-access-unreviewed",
-      "drops": [],
-      "masterAssignments": {
         "spria": [
           "scorpions"
         ],
@@ -9005,6 +9204,9 @@
       "status": "sourced-alternative-access-unreviewed",
       "drops": [],
       "masterAssignments": {
+        "turael": [
+          "scorpions"
+        ],
         "spria": [
           "scorpions"
         ]
@@ -9040,6 +9242,9 @@
       "status": "sourced-alternative-access-unreviewed",
       "drops": [],
       "masterAssignments": {
+        "turael": [
+          "scorpions"
+        ],
         "spria": [
           "scorpions"
         ]
@@ -9075,6 +9280,9 @@
       "status": "sourced-alternative-access-unreviewed",
       "drops": [],
       "masterAssignments": {
+        "turael": [
+          "scorpions"
+        ],
         "spria": [
           "scorpions"
         ],
@@ -9113,49 +9321,14 @@
       "status": "sourced-alternative-access-unreviewed",
       "drops": [],
       "masterAssignments": {
+        "turael": [
+          "scorpions"
+        ],
         "spria": [
           "scorpions"
         ],
         "mazchna": [
           "scorpions"
-        ]
-      }
-    },
-    {
-      "id": "skeleton-mage",
-      "name": "Skeleton Mage",
-      "assignmentIds": [
-        "skeletons"
-      ],
-      "hp": 17,
-      "multiplier": 1,
-      "requirements": [
-        {
-          "kind": "skill",
-          "key": "slayer",
-          "min": 0,
-          "label": "Slayer"
-        },
-        {
-          "kind": "access",
-          "key": "variant:skeleton-mage",
-          "min": 1,
-          "label": "Confirm access and repeatable method for Skeleton Mage"
-        }
-      ],
-      "source": {
-        "title": "Skeleton Mage",
-        "url": "https://oldschool.runescape.wiki/w/Skeleton_Mage",
-        "revision": 15363021
-      },
-      "status": "sourced-alternative-access-unreviewed",
-      "drops": [],
-      "masterAssignments": {
-        "spria": [
-          "skeletons"
-        ],
-        "mazchna": [
-          "skeletons"
         ]
       }
     },
@@ -9189,6 +9362,88 @@
       "status": "sourced-alternative-access-unreviewed",
       "drops": [],
       "masterAssignments": {
+        "turael": [
+          "skeletons"
+        ],
+        "spria": [
+          "skeletons"
+        ],
+        "mazchna": [
+          "skeletons"
+        ]
+      }
+    },
+    {
+      "id": "calvar-ion",
+      "name": "Calvar'ion",
+      "assignmentIds": [
+        "skeletons"
+      ],
+      "hp": 150,
+      "multiplier": 1,
+      "requirements": [
+        {
+          "kind": "skill",
+          "key": "slayer",
+          "min": 0,
+          "label": "Slayer"
+        },
+        {
+          "kind": "access",
+          "key": "variant:calvar-ion",
+          "min": 1,
+          "label": "Confirm access and repeatable method for Calvar'ion"
+        }
+      ],
+      "source": {
+        "title": "Calvar'ion",
+        "url": "https://oldschool.runescape.wiki/w/Calvar%27ion",
+        "revision": 15397210
+      },
+      "status": "sourced-alternative-access-unreviewed",
+      "drops": [],
+      "masterAssignments": {
+        "turael": [
+          "skeletons"
+        ],
+        "spria": [
+          "skeletons"
+        ]
+      }
+    },
+    {
+      "id": "skeleton-mage",
+      "name": "Skeleton Mage",
+      "assignmentIds": [
+        "skeletons"
+      ],
+      "hp": 17,
+      "multiplier": 1,
+      "requirements": [
+        {
+          "kind": "skill",
+          "key": "slayer",
+          "min": 0,
+          "label": "Slayer"
+        },
+        {
+          "kind": "access",
+          "key": "variant:skeleton-mage",
+          "min": 1,
+          "label": "Confirm access and repeatable method for Skeleton Mage"
+        }
+      ],
+      "source": {
+        "title": "Skeleton Mage",
+        "url": "https://oldschool.runescape.wiki/w/Skeleton_Mage",
+        "revision": 15363021
+      },
+      "status": "sourced-alternative-access-unreviewed",
+      "drops": [],
+      "masterAssignments": {
+        "turael": [
+          "skeletons"
+        ],
         "spria": [
           "skeletons"
         ],
@@ -9227,6 +9482,9 @@
       "status": "sourced-alternative-access-unreviewed",
       "drops": [],
       "masterAssignments": {
+        "turael": [
+          "skeletons"
+        ],
         "spria": [
           "skeletons"
         ]
@@ -9262,6 +9520,9 @@
       "status": "sourced-alternative-access-unreviewed",
       "drops": [],
       "masterAssignments": {
+        "turael": [
+          "skeletons"
+        ],
         "spria": [
           "skeletons"
         ]
@@ -9297,183 +9558,11 @@
       "status": "sourced-alternative-access-unreviewed",
       "drops": [],
       "masterAssignments": {
+        "turael": [
+          "skeletons"
+        ],
         "spria": [
           "skeletons"
-        ]
-      }
-    },
-    {
-      "id": "calvar-ion",
-      "name": "Calvar'ion",
-      "assignmentIds": [
-        "skeletons"
-      ],
-      "hp": 150,
-      "multiplier": 1,
-      "requirements": [
-        {
-          "kind": "skill",
-          "key": "slayer",
-          "min": 0,
-          "label": "Slayer"
-        },
-        {
-          "kind": "access",
-          "key": "variant:calvar-ion",
-          "min": 1,
-          "label": "Confirm access and repeatable method for Calvar'ion"
-        }
-      ],
-      "source": {
-        "title": "Calvar'ion",
-        "url": "https://oldschool.runescape.wiki/w/Calvar%27ion",
-        "revision": 15397210
-      },
-      "status": "sourced-alternative-access-unreviewed",
-      "drops": [],
-      "masterAssignments": {
-        "spria": [
-          "skeletons"
-        ]
-      }
-    },
-    {
-      "id": "shadow-spider",
-      "name": "Shadow spider",
-      "assignmentIds": [
-        "spiders"
-      ],
-      "hp": 55,
-      "multiplier": 1,
-      "requirements": [
-        {
-          "kind": "skill",
-          "key": "slayer",
-          "min": 0,
-          "label": "Slayer"
-        },
-        {
-          "kind": "access",
-          "key": "variant:shadow-spider",
-          "min": 1,
-          "label": "Confirm access and repeatable method for Shadow spider"
-        }
-      ],
-      "source": {
-        "title": "Shadow spider",
-        "url": "https://oldschool.runescape.wiki/w/Shadow_spider",
-        "revision": 15199632
-      },
-      "status": "sourced-alternative-access-unreviewed",
-      "drops": [],
-      "masterAssignments": {
-        "spria": [
-          "spiders"
-        ]
-      }
-    },
-    {
-      "id": "giant-crypt-spider",
-      "name": "Giant crypt spider",
-      "assignmentIds": [
-        "spiders"
-      ],
-      "hp": 80,
-      "multiplier": 1,
-      "requirements": [
-        {
-          "kind": "skill",
-          "key": "slayer",
-          "min": 0,
-          "label": "Slayer"
-        },
-        {
-          "kind": "access",
-          "key": "variant:giant-crypt-spider",
-          "min": 1,
-          "label": "Confirm access and repeatable method for Giant crypt spider"
-        }
-      ],
-      "source": {
-        "title": "Giant crypt spider",
-        "url": "https://oldschool.runescape.wiki/w/Giant_crypt_spider",
-        "revision": 15330934
-      },
-      "status": "sourced-alternative-access-unreviewed",
-      "drops": [],
-      "masterAssignments": {
-        "spria": [
-          "spiders"
-        ]
-      }
-    },
-    {
-      "id": "sarachnis",
-      "name": "Sarachnis",
-      "assignmentIds": [
-        "spiders"
-      ],
-      "hp": 400,
-      "multiplier": 1,
-      "requirements": [
-        {
-          "kind": "skill",
-          "key": "slayer",
-          "min": 0,
-          "label": "Slayer"
-        },
-        {
-          "kind": "access",
-          "key": "variant:sarachnis",
-          "min": 1,
-          "label": "Confirm access and repeatable method for Sarachnis"
-        }
-      ],
-      "source": {
-        "title": "Sarachnis",
-        "url": "https://oldschool.runescape.wiki/w/Sarachnis",
-        "revision": 15398565
-      },
-      "status": "sourced-alternative-access-unreviewed",
-      "drops": [],
-      "masterAssignments": {
-        "spria": [
-          "spiders"
-        ]
-      }
-    },
-    {
-      "id": "temple-spider",
-      "name": "Temple Spider",
-      "assignmentIds": [
-        "spiders"
-      ],
-      "hp": 70,
-      "multiplier": 1,
-      "requirements": [
-        {
-          "kind": "skill",
-          "key": "slayer",
-          "min": 0,
-          "label": "Slayer"
-        },
-        {
-          "kind": "access",
-          "key": "variant:temple-spider",
-          "min": 1,
-          "label": "Confirm access and repeatable method for Temple Spider"
-        }
-      ],
-      "source": {
-        "title": "Temple Spider",
-        "url": "https://oldschool.runescape.wiki/w/Temple_Spider",
-        "revision": 15215948
-      },
-      "status": "sourced-alternative-access-unreviewed",
-      "drops": [],
-      "masterAssignments": {
-        "spria": [
-          "spiders"
         ]
       }
     },
@@ -9507,6 +9596,9 @@
       "status": "sourced-alternative-access-unreviewed",
       "drops": [],
       "masterAssignments": {
+        "turael": [
+          "spiders"
+        ],
         "spria": [
           "spiders"
         ]
@@ -9542,6 +9634,161 @@
       "status": "sourced-alternative-access-unreviewed",
       "drops": [],
       "masterAssignments": {
+        "turael": [
+          "spiders"
+        ],
+        "spria": [
+          "spiders"
+        ]
+      }
+    },
+    {
+      "id": "sarachnis",
+      "name": "Sarachnis",
+      "assignmentIds": [
+        "spiders"
+      ],
+      "hp": 400,
+      "multiplier": 1,
+      "requirements": [
+        {
+          "kind": "skill",
+          "key": "slayer",
+          "min": 0,
+          "label": "Slayer"
+        },
+        {
+          "kind": "access",
+          "key": "variant:sarachnis",
+          "min": 1,
+          "label": "Confirm access and repeatable method for Sarachnis"
+        }
+      ],
+      "source": {
+        "title": "Sarachnis",
+        "url": "https://oldschool.runescape.wiki/w/Sarachnis",
+        "revision": 15398565
+      },
+      "status": "sourced-alternative-access-unreviewed",
+      "drops": [],
+      "masterAssignments": {
+        "turael": [
+          "spiders"
+        ],
+        "spria": [
+          "spiders"
+        ]
+      }
+    },
+    {
+      "id": "shadow-spider",
+      "name": "Shadow spider",
+      "assignmentIds": [
+        "spiders"
+      ],
+      "hp": 55,
+      "multiplier": 1,
+      "requirements": [
+        {
+          "kind": "skill",
+          "key": "slayer",
+          "min": 0,
+          "label": "Slayer"
+        },
+        {
+          "kind": "access",
+          "key": "variant:shadow-spider",
+          "min": 1,
+          "label": "Confirm access and repeatable method for Shadow spider"
+        }
+      ],
+      "source": {
+        "title": "Shadow spider",
+        "url": "https://oldschool.runescape.wiki/w/Shadow_spider",
+        "revision": 15199632
+      },
+      "status": "sourced-alternative-access-unreviewed",
+      "drops": [],
+      "masterAssignments": {
+        "turael": [
+          "spiders"
+        ],
+        "spria": [
+          "spiders"
+        ]
+      }
+    },
+    {
+      "id": "giant-crypt-spider",
+      "name": "Giant crypt spider",
+      "assignmentIds": [
+        "spiders"
+      ],
+      "hp": 80,
+      "multiplier": 1,
+      "requirements": [
+        {
+          "kind": "skill",
+          "key": "slayer",
+          "min": 0,
+          "label": "Slayer"
+        },
+        {
+          "kind": "access",
+          "key": "variant:giant-crypt-spider",
+          "min": 1,
+          "label": "Confirm access and repeatable method for Giant crypt spider"
+        }
+      ],
+      "source": {
+        "title": "Giant crypt spider",
+        "url": "https://oldschool.runescape.wiki/w/Giant_crypt_spider",
+        "revision": 15330934
+      },
+      "status": "sourced-alternative-access-unreviewed",
+      "drops": [],
+      "masterAssignments": {
+        "turael": [
+          "spiders"
+        ],
+        "spria": [
+          "spiders"
+        ]
+      }
+    },
+    {
+      "id": "temple-spider",
+      "name": "Temple Spider",
+      "assignmentIds": [
+        "spiders"
+      ],
+      "hp": 70,
+      "multiplier": 1,
+      "requirements": [
+        {
+          "kind": "skill",
+          "key": "slayer",
+          "min": 0,
+          "label": "Slayer"
+        },
+        {
+          "kind": "access",
+          "key": "variant:temple-spider",
+          "min": 1,
+          "label": "Confirm access and repeatable method for Temple Spider"
+        }
+      ],
+      "source": {
+        "title": "Temple Spider",
+        "url": "https://oldschool.runescape.wiki/w/Temple_Spider",
+        "revision": 15215948
+      },
+      "status": "sourced-alternative-access-unreviewed",
+      "drops": [],
+      "masterAssignments": {
+        "turael": [
+          "spiders"
+        ],
         "spria": [
           "spiders"
         ]
@@ -9577,6 +9824,9 @@
       "status": "sourced-alternative-access-unreviewed",
       "drops": [],
       "masterAssignments": {
+        "turael": [
+          "wolves"
+        ],
         "spria": [
           "wolves"
         ],
@@ -9615,6 +9865,9 @@
       "status": "sourced-alternative-access-unreviewed",
       "drops": [],
       "masterAssignments": {
+        "turael": [
+          "wolves"
+        ],
         "spria": [
           "wolves"
         ],
@@ -9653,6 +9906,9 @@
       "status": "sourced-alternative-access-unreviewed",
       "drops": [],
       "masterAssignments": {
+        "turael": [
+          "wolves"
+        ],
         "spria": [
           "wolves"
         ],
@@ -9691,49 +9947,14 @@
       "status": "sourced-alternative-access-unreviewed",
       "drops": [],
       "masterAssignments": {
+        "turael": [
+          "wolves"
+        ],
         "spria": [
           "wolves"
         ],
         "mazchna": [
           "wolves"
-        ]
-      }
-    },
-    {
-      "id": "undead-chicken",
-      "name": "Undead chicken",
-      "assignmentIds": [
-        "zombies"
-      ],
-      "hp": 3,
-      "multiplier": 1,
-      "requirements": [
-        {
-          "kind": "skill",
-          "key": "slayer",
-          "min": 0,
-          "label": "Slayer"
-        },
-        {
-          "kind": "access",
-          "key": "variant:undead-chicken",
-          "min": 1,
-          "label": "Confirm access and repeatable method for Undead chicken"
-        }
-      ],
-      "source": {
-        "title": "Undead chicken",
-        "url": "https://oldschool.runescape.wiki/w/Undead_chicken",
-        "revision": 15331040
-      },
-      "status": "sourced-alternative-access-unreviewed",
-      "drops": [],
-      "masterAssignments": {
-        "spria": [
-          "zombies"
-        ],
-        "mazchna": [
-          "zombies"
         ]
       }
     },
@@ -9767,6 +9988,9 @@
       "status": "sourced-alternative-access-unreviewed",
       "drops": [],
       "masterAssignments": {
+        "turael": [
+          "zombies"
+        ],
         "spria": [
           "zombies"
         ],
@@ -9805,6 +10029,9 @@
       "status": "sourced-alternative-access-unreviewed",
       "drops": [],
       "masterAssignments": {
+        "turael": [
+          "zombies"
+        ],
         "spria": [
           "zombies"
         ],
@@ -9843,6 +10070,9 @@
       "status": "sourced-alternative-access-unreviewed",
       "drops": [],
       "masterAssignments": {
+        "turael": [
+          "zombies"
+        ],
         "spria": [
           "zombies"
         ]
@@ -9878,6 +10108,9 @@
       "status": "sourced-alternative-access-unreviewed",
       "drops": [],
       "masterAssignments": {
+        "turael": [
+          "zombies"
+        ],
         "spria": [
           "zombies"
         ]
@@ -12634,13 +12867,9 @@
           "requirementsText": "TzHaar data-sort-value=\"0\"|Unlocked the ''Hot stuff'' ability via spending 100 Slayer reward points",
           "alternativeTitles": [
             "TzTok-Jad",
-            "TzTok-Jad",
             "Slayer",
             "experience",
             "TzKal-Zuk",
-            "TzKal-Zuk",
-            "Slayer",
-            "experience",
             "Inferno"
           ],
           "locations": [],
@@ -12796,7 +13025,7 @@
           ],
           "requirementsText": "Banshees data-sort-value=\"1520\"|{{SCP|Slayer|15}}, {{SCP|Combat|20}}, completion of Priest in Peril",
           "alternativeTitles": [
-            "Slayer Tower"
+            "Twisted Banshee"
           ],
           "locations": [],
           "source": {
@@ -12822,8 +13051,9 @@
           ],
           "requirementsText": "Bats data-sort-value=\"5\"|{{SCP|Combat|5}}",
           "alternativeTitles": [
-            "Silvarea",
-            "Digsite"
+            "Giant bat",
+            "Albino bat",
+            "Death wing"
           ],
           "locations": [],
           "source": {
@@ -12849,8 +13079,12 @@
           ],
           "requirementsText": "Bears data-sort-value=\"13\"|{{SCP|Combat|13}}",
           "alternativeTitles": [
-            "Legends' Guild",
-            "The Stranglewood"
+            "Callisto",
+            "Artio",
+            "Grizzly bear cub",
+            "Bear cub",
+            "Grizzly bear",
+            "Reanimated bear"
           ],
           "locations": [],
           "source": {
@@ -12869,9 +13103,16 @@
           "requirements": [],
           "requirementsText": "Birds",
           "alternativeTitles": [
-            "Champions' Guild",
-            "Alice's farm",
-            "Ectofuntus"
+            "Chicken",
+            "Chompy bird",
+            "Duck",
+            "Duckling",
+            "Mounted terrorbird",
+            "Penguin (monster)",
+            "Rooster",
+            "Seagull",
+            "Terrorbird",
+            "Undead chicken"
           ],
           "locations": [],
           "source": {
@@ -12896,9 +13137,7 @@
             }
           ],
           "requirementsText": "Cave bugs data-sort-value=\"700\"|{{SCP|Slayer|7}}",
-          "alternativeTitles": [
-            "Dorgesh-Kaan South Dungeon"
-          ],
+          "alternativeTitles": [],
           "locations": [],
           "source": {
             "title": "Turael/Slayer assignments",
@@ -12928,10 +13167,7 @@
             }
           ],
           "requirementsText": "Cave crawlers data-sort-value=\"1010\"|{{SCP|Slayer|10}}, {{SCP|Combat|10}}",
-          "alternativeTitles": [
-            "Fremennik Slayer Dungeon",
-            "Ruins of Tapoyauik"
-          ],
+          "alternativeTitles": [],
           "locations": [],
           "source": {
             "title": "Turael/Slayer assignments",
@@ -12961,9 +13197,7 @@
             }
           ],
           "requirementsText": "Cave slimes data-sort-value=\"1715\"|{{SCP|Slayer|17}}, {{SCP|Combat|15}}",
-          "alternativeTitles": [
-            "Dorgesh-Kaan South Dungeon"
-          ],
+          "alternativeTitles": [],
           "locations": [],
           "source": {
             "title": "Turael/Slayer assignments",
@@ -12981,10 +13215,10 @@
           "requirements": [],
           "requirementsText": "Cows",
           "alternativeTitles": [
-            "Lumbridge cow field",
-            "Crafting guild",
-            "Alice's farm",
-            "Ectofuntus"
+            "Brutus",
+            "Buffalo",
+            "Cow calf",
+            "Undead cow"
           ],
           "locations": [],
           "source": {
@@ -13015,9 +13249,7 @@
             }
           ],
           "requirementsText": "Crawling Hands data-sort-value=\"500\"|{{SCP|Slayer|5}}, completion of Priest in Peril",
-          "alternativeTitles": [
-            "Slayer Tower"
-          ],
+          "alternativeTitles": [],
           "locations": [],
           "source": {
             "title": "Turael/Slayer assignments",
@@ -13042,9 +13274,10 @@
           ],
           "requirementsText": "Dogs data-sort-value=\"15\"|{{SCP|Combat|15}}",
           "alternativeTitles": [
-            "Nardah",
-            "Sophanem",
-            "Pharaoh's sceptre"
+            "Jackal",
+            "Guard dog",
+            "Wild dog",
+            "Reanimated dog"
           ],
           "locations": [],
           "source": {
@@ -13070,7 +13303,9 @@
           ],
           "requirementsText": "Dwarves data-sort-value=\"6\"|{{SCP|Combat|6}}",
           "alternativeTitles": [
-            "White Wolf Tunnel"
+            "Black Guard",
+            "Chaos Dwarf",
+            "Dwarf gang member"
           ],
           "locations": [],
           "source": {
@@ -13096,7 +13331,10 @@
           ],
           "requirementsText": "Ghosts data-sort-value=\"13\"|{{SCP|Combat|13}}",
           "alternativeTitles": [
-            "Catacombs of Kourend"
+            "Revenants",
+            "Tortured soul",
+            "Forgotten Soul",
+            "Death wing"
           ],
           "locations": [],
           "source": {
@@ -13115,7 +13353,10 @@
           "requirements": [],
           "requirementsText": "Goblins",
           "alternativeTitles": [
-            "Lumbridge"
+            "Cave goblin guard",
+            "Sergeant Strongstack",
+            "Sergeant Steelwill",
+            "Sergeant Grimspike"
           ],
           "locations": [],
           "source": {
@@ -13140,10 +13381,7 @@
             }
           ],
           "requirementsText": "Icefiends data-sort-value=\"20\"|{{SCP|Combat|20}}",
-          "alternativeTitles": [
-            "Ice Mountain",
-            "Ruins of Tapoyauik"
-          ],
+          "alternativeTitles": [],
           "locations": [],
           "source": {
             "title": "Turael/Slayer assignments",
@@ -13168,7 +13406,10 @@
           ],
           "requirementsText": "Kalphite data-sort-value=\"15\"|{{SCP|Combat|15}}",
           "alternativeTitles": [
-            "Kalphite Cave"
+            "Kalphite Queen",
+            "Kalphite worker",
+            "Kalphite soldier",
+            "Kalphite guardian"
           ],
           "locations": [],
           "source": {
@@ -13194,8 +13435,10 @@
           ],
           "requirementsText": "Lizards data-sort-value=\"2200\"|{{SCP|Slayer|22}}",
           "alternativeTitles": [
-            "Nardah",
-            "Karuulm Slayer Dungeon"
+            "Small Lizard",
+            "Desert Lizard",
+            "Sulphur Lizard",
+            "Grimy Lizard"
           ],
           "locations": [],
           "source": {
@@ -13220,9 +13463,7 @@
             }
           ],
           "requirementsText": "Minotaurs data-sort-value=\"7\"|{{SCP|Combat|7}}",
-          "alternativeTitles": [
-            "Stronghold of Security"
-          ],
+          "alternativeTitles": [],
           "locations": [],
           "source": {
             "title": "Turael/Slayer assignments",
@@ -13240,9 +13481,13 @@
           "requirements": [],
           "requirementsText": "Monkeys",
           "alternativeTitles": [
-            "Ardougne Zoo",
-            "Kruk's Dungeon",
-            "Cairn Isle"
+            "Demonic gorilla",
+            "Karamjan Monkey",
+            "Monkey Guard",
+            "Monkey Archer",
+            "Monkey Zombie",
+            "Tortured gorilla",
+            "Maniacal monkey"
           ],
           "locations": [],
           "source": {
@@ -13268,8 +13513,12 @@
           ],
           "requirementsText": "Rats Giant rat, Dungeon rat, Crypt rat, Brine rat ({{SCP|Slayer|47}}), Giant crypt rat",
           "alternativeTitles": [
-            "Ferox Enclave",
-            "Varrock Sewers"
+            "Scurrius",
+            "Giant rat",
+            "Dungeon rat",
+            "Crypt rat",
+            "Brine rat",
+            "Giant crypt rat"
           ],
           "locations": [],
           "source": {
@@ -13295,10 +13544,15 @@
           ],
           "requirementsText": "Scorpions data-sort-value=\"7\"|{{SCP|Combat|7}}",
           "alternativeTitles": [
-            "Al Kharid Mine",
-            "Dwarven Mine",
-            "Mining Guild",
-            "Skills necklace"
+            "Scorpia",
+            "King Scorpion",
+            "Poison Scorpion",
+            "Pit Scorpion",
+            "Lobstrosity",
+            "Reanimated scorpion",
+            "Scorpia's offspring (monster)",
+            "Scorpia's guardian",
+            "Grave scorpion"
           ],
           "locations": [],
           "source": {
@@ -13324,9 +13578,14 @@
           ],
           "requirementsText": "Skeletons data-sort-value=\"15\"|{{SCP|Combat|15}}",
           "alternativeTitles": [
-            "Digsite Dungeon",
-            "Catacombs of Kourend",
-            "Edgeville Dungeon"
+            "Vet'ion",
+            "Calvar'ion",
+            "Skeleton mage",
+            "Stronghold of Security",
+            "Ancient Cavern",
+            "Skogre",
+            "Skeleton (Shayzien Crypts)",
+            "Skeleton fremennik"
           ],
           "locations": [],
           "source": {
@@ -13345,8 +13604,15 @@
           "requirements": [],
           "requirementsText": "Spiders",
           "alternativeTitles": [
-            "H.A.M. Hideout",
-            "Clock Tower dungeon"
+            "Araxxor",
+            "Araxyte",
+            "Venenatis",
+            "Spindel",
+            "Sarachnis",
+            "Giant spider",
+            "Shadow spider",
+            "Giant crypt spider",
+            "Temple Spider"
           ],
           "locations": [],
           "source": {
@@ -13372,8 +13638,12 @@
           ],
           "requirementsText": "Wolves data-sort-value=\"20\"|{{SCP|Combat|20}}",
           "alternativeTitles": [
-            "White Wolf Mountain",
-            "Stronghold of Security"
+            "Big Wolf",
+            "Desert Wolf",
+            "Dire Wolf",
+            "Ice wolf",
+            "Jungle wolf",
+            "White wolf"
           ],
           "locations": [],
           "source": {
@@ -13399,8 +13669,16 @@
           ],
           "requirementsText": "Zombies data-sort-value=\"10\"|{{SCP|Combat|10}}",
           "alternativeTitles": [
-            "Alice's farm",
-            "Ectofuntus"
+            "Vorkath",
+            "Monkey Zombie",
+            "Undead chicken",
+            "Undead cow",
+            "Undead Druid",
+            "Undead one",
+            "Zombie rat",
+            "Zogre",
+            "Armoured zombie",
+            "Zombie pirate"
           ],
           "locations": [],
           "source": {
@@ -18645,13 +18923,9 @@
           "requirementsText": "TzHaar data-sort-value=\"0\"|Unlocked the ''Hot stuff'' ability via spending 100 Slayer reward points",
           "alternativeTitles": [
             "TzTok-Jad",
-            "TzTok-Jad",
             "Slayer",
             "experience",
             "TzKal-Zuk",
-            "TzKal-Zuk",
-            "Slayer",
-            "experience",
             "Inferno"
           ],
           "locations": [],
@@ -21462,13 +21736,9 @@
           "requirementsText": "TzHaar data-sort-value=\"0\"|Unlocked the ''Hot stuff'' ability via spending 100 Slayer reward points",
           "alternativeTitles": [
             "TzTok-Jad",
-            "TzTok-Jad",
             "Slayer",
             "experience",
             "TzKal-Zuk",
-            "TzKal-Zuk",
-            "Slayer",
-            "experience",
             "Inferno"
           ],
           "locations": [],

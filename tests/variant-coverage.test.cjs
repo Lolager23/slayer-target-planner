@@ -48,7 +48,7 @@ test('default forms choose sourced regular spawns rather than quest-only encount
  }
 });
 
-test('adult dragons keep fire protection and restored bosses keep full-fight timing',()=>{
+test('adult dragons keep fire protection and restored bosses keep their encounter preparation',()=>{
  const p=ownedScenario(d);p.combat={...c.defaultCombat(),enabled:true};
  for(const id of ['blue-dragon','red-dragon','steel-dragon']){
   const s=scenario(id);
@@ -58,9 +58,8 @@ test('adult dragons keep fire protection and restored bosses keep full-fight tim
   }
  }
  for(const id of ['vorkath','scurrius','amoxliatl','vampyre-juvinate']){
-  const s=scenario(id),v=d.variants.find(v=>v.id===id),method={...c.defaultMethod(d,p,v.assignmentIds[0]),variantId:id};
+  const s=scenario(id);
   assert.equal(g.fightPlan(s.record,s.form,s.state,undefined).mechanics.boss,true,id);
-  const result=c.withCalculatedTiming(p,v,method);assert.equal(result.calculated,undefined);assert.match(result.combatNote,/full-fight timing/);
  }
  for(const id of ['vyrewatch','vampyre-juvinate']){
   const s=scenario(id),plan=g.fightPlan(s.record,s.form,s.state,undefined);

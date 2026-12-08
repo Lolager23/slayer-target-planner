@@ -41,6 +41,16 @@ def plain(value):
     return re.sub(r"\[\[([^]]+)\]\]", r"\1", value).strip()
 
 
+def alternative_columns(content):
+    # Turael has both noteworthy/ordinary alternatives, then a farming location.
+    # A position counted from the end mistakes that location for a creature.
+    for table in re.split(r'^\{\|', content, flags=re.M):
+        headers = re.findall(r'^!(.*)$', table.split('\n|-', 1)[0], re.M)
+        if any(plain(header).strip().lower() == 'monster' for header in headers):
+            return [i for i, header in enumerate(headers) if 'alternative' in header.lower()]
+    return []
+
+
 aliases = {}
 for c in legacy["creatures"]:
     for name in [c["id"], c["name"], c["representative"], unquote(c["source"].split("/w/")[-1]).replace("_", " ")]:
@@ -147,6 +157,7 @@ for index, name in enumerate(names):
     old = oldmasters[index]
     task_rows = []
     content = page(name + "/Slayer assignments") or page(name)
+    alternative_indexes = alternative_columns(content)
     for block in re.split(r"\n\|-\s*\r?\n", content):
         cells = re.findall(r"^\|(?![}|-])(.*)$", block, re.M)
         if cells:
@@ -175,7 +186,9 @@ for index, name in enumerate(names):
         if offset:
             location_text = re.split(r'^\|',block,flags=re.M)[2]
             locations = re.findall(r'^\*\[\[([^]|]+)',location_text,re.M)
-        task_rows.append({"id": aid, "weight": int(weight[1]), "minimum": int(bounds[1]), "maximum": int(bounds[2]), "extendedMin": int(ext[1]) if ext else 0, "extendedMax": int(ext[2]) if ext else 0, "requirements": requirements(req), "requirementsText": plain(req), "alternativeTitles":re.findall(r"\[\[([^]|#]+)",cells[-2]) if name not in ["Konar quo Maten","Krystilia","Mortimer"] else [], "locations":locations, "source": source(name+"/Slayer assignments") if page(name+"/Slayer assignments") else source(name)})
+        alternatives = dict.fromkeys(title for i in alternative_indexes if i < len(cells)
+                                    for title in re.findall(r"\[\[([^]|#]+)", cells[i]))
+        task_rows.append({"id": aid, "weight": int(weight[1]), "minimum": int(bounds[1]), "maximum": int(bounds[2]), "extendedMin": int(ext[1]) if ext else 0, "extendedMax": int(ext[2]) if ext else 0, "requirements": requirements(req), "requirementsText": plain(req), "alternativeTitles":list(alternatives) if name not in ["Konar quo Maten","Krystilia","Mortimer"] else [], "locations":locations, "source": source(name+"/Slayer assignments") if page(name+"/Slayer assignments") else source(name)})
     if name == "Mortimer":
         for row in task_rows:
             oldrow = next(t for t in old["tasks"] if t["id"] == row["id"])

@@ -648,7 +648,8 @@
       "id": "araxyte",
       "name": "Araxyte",
       "assignmentIds": [
-        "araxytes"
+        "araxytes",
+        "spiders"
       ],
       "forms": [
         {
@@ -32034,6 +32035,160 @@
         "timestamp": "2026-04-28T07:21:04Z"
       }
     },
+    "callisto": {
+      "id": "callisto",
+      "name": "Callisto",
+      "assignmentIds": [
+        "bears"
+      ],
+      "forms": [
+        {
+          "combat": 470.0,
+          "hitpoints": 1000.0,
+          "att": 350.0,
+          "str": 300.0,
+          "def": 225.0,
+          "mage": 140.0,
+          "range": 200.0,
+          "slaylvl": null,
+          "size": 5.0,
+          "dstab": 150.0,
+          "dslash": 130.0,
+          "dcrush": 125.0,
+          "dmagic": 0.0,
+          "dlight": 50.0,
+          "dstandard": 50.0,
+          "dheavy": 50.0,
+          "attack speed": 4.0,
+          "elementalweaknesspercent": 30.0,
+          "name": "Callisto",
+          "max hit": "55 (Crush), 31 (Ranged), 50 (Special)",
+          "attack style": "Crush, Magic, Ranged",
+          "poisonous": "No",
+          "aggressive": "Yes",
+          "attributes": null,
+          "elementalweaknesstype": "Fire",
+          "immunecannon": "Yes",
+          "poisonresistance": "100",
+          "venomresistance": "100",
+          "id": "base",
+          "label": "Callisto",
+          "combatText": "470",
+          "attackSpeedText": "4"
+        }
+      ],
+      "defaultForm": "base",
+      "locations": [
+        {
+          "name": "Callisto's Den",
+          "page": "Callisto's Den",
+          "region": "wilderness",
+          "levels": "470",
+          "creature": "Callisto",
+          "caveat": "",
+          "taskOnly": false,
+          "limited": false
+        }
+      ],
+      "requirements": [
+        {
+          "kind": "skill",
+          "key": "slayer",
+          "min": 0,
+          "label": "Slayer"
+        },
+        {
+          "kind": "access",
+          "key": "variant:callisto",
+          "min": 1,
+          "label": "Confirm access and repeatable method for Callisto"
+        }
+      ],
+      "status": "sourced-alternative-access-unreviewed",
+      "source": {
+        "title": "Callisto",
+        "url": "https://oldschool.runescape.wiki/w/Callisto",
+        "revision": 15360463,
+        "timestamp": "2026-10-02T17:27:15Z"
+      }
+    },
+    "artio": {
+      "id": "artio",
+      "name": "Artio",
+      "assignmentIds": [
+        "bears"
+      ],
+      "forms": [
+        {
+          "combat": 320.0,
+          "hitpoints": 450.0,
+          "att": 250.0,
+          "str": 270.0,
+          "def": 150.0,
+          "mage": 90.0,
+          "range": 120.0,
+          "slaylvl": null,
+          "size": 3.0,
+          "dstab": 125.0,
+          "dslash": 110.0,
+          "dcrush": 110.0,
+          "dmagic": 0.0,
+          "dlight": 40.0,
+          "dstandard": 40.0,
+          "dheavy": 40.0,
+          "attack speed": 5.0,
+          "elementalweaknesspercent": null,
+          "name": "Artio",
+          "max hit": "35 (Crush), 50 (Magic), 17 (Ranged)",
+          "attack style": "Crush, Magic, Ranged",
+          "poisonous": "No",
+          "aggressive": "Yes",
+          "attributes": null,
+          "elementalweaknesstype": null,
+          "immunecannon": "No",
+          "poisonresistance": "100",
+          "venomresistance": "100",
+          "id": "base",
+          "label": "Artio",
+          "combatText": "320",
+          "attackSpeedText": "5"
+        }
+      ],
+      "defaultForm": "base",
+      "locations": [
+        {
+          "name": "Hunter's End",
+          "page": "Hunter's End",
+          "region": "Wilderness",
+          "levels": "320",
+          "creature": "Artio",
+          "caveat": "",
+          "taskOnly": false,
+          "limited": false
+        }
+      ],
+      "requirements": [
+        {
+          "kind": "skill",
+          "key": "slayer",
+          "min": 0,
+          "label": "Slayer"
+        },
+        {
+          "kind": "access",
+          "key": "variant:artio",
+          "min": 1,
+          "label": "Confirm access and repeatable method for Artio"
+        }
+      ],
+      "status": "sourced-alternative-access-unreviewed",
+      "source": {
+        "title": "Artio",
+        "url": "https://oldschool.runescape.wiki/w/Artio",
+        "revision": 15358758,
+        "timestamp": "2026-09-30T10:13:44Z"
+      }
+    },
     "grizzly-bear-cub": {
       "id": "grizzly-bear-cub",
       "name": "Grizzly bear cub",
@@ -32348,466 +32503,6 @@
         "timestamp": "2026-08-09T14:24:38Z"
       }
     },
-    "callisto": {
-      "id": "callisto",
-      "name": "Callisto",
-      "assignmentIds": [
-        "bears"
-      ],
-      "forms": [
-        {
-          "combat": 470.0,
-          "hitpoints": 1000.0,
-          "att": 350.0,
-          "str": 300.0,
-          "def": 225.0,
-          "mage": 140.0,
-          "range": 200.0,
-          "slaylvl": null,
-          "size": 5.0,
-          "dstab": 150.0,
-          "dslash": 130.0,
-          "dcrush": 125.0,
-          "dmagic": 0.0,
-          "dlight": 50.0,
-          "dstandard": 50.0,
-          "dheavy": 50.0,
-          "attack speed": 4.0,
-          "elementalweaknesspercent": 30.0,
-          "name": "Callisto",
-          "max hit": "55 (Crush), 31 (Ranged), 50 (Special)",
-          "attack style": "Crush, Magic, Ranged",
-          "poisonous": "No",
-          "aggressive": "Yes",
-          "attributes": null,
-          "elementalweaknesstype": "Fire",
-          "immunecannon": "Yes",
-          "poisonresistance": "100",
-          "venomresistance": "100",
-          "id": "base",
-          "label": "Callisto",
-          "combatText": "470",
-          "attackSpeedText": "4"
-        }
-      ],
-      "defaultForm": "base",
-      "locations": [
-        {
-          "name": "Callisto's Den",
-          "page": "Callisto's Den",
-          "region": "wilderness",
-          "levels": "470",
-          "creature": "Callisto",
-          "caveat": "",
-          "taskOnly": false,
-          "limited": false
-        }
-      ],
-      "requirements": [
-        {
-          "kind": "skill",
-          "key": "slayer",
-          "min": 0,
-          "label": "Slayer"
-        },
-        {
-          "kind": "access",
-          "key": "variant:callisto",
-          "min": 1,
-          "label": "Confirm access and repeatable method for Callisto"
-        }
-      ],
-      "status": "sourced-alternative-access-unreviewed",
-      "source": {
-        "title": "Callisto",
-        "url": "https://oldschool.runescape.wiki/w/Callisto",
-        "revision": 15360463,
-        "timestamp": "2026-10-02T17:27:15Z"
-      }
-    },
-    "artio": {
-      "id": "artio",
-      "name": "Artio",
-      "assignmentIds": [
-        "bears"
-      ],
-      "forms": [
-        {
-          "combat": 320.0,
-          "hitpoints": 450.0,
-          "att": 250.0,
-          "str": 270.0,
-          "def": 150.0,
-          "mage": 90.0,
-          "range": 120.0,
-          "slaylvl": null,
-          "size": 3.0,
-          "dstab": 125.0,
-          "dslash": 110.0,
-          "dcrush": 110.0,
-          "dmagic": 0.0,
-          "dlight": 40.0,
-          "dstandard": 40.0,
-          "dheavy": 40.0,
-          "attack speed": 5.0,
-          "elementalweaknesspercent": null,
-          "name": "Artio",
-          "max hit": "35 (Crush), 50 (Magic), 17 (Ranged)",
-          "attack style": "Crush, Magic, Ranged",
-          "poisonous": "No",
-          "aggressive": "Yes",
-          "attributes": null,
-          "elementalweaknesstype": null,
-          "immunecannon": "No",
-          "poisonresistance": "100",
-          "venomresistance": "100",
-          "id": "base",
-          "label": "Artio",
-          "combatText": "320",
-          "attackSpeedText": "5"
-        }
-      ],
-      "defaultForm": "base",
-      "locations": [
-        {
-          "name": "Hunter's End",
-          "page": "Hunter's End",
-          "region": "Wilderness",
-          "levels": "320",
-          "creature": "Artio",
-          "caveat": "",
-          "taskOnly": false,
-          "limited": false
-        }
-      ],
-      "requirements": [
-        {
-          "kind": "skill",
-          "key": "slayer",
-          "min": 0,
-          "label": "Slayer"
-        },
-        {
-          "kind": "access",
-          "key": "variant:artio",
-          "min": 1,
-          "label": "Confirm access and repeatable method for Artio"
-        }
-      ],
-      "status": "sourced-alternative-access-unreviewed",
-      "source": {
-        "title": "Artio",
-        "url": "https://oldschool.runescape.wiki/w/Artio",
-        "revision": 15358758,
-        "timestamp": "2026-09-30T10:13:44Z"
-      }
-    },
-    "terrorbird": {
-      "id": "terrorbird",
-      "name": "Terrorbird",
-      "assignmentIds": [
-        "birds"
-      ],
-      "forms": [
-        {
-          "combat": 28.0,
-          "hitpoints": 34.0,
-          "att": 23.0,
-          "str": 23.0,
-          "def": 19.0,
-          "mage": 1.0,
-          "range": 1.0,
-          "slaylvl": null,
-          "size": 2.0,
-          "dstab": 0.0,
-          "dslash": 0.0,
-          "dcrush": 0.0,
-          "dmagic": 0.0,
-          "dlight": 0.0,
-          "dstandard": 0.0,
-          "dheavy": 0.0,
-          "attack speed": 4.0,
-          "elementalweaknesspercent": null,
-          "name": "Terrorbird",
-          "max hit": "3",
-          "attack style": "Stab",
-          "poisonous": "No",
-          "aggressive": "No",
-          "attributes": null,
-          "elementalweaknesstype": null,
-          "immunecannon": "No",
-          "poisonresistance": "0",
-          "venomresistance": "0",
-          "id": "form-1",
-          "label": "1",
-          "combatText": "28",
-          "attackSpeedText": "4"
-        },
-        {
-          "combat": 28.0,
-          "hitpoints": 34.0,
-          "att": 23.0,
-          "str": 23.0,
-          "def": 19.0,
-          "mage": 1.0,
-          "range": 1.0,
-          "slaylvl": null,
-          "size": 2.0,
-          "dstab": 0.0,
-          "dslash": 0.0,
-          "dcrush": 0.0,
-          "dmagic": 0.0,
-          "dlight": 0.0,
-          "dstandard": 0.0,
-          "dheavy": 0.0,
-          "attack speed": 4.0,
-          "elementalweaknesspercent": null,
-          "name": "Terrorbird",
-          "max hit": "3",
-          "attack style": "Stab",
-          "poisonous": "No",
-          "aggressive": "No",
-          "attributes": null,
-          "elementalweaknesstype": null,
-          "immunecannon": "No",
-          "poisonresistance": "0",
-          "venomresistance": "0",
-          "id": "form-2",
-          "label": "2",
-          "combatText": "28",
-          "attackSpeedText": "4"
-        },
-        {
-          "combat": 28.0,
-          "hitpoints": 34.0,
-          "att": 23.0,
-          "str": 23.0,
-          "def": 19.0,
-          "mage": 1.0,
-          "range": 1.0,
-          "slaylvl": null,
-          "size": 2.0,
-          "dstab": 0.0,
-          "dslash": 0.0,
-          "dcrush": 0.0,
-          "dmagic": 0.0,
-          "dlight": 0.0,
-          "dstandard": 0.0,
-          "dheavy": 0.0,
-          "attack speed": 4.0,
-          "elementalweaknesspercent": null,
-          "name": "Terrorbird",
-          "max hit": "3",
-          "attack style": "Stab",
-          "poisonous": "No",
-          "aggressive": "No",
-          "attributes": null,
-          "elementalweaknesstype": null,
-          "immunecannon": "No",
-          "poisonresistance": "0",
-          "venomresistance": "0",
-          "id": "form-3",
-          "label": "3",
-          "combatText": "28",
-          "attackSpeedText": "4"
-        }
-      ],
-      "defaultForm": "form-1",
-      "locations": [
-        {
-          "name": "Tree Gnome Stronghold",
-          "page": "Tree Gnome Stronghold",
-          "region": "Kandarin",
-          "levels": "28",
-          "creature": "Terrorbird",
-          "caveat": "",
-          "taskOnly": false,
-          "limited": false
-        },
-        {
-          "name": "Tree Gnome Stronghold",
-          "page": "Tree Gnome Stronghold",
-          "region": "Kandarin",
-          "levels": "28",
-          "creature": "Terrorbird",
-          "caveat": "",
-          "taskOnly": false,
-          "limited": false
-        },
-        {
-          "name": "Tree Gnome Village maze",
-          "page": "Tree Gnome Village (location)",
-          "region": "Kandarin",
-          "levels": "28",
-          "creature": "Terrorbird",
-          "caveat": "",
-          "taskOnly": false,
-          "limited": false
-        }
-      ],
-      "requirements": [
-        {
-          "kind": "skill",
-          "key": "slayer",
-          "min": 0,
-          "label": "Slayer"
-        },
-        {
-          "kind": "access",
-          "key": "variant:terrorbird",
-          "min": 1,
-          "label": "Confirm access and repeatable method for Terrorbird"
-        }
-      ],
-      "status": "sourced-alternative-access-unreviewed",
-      "source": {
-        "title": "Terrorbird",
-        "url": "https://oldschool.runescape.wiki/w/Terrorbird",
-        "revision": 15406496,
-        "timestamp": "2026-11-18T22:18:51Z"
-      }
-    },
-    "rooster": {
-      "id": "rooster",
-      "name": "Rooster",
-      "assignmentIds": [
-        "birds"
-      ],
-      "forms": [
-        {
-          "combat": 2.0,
-          "hitpoints": 5.0,
-          "att": 1.0,
-          "str": 1.0,
-          "def": 1.0,
-          "mage": 1.0,
-          "range": 1.0,
-          "slaylvl": null,
-          "size": 1.0,
-          "dstab": -42.0,
-          "dslash": -42.0,
-          "dcrush": -42.0,
-          "dmagic": -42.0,
-          "dlight": -42.0,
-          "dstandard": -42.0,
-          "dheavy": -42.0,
-          "attack speed": 4.0,
-          "elementalweaknesspercent": null,
-          "name": "Rooster",
-          "max hit": "0",
-          "attack style": "Stab",
-          "poisonous": "No",
-          "aggressive": "No",
-          "attributes": null,
-          "elementalweaknesstype": null,
-          "immunecannon": "No",
-          "poisonresistance": "100",
-          "venomresistance": "100",
-          "id": "form-1",
-          "label": "Level 2",
-          "combatText": "2",
-          "attackSpeedText": "4"
-        },
-        {
-          "combat": 3.0,
-          "hitpoints": 7.0,
-          "att": 2.0,
-          "str": 2.0,
-          "def": 1.0,
-          "mage": 1.0,
-          "range": 1.0,
-          "slaylvl": null,
-          "size": 1.0,
-          "dstab": -42.0,
-          "dslash": -42.0,
-          "dcrush": -42.0,
-          "dmagic": -42.0,
-          "dlight": -42.0,
-          "dstandard": -42.0,
-          "dheavy": -42.0,
-          "attack speed": 4.0,
-          "elementalweaknesspercent": null,
-          "name": "Rooster",
-          "max hit": "1",
-          "attack style": "Stab",
-          "poisonous": "No",
-          "aggressive": "No",
-          "attributes": null,
-          "elementalweaknesstype": null,
-          "immunecannon": "No",
-          "poisonresistance": "100",
-          "venomresistance": "100",
-          "id": "form-2",
-          "label": "Level 3",
-          "combatText": "3",
-          "attackSpeedText": "4"
-        }
-      ],
-      "defaultForm": "form-1",
-      "locations": [
-        {
-          "name": "Rellekka chicken pen",
-          "page": "Rellekka",
-          "region": "fremennik",
-          "levels": "3",
-          "creature": "Rooster",
-          "caveat": "",
-          "taskOnly": false,
-          "limited": false
-        },
-        {
-          "name": "Tenzing's yard",
-          "page": "Tenzing",
-          "region": "asgarnia",
-          "levels": "3",
-          "creature": "Rooster",
-          "caveat": "",
-          "taskOnly": false,
-          "limited": false
-        },
-        {
-          "name": "Miscellania",
-          "page": "Miscellania",
-          "region": "fremennik",
-          "levels": "2",
-          "creature": "Rooster",
-          "caveat": "",
-          "taskOnly": false,
-          "limited": false
-        },
-        {
-          "name": "Etceteria",
-          "page": "Etceteria",
-          "region": "fremennik",
-          "levels": "2",
-          "creature": "Rooster",
-          "caveat": "",
-          "taskOnly": false,
-          "limited": false
-        }
-      ],
-      "requirements": [
-        {
-          "kind": "skill",
-          "key": "slayer",
-          "min": 0,
-          "label": "Slayer"
-        },
-        {
-          "kind": "access",
-          "key": "variant:rooster",
-          "min": 1,
-          "label": "Confirm access and repeatable method for Rooster"
-        }
-      ],
-      "status": "sourced-alternative-access-unreviewed",
-      "source": {
-        "title": "Rooster",
-        "url": "https://oldschool.runescape.wiki/w/Rooster",
-        "revision": 15406631,
-        "timestamp": "2026-11-18T22:55:18Z"
-      }
-    },
     "chompy-bird": {
       "id": "chompy-bird",
       "name": "Chompy bird",
@@ -32872,324 +32567,6 @@
         "url": "https://oldschool.runescape.wiki/w/Chompy_bird",
         "revision": 15381197,
         "timestamp": "2026-10-24T15:47:18Z"
-      }
-    },
-    "seagull": {
-      "id": "seagull",
-      "name": "Seagull",
-      "assignmentIds": [
-        "birds"
-      ],
-      "forms": [
-        {
-          "combat": 2.0,
-          "hitpoints": 6.0,
-          "att": 1.0,
-          "str": 1.0,
-          "def": 1.0,
-          "mage": 1.0,
-          "range": 1.0,
-          "slaylvl": null,
-          "size": 1.0,
-          "dstab": -42.0,
-          "dslash": -42.0,
-          "dcrush": -42.0,
-          "dmagic": -42.0,
-          "dlight": -42.0,
-          "dstandard": -42.0,
-          "dheavy": -42.0,
-          "attack speed": 4.0,
-          "elementalweaknesspercent": 20.0,
-          "name": "Seagull",
-          "max hit": "0",
-          "attack style": "Crush",
-          "poisonous": "No",
-          "aggressive": "No",
-          "attributes": null,
-          "elementalweaknesstype": "air",
-          "immunecannon": "No",
-          "poisonresistance": "0",
-          "venomresistance": "0",
-          "id": "form-1",
-          "label": "Level 2",
-          "combatText": "2",
-          "attackSpeedText": "4"
-        },
-        {
-          "combat": 3.0,
-          "hitpoints": 10.0,
-          "att": 1.0,
-          "str": 1.0,
-          "def": 1.0,
-          "mage": 1.0,
-          "range": 1.0,
-          "slaylvl": null,
-          "size": 1.0,
-          "dstab": -42.0,
-          "dslash": -42.0,
-          "dcrush": -42.0,
-          "dmagic": -42.0,
-          "dlight": -42.0,
-          "dstandard": -42.0,
-          "dheavy": -42.0,
-          "attack speed": 4.0,
-          "elementalweaknesspercent": 20.0,
-          "name": "Seagull",
-          "max hit": "0",
-          "attack style": "Crush",
-          "poisonous": "No",
-          "aggressive": "No",
-          "attributes": null,
-          "elementalweaknesstype": "air",
-          "immunecannon": "No",
-          "poisonresistance": "0",
-          "venomresistance": "0",
-          "id": "form-2",
-          "label": "Level 3",
-          "combatText": "3",
-          "attackSpeedText": "4"
-        }
-      ],
-      "defaultForm": "form-1",
-      "locations": [
-        {
-          "name": "Corsair Cove",
-          "page": "Corsair Cove",
-          "region": "Kandarin",
-          "levels": "2, 3",
-          "creature": "Seagull",
-          "caveat": "",
-          "taskOnly": false,
-          "limited": false
-        },
-        {
-          "name": "Port Sarim",
-          "page": "Port Sarim",
-          "region": "Asgarnia",
-          "levels": "2, 3",
-          "creature": "Seagull",
-          "caveat": "",
-          "taskOnly": false,
-          "limited": false
-        },
-        {
-          "name": "Port Piscarilius",
-          "page": "Port Piscarilius",
-          "region": "Kourend",
-          "levels": "2, 3",
-          "creature": "Seagull",
-          "caveat": "",
-          "taskOnly": false,
-          "limited": false
-        },
-        {
-          "name": "Ruins of Unkah",
-          "page": "Ruins of Unkah",
-          "region": "Desert",
-          "levels": "2",
-          "creature": "Seagull",
-          "caveat": "",
-          "taskOnly": false,
-          "limited": false
-        },
-        {
-          "name": "Uzer Oasis",
-          "page": "Uzer Oasis",
-          "region": "Desert",
-          "levels": "2",
-          "creature": "Seagull",
-          "caveat": "",
-          "taskOnly": false,
-          "limited": false
-        },
-        {
-          "name": "The Node",
-          "page": "The Node",
-          "region": "Misthalin",
-          "levels": "2",
-          "creature": "Seagull",
-          "caveat": "",
-          "taskOnly": false,
-          "limited": false
-        },
-        {
-          "name": "Aldarin",
-          "page": "Aldarin",
-          "region": "Varlamore",
-          "levels": "2",
-          "creature": "Seagull",
-          "caveat": "",
-          "taskOnly": false,
-          "limited": false
-        },
-        {
-          "name": "Vatrachos Island",
-          "page": "Vatrachos Island",
-          "region": "N/A",
-          "levels": "2",
-          "creature": "Seagull",
-          "caveat": "",
-          "taskOnly": false,
-          "limited": false
-        },
-        {
-          "name": "The Pandemonium",
-          "page": "The Pandemonium",
-          "region": "N/A",
-          "levels": "2",
-          "creature": "Seagull",
-          "caveat": "",
-          "taskOnly": false,
-          "limited": false
-        },
-        {
-          "name": "Wyrmscraig",
-          "page": "Wyrmscraig",
-          "region": "N/A",
-          "levels": "3",
-          "creature": "Seagull",
-          "caveat": "",
-          "taskOnly": false,
-          "limited": false
-        },
-        {
-          "name": "Red Rock",
-          "page": "Red Rock",
-          "region": "N/A",
-          "levels": "3",
-          "creature": "Seagull",
-          "caveat": "",
-          "taskOnly": false,
-          "limited": false
-        },
-        {
-          "name": "Shimmering Atoll",
-          "page": "Shimmering Atoll",
-          "region": "N/A",
-          "levels": "2",
-          "creature": "Seagull",
-          "caveat": "",
-          "taskOnly": false,
-          "limited": false
-        }
-      ],
-      "requirements": [
-        {
-          "kind": "skill",
-          "key": "slayer",
-          "min": 0,
-          "label": "Slayer"
-        },
-        {
-          "kind": "access",
-          "key": "variant:seagull",
-          "min": 1,
-          "label": "Confirm access and repeatable method for Seagull"
-        }
-      ],
-      "status": "sourced-alternative-access-unreviewed",
-      "source": {
-        "title": "Seagull",
-        "url": "https://oldschool.runescape.wiki/w/Seagull",
-        "revision": 15406500,
-        "timestamp": "2026-11-18T22:19:36Z"
-      }
-    },
-    "penguin-monster": {
-      "id": "penguin-monster",
-      "name": "Penguin (monster)",
-      "assignmentIds": [
-        "birds"
-      ],
-      "forms": [
-        {
-          "combat": 2.0,
-          "hitpoints": 4.0,
-          "att": 1.0,
-          "str": 2.0,
-          "def": 2.0,
-          "mage": 1.0,
-          "range": 1.0,
-          "slaylvl": null,
-          "size": 1.0,
-          "dstab": 0.0,
-          "dslash": 0.0,
-          "dcrush": 0.0,
-          "dmagic": 0.0,
-          "dlight": 0.0,
-          "dstandard": 0.0,
-          "dheavy": 0.0,
-          "attack speed": 4.0,
-          "elementalweaknesspercent": 25.0,
-          "name": "Penguin",
-          "max hit": "1",
-          "attack style": "Stab",
-          "poisonous": "No",
-          "aggressive": "No",
-          "attributes": null,
-          "elementalweaknesstype": "Fire",
-          "immunecannon": "No",
-          "poisonresistance": "0",
-          "venomresistance": "0",
-          "id": "base",
-          "label": "Penguin",
-          "combatText": "2",
-          "attackSpeedText": "4"
-        }
-      ],
-      "defaultForm": "base",
-      "locations": [
-        {
-          "name": "Ardougne Zoo",
-          "page": "Ardougne Zoo",
-          "region": "kandarin",
-          "levels": "2",
-          "creature": "Penguin (monster)",
-          "caveat": "",
-          "taskOnly": false,
-          "limited": false
-        },
-        {
-          "name": "North of Miscellania",
-          "page": "Miscellania",
-          "region": "fremennik",
-          "levels": "2",
-          "creature": "Penguin (monster)",
-          "caveat": "",
-          "taskOnly": false,
-          "limited": false
-        },
-        {
-          "name": "North-west of Miscellania (Fairy ring AJS)",
-          "page": "Miscellania",
-          "region": "fremennik",
-          "levels": "2",
-          "creature": "Penguin (monster)",
-          "caveat": "",
-          "taskOnly": false,
-          "limited": false
-        }
-      ],
-      "requirements": [
-        {
-          "kind": "skill",
-          "key": "slayer",
-          "min": 0,
-          "label": "Slayer"
-        },
-        {
-          "kind": "access",
-          "key": "variant:penguin-monster",
-          "min": 1,
-          "label": "Confirm access and repeatable method for Penguin (monster)"
-        }
-      ],
-      "status": "sourced-alternative-access-unreviewed",
-      "source": {
-        "title": "Penguin (monster)",
-        "url": "https://oldschool.runescape.wiki/w/Penguin_%28monster%29",
-        "revision": 15342942,
-        "timestamp": "2026-09-13T18:41:08Z"
       }
     },
     "duck": {
@@ -33538,6 +32915,708 @@
         "url": "https://oldschool.runescape.wiki/w/Duckling",
         "revision": 15199375,
         "timestamp": "2026-04-28T07:19:28Z"
+      }
+    },
+    "penguin-monster": {
+      "id": "penguin-monster",
+      "name": "Penguin (monster)",
+      "assignmentIds": [
+        "birds"
+      ],
+      "forms": [
+        {
+          "combat": 2.0,
+          "hitpoints": 4.0,
+          "att": 1.0,
+          "str": 2.0,
+          "def": 2.0,
+          "mage": 1.0,
+          "range": 1.0,
+          "slaylvl": null,
+          "size": 1.0,
+          "dstab": 0.0,
+          "dslash": 0.0,
+          "dcrush": 0.0,
+          "dmagic": 0.0,
+          "dlight": 0.0,
+          "dstandard": 0.0,
+          "dheavy": 0.0,
+          "attack speed": 4.0,
+          "elementalweaknesspercent": 25.0,
+          "name": "Penguin",
+          "max hit": "1",
+          "attack style": "Stab",
+          "poisonous": "No",
+          "aggressive": "No",
+          "attributes": null,
+          "elementalweaknesstype": "Fire",
+          "immunecannon": "No",
+          "poisonresistance": "0",
+          "venomresistance": "0",
+          "id": "base",
+          "label": "Penguin",
+          "combatText": "2",
+          "attackSpeedText": "4"
+        }
+      ],
+      "defaultForm": "base",
+      "locations": [
+        {
+          "name": "Ardougne Zoo",
+          "page": "Ardougne Zoo",
+          "region": "kandarin",
+          "levels": "2",
+          "creature": "Penguin (monster)",
+          "caveat": "",
+          "taskOnly": false,
+          "limited": false
+        },
+        {
+          "name": "North of Miscellania",
+          "page": "Miscellania",
+          "region": "fremennik",
+          "levels": "2",
+          "creature": "Penguin (monster)",
+          "caveat": "",
+          "taskOnly": false,
+          "limited": false
+        },
+        {
+          "name": "North-west of Miscellania (Fairy ring AJS)",
+          "page": "Miscellania",
+          "region": "fremennik",
+          "levels": "2",
+          "creature": "Penguin (monster)",
+          "caveat": "",
+          "taskOnly": false,
+          "limited": false
+        }
+      ],
+      "requirements": [
+        {
+          "kind": "skill",
+          "key": "slayer",
+          "min": 0,
+          "label": "Slayer"
+        },
+        {
+          "kind": "access",
+          "key": "variant:penguin-monster",
+          "min": 1,
+          "label": "Confirm access and repeatable method for Penguin (monster)"
+        }
+      ],
+      "status": "sourced-alternative-access-unreviewed",
+      "source": {
+        "title": "Penguin (monster)",
+        "url": "https://oldschool.runescape.wiki/w/Penguin_%28monster%29",
+        "revision": 15342942,
+        "timestamp": "2026-09-13T18:41:08Z"
+      }
+    },
+    "rooster": {
+      "id": "rooster",
+      "name": "Rooster",
+      "assignmentIds": [
+        "birds"
+      ],
+      "forms": [
+        {
+          "combat": 2.0,
+          "hitpoints": 5.0,
+          "att": 1.0,
+          "str": 1.0,
+          "def": 1.0,
+          "mage": 1.0,
+          "range": 1.0,
+          "slaylvl": null,
+          "size": 1.0,
+          "dstab": -42.0,
+          "dslash": -42.0,
+          "dcrush": -42.0,
+          "dmagic": -42.0,
+          "dlight": -42.0,
+          "dstandard": -42.0,
+          "dheavy": -42.0,
+          "attack speed": 4.0,
+          "elementalweaknesspercent": null,
+          "name": "Rooster",
+          "max hit": "0",
+          "attack style": "Stab",
+          "poisonous": "No",
+          "aggressive": "No",
+          "attributes": null,
+          "elementalweaknesstype": null,
+          "immunecannon": "No",
+          "poisonresistance": "100",
+          "venomresistance": "100",
+          "id": "form-1",
+          "label": "Level 2",
+          "combatText": "2",
+          "attackSpeedText": "4"
+        },
+        {
+          "combat": 3.0,
+          "hitpoints": 7.0,
+          "att": 2.0,
+          "str": 2.0,
+          "def": 1.0,
+          "mage": 1.0,
+          "range": 1.0,
+          "slaylvl": null,
+          "size": 1.0,
+          "dstab": -42.0,
+          "dslash": -42.0,
+          "dcrush": -42.0,
+          "dmagic": -42.0,
+          "dlight": -42.0,
+          "dstandard": -42.0,
+          "dheavy": -42.0,
+          "attack speed": 4.0,
+          "elementalweaknesspercent": null,
+          "name": "Rooster",
+          "max hit": "1",
+          "attack style": "Stab",
+          "poisonous": "No",
+          "aggressive": "No",
+          "attributes": null,
+          "elementalweaknesstype": null,
+          "immunecannon": "No",
+          "poisonresistance": "100",
+          "venomresistance": "100",
+          "id": "form-2",
+          "label": "Level 3",
+          "combatText": "3",
+          "attackSpeedText": "4"
+        }
+      ],
+      "defaultForm": "form-1",
+      "locations": [
+        {
+          "name": "Rellekka chicken pen",
+          "page": "Rellekka",
+          "region": "fremennik",
+          "levels": "3",
+          "creature": "Rooster",
+          "caveat": "",
+          "taskOnly": false,
+          "limited": false
+        },
+        {
+          "name": "Tenzing's yard",
+          "page": "Tenzing",
+          "region": "asgarnia",
+          "levels": "3",
+          "creature": "Rooster",
+          "caveat": "",
+          "taskOnly": false,
+          "limited": false
+        },
+        {
+          "name": "Miscellania",
+          "page": "Miscellania",
+          "region": "fremennik",
+          "levels": "2",
+          "creature": "Rooster",
+          "caveat": "",
+          "taskOnly": false,
+          "limited": false
+        },
+        {
+          "name": "Etceteria",
+          "page": "Etceteria",
+          "region": "fremennik",
+          "levels": "2",
+          "creature": "Rooster",
+          "caveat": "",
+          "taskOnly": false,
+          "limited": false
+        }
+      ],
+      "requirements": [
+        {
+          "kind": "skill",
+          "key": "slayer",
+          "min": 0,
+          "label": "Slayer"
+        },
+        {
+          "kind": "access",
+          "key": "variant:rooster",
+          "min": 1,
+          "label": "Confirm access and repeatable method for Rooster"
+        }
+      ],
+      "status": "sourced-alternative-access-unreviewed",
+      "source": {
+        "title": "Rooster",
+        "url": "https://oldschool.runescape.wiki/w/Rooster",
+        "revision": 15406631,
+        "timestamp": "2026-11-18T22:55:18Z"
+      }
+    },
+    "seagull": {
+      "id": "seagull",
+      "name": "Seagull",
+      "assignmentIds": [
+        "birds"
+      ],
+      "forms": [
+        {
+          "combat": 2.0,
+          "hitpoints": 6.0,
+          "att": 1.0,
+          "str": 1.0,
+          "def": 1.0,
+          "mage": 1.0,
+          "range": 1.0,
+          "slaylvl": null,
+          "size": 1.0,
+          "dstab": -42.0,
+          "dslash": -42.0,
+          "dcrush": -42.0,
+          "dmagic": -42.0,
+          "dlight": -42.0,
+          "dstandard": -42.0,
+          "dheavy": -42.0,
+          "attack speed": 4.0,
+          "elementalweaknesspercent": 20.0,
+          "name": "Seagull",
+          "max hit": "0",
+          "attack style": "Crush",
+          "poisonous": "No",
+          "aggressive": "No",
+          "attributes": null,
+          "elementalweaknesstype": "air",
+          "immunecannon": "No",
+          "poisonresistance": "0",
+          "venomresistance": "0",
+          "id": "form-1",
+          "label": "Level 2",
+          "combatText": "2",
+          "attackSpeedText": "4"
+        },
+        {
+          "combat": 3.0,
+          "hitpoints": 10.0,
+          "att": 1.0,
+          "str": 1.0,
+          "def": 1.0,
+          "mage": 1.0,
+          "range": 1.0,
+          "slaylvl": null,
+          "size": 1.0,
+          "dstab": -42.0,
+          "dslash": -42.0,
+          "dcrush": -42.0,
+          "dmagic": -42.0,
+          "dlight": -42.0,
+          "dstandard": -42.0,
+          "dheavy": -42.0,
+          "attack speed": 4.0,
+          "elementalweaknesspercent": 20.0,
+          "name": "Seagull",
+          "max hit": "0",
+          "attack style": "Crush",
+          "poisonous": "No",
+          "aggressive": "No",
+          "attributes": null,
+          "elementalweaknesstype": "air",
+          "immunecannon": "No",
+          "poisonresistance": "0",
+          "venomresistance": "0",
+          "id": "form-2",
+          "label": "Level 3",
+          "combatText": "3",
+          "attackSpeedText": "4"
+        }
+      ],
+      "defaultForm": "form-1",
+      "locations": [
+        {
+          "name": "Corsair Cove",
+          "page": "Corsair Cove",
+          "region": "Kandarin",
+          "levels": "2, 3",
+          "creature": "Seagull",
+          "caveat": "",
+          "taskOnly": false,
+          "limited": false
+        },
+        {
+          "name": "Port Sarim",
+          "page": "Port Sarim",
+          "region": "Asgarnia",
+          "levels": "2, 3",
+          "creature": "Seagull",
+          "caveat": "",
+          "taskOnly": false,
+          "limited": false
+        },
+        {
+          "name": "Port Piscarilius",
+          "page": "Port Piscarilius",
+          "region": "Kourend",
+          "levels": "2, 3",
+          "creature": "Seagull",
+          "caveat": "",
+          "taskOnly": false,
+          "limited": false
+        },
+        {
+          "name": "Ruins of Unkah",
+          "page": "Ruins of Unkah",
+          "region": "Desert",
+          "levels": "2",
+          "creature": "Seagull",
+          "caveat": "",
+          "taskOnly": false,
+          "limited": false
+        },
+        {
+          "name": "Uzer Oasis",
+          "page": "Uzer Oasis",
+          "region": "Desert",
+          "levels": "2",
+          "creature": "Seagull",
+          "caveat": "",
+          "taskOnly": false,
+          "limited": false
+        },
+        {
+          "name": "The Node",
+          "page": "The Node",
+          "region": "Misthalin",
+          "levels": "2",
+          "creature": "Seagull",
+          "caveat": "",
+          "taskOnly": false,
+          "limited": false
+        },
+        {
+          "name": "Aldarin",
+          "page": "Aldarin",
+          "region": "Varlamore",
+          "levels": "2",
+          "creature": "Seagull",
+          "caveat": "",
+          "taskOnly": false,
+          "limited": false
+        },
+        {
+          "name": "Vatrachos Island",
+          "page": "Vatrachos Island",
+          "region": "N/A",
+          "levels": "2",
+          "creature": "Seagull",
+          "caveat": "",
+          "taskOnly": false,
+          "limited": false
+        },
+        {
+          "name": "The Pandemonium",
+          "page": "The Pandemonium",
+          "region": "N/A",
+          "levels": "2",
+          "creature": "Seagull",
+          "caveat": "",
+          "taskOnly": false,
+          "limited": false
+        },
+        {
+          "name": "Wyrmscraig",
+          "page": "Wyrmscraig",
+          "region": "N/A",
+          "levels": "3",
+          "creature": "Seagull",
+          "caveat": "",
+          "taskOnly": false,
+          "limited": false
+        },
+        {
+          "name": "Red Rock",
+          "page": "Red Rock",
+          "region": "N/A",
+          "levels": "3",
+          "creature": "Seagull",
+          "caveat": "",
+          "taskOnly": false,
+          "limited": false
+        },
+        {
+          "name": "Shimmering Atoll",
+          "page": "Shimmering Atoll",
+          "region": "N/A",
+          "levels": "2",
+          "creature": "Seagull",
+          "caveat": "",
+          "taskOnly": false,
+          "limited": false
+        }
+      ],
+      "requirements": [
+        {
+          "kind": "skill",
+          "key": "slayer",
+          "min": 0,
+          "label": "Slayer"
+        },
+        {
+          "kind": "access",
+          "key": "variant:seagull",
+          "min": 1,
+          "label": "Confirm access and repeatable method for Seagull"
+        }
+      ],
+      "status": "sourced-alternative-access-unreviewed",
+      "source": {
+        "title": "Seagull",
+        "url": "https://oldschool.runescape.wiki/w/Seagull",
+        "revision": 15406500,
+        "timestamp": "2026-11-18T22:19:36Z"
+      }
+    },
+    "terrorbird": {
+      "id": "terrorbird",
+      "name": "Terrorbird",
+      "assignmentIds": [
+        "birds"
+      ],
+      "forms": [
+        {
+          "combat": 28.0,
+          "hitpoints": 34.0,
+          "att": 23.0,
+          "str": 23.0,
+          "def": 19.0,
+          "mage": 1.0,
+          "range": 1.0,
+          "slaylvl": null,
+          "size": 2.0,
+          "dstab": 0.0,
+          "dslash": 0.0,
+          "dcrush": 0.0,
+          "dmagic": 0.0,
+          "dlight": 0.0,
+          "dstandard": 0.0,
+          "dheavy": 0.0,
+          "attack speed": 4.0,
+          "elementalweaknesspercent": null,
+          "name": "Terrorbird",
+          "max hit": "3",
+          "attack style": "Stab",
+          "poisonous": "No",
+          "aggressive": "No",
+          "attributes": null,
+          "elementalweaknesstype": null,
+          "immunecannon": "No",
+          "poisonresistance": "0",
+          "venomresistance": "0",
+          "id": "form-1",
+          "label": "1",
+          "combatText": "28",
+          "attackSpeedText": "4"
+        },
+        {
+          "combat": 28.0,
+          "hitpoints": 34.0,
+          "att": 23.0,
+          "str": 23.0,
+          "def": 19.0,
+          "mage": 1.0,
+          "range": 1.0,
+          "slaylvl": null,
+          "size": 2.0,
+          "dstab": 0.0,
+          "dslash": 0.0,
+          "dcrush": 0.0,
+          "dmagic": 0.0,
+          "dlight": 0.0,
+          "dstandard": 0.0,
+          "dheavy": 0.0,
+          "attack speed": 4.0,
+          "elementalweaknesspercent": null,
+          "name": "Terrorbird",
+          "max hit": "3",
+          "attack style": "Stab",
+          "poisonous": "No",
+          "aggressive": "No",
+          "attributes": null,
+          "elementalweaknesstype": null,
+          "immunecannon": "No",
+          "poisonresistance": "0",
+          "venomresistance": "0",
+          "id": "form-2",
+          "label": "2",
+          "combatText": "28",
+          "attackSpeedText": "4"
+        },
+        {
+          "combat": 28.0,
+          "hitpoints": 34.0,
+          "att": 23.0,
+          "str": 23.0,
+          "def": 19.0,
+          "mage": 1.0,
+          "range": 1.0,
+          "slaylvl": null,
+          "size": 2.0,
+          "dstab": 0.0,
+          "dslash": 0.0,
+          "dcrush": 0.0,
+          "dmagic": 0.0,
+          "dlight": 0.0,
+          "dstandard": 0.0,
+          "dheavy": 0.0,
+          "attack speed": 4.0,
+          "elementalweaknesspercent": null,
+          "name": "Terrorbird",
+          "max hit": "3",
+          "attack style": "Stab",
+          "poisonous": "No",
+          "aggressive": "No",
+          "attributes": null,
+          "elementalweaknesstype": null,
+          "immunecannon": "No",
+          "poisonresistance": "0",
+          "venomresistance": "0",
+          "id": "form-3",
+          "label": "3",
+          "combatText": "28",
+          "attackSpeedText": "4"
+        }
+      ],
+      "defaultForm": "form-1",
+      "locations": [
+        {
+          "name": "Tree Gnome Stronghold",
+          "page": "Tree Gnome Stronghold",
+          "region": "Kandarin",
+          "levels": "28",
+          "creature": "Terrorbird",
+          "caveat": "",
+          "taskOnly": false,
+          "limited": false
+        },
+        {
+          "name": "Tree Gnome Stronghold",
+          "page": "Tree Gnome Stronghold",
+          "region": "Kandarin",
+          "levels": "28",
+          "creature": "Terrorbird",
+          "caveat": "",
+          "taskOnly": false,
+          "limited": false
+        },
+        {
+          "name": "Tree Gnome Village maze",
+          "page": "Tree Gnome Village (location)",
+          "region": "Kandarin",
+          "levels": "28",
+          "creature": "Terrorbird",
+          "caveat": "",
+          "taskOnly": false,
+          "limited": false
+        }
+      ],
+      "requirements": [
+        {
+          "kind": "skill",
+          "key": "slayer",
+          "min": 0,
+          "label": "Slayer"
+        },
+        {
+          "kind": "access",
+          "key": "variant:terrorbird",
+          "min": 1,
+          "label": "Confirm access and repeatable method for Terrorbird"
+        }
+      ],
+      "status": "sourced-alternative-access-unreviewed",
+      "source": {
+        "title": "Terrorbird",
+        "url": "https://oldschool.runescape.wiki/w/Terrorbird",
+        "revision": 15406496,
+        "timestamp": "2026-11-18T22:18:51Z"
+      }
+    },
+    "undead-chicken": {
+      "id": "undead-chicken",
+      "name": "Undead chicken",
+      "assignmentIds": [
+        "birds",
+        "zombies"
+      ],
+      "forms": [
+        {
+          "combat": 1.0,
+          "hitpoints": 3.0,
+          "att": 1.0,
+          "str": 1.0,
+          "def": 1.0,
+          "mage": 1.0,
+          "range": 1.0,
+          "slaylvl": null,
+          "size": 1.0,
+          "dstab": -42.0,
+          "dslash": -42.0,
+          "dcrush": -42.0,
+          "dmagic": -42.0,
+          "dlight": -42.0,
+          "dstandard": -42.0,
+          "dheavy": -42.0,
+          "attack speed": 4.0,
+          "elementalweaknesspercent": 50.0,
+          "name": "Undead chicken",
+          "max hit": "0",
+          "attack style": "Stab",
+          "poisonous": "No",
+          "aggressive": "No",
+          "attributes": "undead",
+          "elementalweaknesstype": "Fire",
+          "immunecannon": "No",
+          "poisonresistance": "0",
+          "venomresistance": "0",
+          "id": "base",
+          "label": "Undead chicken",
+          "combatText": "1",
+          "attackSpeedText": "4"
+        }
+      ],
+      "defaultForm": "base",
+      "locations": [
+        {
+          "name": "Alice's farm, west of the Ectofuntus",
+          "page": "Alice's farm",
+          "region": "Morytania",
+          "levels": "1",
+          "creature": "Undead chicken",
+          "caveat": "",
+          "taskOnly": false,
+          "limited": false
+        }
+      ],
+      "requirements": [
+        {
+          "kind": "skill",
+          "key": "slayer",
+          "min": 0,
+          "label": "Slayer"
+        },
+        {
+          "kind": "access",
+          "key": "variant:undead-chicken",
+          "min": 1,
+          "label": "Confirm access and repeatable method for Undead chicken"
+        }
+      ],
+      "status": "sourced-alternative-access-unreviewed",
+      "source": {
+        "title": "Undead chicken",
+        "url": "https://oldschool.runescape.wiki/w/Undead_chicken",
+        "revision": 15331040,
+        "timestamp": "2026-09-04T21:31:33Z"
       }
     },
     "brutus": {
@@ -36180,6 +36259,117 @@
         "timestamp": "2026-10-16T00:12:05Z"
       }
     },
+    "scurrius": {
+      "id": "scurrius",
+      "name": "Scurrius",
+      "assignmentIds": [
+        "rats"
+      ],
+      "forms": [
+        {
+          "combat": 200.0,
+          "hitpoints": 500.0,
+          "att": 300.0,
+          "str": 100.0,
+          "def": 60.0,
+          "mage": 50.0,
+          "range": 50.0,
+          "slaylvl": null,
+          "size": 3.0,
+          "dstab": 20.0,
+          "dslash": 20.0,
+          "dcrush": 20.0,
+          "dmagic": 10.0,
+          "dlight": 20.0,
+          "dstandard": 20.0,
+          "dheavy": 20.0,
+          "attack speed": 4.0,
+          "elementalweaknesspercent": null,
+          "name": "Scurrius",
+          "max hit": "13 (Melee), 8 (Magic), 7 (Ranged), 22 (Rockfall)",
+          "attack style": "Magic, Ranged, Melee",
+          "poisonous": "No",
+          "aggressive": "Yes",
+          "attributes": "rat",
+          "elementalweaknesstype": null,
+          "immunecannon": "Yes",
+          "poisonresistance": "0",
+          "venomresistance": "Poison",
+          "id": "form-1",
+          "label": "Solo",
+          "combatText": "200",
+          "attackSpeedText": "4"
+        },
+        {
+          "combat": 250.0,
+          "hitpoints": 1500.0,
+          "att": 300.0,
+          "str": 100.0,
+          "def": 100.0,
+          "mage": 100.0,
+          "range": 100.0,
+          "slaylvl": null,
+          "size": 3.0,
+          "dstab": 20.0,
+          "dslash": 20.0,
+          "dcrush": 20.0,
+          "dmagic": 10.0,
+          "dlight": 20.0,
+          "dstandard": 20.0,
+          "dheavy": 20.0,
+          "attack speed": 4.0,
+          "elementalweaknesspercent": null,
+          "name": "Scurrius",
+          "max hit": "13 (Melee), 14 (Magic), 13 (Ranged), 24 (Rockfall)",
+          "attack style": "Magic, Ranged, Melee",
+          "poisonous": "No",
+          "aggressive": "Yes",
+          "attributes": "rat",
+          "elementalweaknesstype": null,
+          "immunecannon": "Yes",
+          "poisonresistance": "0",
+          "venomresistance": "Poison",
+          "id": "form-2",
+          "label": "Group",
+          "combatText": "250",
+          "attackSpeedText": "4"
+        }
+      ],
+      "defaultForm": "form-1",
+      "locations": [
+        {
+          "name": "Varrock Sewers",
+          "page": "Varrock Sewers",
+          "region": "Misthalin",
+          "levels": "200, 250",
+          "creature": "Scurrius",
+          "caveat": "",
+          "taskOnly": false,
+          "limited": false
+        }
+      ],
+      "requirements": [
+        {
+          "kind": "skill",
+          "key": "slayer",
+          "min": 0,
+          "label": "Slayer"
+        },
+        {
+          "kind": "access",
+          "key": "variant:scurrius",
+          "min": 1,
+          "label": "Confirm access and repeatable method for Scurrius"
+        }
+      ],
+      "status": "sourced-alternative-access-unreviewed",
+      "source": {
+        "title": "Scurrius",
+        "url": "https://oldschool.runescape.wiki/w/Scurrius",
+        "revision": 15402984,
+        "timestamp": "2026-11-15T04:02:25Z"
+      }
+    },
     "dungeon-rat": {
       "id": "dungeon-rat",
       "name": "Dungeon rat",
@@ -36441,90 +36631,56 @@
         "timestamp": "2026-04-28T07:23:29Z"
       }
     },
-    "scurrius": {
-      "id": "scurrius",
-      "name": "Scurrius",
+    "scorpia": {
+      "id": "scorpia",
+      "name": "Scorpia",
       "assignmentIds": [
-        "rats"
+        "scorpions"
       ],
       "forms": [
         {
-          "combat": 200.0,
-          "hitpoints": 500.0,
-          "att": 300.0,
-          "str": 100.0,
-          "def": 60.0,
-          "mage": 50.0,
-          "range": 50.0,
+          "combat": 225.0,
+          "hitpoints": 200.0,
+          "att": 250.0,
+          "str": 150.0,
+          "def": 180.0,
+          "mage": 1.0,
+          "range": 1.0,
           "slaylvl": null,
-          "size": 3.0,
-          "dstab": 20.0,
-          "dslash": 20.0,
-          "dcrush": 20.0,
-          "dmagic": 10.0,
-          "dlight": 20.0,
-          "dstandard": 20.0,
-          "dheavy": 20.0,
+          "size": 5.0,
+          "dstab": 246.0,
+          "dslash": 284.0,
+          "dcrush": 284.0,
+          "dmagic": 44.0,
+          "dlight": 284.0,
+          "dstandard": 284.0,
+          "dheavy": 284.0,
           "attack speed": 4.0,
-          "elementalweaknesspercent": null,
-          "name": "Scurrius",
-          "max hit": "13 (Melee), 8 (Magic), 7 (Ranged), 22 (Rockfall)",
-          "attack style": "Magic, Ranged, Melee",
-          "poisonous": "No",
+          "elementalweaknesspercent": 35.0,
+          "name": "Scorpia",
+          "max hit": "16",
+          "attack style": "Stab",
+          "poisonous": "Yes (20)",
           "aggressive": "Yes",
-          "attributes": "rat",
-          "elementalweaknesstype": null,
-          "immunecannon": "Yes",
+          "attributes": null,
+          "elementalweaknesstype": "Fire",
+          "immunecannon": "No",
           "poisonresistance": "0",
-          "venomresistance": "Poison",
-          "id": "form-1",
-          "label": "Solo",
-          "combatText": "200",
-          "attackSpeedText": "4"
-        },
-        {
-          "combat": 250.0,
-          "hitpoints": 1500.0,
-          "att": 300.0,
-          "str": 100.0,
-          "def": 100.0,
-          "mage": 100.0,
-          "range": 100.0,
-          "slaylvl": null,
-          "size": 3.0,
-          "dstab": 20.0,
-          "dslash": 20.0,
-          "dcrush": 20.0,
-          "dmagic": 10.0,
-          "dlight": 20.0,
-          "dstandard": 20.0,
-          "dheavy": 20.0,
-          "attack speed": 4.0,
-          "elementalweaknesspercent": null,
-          "name": "Scurrius",
-          "max hit": "13 (Melee), 14 (Magic), 13 (Ranged), 24 (Rockfall)",
-          "attack style": "Magic, Ranged, Melee",
-          "poisonous": "No",
-          "aggressive": "Yes",
-          "attributes": "rat",
-          "elementalweaknesstype": null,
-          "immunecannon": "Yes",
-          "poisonresistance": "0",
-          "venomresistance": "Poison",
-          "id": "form-2",
-          "label": "Group",
-          "combatText": "250",
+          "venomresistance": "0",
+          "id": "base",
+          "label": "Scorpia",
+          "combatText": "225",
           "attackSpeedText": "4"
         }
       ],
-      "defaultForm": "form-1",
+      "defaultForm": "base",
       "locations": [
         {
-          "name": "Varrock Sewers",
-          "page": "Varrock Sewers",
-          "region": "Misthalin",
-          "levels": "200, 250",
-          "creature": "Scurrius",
+          "name": "Cave in the Scorpion Pit (north-east Wilderness)",
+          "page": "Scorpion Pit",
+          "region": "Wilderness",
+          "levels": "225",
+          "creature": "Scorpia",
           "caveat": "",
           "taskOnly": false,
           "limited": false
@@ -36539,17 +36695,17 @@
         },
         {
           "kind": "access",
-          "key": "variant:scurrius",
+          "key": "variant:scorpia",
           "min": 1,
-          "label": "Confirm access and repeatable method for Scurrius"
+          "label": "Confirm access and repeatable method for Scorpia"
         }
       ],
       "status": "sourced-alternative-access-unreviewed",
       "source": {
-        "title": "Scurrius",
-        "url": "https://oldschool.runescape.wiki/w/Scurrius",
-        "revision": 15402984,
-        "timestamp": "2026-11-15T04:02:25Z"
+        "title": "Scorpia",
+        "url": "https://oldschool.runescape.wiki/w/Scorpia",
+        "revision": 15362166,
+        "timestamp": "2026-10-03T12:53:49Z"
       }
     },
     "king-scorpion": {
@@ -36843,83 +36999,6 @@
         "timestamp": "2026-04-28T07:23:53Z"
       }
     },
-    "scorpia": {
-      "id": "scorpia",
-      "name": "Scorpia",
-      "assignmentIds": [
-        "scorpions"
-      ],
-      "forms": [
-        {
-          "combat": 225.0,
-          "hitpoints": 200.0,
-          "att": 250.0,
-          "str": 150.0,
-          "def": 180.0,
-          "mage": 1.0,
-          "range": 1.0,
-          "slaylvl": null,
-          "size": 5.0,
-          "dstab": 246.0,
-          "dslash": 284.0,
-          "dcrush": 284.0,
-          "dmagic": 44.0,
-          "dlight": 284.0,
-          "dstandard": 284.0,
-          "dheavy": 284.0,
-          "attack speed": 4.0,
-          "elementalweaknesspercent": 35.0,
-          "name": "Scorpia",
-          "max hit": "16",
-          "attack style": "Stab",
-          "poisonous": "Yes (20)",
-          "aggressive": "Yes",
-          "attributes": null,
-          "elementalweaknesstype": "Fire",
-          "immunecannon": "No",
-          "poisonresistance": "0",
-          "venomresistance": "0",
-          "id": "base",
-          "label": "Scorpia",
-          "combatText": "225",
-          "attackSpeedText": "4"
-        }
-      ],
-      "defaultForm": "base",
-      "locations": [
-        {
-          "name": "Cave in the Scorpion Pit (north-east Wilderness)",
-          "page": "Scorpion Pit",
-          "region": "Wilderness",
-          "levels": "225",
-          "creature": "Scorpia",
-          "caveat": "",
-          "taskOnly": false,
-          "limited": false
-        }
-      ],
-      "requirements": [
-        {
-          "kind": "skill",
-          "key": "slayer",
-          "min": 0,
-          "label": "Slayer"
-        },
-        {
-          "kind": "access",
-          "key": "variant:scorpia",
-          "min": 1,
-          "label": "Confirm access and repeatable method for Scorpia"
-        }
-      ],
-      "status": "sourced-alternative-access-unreviewed",
-      "source": {
-        "title": "Scorpia",
-        "url": "https://oldschool.runescape.wiki/w/Scorpia",
-        "revision": 15362166,
-        "timestamp": "2026-10-03T12:53:49Z"
-      }
-    },
     "lobstrosity": {
       "id": "lobstrosity",
       "name": "Lobstrosity",
@@ -37206,6 +37285,217 @@
         "timestamp": "2026-07-17T00:37:52Z"
       }
     },
+    "vet-ion": {
+      "id": "vet-ion",
+      "name": "Vet'ion",
+      "assignmentIds": [
+        "skeletons"
+      ],
+      "forms": [
+        {
+          "combat": 454.0,
+          "hitpoints": 255.0,
+          "att": 430.0,
+          "str": 430.0,
+          "def": 395.0,
+          "mage": 300.0,
+          "range": 1.0,
+          "slaylvl": null,
+          "size": 3.0,
+          "dstab": 201.0,
+          "dslash": 200.0,
+          "dcrush": -10.0,
+          "dmagic": 250.0,
+          "dlight": 270.0,
+          "dstandard": 270.0,
+          "dheavy": 270.0,
+          "attack speed": 6.0,
+          "elementalweaknesspercent": null,
+          "name": "Vet'ion",
+          "max hit": "44",
+          "attack style": "Slash, Magic",
+          "poisonous": "No",
+          "aggressive": "Yes",
+          "attributes": "undead",
+          "elementalweaknesstype": null,
+          "immunecannon": "No",
+          "poisonresistance": "100",
+          "venomresistance": "100",
+          "id": "form-1",
+          "label": "Normal",
+          "combatText": "454",
+          "attackSpeedText": "6"
+        },
+        {
+          "combat": 454.0,
+          "hitpoints": 255.0,
+          "att": 430.0,
+          "str": 430.0,
+          "def": 395.0,
+          "mage": 300.0,
+          "range": 1.0,
+          "slaylvl": null,
+          "size": 3.0,
+          "dstab": 201.0,
+          "dslash": 200.0,
+          "dcrush": -10.0,
+          "dmagic": 250.0,
+          "dlight": 270.0,
+          "dstandard": 270.0,
+          "dheavy": 270.0,
+          "attack speed": 5.0,
+          "elementalweaknesspercent": null,
+          "name": "Vet'ion",
+          "max hit": "44",
+          "attack style": "Slash, Magic",
+          "poisonous": "No",
+          "aggressive": "Yes",
+          "attributes": "undead",
+          "elementalweaknesstype": null,
+          "immunecannon": "No",
+          "poisonresistance": "100",
+          "venomresistance": "100",
+          "id": "form-2",
+          "label": "Enraged",
+          "combatText": "454",
+          "attackSpeedText": "5"
+        }
+      ],
+      "defaultForm": "form-1",
+      "locations": [
+        {
+          "name": "Vet'ion's Rest",
+          "page": "Vet'ion's Rest",
+          "region": "Wilderness",
+          "levels": "454",
+          "creature": "Vet'ion",
+          "caveat": "",
+          "taskOnly": false,
+          "limited": false
+        }
+      ],
+      "requirements": [
+        {
+          "kind": "skill",
+          "key": "slayer",
+          "min": 0,
+          "label": "Slayer"
+        },
+        {
+          "kind": "access",
+          "key": "variant:vet-ion",
+          "min": 1,
+          "label": "Confirm access and repeatable method for Vet'ion"
+        }
+      ],
+      "status": "sourced-alternative-access-unreviewed",
+      "source": {
+        "title": "Vet'ion",
+        "url": "https://oldschool.runescape.wiki/w/Vet%27ion",
+        "revision": 15360817,
+        "timestamp": "2026-10-02T21:20:05Z"
+      }
+    },
+    "calvar-ion": {
+      "id": "calvar-ion",
+      "name": "Calvar'ion",
+      "assignmentIds": [
+        "skeletons"
+      ],
+      "forms": [
+        {
+          "combat": 264.0,
+          "hitpoints": 150.0,
+          "att": 250.0,
+          "str": 250.0,
+          "def": 225.0,
+          "mage": 178.0,
+          "range": 1.0,
+          "slaylvl": null,
+          "size": 3.0,
+          "dstab": 130.0,
+          "dslash": 128.0,
+          "dcrush": -10.0,
+          "dmagic": 198.0,
+          "dlight": 211.0,
+          "dstandard": 211.0,
+          "dheavy": 211.0,
+          "attack speed": 6.0,
+          "elementalweaknesspercent": null,
+          "name": "Calvar'ion",
+          "max hit": "26",
+          "attack style": "Slash, Magic",
+          "poisonous": "No",
+          "aggressive": "Yes",
+          "attributes": "undead",
+          "elementalweaknesstype": null,
+          "immunecannon": "Not immune",
+          "poisonresistance": "100",
+          "venomresistance": "100",
+          "id": "form-1",
+          "label": "Normal",
+          "combatText": "264",
+          "attackSpeedText": "6"
+        },
+        {
+          "combat": 264.0,
+          "hitpoints": 150.0,
+          "att": 250.0,
+          "str": 250.0,
+          "def": 225.0,
+          "mage": 178.0,
+          "range": 1.0,
+          "slaylvl": null,
+          "size": 3.0,
+          "dstab": 130.0,
+          "dslash": 128.0,
+          "dcrush": -10.0,
+          "dmagic": 198.0,
+          "dlight": 211.0,
+          "dstandard": 211.0,
+          "dheavy": 211.0,
+          "attack speed": 5.0,
+          "elementalweaknesspercent": null,
+          "name": "Calvar'ion",
+          "max hit": "26",
+          "attack style": "Slash, Magic",
+          "poisonous": "No",
+          "aggressive": "Yes",
+          "attributes": "undead",
+          "elementalweaknesstype": null,
+          "immunecannon": "Not immune",
+          "poisonresistance": "100",
+          "venomresistance": "100",
+          "id": "form-2",
+          "label": "Enraged",
+          "combatText": "264",
+          "attackSpeedText": "5"
+        }
+      ],
+      "defaultForm": "form-1",
+      "locations": [],
+      "requirements": [
+        {
+          "kind": "skill",
+          "key": "slayer",
+          "min": 0,
+          "label": "Slayer"
+        },
+        {
+          "kind": "access",
+          "key": "variant:calvar-ion",
+          "min": 1,
+          "label": "Confirm access and repeatable method for Calvar'ion"
+        }
+      ],
+      "status": "sourced-alternative-access-unreviewed",
+      "source": {
+        "title": "Calvar'ion",
+        "url": "https://oldschool.runescape.wiki/w/Calvar%27ion",
+        "revision": 15397210,
+        "timestamp": "2026-11-09T02:55:45Z"
+      }
+    },
     "skeleton-mage": {
       "id": "skeleton-mage",
       "name": "Skeleton Mage",
@@ -37335,117 +37625,6 @@
         "url": "https://oldschool.runescape.wiki/w/Skeleton_Mage",
         "revision": 15363021,
         "timestamp": "2026-10-03T16:57:09Z"
-      }
-    },
-    "vet-ion": {
-      "id": "vet-ion",
-      "name": "Vet'ion",
-      "assignmentIds": [
-        "skeletons"
-      ],
-      "forms": [
-        {
-          "combat": 454.0,
-          "hitpoints": 255.0,
-          "att": 430.0,
-          "str": 430.0,
-          "def": 395.0,
-          "mage": 300.0,
-          "range": 1.0,
-          "slaylvl": null,
-          "size": 3.0,
-          "dstab": 201.0,
-          "dslash": 200.0,
-          "dcrush": -10.0,
-          "dmagic": 250.0,
-          "dlight": 270.0,
-          "dstandard": 270.0,
-          "dheavy": 270.0,
-          "attack speed": 6.0,
-          "elementalweaknesspercent": null,
-          "name": "Vet'ion",
-          "max hit": "44",
-          "attack style": "Slash, Magic",
-          "poisonous": "No",
-          "aggressive": "Yes",
-          "attributes": "undead",
-          "elementalweaknesstype": null,
-          "immunecannon": "No",
-          "poisonresistance": "100",
-          "venomresistance": "100",
-          "id": "form-1",
-          "label": "Normal",
-          "combatText": "454",
-          "attackSpeedText": "6"
-        },
-        {
-          "combat": 454.0,
-          "hitpoints": 255.0,
-          "att": 430.0,
-          "str": 430.0,
-          "def": 395.0,
-          "mage": 300.0,
-          "range": 1.0,
-          "slaylvl": null,
-          "size": 3.0,
-          "dstab": 201.0,
-          "dslash": 200.0,
-          "dcrush": -10.0,
-          "dmagic": 250.0,
-          "dlight": 270.0,
-          "dstandard": 270.0,
-          "dheavy": 270.0,
-          "attack speed": 5.0,
-          "elementalweaknesspercent": null,
-          "name": "Vet'ion",
-          "max hit": "44",
-          "attack style": "Slash, Magic",
-          "poisonous": "No",
-          "aggressive": "Yes",
-          "attributes": "undead",
-          "elementalweaknesstype": null,
-          "immunecannon": "No",
-          "poisonresistance": "100",
-          "venomresistance": "100",
-          "id": "form-2",
-          "label": "Enraged",
-          "combatText": "454",
-          "attackSpeedText": "5"
-        }
-      ],
-      "defaultForm": "form-1",
-      "locations": [
-        {
-          "name": "Vet'ion's Rest",
-          "page": "Vet'ion's Rest",
-          "region": "Wilderness",
-          "levels": "454",
-          "creature": "Vet'ion",
-          "caveat": "",
-          "taskOnly": false,
-          "limited": false
-        }
-      ],
-      "requirements": [
-        {
-          "kind": "skill",
-          "key": "slayer",
-          "min": 0,
-          "label": "Slayer"
-        },
-        {
-          "kind": "access",
-          "key": "variant:vet-ion",
-          "min": 1,
-          "label": "Confirm access and repeatable method for Vet'ion"
-        }
-      ],
-      "status": "sourced-alternative-access-unreviewed",
-      "source": {
-        "title": "Vet'ion",
-        "url": "https://oldschool.runescape.wiki/w/Vet%27ion",
-        "revision": 15360817,
-        "timestamp": "2026-10-02T21:20:05Z"
       }
     },
     "skogre": {
@@ -37913,83 +38092,126 @@
         "timestamp": "2026-11-03T15:32:25Z"
       }
     },
-    "calvar-ion": {
-      "id": "calvar-ion",
-      "name": "Calvar'ion",
+    "venenatis": {
+      "id": "venenatis",
+      "name": "Venenatis",
       "assignmentIds": [
-        "skeletons"
+        "spiders"
       ],
       "forms": [
         {
-          "combat": 264.0,
-          "hitpoints": 150.0,
-          "att": 250.0,
-          "str": 250.0,
-          "def": 225.0,
-          "mage": 178.0,
-          "range": 1.0,
+          "combat": 464.0,
+          "hitpoints": 850.0,
+          "att": 300.0,
+          "str": 200.0,
+          "def": 321.0,
+          "mage": 300.0,
+          "range": 350.0,
           "slaylvl": null,
-          "size": 3.0,
-          "dstab": 130.0,
-          "dslash": 128.0,
-          "dcrush": -10.0,
-          "dmagic": 198.0,
-          "dlight": 211.0,
-          "dstandard": 211.0,
-          "dheavy": 211.0,
-          "attack speed": 6.0,
-          "elementalweaknesspercent": null,
-          "name": "Calvar'ion",
-          "max hit": "26",
-          "attack style": "Slash, Magic",
+          "size": 4.0,
+          "dstab": 100.0,
+          "dslash": 100.0,
+          "dcrush": 10.0,
+          "dmagic": 300.0,
+          "dlight": 150.0,
+          "dstandard": 150.0,
+          "dheavy": 150.0,
+          "attack speed": 4.0,
+          "elementalweaknesspercent": 40.0,
+          "name": "Venenatis",
+          "max hit": "21 (Melee), 35 (Ranged), 30 (Magic)",
+          "attack style": "Stab, Magic, Ranged",
           "poisonous": "No",
           "aggressive": "Yes",
-          "attributes": "undead",
-          "elementalweaknesstype": null,
-          "immunecannon": "Not immune",
+          "attributes": null,
+          "elementalweaknesstype": "Fire",
+          "immunecannon": "No",
           "poisonresistance": "100",
           "venomresistance": "100",
-          "id": "form-1",
-          "label": "Normal",
-          "combatText": "264",
-          "attackSpeedText": "6"
-        },
-        {
-          "combat": 264.0,
-          "hitpoints": 150.0,
-          "att": 250.0,
-          "str": 250.0,
-          "def": 225.0,
-          "mage": 178.0,
-          "range": 1.0,
-          "slaylvl": null,
-          "size": 3.0,
-          "dstab": 130.0,
-          "dslash": 128.0,
-          "dcrush": -10.0,
-          "dmagic": 198.0,
-          "dlight": 211.0,
-          "dstandard": 211.0,
-          "dheavy": 211.0,
-          "attack speed": 5.0,
-          "elementalweaknesspercent": null,
-          "name": "Calvar'ion",
-          "max hit": "26",
-          "attack style": "Slash, Magic",
-          "poisonous": "No",
-          "aggressive": "Yes",
-          "attributes": "undead",
-          "elementalweaknesstype": null,
-          "immunecannon": "Not immune",
-          "poisonresistance": "100",
-          "venomresistance": "100",
-          "id": "form-2",
-          "label": "Enraged",
-          "combatText": "264",
-          "attackSpeedText": "5"
+          "id": "base",
+          "label": "Venenatis",
+          "combatText": "464",
+          "attackSpeedText": "4"
         }
       ],
-      "defaultForm": "form-1",
+      "defaultForm": "base",
+      "locations": [
+        {
+          "name": "Silk Chasm",
+          "page": "Silk Chasm",
+          "region": "Wilderness",
+          "levels": "464",
+          "creature": "Venenatis",
+          "caveat": "",
+          "taskOnly": false,
+          "limited": false
+        }
+      ],
+      "requirements": [
+        {
+          "kind": "skill",
+          "key": "slayer",
+          "min": 0,
+          "label": "Slayer"
+        },
+        {
+          "kind": "access",
+          "key": "variant:venenatis",
+          "min": 1,
+          "label": "Confirm access and repeatable method for Venenatis"
+        }
+      ],
+      "status": "sourced-alternative-access-unreviewed",
+      "source": {
+        "title": "Venenatis",
+        "url": "https://oldschool.runescape.wiki/w/Venenatis",
+        "revision": 15403230,
+        "timestamp": "2026-11-15T17:04:18Z"
+      }
+    },
+    "spindel": {
+      "id": "spindel",
+      "name": "Spindel",
+      "assignmentIds": [
+        "spiders"
+      ],
+      "forms": [
+        {
+          "combat": 302.0,
+          "hitpoints": 515.0,
+          "att": 200.0,
+          "str": 130.0,
+          "def": 225.0,
+          "mage": 235.0,
+          "range": 286.0,
+          "slaylvl": null,
+          "size": 4.0,
+          "dstab": 70.0,
+          "dslash": 70.0,
+          "dcrush": 10.0,
+          "dmagic": 205.0,
+          "dlight": 103.0,
+          "dstandard": 103.0,
+          "dheavy": 103.0,
+          "attack speed": 4.0,
+          "elementalweaknesspercent": 25.0,
+          "name": "Spindel",
+          "max hit": "14 (Melee), 31 (Ranged), 24 (Magic)",
+          "attack style": "Stab, Magic, Ranged",
+          "poisonous": "No",
+          "aggressive": "Yes",
+          "attributes": null,
+          "elementalweaknesstype": "Fire",
+          "immunecannon": "No",
+          "poisonresistance": "100",
+          "venomresistance": "100",
+          "id": "base",
+          "label": "Spindel",
+          "combatText": "302",
+          "attackSpeedText": "4"
+        }
+      ],
+      "defaultForm": "base",
       "locations": [],
       "requirements": [
         {
@@ -38000,17 +38222,94 @@
         },
         {
           "kind": "access",
-          "key": "variant:calvar-ion",
+          "key": "variant:spindel",
           "min": 1,
-          "label": "Confirm access and repeatable method for Calvar'ion"
+          "label": "Confirm access and repeatable method for Spindel"
         }
       ],
       "status": "sourced-alternative-access-unreviewed",
       "source": {
-        "title": "Calvar'ion",
-        "url": "https://oldschool.runescape.wiki/w/Calvar%27ion",
-        "revision": 15397210,
-        "timestamp": "2026-11-09T02:55:45Z"
+        "title": "Spindel",
+        "url": "https://oldschool.runescape.wiki/w/Spindel",
+        "revision": 15358779,
+        "timestamp": "2026-09-30T10:16:18Z"
+      }
+    },
+    "sarachnis": {
+      "id": "sarachnis",
+      "name": "Sarachnis",
+      "assignmentIds": [
+        "spiders"
+      ],
+      "forms": [
+        {
+          "combat": 318.0,
+          "hitpoints": 400.0,
+          "att": 200.0,
+          "str": 240.0,
+          "def": 150.0,
+          "mage": 150.0,
+          "range": 300.0,
+          "slaylvl": null,
+          "size": 5.0,
+          "dstab": 60.0,
+          "dslash": 40.0,
+          "dcrush": 10.0,
+          "dmagic": 150.0,
+          "dlight": 300.0,
+          "dstandard": 300.0,
+          "dheavy": 300.0,
+          "attack speed": 4.0,
+          "elementalweaknesspercent": 40.0,
+          "name": "Sarachnis",
+          "max hit": "31",
+          "attack style": "Melee, Ranged",
+          "poisonous": "No",
+          "aggressive": "Yes",
+          "attributes": null,
+          "elementalweaknesstype": "Fire",
+          "immunecannon": null,
+          "poisonresistance": "100",
+          "venomresistance": "100",
+          "id": "base",
+          "label": "Sarachnis",
+          "combatText": "318",
+          "attackSpeedText": "4"
+        }
+      ],
+      "defaultForm": "base",
+      "locations": [
+        {
+          "name": "Forthos Dungeon — Burial tomb",
+          "page": "Forthos Dungeon",
+          "region": "Kourend",
+          "levels": "318",
+          "creature": "Sarachnis",
+          "caveat": "",
+          "taskOnly": false,
+          "limited": false
+        }
+      ],
+      "requirements": [
+        {
+          "kind": "skill",
+          "key": "slayer",
+          "min": 0,
+          "label": "Slayer"
+        },
+        {
+          "kind": "access",
+          "key": "variant:sarachnis",
+          "min": 1,
+          "label": "Confirm access and repeatable method for Sarachnis"
+        }
+      ],
+      "status": "sourced-alternative-access-unreviewed",
+      "source": {
+        "title": "Sarachnis",
+        "url": "https://oldschool.runescape.wiki/w/Sarachnis",
+        "revision": 15398565,
+        "timestamp": "2026-11-11T01:44:32Z"
       }
     },
     "shadow-spider": {
@@ -38187,83 +38486,6 @@
         "timestamp": "2026-09-04T18:57:44Z"
       }
     },
-    "sarachnis": {
-      "id": "sarachnis",
-      "name": "Sarachnis",
-      "assignmentIds": [
-        "spiders"
-      ],
-      "forms": [
-        {
-          "combat": 318.0,
-          "hitpoints": 400.0,
-          "att": 200.0,
-          "str": 240.0,
-          "def": 150.0,
-          "mage": 150.0,
-          "range": 300.0,
-          "slaylvl": null,
-          "size": 5.0,
-          "dstab": 60.0,
-          "dslash": 40.0,
-          "dcrush": 10.0,
-          "dmagic": 150.0,
-          "dlight": 300.0,
-          "dstandard": 300.0,
-          "dheavy": 300.0,
-          "attack speed": 4.0,
-          "elementalweaknesspercent": 40.0,
-          "name": "Sarachnis",
-          "max hit": "31",
-          "attack style": "Melee, Ranged",
-          "poisonous": "No",
-          "aggressive": "Yes",
-          "attributes": null,
-          "elementalweaknesstype": "Fire",
-          "immunecannon": null,
-          "poisonresistance": "100",
-          "venomresistance": "100",
-          "id": "base",
-          "label": "Sarachnis",
-          "combatText": "318",
-          "attackSpeedText": "4"
-        }
-      ],
-      "defaultForm": "base",
-      "locations": [
-        {
-          "name": "Forthos Dungeon — Burial tomb",
-          "page": "Forthos Dungeon",
-          "region": "Kourend",
-          "levels": "318",
-          "creature": "Sarachnis",
-          "caveat": "",
-          "taskOnly": false,
-          "limited": false
-        }
-      ],
-      "requirements": [
-        {
-          "kind": "skill",
-          "key": "slayer",
-          "min": 0,
-          "label": "Slayer"
-        },
-        {
-          "kind": "access",
-          "key": "variant:sarachnis",
-          "min": 1,
-          "label": "Confirm access and repeatable method for Sarachnis"
-        }
-      ],
-      "status": "sourced-alternative-access-unreviewed",
-      "source": {
-        "title": "Sarachnis",
-        "url": "https://oldschool.runescape.wiki/w/Sarachnis",
-        "revision": 15398565,
-        "timestamp": "2026-11-11T01:44:32Z"
-      }
-    },
     "temple-spider": {
       "id": "temple-spider",
       "name": "Temple Spider",
@@ -38339,149 +38561,6 @@
         "url": "https://oldschool.runescape.wiki/w/Temple_Spider",
         "revision": 15215948,
         "timestamp": "2026-05-24T01:00:00Z"
-      }
-    },
-    "venenatis": {
-      "id": "venenatis",
-      "name": "Venenatis",
-      "assignmentIds": [
-        "spiders"
-      ],
-      "forms": [
-        {
-          "combat": 464.0,
-          "hitpoints": 850.0,
-          "att": 300.0,
-          "str": 200.0,
-          "def": 321.0,
-          "mage": 300.0,
-          "range": 350.0,
-          "slaylvl": null,
-          "size": 4.0,
-          "dstab": 100.0,
-          "dslash": 100.0,
-          "dcrush": 10.0,
-          "dmagic": 300.0,
-          "dlight": 150.0,
-          "dstandard": 150.0,
-          "dheavy": 150.0,
-          "attack speed": 4.0,
-          "elementalweaknesspercent": 40.0,
-          "name": "Venenatis",
-          "max hit": "21 (Melee), 35 (Ranged), 30 (Magic)",
-          "attack style": "Stab, Magic, Ranged",
-          "poisonous": "No",
-          "aggressive": "Yes",
-          "attributes": null,
-          "elementalweaknesstype": "Fire",
-          "immunecannon": "No",
-          "poisonresistance": "100",
-          "venomresistance": "100",
-          "id": "base",
-          "label": "Venenatis",
-          "combatText": "464",
-          "attackSpeedText": "4"
-        }
-      ],
-      "defaultForm": "base",
-      "locations": [
-        {
-          "name": "Silk Chasm",
-          "page": "Silk Chasm",
-          "region": "Wilderness",
-          "levels": "464",
-          "creature": "Venenatis",
-          "caveat": "",
-          "taskOnly": false,
-          "limited": false
-        }
-      ],
-      "requirements": [
-        {
-          "kind": "skill",
-          "key": "slayer",
-          "min": 0,
-          "label": "Slayer"
-        },
-        {
-          "kind": "access",
-          "key": "variant:venenatis",
-          "min": 1,
-          "label": "Confirm access and repeatable method for Venenatis"
-        }
-      ],
-      "status": "sourced-alternative-access-unreviewed",
-      "source": {
-        "title": "Venenatis",
-        "url": "https://oldschool.runescape.wiki/w/Venenatis",
-        "revision": 15403230,
-        "timestamp": "2026-11-15T17:04:18Z"
-      }
-    },
-    "spindel": {
-      "id": "spindel",
-      "name": "Spindel",
-      "assignmentIds": [
-        "spiders"
-      ],
-      "forms": [
-        {
-          "combat": 302.0,
-          "hitpoints": 515.0,
-          "att": 200.0,
-          "str": 130.0,
-          "def": 225.0,
-          "mage": 235.0,
-          "range": 286.0,
-          "slaylvl": null,
-          "size": 4.0,
-          "dstab": 70.0,
-          "dslash": 70.0,
-          "dcrush": 10.0,
-          "dmagic": 205.0,
-          "dlight": 103.0,
-          "dstandard": 103.0,
-          "dheavy": 103.0,
-          "attack speed": 4.0,
-          "elementalweaknesspercent": 25.0,
-          "name": "Spindel",
-          "max hit": "14 (Melee), 31 (Ranged), 24 (Magic)",
-          "attack style": "Stab, Magic, Ranged",
-          "poisonous": "No",
-          "aggressive": "Yes",
-          "attributes": null,
-          "elementalweaknesstype": "Fire",
-          "immunecannon": "No",
-          "poisonresistance": "100",
-          "venomresistance": "100",
-          "id": "base",
-          "label": "Spindel",
-          "combatText": "302",
-          "attackSpeedText": "4"
-        }
-      ],
-      "defaultForm": "base",
-      "locations": [],
-      "requirements": [
-        {
-          "kind": "skill",
-          "key": "slayer",
-          "min": 0,
-          "label": "Slayer"
-        },
-        {
-          "kind": "access",
-          "key": "variant:spindel",
-          "min": 1,
-          "label": "Confirm access and repeatable method for Spindel"
-        }
-      ],
-      "status": "sourced-alternative-access-unreviewed",
-      "source": {
-        "title": "Spindel",
-        "url": "https://oldschool.runescape.wiki/w/Spindel",
-        "revision": 15358779,
-        "timestamp": "2026-09-30T10:16:18Z"
       }
     },
     "big-wolf": {
@@ -38986,83 +39065,6 @@
         "url": "https://oldschool.runescape.wiki/w/Jungle_Wolf",
         "revision": 15406449,
         "timestamp": "2026-11-18T22:08:57Z"
-      }
-    },
-    "undead-chicken": {
-      "id": "undead-chicken",
-      "name": "Undead chicken",
-      "assignmentIds": [
-        "zombies"
-      ],
-      "forms": [
-        {
-          "combat": 1.0,
-          "hitpoints": 3.0,
-          "att": 1.0,
-          "str": 1.0,
-          "def": 1.0,
-          "mage": 1.0,
-          "range": 1.0,
-          "slaylvl": null,
-          "size": 1.0,
-          "dstab": -42.0,
-          "dslash": -42.0,
-          "dcrush": -42.0,
-          "dmagic": -42.0,
-          "dlight": -42.0,
-          "dstandard": -42.0,
-          "dheavy": -42.0,
-          "attack speed": 4.0,
-          "elementalweaknesspercent": 50.0,
-          "name": "Undead chicken",
-          "max hit": "0",
-          "attack style": "Stab",
-          "poisonous": "No",
-          "aggressive": "No",
-          "attributes": "undead",
-          "elementalweaknesstype": "Fire",
-          "immunecannon": "No",
-          "poisonresistance": "0",
-          "venomresistance": "0",
-          "id": "base",
-          "label": "Undead chicken",
-          "combatText": "1",
-          "attackSpeedText": "4"
-        }
-      ],
-      "defaultForm": "base",
-      "locations": [
-        {
-          "name": "Alice's farm, west of the Ectofuntus",
-          "page": "Alice's farm",
-          "region": "Morytania",
-          "levels": "1",
-          "creature": "Undead chicken",
-          "caveat": "",
-          "taskOnly": false,
-          "limited": false
-        }
-      ],
-      "requirements": [
-        {
-          "kind": "skill",
-          "key": "slayer",
-          "min": 0,
-          "label": "Slayer"
-        },
-        {
-          "kind": "access",
-          "key": "variant:undead-chicken",
-          "min": 1,
-          "label": "Confirm access and repeatable method for Undead chicken"
-        }
-      ],
-      "status": "sourced-alternative-access-unreviewed",
-      "source": {
-        "title": "Undead chicken",
-        "url": "https://oldschool.runescape.wiki/w/Undead_chicken",
-        "revision": 15331040,
-        "timestamp": "2026-09-04T21:31:33Z"
       }
     },
     "undead-druid": {

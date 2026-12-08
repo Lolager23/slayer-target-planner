@@ -27,10 +27,10 @@ test('disabled automatic timing, measured sources and manual overrides have thei
  }
  p.combat.enabled=false;assert.match(c.calculateMethodPreview(d,p,aid,v.id).combatNote,/Automatic combat timing is off/);
 });
-test('missing gear and boss limitations are reported instead of a fabricated manual-method message',()=>{
+test('missing gear reports its actual issue and bosses use the selected-method DPS preview',()=>{
  const {p,aid,v}=fixture();delete p.bank.manual[c.itemForLabel('Anti-dragon shield').id];let result=c.calculateMethodPreview(d,p,aid,v.id);assert.equal(result.calculated,undefined);assert.match(result.combatNote,/Missing usable required/);
  const html=renderer.renderMethodCombatStatus(p,result,{pending:false,percent:100,current:v.name,resolved:result});assert.match(html,/Missing usable required/);assert.doesNotMatch(html,/A measured\/manual timing method is selected/);
- result=c.calculateMethodPreview(d,p,'hellhounds','cerberus');assert.equal(result.calculated,undefined);assert.match(result.combatNote,/Boss\/phase\/switch/);
+ result=c.calculateMethodPreview(d,p,'hellhounds','cerberus');assert.ok(result.calculated?.dps>0,result.combatNote);assert.doesNotMatch(result.combatNote,/Boss\/phase\/switch/);
 });
 test('method preview cache keys follow calculation inputs and do not depend on the current hunt',()=>{
  const {p,aid,method}=fixture(),original=c.methodPreviewKey(p,aid,method);p.goal.targets=[{assignmentId:'hellhounds',variantId:'hellhound',priority:1}];p.points=1;assert.equal(c.methodPreviewKey(p,aid,method),original);
