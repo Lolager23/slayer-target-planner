@@ -3,7 +3,6 @@ import {GUIDE,defaultGuideState,guideForm,selectedLocation,rankLocations,fightPl
 import {defaultCombat} from '../state/bank';
 import {bestOwnedGear,cachedOwnedGear} from './optimise';
 import {resolveAccess} from '../rules/access';
-import {encounter} from '../guide/encounters';
 let deferred=false;
 /** Worker-local mode: never run a gear search while an interactive hunt is waiting. */
 export function deferCombatTiming(value:boolean):void{deferred=value;}
@@ -18,8 +17,6 @@ export function withCalculatedTiming(p:Profile,v:Variant,method:Method):Method{
  const retained=configuredTimingReason(p,method);if(retained)return {...method,combatNote:retained};
  const config=p.combat??defaultCombat();
  const record=GUIDE.records[v.id];if(!record)return {...method,combatNote:'No individual creature DPS mapping; using configured timing.'};
- const mechanics=encounter(record);
- if(mechanics.boss||mechanics.hybrid)return {...method,combatNote:'Boss/phase/switch encounter: using configured full-fight timing.'};
  const state={...defaultGuideState(),variantId:v.id,formId:record.defaultForm,location:method.location,onTask:true,stackSize:method.stackSize,approach:(method.combatStyle||config.style||'auto')==='auto'?'auto':(method.combatStyle||config.style)+'-tank' as ReturnType<typeof defaultGuideState>['approach']};
  if(!state.location&&v.id==='dust-devil'&&resolveAccess('location:Catacombs of Kourend',p).value===1)state.location='Catacombs of Kourend';
  if(state.location){

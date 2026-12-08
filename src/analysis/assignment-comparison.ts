@@ -2,21 +2,15 @@ import type {Catalogue,Profile,Method} from '../domain/types';
 import type {Family,GuideState} from '../guide/types';
 import type {CombatResult} from '../combat/types';
 import {GUIDE,defaultGuideState,guideForm,selectedLocation,fightPlan,rankLocations} from '../guide/model';
-import {encounter} from '../guide/encounters';
 import {bestOwnedGear} from '../combat/optimise';
 import {withCalculatedTiming} from '../combat/timing';
 import {configuredMethod} from '../combat/priority';
 import {variantEligibility,check} from '../rules/eligibility';
 import {konarVariantAvailableAt,sameKonarLocation,konarPool} from '../rules/konar-locations';
 import {taskTiming} from './timing';
-import {creatureRates,requiresFullEncounter} from './creature-rewards';
+import {creatureRates} from './creature-rewards';
 export interface AssignmentComparisonRow extends ReturnType<typeof creatureRates> {variantId:string;name:string;available:boolean;reason:string;location:string;style:string;gear?:CombatResult;method:Method;minutes:number;kills:number;timingSource:string;wilderness?:boolean}
 export interface AssignmentComparison {assignmentId:string;masterId:string;style:string;rows:AssignmentComparisonRow[]}
-export function measuredEncounter(p:Profile,aid:string,vid:string):boolean{
- const record=GUIDE.records[vid];if(!record||!encounter(record).boss&&!encounter(record).hybrid&&!requiresFullEncounter(vid))return true;
- const saved=p.methods[aid+'::'+vid]||(p.methods[aid]?.variantId===vid?p.methods[aid]:undefined);
- return !!saved&&['kills-hour','task-minutes'].includes(saved.timing)&&saved.rate>0;
-}
 export function compareAssignment(data:Catalogue,p:Profile,assignmentId:string,masterId?:string,style='auto',progress?:(done:number,total:number,current:string)=>void,forcedLocation?:string):AssignmentComparison{
  const assignment=data.assignments.find(a=>a.id===assignmentId);if(!assignment)throw Error('Choose a Slayer assignment.');
  const master=data.masters.find(m=>m.id===masterId&&m.tasks.some(t=>t.id===assignmentId))||data.masters.find(m=>m.tasks.some(t=>t.id===assignmentId));
@@ -42,7 +36,6 @@ export function compareAssignment(data:Catalogue,p:Profile,assignmentId:string,m
   if(record?.locations.length&&!location?.available)reason=reason||'No accessible location for '+variant.name;
   let gear:CombatResult|undefined;
   if(!reason&&record&&form){gear=bestOwnedGear(p,record,form,state,location,method.combatDefence??fightPlan(record,form,state,location).defence);method=withCalculatedTiming(p,variant,method);}
-  if(!measuredEncounter(p,assignmentId,variantId))reason=reason||'Enter measured full-encounter kills/hour or full-task minutes for this boss/phase/reanimation method in Combat methods.';
   const timing=taskTiming(entry,variant,method),kph=!reason&&Number.isFinite(timing.minutes)&&timing.minutes>0?timing.kills*60/timing.minutes:null;
   if(kph===null&&!reason)reason='No finite timing; set a measured method or usable gear.';
   const rates=creatureRates(p,variantId,kph);

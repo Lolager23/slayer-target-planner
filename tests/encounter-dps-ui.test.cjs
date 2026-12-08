@@ -1,0 +1,32 @@
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{pathToFileURL}=require('node:url'),{spawnSync}=require('node:child_process');
+const c=require('../.desktop-build/core.cjs');
+test('Dark Ankou comparison uses calculated DPS until its Combat method is overridden in the actual UI',{skip:process.platform!=='win32',timeout:70000},()=>{
+ const scratch=path.resolve('.desktop-build/encounter-dps-ui');fs.mkdirSync(scratch,{recursive:true});const root=fs.mkdtempSync(path.join(scratch,'case-'));
+ const p=c.maxedProfile(c.catalogue);p.id='encounter-dps-ui';p.name='Encounter timing fixture';delete p.maxedPresetVersion;p.assumeAllGear=false;p.bank=c.emptyBank();p.bank.manual[c.itemForLabel('Abyssal whip').id]=1;p.goal.targets=[{assignmentId:'ankou',variantId:'dark-ankou',priority:1}];p.setup={version:2,step:6,complete:true,imports:[],tutorial:'skipped'};
+ fs.writeFileSync(path.join(root,'seed.js'),'localStorage.setItem('+JSON.stringify(c.STORAGE)+','+JSON.stringify(c.exportProfiles([p],p.id))+');localStorage.setItem("slayer-welcome-v1","complete");localStorage.setItem("slayer-display-settings-v1",\'{"animations":false}\');');
+ fs.copyFileSync(path.resolve('dist/app-icon.png'),path.join(root,'app-icon.png'));
+ fs.writeFileSync(path.join(root,'app.html'),'<html><head><link rel="stylesheet" href="'+pathToFileURL(path.resolve('dist/style.css')).href+'"><script src="seed.js"></script><script defer src="'+pathToFileURL(path.resolve('dist/planner.js')).href+'"></script></head><body><div id="app"></div></body></html>');
+ fs.writeFileSync(path.join(root,'runner.cjs'),`
+const {app,BrowserWindow}=require('electron'),fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');app.setPath('userData',path.join(__dirname,'data'));app.disableHardwareAcceleration();
+app.whenReady().then(async()=>{
+ const window=new BrowserWindow({show:false,width:1500,height:1100,webPreferences:{sandbox:true,contextIsolation:true,backgroundThrottling:false}}),errors=[];
+ window.webContents.on('console-message',event=>{if(event.level==='error')errors.push(event.message)});await window.loadFile(path.join(__dirname,'app.html'));
+ const js=code=>window.webContents.executeJavaScript(code,true).catch(error=>{throw Error(code+' / '+error+' / '+errors.join('; '))}),wait=async code=>{const until=Date.now()+45000;while(Date.now()<until){if(await js(code))return;await new Promise(r=>setTimeout(r,75));}throw Error('Timed out '+code+' / '+await js('document.body.innerText.slice(0,5000)'));};
+ await wait('!!document.querySelector("[data-route=variants]")');await js('document.querySelector("[data-route=variants]").click()');await wait('!!document.querySelector("#reward-assignment")');
+ await js('let a=document.querySelector("#reward-assignment");a.value="ankou";a.dispatchEvent(new Event("change",{bubbles:true}));');
+ const row='document.querySelector("[data-reward-guide=dark-ankou]")?.closest("tr")';
+ await wait(row+'?.innerText.includes("Calculated gear")');assert.ok(await js(row+'.children[3].textContent')!=='Unknown');assert.equal(await js(row+'.querySelector(".notice.error")===null'),true);
+ const capture=async name=>{await js(row+'.scrollIntoView({block:"center"})');await js('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true))))');await new Promise(r=>setTimeout(r,300));fs.writeFileSync(path.join(__dirname,name+'.png'),(await window.webContents.capturePage()).toPNG());};
+ await capture('calculated');
+ await js('let r='+row+';r.querySelector("details").open=true;r.querySelector("[data-reward-method]").click();');
+ await wait('document.querySelector("#method-variant")?.value==="dark-ankou"');await wait('document.querySelector(".notice[aria-label]")?.textContent.includes("Calculated")');
+ await js('let rate=document.querySelector("[data-method-field=rate]");rate.value="100";rate.dispatchEvent(new Event("input",{bubbles:true}));let timing=document.querySelector("[data-method-field=timing]");timing.value="kills-hour";timing.dispatchEvent(new Event("change",{bubbles:true}));');
+ await wait('document.body.textContent.includes("Measured timing retained")');await js('document.querySelector("[data-route=variants]").click()');
+ await wait(row+'?.innerText.includes("Measured kills/hour")');assert.equal(await js(row+'.children[3].textContent'),'100');
+ const saved=await js('JSON.parse(localStorage.getItem("slayer-target-planner-v2")).profiles.find(p=>p.id==="encounter-dps-ui").methods["ankou::dark-ankou"]');assert.equal(saved.timing,'kills-hour');assert.equal(saved.rate,100);assert.deepEqual(errors,[]);
+ await capture('measured');console.log('ENCOUNTER_DPS_UI_PASSED '+__dirname);app.exit(0);
+}).catch(error=>{console.error(error.stack);app.exit(1)});setTimeout(()=>app.exit(2),60000);
+`);
+ const env={...process.env};delete env.ELECTRON_RUN_AS_NODE;const result=spawnSync(path.resolve('node_modules/electron/dist/electron.exe'),[path.join(root,'runner.cjs')],{env,encoding:'utf8',windowsHide:true,timeout:65000});
+ assert.equal(result.status,0,result.stderr||result.stdout||String(result.error));assert.match(result.stdout,/ENCOUNTER_DPS_UI_PASSED/);
+});
