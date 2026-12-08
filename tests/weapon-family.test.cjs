@@ -18,6 +18,7 @@ test('genuine hybrids retain their native multiple styles without using generic 
 });
 test('each owned weapon inspector lists only its family and preserves crossbow bolt rows',()=>{
  const t=fixture(['Abyssal whip','Magic shortbow (i)','Amethyst arrows','Rune crossbow','Runite bolts','Ruby bolts (e)','Dragon dart','Ancient staff','Trident of the seas','Blue Moon spear']);
+ t.p.combat.ammunitionMinimums={bolts:'all'}; // This fixture tests bolt compatibility independently of the automatic floor.
  for(const [family,include,exclude]of [
   ['ranged',['Magic shortbow (i)','Rune crossbow','Dragon dart'],['Abyssal whip','Ancient staff','Trident of the seas','Blue Moon spear']],
   ['melee',['Abyssal whip','Blue Moon spear'],['Magic shortbow (i)','Rune crossbow','Dragon dart','Ancient staff','Trident of the seas']],

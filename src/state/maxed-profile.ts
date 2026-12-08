@@ -1,4 +1,5 @@
 import type {Catalogue,Profile,Requirement} from '../domain/types';
+import {ELEMENTAL_FRAGMENTS,elementalFragmentDefaults} from '../combat/elemental-spells';
 import {defaultCombat} from './bank';
 import {knownAccessKeys,relevantQuests} from '../rules/access';
 import {QUEST_POINTS} from '../rules/quest-points';
@@ -12,7 +13,7 @@ export function maxedProfile(data:Catalogue):Profile{
   const p=newProfile(data,'Maxed');
   p.id=MAXED_PROFILE_ID;
   p.maxedPresetVersion=1;
-  p.assumeAllGear=true;p.combat={...defaultCombat(),enabled:true,piety:true,rigour:true,augury:true,zeal:true};
+  p.assumeAllGear=true;p.combat={...defaultCombat(),enabled:true,piety:true,rigour:true,augury:true,zeal:true,...elementalFragmentDefaults(true)};
   p.levels=Object.fromEntries(skills.map(key=>[key,99]));p.levels.combat=126;
   p.quests=Object.fromEntries(relevantQuests(data).map(key=>[key,2]));
   p.unlocks=Object.fromEntries(Object.keys(data.unlocks).map(key=>[key,0]));
@@ -62,8 +63,13 @@ export function withDefaultMaxedProfile(data:Catalogue,profiles:Profile[]=[],act
   if(builtin){const missing=relevantQuests(data).filter(key=>!Object.hasOwn(builtin.quests,key));if(missing.length)next=next.map(p=>p.id===builtin.id?{...p,quests:{...p.quests,...Object.fromEntries(missing.map(key=>[key,2]))}}:p);}
   const gearPreset=next.find(p=>p.id===MAXED_PROFILE_ID);
   if(gearPreset&&gearPreset.assumeAllGear===undefined){
-    const updated=clone(gearPreset);updated.assumeAllGear=true;updated.combat={...defaultCombat(),...updated.combat,enabled:true};updated.notes.push(gearNote);
+    const updated=clone(gearPreset);updated.assumeAllGear=true;updated.combat={...defaultCombat(),...elementalFragmentDefaults(true),...updated.combat,enabled:true};updated.notes.push(gearNote);
     next=next.map(p=>p===gearPreset?updated:p);
+  }
+  const fragmentPreset=next.find(p=>p.id===MAXED_PROFILE_ID);
+  if(fragmentPreset&&ELEMENTAL_FRAGMENTS.some(({key})=>fragmentPreset.combat?.[key]===undefined)){
+    const updated=clone(fragmentPreset);updated.combat={...defaultCombat(),...updated.combat,...Object.fromEntries(ELEMENTAL_FRAGMENTS.filter(({key})=>fragmentPreset.combat?.[key]===undefined).map(({key})=>[key,true]))};
+    next=next.map(p=>p===fragmentPreset?updated:p);
   }
   return {profiles:next,activeId:next.some(p=>p.id===activeId)?activeId:MAXED_PROFILE_ID};
 }

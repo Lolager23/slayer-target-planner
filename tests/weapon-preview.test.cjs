@@ -2,7 +2,7 @@ const test=require('node:test'),assert=require('node:assert/strict'),vm=require(
 const c=require('../.desktop-build/core.cjs'),g=require('../.desktop-build/guide.cjs'),d=c.catalogue;
 const item=name=>{const i=c.itemForLabel(name);assert.ok(i,name);return i.id;};
 function fixture(names,variant='cerberus',family='melee',locationName=''){
- const p=c.maxedProfile(d);p.assumeAllGear=false;p.bank=c.emptyBank();p.combat={...c.defaultCombat(),enabled:true};
+ const p=c.maxedProfile(d);p.assumeAllGear=false;p.bank=c.emptyBank();p.combat={...c.defaultCombat(),ammunitionMinimums:Object.fromEntries(Object.keys(c.AMMUNITION_FAMILIES).map(f=>[f,'all'])),enabled:true};
  for(const name of names)p.bank.manual[item(name)]=1;
  const record=g.GUIDE.records[variant],state={...g.defaultGuideState(),variantId:variant,formId:record.forms.find(f=>f.label===locationName)?.id||record.defaultForm,location:locationName,approach:family+'-prayer'},form=g.guideForm(record,state),location=g.selectedLocation(record,form,state,p);
  const best=()=>c.bestOwnedGear(p,record,form,state,location),compare=r=>c.compareOwnedSlot(p,state,r,'weapon',{rebuildWeapons:true});

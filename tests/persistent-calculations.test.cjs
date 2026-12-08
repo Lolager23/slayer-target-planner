@@ -54,6 +54,14 @@ test('a changed target restores saved individual combat results before computing
  await h.native[0].onmessage({data:planResult});assert.equal(h.messages.at(-1).kind,'plans');assert.ok(await new CalculationCache(storage,'one').load(r));
 });
 
+test('changed ammunition policy invalidates plans but preserves stored style searches across sessions',async()=>{
+ const storage=new MemoryStorage(),cache=new CalculationCache(storage,'ammo'),r=fixture();r.profile.combat=c.defaultCombat();r.profile.levels.combat=126;
+ await cache.save(r,[planResult]);await cache.saveCombat(r.profile,'melee-entry',c.emptyCombat('retained fixture'));
+ const original=await cache.key(r);r.profile.combat.ammunitionMinimums={arrows:'rune'};assert.equal(await cache.key(r),original);
+ r.profile.combat.ammunitionMinimums.arrows='dragon';assert.notEqual(await cache.key(r),original);assert.equal(await cache.load(r),undefined);
+ const reopened=new CalculationCache(storage,'ammo'),snapshot=await reopened.combat(r.profile);assert.equal(snapshot.identity,c.combatCacheIdentity(r.profile));assert.equal(snapshot.entries[0][0],'melee-entry');
+});
+
 test('cancellation during a storage read ignores stale cached results without spawning a worker',async()=>{
  const storage=new MemoryStorage(),r=fixture(),cache=new CalculationCache(storage,'one');await cache.save(r,[planResult]);let finish;storage.read=()=>new Promise(resolve=>finish=resolve);
  const h=workerHarness(cache);h.proxy.postMessage(r);await until(()=>finish);h.proxy.terminate();finish({messages:[planResult],guide:canonical(r.guide)});await turn();assert.equal(h.native.length,0);assert.equal(h.messages.length,0);

@@ -87,7 +87,7 @@ test('kill/drop forecast labels describe the selected stopping event and offer t
  const {huntGoalLabel,renderPracticalForecast}=ui('src/ui/hunt-summary.ts'),{renderRecommendationMetric}=ui('src/ui/planner-ranking.ts');
  const p=c.maxedProfile(d);p.goal.targets=[{assignmentId:'gargoyles',variantId:'gargoyle',priority:1}];p.goal.kind='kills';p.goal.quantity=200;
  assert.equal(huntGoalLabel(d,p),'200 Gargoyle kills');
- const plan={master:{id:'nieve',name:'Nieve / Steve'},hours:.9};
+ const plan={master:{id:'nieve',name:'Nieve / Steve',group:'normal',streakGroup:'normal',skipCost:30},blocks:[],setupCost:0,hours:.9};
  const metric=renderRecommendationMetric(plan,p,String);assert.match(metric,/Secondary: time to first target offer/);assert.doesNotMatch(metric,/<strong>/);
  const html=renderPracticalForecast(plan,p,undefined,false,String,huntGoalLabel(d,p));assert.match(html,/<h3>200 Gargoyle kills<\/h3>/);assert.match(html,/<strong>Run forecast/);
  p.goal.kind='drop';p.goal.dropId='';assert.match(huntGoalLabel(d,p),/^Obtain the selected drop from Gargoyle/);
@@ -111,6 +111,6 @@ test('manual setup has a direct entry, top Continue and keeps a newly confirmed 
 test('gear comparison retains optional detailed defences while using one scrolling panel',()=>{
  const {renderGearComparison}=ui('src/ui/gear-inspector.ts');
  const comparison={slot:'weapon',selectedId:4151,context:'Gargoyle',reason:'Best DPS',notes:'Synthetic',rows:[{id:4151,name:'Abyssal whip',selected:true,owned:true,dps:4,delta:0,aggregateDps:4,prayer:0,defensive:{stab:0,slash:0,crush:0,magic:0,ranged:0},defence:0,reason:'Current'}]};
- const html=renderGearComparison(comparison,true);assert.match(html,/Show individual defensive bonuses/);assert.match(html,/gear-defence-column">Stab/);assert.match(html,/Relevant defence/);assert.match(html,/Melee STR/);
+ const html=renderGearComparison(comparison,true);assert.match(html,/Show individual defensive bonuses/);assert.match(html,/gear-defence-column" aria-sort="none"><button data-gear-sort="defence:stab"/);assert.match(html,/Relevant defence/);assert.match(html,/Melee STR/);
  const css=fs.readFileSync('src/ui/style.css','utf8');assert.match(css,/\.gear-comparison-scroll\{max-height:none;overflow:visible\}/);assert.match(css,/\.tutorial-highlight \.skip-list\{max-height:none;overflow:visible\}/);assert.match(css,/\.tutorial-footer\{position:sticky;bottom:0/);
 });

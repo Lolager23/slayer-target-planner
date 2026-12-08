@@ -2,6 +2,9 @@
 
 Start with the [illustrated installation and first-hunt guide](../README.md). This reference explains the account fields and results that most often need interpretation. [Downloads and release notes](https://github.com/Lolager23/slayer-target-planner/releases) live in GitHub Releases.
 
+For XP rates, training hunts and gear/loot comparisons, see
+[Slayer XP and assignment variants](features/slayer-rewards.md).
+
 ## After an import
 
 ![Account setup after a synthetic import, with Slayer points, reserve and normal task streak highlighted.](images/account-facts.png)
@@ -44,13 +47,35 @@ Unfinished trials stay in success-probability denominators. When the run cannot 
 
 An analytical master-table estimate is a long-run comparison, not the same result as a finite-budget simulation. Use the forecast for funded skips, boosting, resets, current tasks and kill/drop goals. The selected master stays the forecast's master until you choose another.
 
+The **Starts from your saved character** panel beside the forecast and simulator lists your starting points, reserve, affordable skips and relevant task streak. Check these against your in-game account: Character Export does not supply points or streaks. At a low ordinary streak, the panel explains the remaining completions that award no points. Unaffordable skips become completed tasks in the simulation.
+
+Check the block assumption too. A proposed block list can differ from your recorded list. When **Pay for new blocks before the hunt** is off, the simulation assumes the proposal is already in place without deducting its setup cost; when on, that cost reduces your available points. The panel links directly to the controls for editing these starting conditions.
+
 ## Gear DPS and task time
 
 **Best in your Slots** performs a bounded search of usable owned gear, or assumed ordinary gear when that setting is enabled. It checks supported styles, ammunition, reviewed equipment requirements and required creature/location items. Explicit gear choices stay pinned while other slots are re-optimised.
 
+Under **Settings > Combat and timing**, set **DPS value per prayer bonus** to allow prayer gear to replace a faster setup. The default is 0. At 0.05, gaining 8 prayer permits up to 0.4 DPS lost. The search compares actual aggregate DPS plus the preference multiplied by total setup prayer, so swaps use the net prayer gained. Stacked attacks use aggregate DPS. The preference applies to all combat styles, including tank setups, while required protection and pinned gear remain fixed. Comparisons show a separate sortable preference score; displayed DPS and kill time always use actual gear performance. This setting is saved per character and is not an estimate of potion cost or prayer duration.
+
+In the Magic card, choose **Magic spell** to save an exact supported spell for this creature. Available choices follow Magic level, the configured spellbook and known spellbook quest access. **Automatic** restores the normal best-spell/powered-staff search. A specific spell requires a compatible autocasting weapon; if you pinned an incompatible weapon, reset that gear choice. Runes are assumed available. Changing the spell selects Magic for this creature, preserves your recorded manual rates, and refreshes its calculated task timing and affected master plans in the background. Other creatures and combat styles reuse their cached gear searches.
+
+**Settings → Minimum ammunition** sets a floor for each ammunition family. Automatic metal floors follow combat level: 3–23 All tiers, 24–43 Iron, 44–64 Steel, 65–85 Mithril, 86–105 Adamant and 106–126 Rune. Unknown combat level includes all tiers. Manual choices survive later imports; returning a selector to Automatic follows imported or edited levels again.
+
+The floor applies to thrown weapons, loaded blowpipe darts, ammunition swaps and weapon pairings. Seeking, poison and fire variants follow their material. Enchanted bolts follow their underlying metal, so a Rune floor excludes adamant ruby/diamond bolts (including enchanted ones); dragon versions remain eligible. Broad bolts, antler bolts, kebbit bolts, chinchompas and salamander tar have separate progressions. Single-tier special ammunition remains eligible; normal weapon/level checks still apply. Tar floors apply in every salamander style.
+
+Bank quantities are retained. If a saved choice falls below a raised minimum, its DPS becomes unavailable with a Settings link. Choose higher-tier ammunition, reset that style’s gear choices, or lower the minimum. The app does not substitute a lower tier silently. Affected searches and hunt timings refresh in background workers, reusing unaffected style searches; measured/manual timing retains its existing priority.
+
 For DPS-neutral armour choices, **Tank** favours defence against the creature's actual attack accuracy types, then prayer. **Prayer** reverses those two priorities. Hybrid names matter: magical melee uses Magic defence. When several defence types genuinely apply, their bonuses are averaged equally. This is not a simulation of incoming damage, attack frequency or survival.
 
+**Elemental spell unlocks** are recorded in Settings, Account & access and the setup wizard. Confirm only fragments you have broken and consumed: whispering wind, deep water, living earth and burning fire each permanently add +2 base max hit to their own element’s standard spells. They work independently of prayers and stack with a matching elemental amulet. Normal characters start with these off; Maxed assumes all four unlocked. Imports preserve your choices and do not infer consumption from bank ownership or quests.
+
+Elemental amulet and the four component amulets require 59 Magic to equip; altar Runecraft requirements apply to making them. Their +2 is added before magic damage and elemental weakness bonuses, so a final max-hit increase can exceed two. Component amulets affect their own element; Elemental amulet covers all four. The gear search retains these effects even when higher raw-stat necklaces are available. Combat assumptions identify the applied amulet and fragment bonuses.
+
 The swap list's DPS belongs to the **whole resulting setup**. Prayer and defensive columns show item bonuses. Weapon previews can rebuild the remaining unpinned gear, while most other one-slot comparisons hold the rest fixed. Read the comparison's own explanation for its scope.
+
+Enable **Show individual attack bonuses** to compare stab, slash, crush, magic and ranged accuracy alongside the optional defensive bonuses. Weapon rows include their listed ammunition in attack bonuses. Click an item/stat heading to sort, then click again to reverse it. Unavailable DPS stays at the bottom in either direction. **Reset order** restores the default recommendation order with the shown setup first. These display controls do not change gear or recalculate DPS.
+
+The strict-upgrade filter applies only to reviewed permanent stat gear. A candidate must preserve every combat bonus, weight, speed, weapon reach and ammunition option, with at least one improvement. Utility, special attacks, passives, sets, charges and creature protection stay outside that proof. Shortbows do not hide longer-reaching longbows. The bank and swap list share this policy; selected gear stays visible, and the swap list lets you expand stat-inferior choices. “Upgrade” here compares combat stats and capabilities, not price or death-loss risk.
 
 **Mid-level** and **high-end** gear are curated equipment examples. Their displayed DPS is calculated at the active character's levels; the example's item unlocks are assumed. They do not assert that you own those items.
 

@@ -37,11 +37,27 @@ export function rangedWeaponCandidates(items:EquipmentItem[],usable:(item:Equipm
  const best=unique.filter(item=>ordinary(item)&&usable(item)).sort((a,b)=>b.offensive.ranged-a.offensive.ranged||a.id-b.id)[0];
  return unique.filter(item=>!ordinary(item)||item.id===best?.id);
 }
-/** Crossbows retain their strongest non-enchanted bolt and every owned enchantment. */
+/** Poison and fire variants share attack DPS. Keep an actual available ID,
+ * preferring its plain arrow; seeking arrows remain a distinct passive. */
+function uniqueArrowVariants(items:EquipmentItem[]):EquipmentItem[]{
+ const groups=new Map<string,EquipmentItem>();
+ const stats=(value:object)=>Object.entries(value).sort(([a],[b])=>a.localeCompare(b));
+ const plain=(item:EquipmentItem)=>/^(Bronze|Iron|Steel|Mithril|Adamant|Rune|Amethyst|Dragon) arrow$/.test(item.name)&&/^(Unpoisoned)?$/i.test(item.version);
+ for(const item of [...items].sort((a,b)=>Number(plain(b))-Number(plain(a))||a.id-b.id)){
+  const arrow=/^(Bronze|Iron|Steel|Mithril|Adamant|Rune|Amethyst|Dragon)(?: fire)? arrow$/.test(item.name)&&/^(?:Unpoisoned|Poison\+{0,2}|Lit|Unlit)?$/i.test(item.version);
+  const key=arrow?JSON.stringify([item.name.replace(' fire arrow',' arrow'),item.weight,stats(item.bonuses),stats(item.offensive),stats(item.defensive)]):'id:'+item.id;
+  if(!groups.has(key))groups.set(key,item);
+ }
+ const retained=new Set([...groups.values()].map(item=>item.id));return items.filter(item=>retained.has(item.id));
+}
+
+/** Bows retain every distinct arrow tier/passive. Crossbows retain their
+ * strongest non-enchanted bolt and every owned enchantment. */
 export function rangedAmmoCandidates(owned:EquipmentItem[],weapon:EquipmentItem,required:(item:EquipmentItem)=>boolean=()=>true):EquipmentItem[]{
  const compatible=uniqueEquipment(owned.filter(item=>(item.slot==='ammo'||isBlowpipe(weapon))&&isWeaponAmmunition(weapon,item)&&required(item)))
-  .sort((a,b)=>b.bonuses.ranged_str-a.bonuses.ranged_str||Number(/poison/i.test(a.version.replace('Unpoisoned','')))-Number(/poison/i.test(b.version.replace('Unpoisoned','')))||a.id-b.id);
+  .sort((a,b)=>b.bonuses.ranged_str-a.bonuses.ranged_str||b.offensive.ranged-a.offensive.ranged||Number(/poison/i.test(a.version.replace('Unpoisoned','')))-Number(/poison/i.test(b.version.replace('Unpoisoned','')))||a.id-b.id);
  if(isBlowpipe(weapon))return compatible.slice(0,1);
+ if(weapon.category==='Bow')return uniqueArrowVariants(compatible);
  if(!isCrossbow(weapon))return compatible.slice(0,8);
  return [...compatible.filter(item=>!item.name.endsWith('(e)')).slice(0,1),...compatible.filter(item=>item.name.endsWith('(e)'))];
 }

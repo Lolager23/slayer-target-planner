@@ -65,7 +65,7 @@ test('interactive plans finish without running a cold gear search and use labell
 
 test('background combat publishes priority target results, and subsequent provisional tables use them',()=>{
  const p=profile(),warm=workerRun(p,'combat-warmup'),entries=warm.filter(m=>m.kind==='combat-cache').map(m=>[m.key,m.result]);assert.ok(entries.length);assert.equal(JSON.parse(entries[0][0])[0],'hellhound');assert.ok(warm.some(m=>m.kind==='combat-warmup'));
- const plans=workerRun(p,'plans',{identity:c.combatIdentity(p),entries}),final=plans.find(m=>m.kind==='plans');assert.equal(plans.filter(m=>m.kind==='combat-cache').length,0);
+ const plans=workerRun(p,'plans',{identity:c.combatCacheIdentity(p),entries}),final=plans.find(m=>m.kind==='plans');assert.equal(plans.filter(m=>m.kind==='combat-cache').length,0);
  const row=final.plans.find(plan=>plan.master.id==='konar').rows.find(row=>row.id==='hellhounds');assert.ok(row.method.calculated);assert.doesNotMatch(row.method.combatNote,/Provisional 5 DPS/);assert.ok(row.method.calculated.dps>0);
 });
 

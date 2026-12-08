@@ -1,6 +1,6 @@
 // Expand existing selection controls without nesting buttons or changing table
 // semantics. Native buttons remain the keyboard/accessibility action owners.
-const actions='button[data-master],button[data-tutorial-master],button[data-gear-pick],button[data-guide-location],button[data-use-style],button[data-gear-info],button[data-setup-step]';
+const actions='button[data-master],button[data-xp-master],button[data-tutorial-master],button[data-gear-pick],button[data-guide-location],button[data-use-style],button[data-gear-info],button[data-setup-step]';
 const boxes='tr,.guide-location,.guide-slot,.guide-gear-set.owned,.setup-progress li';
 const interactive='button,a,input,select,textarea,label,summary,details,[contenteditable]:not([contenteditable="false"]),[role="button"],[role="link"],[role="checkbox"],[role="combobox"],[role="option"],[data-no-surface-select]';
 
