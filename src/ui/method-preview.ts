@@ -1,6 +1,6 @@
 import {CalculationWorker} from './calculation-worker';
 import type {Profile,Method,Variant} from '../domain/types';
-import {combatIdentity,CombatCacheStore} from '../combat/cache';
+import {combatCacheIdentity,CombatCacheStore} from '../combat/cache';
 import {methodPreviewKey} from '../combat/method-preview';
 import {configuredTimingReason} from '../combat/timing';
 
@@ -25,13 +25,13 @@ export class MethodPreview {
  retry():void{this.cache.delete(this.key);this.deactivate();this.key='';}
  cancel():void{if(!this.worker)return;const key=this.key;this.deactivate();this.key=key;this.view={...this.view,pending:false,error:'Calculation cancelled. Retry when ready.'};}
  private start(p:Profile,assignmentId:string,variantId:string):void{
-  const identity=combatIdentity(p),key=this.key,id=++this.sequence;
+  const cacheIdentity=combatCacheIdentity(p),key=this.key,id=++this.sequence;
   const worker=new CalculationWorker(this.source);
   this.worker=worker;
   worker.onmessage=event=>{
    if(this.worker!==worker||event.data.id!==id||this.key!==key)return;
    const message=event.data;
-   if(message.kind==='combat-cache'){this.combatCache.put(identity,message.key,message.result);return;}
+   if(message.kind==='combat-cache'){this.combatCache.put(cacheIdentity,message.key,message.result);return;}
    if(message.kind==='progress'){this.view={...this.view,percent:Math.min(100,Math.floor(message.done/Math.max(1,message.total)*100)),current:message.current||this.view.current};this.changed();return;}
    worker.terminate();this.worker=undefined;
    if(message.kind==='method-timing'){
@@ -41,6 +41,6 @@ export class MethodPreview {
    this.changed();
   };
   worker.onerror=()=>{if(this.worker!==worker)return;worker.terminate();this.worker=undefined;this.view={...this.view,pending:false,error:'The method calculation failed. Retry the calculation.'};this.changed();};
-  worker.postMessage({id,kind:'method-timing',profile:structuredClone(p),assignmentId,variantId,combatCache:this.combatCache.snapshot(identity)});
+  worker.postMessage({id,kind:'method-timing',profile:structuredClone(p),assignmentId,variantId,combatCache:this.combatCache.snapshot(cacheIdentity)});
  }
 }

@@ -1,3 +1,4 @@
+import {ammunitionMinimumIssue,ammunitionMinimumKey,meetsCombatAmmunitionMinimum} from './ammunition-minimum';
 import {combatCandidate} from './combat-impact';
 import {ordinaryCombatEquipment} from './item-eligibility';
 import {withoutStrictUpgrades} from './strict-upgrades';
@@ -20,12 +21,12 @@ import {calculateCombat,emptyCombat,isWildernessCombat,candidateSpells} from './
 import {encounter,styleRestriction} from '../guide/encounters';
 import {defaultCombat} from '../state/bank';
 import art from '../ui/item-art.json';
-import {CombatCacheStore,combatIdentity,type CombatCacheSnapshot} from './cache';
+import {CombatCacheStore,combatCacheIdentity,type CombatCacheSnapshot} from './cache';
 
 const cache=new CombatCacheStore();
 let cacheObserver:((identity:string,key:string,result:CombatResult)=>void)|undefined;
 export function observeCombatCache(observer:typeof cacheObserver):void{cacheObserver=observer;}
-export function restoreCombatCache(p:Profile,snapshot?:CombatCacheSnapshot):void{cache.restore(combatIdentity(p),snapshot);}
+export function restoreCombatCache(p:Profile,snapshot?:CombatCacheSnapshot):void{cache.restore(combatCacheIdentity(p),snapshot);}
 export function clearCombatCache():void{cache.clear();}
 export function requirementSlots(record:GuideRecord,state:GuideState,location?:LocationPlan,p?:Profile):Partial<Record<EquipmentSlot,(i:EquipmentItem)=>boolean>>{
  const m=encounter(record),slots:Partial<Record<EquipmentSlot,(i:EquipmentItem)=>boolean>>={};
@@ -72,13 +73,13 @@ function setSeeds(base:Loadout,owned:EquipmentItem[],required:Partial<Record<Equ
 function ownedCacheKey(p:Profile,record:GuideRecord,form:GuideForm,state:GuideState,location?:LocationPlan,priority?:ArmourPriority):string{
  const mode=priority??fightPlan(record,form,state,location).defence;
  const family=state.approach==='auto'?'auto':state.approach.split('-')[0];
- return JSON.stringify([record.id,form.id,family,mode,state.onTask,location?.name,state.stackSize,family==='auto'?p.gearOverrides?.[record.id]:p.gearOverrides?.[record.id]?.[family as Family]]);
+ return JSON.stringify([record.id,form.id,family,ammunitionMinimumKey(p,family),mode,state.onTask,location?.name,state.stackSize,family==='auto'?p.gearOverrides?.[record.id]:p.gearOverrides?.[record.id]?.[family as Family]]);
 }
 export function cachedOwnedGear(p:Profile,record:GuideRecord,form:GuideForm,state:GuideState,location?:LocationPlan,priority?:ArmourPriority):CombatResult|undefined{
- return cache.get(combatIdentity(p),ownedCacheKey(p,record,form,state,location,priority));
+ return cache.get(combatCacheIdentity(p),ownedCacheKey(p,record,form,state,location,priority));
 }
 export function bestOwnedGear(p:Profile,record:GuideRecord,form:GuideForm,state:GuideState,location?:LocationPlan,priority?:ArmourPriority):CombatResult{
- const signature=combatIdentity(p),key=ownedCacheKey(p,record,form,state,location,priority);
+ const signature=combatCacheIdentity(p),key=ownedCacheKey(p,record,form,state,location,priority);
  const saved=cache.get(signature,key);if(saved)return saved;
  const result=search(p,record,form,state,location,priority);cache.put(signature,key,result);cacheObserver?.(signature,key,structuredClone(result));return structuredClone(result);
 }
@@ -91,13 +92,17 @@ function search(p:Profile,record:GuideRecord,form:GuideForm,state:GuideState,loc
  const eligible=availableItems(p).filter(i=>canEquip(i,p)&&relevant(i));
  const mode=priority??fightPlan(record,form,state,location).defence;
  const allowed=m.allowed||['melee','ranged','magic'],requested=state.approach==='auto'?null:state.approach.split('-')[0];
- let best=emptyCombat('No compatible usable weapon/ammo setup was found. Check levels, spellbook and required protection.');
+ const filteredAmmo=eligible.some(item=>!meetsCombatAmmunitionMinimum(p,item,requested??'ranged'));
+ let best:CombatResult={...emptyCombat('No compatible usable weapon/ammo setup was found. Check levels, spellbook and required protection.'+(filteredAmmo?' Ammunition below your minimum is excluded. Review Minimum ammunition in Settings or add compatible higher-tier ammunition.':'')),family:requested??'melee',ammunitionMinimum:filteredAmmo};
  const rank=(r:CombatResult)=>r.aggregateDps??r.dps;
  for(const family of requested?[requested]:allowed){
   if(!allowed.includes(family as 'melee'|'ranged'|'magic'))continue;
   const recorded=p.gearOverrides?.[record.id]?.[family as Family]||{};
   const pins:Loadout=Object.fromEntries(Object.entries(recorded).filter(([,id])=>{const item=equipmentItem(id);return !item||relevant(item);}).map(([slot,id])=>[slot,equipmentItem(id)?.id??id]));
-  const owned=withoutStrictUpgrades(eligible,item=>Object.values(pins).includes(item.id)||!!requirements[item.slot]?.(item));
+  const minimumPin=Object.values(pins).map(id=>equipmentItem(id!)).filter((item):item is EquipmentItem=>!!item).find(item=>!meetsCombatAmmunitionMinimum(p,item,family));
+  if(minimumPin){const issue={...emptyCombat(ammunitionMinimumIssue(p,minimumPin)!,pins),family,ammunitionMinimum:true};if(requested)return issue;if(!best.supported)best=issue;continue;}
+  const permitted=eligible.filter(item=>meetsCombatAmmunitionMinimum(p,item,family));
+  const owned=withoutStrictUpgrades(permitted,item=>Object.values(pins).includes(item.id)||!!requirements[item.slot]?.(item));
   const invalid=Object.entries(pins).find(([slot,id])=>{const item=owned.find(i=>i.id===id);return !item||item.slot!==slot&&!(slot==='ammo'&&item.slot==='weapon')||slot==='weapon'&&!weaponSupportsFamily(item,family);});
   if(invalid){if(requested)return emptyCombat('Saved '+slotNames[invalid[0] as EquipmentSlot]+' choice is no longer usable. Reset this style’s gear choices or update your bank.');continue;}
   const required=automaticRequirements(requirements,pins),forced:Loadout={};

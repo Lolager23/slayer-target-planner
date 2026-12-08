@@ -34,7 +34,7 @@ import {resolveAccess} from '../rules/access';
 import {GUIDE_KEY,GUIDE} from '../guide';
 import type {GuideCombat} from '../combat/guide';
 import {GearInspector} from './gear-inspector';
-import {CombatCacheStore,combatIdentity} from '../combat/cache';
+import {CombatCacheStore,combatIdentity,combatCacheIdentity} from '../combat/cache';
 import type {GuideState} from '../guide/types';
 import {renderBank,type BankView} from './bank';
 import {bankViewAction} from './bank-equipment';
@@ -145,12 +145,12 @@ class AppState{
   }
   run(channel:string,kind:'plans'|'simulation'|'strategies'|'hunt'|'gear'|'gear-selection'|'combat-warmup',profile:Profile,masterId?:string,guide?:GuideState,origin?:ActionOrigin):void{
     const requestedPlan=this.plans.find(plan=>plan.master.id===masterId);
-    this.cancel(channel);const requestedGuide=guide||guideState,requestedGuideKey=gearSignature(profile,requestedGuide),identity=combatIdentity(profile),combatCache=this.combatCache.snapshot(identity);const id=++this.sequence,worker=new CalculationWorker(WORKER_SOURCE);
+    this.cancel(channel);const requestedGuide=guide||guideState,requestedGuideKey=gearSignature(profile,requestedGuide),identity=combatIdentity(profile),cacheIdentity=combatCacheIdentity(profile),combatCache=this.combatCache.snapshot(cacheIdentity);const id=++this.sequence,worker=new CalculationWorker(WORKER_SOURCE);
     this.workers.set(channel,worker);this.busy[channel]={done:0,total:kind==='plans'?data.masters.length:kind==='gear'?5:kind==='strategies'?6:profile.simulation.trials,current:calculationCache.available?'Checking saved calculations':combatCache.entries.length?(kind==='plans'?'Updating hunt odds / reusing completed combat results':'Reusing completed combat results'):'Starting calculation'};
     worker.onmessage=event=>{
       if(this.workers.get(channel)!==worker||event.data.id!==id)return;
       const result=event.data;
-      if(result.kind==='combat-cache'){this.combatCache.put(identity,result.key,result.result);if(channel==='combat')this.refreshCombatPlans();return;}
+      if(result.kind==='combat-cache'){this.combatCache.put(cacheIdentity,result.key,result.result);if(channel==='combat')this.refreshCombatPlans();return;}
       if(result.fromCache)this.restoredCalculations=true;
       if(result.kind==='progress'){this.busy[channel]={done:result.done,total:result.total,current:result.current||'Calculating'};renderStatus();return;}
       if(result.kind==='priority-gear'){if(this.gearKey===requestedGuideKey){this.gearResults=result.result;if(this.route==='guide')renderBackground();}return;}
@@ -523,6 +523,7 @@ function setSetting(q:Profile,path:string,value:unknown):void{
   if(path==='previousTargetCompatible'){if(value==='')delete q.previousTargetCompatible;else q.previousTargetCompatible=value==='yes';return;}
   if(path==='current.targetCompatible'){if(value==='')delete q.current.targetCompatible;else q.current.targetCompatible=value==='yes';return;}
   if(path.startsWith('combat.'))q.combat??=defaultCombat();
+  if(path.startsWith('combat.ammunitionMinimums.'))q.combat!.ammunitionMinimums??={};
   const parts=path.split('.');let object:any=q;for(const part of parts.slice(0,-1))object=object[part];object[parts.at(-1)!]=value;
   if(path==='current.kind'&&value!=='new'){const master=data.masters.find(m=>m.id===q.current.masterId)||data.masters.find(m=>m.id===state.selected)||data.masters[0];q.current.masterId=master.id;if(!master.tasks.some(t=>t.id===q.current.assignmentId))q.current.assignmentId=master.tasks[0].id;}
 }
@@ -606,7 +607,7 @@ document.addEventListener('click',event=>{
     if(state.route==='account'&&button.dataset.issueUnlock)focus=document.querySelector('[data-fact-toggle="unlocks"][data-key="'+CSS.escape(button.dataset.issueUnlock)+'"]');
     if(!focus&&state.route==='account')focus=(field?$('content').querySelector<HTMLElement>('[data-setting="'+CSS.escape(field)+'"]'):null)||accountRequirementControl($('content'),button.dataset.issueFilter||'');
     if(state.route==='methods'&&field)focus=document.querySelector('[data-method-field="'+CSS.escape(field)+'"]');
-    if(state.route==='settings')focus=document.getElementById('settings-location-pool');
+    if(state.route==='settings')focus=document.getElementById(button.dataset.issueSection==='ammunition'?'settings-ammunition':'settings-location-pool');
     if(state.route==='plan'&&aid){const i=p().goal.targets.findIndex(t=>t.assignmentId===aid);focus=document.querySelector('[data-target="'+i+'"][data-target-field="variantId"]');}
     if(focus)focusCorrection(focus);else focusCorrection($('content'));return;
   }

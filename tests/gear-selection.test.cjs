@@ -2,7 +2,7 @@ const test=require('node:test'),assert=require('node:assert/strict'),vm=require(
 const c=require('../.desktop-build/core.cjs'),g=require('../.desktop-build/guide.cjs'),d=c.catalogue;
 const item=name=>{const value=c.itemForLabel(name);assert.ok(value,name);return value;};
 function fixture(names,variant='hellhound',family='melee'){
- const p=c.maxedProfile(d);p.assumeAllGear=false;p.bank=c.emptyBank();p.combat={...c.defaultCombat(),enabled:true};p.blockLimit=0;
+ const p=c.maxedProfile(d);p.assumeAllGear=false;p.bank=c.emptyBank();p.combat={...c.defaultCombat(),ammunitionMinimums:Object.fromEntries(Object.keys(c.AMMUNITION_FAMILIES).map(f=>[f,'all'])),enabled:true};p.blockLimit=0;
  for(const name of names)p.bank.manual[item(name).id]=1;
  const record=g.GUIDE.records[variant],state={...g.defaultGuideState(),variantId:variant,formId:record.defaultForm,approach:family+'-tank'},form=g.guideForm(record,state);
  p.goal.targets=[{assignmentId:record.assignmentIds[0],variantId:variant,priority:1}];
@@ -72,7 +72,7 @@ test('master dependencies include the appropriate boosting/reset filler but excl
 });
 test('scoped worker refreshes only associated master plans and only the selected creature DPS searches',()=>{
  const source=buildSync({entryPoints:['src/worker.ts'],bundle:true,write:false,format:'iife',platform:'browser'}).outputFiles[0].text;
- const t=fixture(['Abyssal whip','Dragon scimitar']),store=new c.CombatCacheStore(),identity=c.combatIdentity(t.p);
+ const t=fixture(['Abyssal whip','Dragon scimitar']),store=new c.CombatCacheStore(),identity=c.combatCacheIdentity(t.p);
  function run(kind){const messages=[],self={postMessage(value){messages.push(structuredClone(value));if(value.kind==='combat-cache')store.put(identity,value.key,value.result);}};
   vm.runInNewContext(source,{self,structuredClone,console});self.onmessage({data:{id:1,kind,profile:t.p,guide:t.state,variantId:'hellhound',combatCache:store.snapshot(identity)}});return messages;}
  const initial=run('plans');assert.ok(initial.some(m=>m.kind==='plans'));

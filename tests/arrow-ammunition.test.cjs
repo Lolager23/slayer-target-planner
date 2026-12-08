@@ -4,7 +4,7 @@ const item=name=>{const found=c.itemForLabel(name);assert.ok(found,name);return 
 const seeking=c.ITEMS.filter(i=>i.name.startsWith('Seeking '));
 const rapid={name:'Rapid',type:'ranged',stance:'Rapid'};
 function fixture(names){
- const p=c.maxedProfile(d);p.assumeAllGear=false;p.combat={...c.defaultCombat(),enabled:true,allowUnknownRequirements:false};p.bank=c.emptyBank();
+ const p=c.maxedProfile(d);p.assumeAllGear=false;p.combat={...c.defaultCombat(),ammunitionMinimums:Object.fromEntries(Object.keys(c.AMMUNITION_FAMILIES).map(f=>[f,'all'])),enabled:true,allowUnknownRequirements:false};p.bank=c.emptyBank();
  for(const name of names)p.bank.manual[item(name).id]=100;
  const record=g.GUIDE.records.hellhound,state={...g.defaultGuideState(),variantId:record.id,formId:record.defaultForm,approach:'ranged-tank'},form=g.guideForm(record,state);
  return {p,record,state,form,calculate:(weapon,ammo)=>c.calculateCombat(p,record,form,{weapon:item(weapon).id,ammo:item(ammo).id},rapid,null,false,false,false)};

@@ -1,6 +1,6 @@
 import type {Profile} from '../domain/types';
 import type {CombatCacheSnapshot} from '../combat/cache';
-import {combatIdentity} from '../combat/cache';
+import {combatIdentity,combatCacheIdentity} from '../combat/cache';
 import {configuredMethod} from '../combat/priority';
 import catalogue from '../../data/catalogue.json';
 import type {Catalogue} from '../domain/types';
@@ -21,7 +21,7 @@ export function canonical(value:unknown):string{
 }
 export function calculationInputs(request:CalculationRequest):unknown{
  const {id,combatCache,guideFirst,provisionalCombat,profile,guide,...settings}=request;
- const {name,notes,setup,huntPresets,taskHistory,questImport,bank,...facts}=profile;
+ const {name,notes,setup,huntPresets,taskHistory,questImport,bank,combat:combatSettings,...facts}=profile;
  const combat={id:profile.id,combat:combatIdentity(profile),access:profile.access,travel:travelIdentity(profile)};
  if(request.kind==='method-timing')return [settings,{...combat,gear:profile.gearOverrides?.[request.variantId]},configuredMethod(catalogue as Catalogue,profile,request.assignmentId,request.variantId)];
  if(request.kind==='gear'||request.kind==='gear-detail')return [settings,{...combat,gear:profile.gearOverrides?.[guide?.variantId]},guide];
@@ -66,14 +66,14 @@ export class CalculationCache {
  async combat(profile:Profile):Promise<CombatCacheSnapshot|undefined>{
   if(!this.available)return;
   try{
-   const identity=combatIdentity(profile),context=this.version+':combat:'+await digest(canonical([profile.id,identity])),rows=await this.storage!.context(context) as CombatCacheSnapshot['entries'];
+   const identity=combatCacheIdentity(profile),context=this.version+':combat:'+await digest(canonical([profile.id,identity])),rows=await this.storage!.context(context) as CombatCacheSnapshot['entries'];
    return {identity,entries:rows.filter(row=>Array.isArray(row)&&typeof row[0]==='string'&&typeof row[1]?.supported==='boolean').slice(-5000)};
   }catch{this.fail();}
  }
  async saveCombat(profile:Profile,key:string,result:unknown):Promise<void>{
   if(!this.available)return;
   const epoch=this.ownerEpochs.get(profile.id);
-  try{const context=this.version+':combat:'+await digest(canonical([profile.id,combatIdentity(profile)])),entry=context+':'+await digest(key);if(this.ownerEpochs.get(profile.id)!==epoch)return;await this.write(entry,profile.id,context,[key,result]);}catch{this.fail();}
+  try{const context=this.version+':combat:'+await digest(canonical([profile.id,combatCacheIdentity(profile)])),entry=context+':'+await digest(key);if(this.ownerEpochs.get(profile.id)!==epoch)return;await this.write(entry,profile.id,context,[key,result]);}catch{this.fail();}
  }
  async removeCharacter(id:string):Promise<void>{this.ownerEpochs.set(id,(this.ownerEpochs.get(id)||0)+1);try{await this.storage?.removeOwner(id);}catch{this.fail();}}
  private async write(key:string,owner:string,context:string,value:unknown):Promise<void>{

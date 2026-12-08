@@ -1,3 +1,4 @@
+import {validateAmmunitionMinimums} from '../combat/ammunition-minimum';
 import {TRAVEL_ITEM_IDS,learnImportedTeleports} from './travel';
 import type {BankKind,BankSnapshot,BankState,CombatSettings} from '../combat/types';
 import {canonicalInventoryId,isPlaceholderId,isGearId} from '../combat/item-ids';
@@ -8,7 +9,7 @@ export function validateCombat(value:unknown):CombatSettings{
  const v={markOfDarkness:false,style:'auto',zeal:false,soulreaperStacks:5,...(value as Partial<CombatSettings>)} as CombatSettings;if(!v||typeof v!=='object')throw Error('Invalid combat settings.');
  for(const key of ['enabled','rigour','augury','piety','zeal','allowUnknownRequirements','markOfDarkness'] as const)if(typeof v[key]!=='boolean')throw Error('Invalid combat switch.');
  if(!['none','standard','saturated-heart'].includes(v.potions)||!['none','standard','unlocked'].includes(v.prayer)||!['auto','standard','ancient','arceuus'].includes(v.spellbook)||!['auto','melee','ranged','magic'].includes(v.style)||!Number.isFinite(v.uptime)||v.uptime<10||v.uptime>100||!Number.isInteger(v.soulreaperStacks)||v.soulreaperStacks<0||v.soulreaperStacks>5)throw Error('Invalid combat assumptions.');
- return {...v};
+ return {...v,...(v.ammunitionMinimums===undefined?{}:{ammunitionMinimums:validateAmmunitionMinimums(v.ammunitionMinimums)})};
 }
 const kinds=['bank','inventory','equipment','group_storage'];
 function safe(value:unknown,depth=0):void{

@@ -57,6 +57,7 @@ export * from './combat/armour';
 export * from './combat/comparisons';
 export * from './combat/priority';
 export * from './combat/cache';
+export * from './combat/ammunition-minimum';
 export * from './combat/availability';
 
 export * from './state/onboarding';

@@ -8,7 +8,7 @@ import type {GuideState} from './guide/types';
 import type {CombatResult,EquipmentSlot} from './combat/types';
 import {compareOwnedSlot} from './combat/comparisons';
 import {preparePriorityCombat,prioritisedMasters} from './combat/priority';
-import {combatIdentity,type CombatCacheSnapshot} from './combat/cache';
+import {combatCacheIdentity,type CombatCacheSnapshot} from './combat/cache';
 import {observeCombatCache,restoreCombatCache} from './combat/optimise';
 import {catalogue,evaluate,optimise,simulate,searchHunt,prepareRows} from './core';
 import {withExtensionComparisons} from './analysis/extensions';
@@ -20,7 +20,7 @@ self.onmessage=(event:MessageEvent)=>{
   try{
     restoreCombatCache(profile,combatCache);
     deferCombatTiming(provisionalCombat===true);
-    const identity=combatIdentity(profile);let calculated=0;
+    const identity=combatCacheIdentity(profile);let calculated=0;
     observeCombatCache((signature,key,result)=>{if(signature===identity){calculated++;publish({id,kind:'combat-cache',key,result});}});
     if(kind==='combat-warmup'){
       const offset=preparePriorityCombat(catalogue,profile,guide,guideFirst===true,(done,total,current)=>publish({id,kind:'progress',done,total:total+catalogue.masters.reduce((n,m)=>n+m.tasks.length,0),current}),result=>publish({id,kind:'priority-gear',result}));

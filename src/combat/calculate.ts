@@ -1,5 +1,6 @@
 import {Calc,bonuses,speed,styles,spells,monsters,monsterInputs,PotionMap,ammoApplicability,AmmoApplicability,BurnImmunity,burnImmuneIds} from '../../vendor/osrs-dps/runtime.js';
 import {eclipseBurnDps,eclipseKillTime} from './eclipse';
+import {ammunitionMinimumIssue,meetsCombatAmmunitionMinimum} from './ammunition-minimum';
 import {isBlowpipe,usableAmmo} from './ranged';
 import type {Profile} from '../domain/types';
 import type {GuideRecord,GuideForm,Family} from '../guide/types';
@@ -59,6 +60,9 @@ export function calculateCombat(p:Profile,record:GuideRecord,form:GuideForm,load
  if(isBlowpipe(weapon)&&weapon.version!=='Charged')return emptyCombat('A charged blowpipe with compatible loaded darts is required.',loadout);
  if(familyOf(style)==='magic'&&spell&&!canAutocast(weapon,spell.name,loadout))return emptyCombat('This weapon cannot autocast '+spell.name+'. Manual casting is not assumed.',loadout);
  if(equipment.ammo&&!isBlowpipe(weapon)&&ammoApplicability(weapon?.id,equipment.ammo.id)!==AmmoApplicability.INCLUDED&&equipment.ammo.bonuses.prayer===0){delete loadout.ammo;equipment.ammo=null;}
+ for(const item of [weapon,equipment.ammo]){
+  const issue=item&&!meetsCombatAmmunitionMinimum(p,item,familyOf(style))&&ammunitionMinimumIssue(p,item);if(issue)return {...emptyCombat(issue,loadout),family:familyOf(style),ammunitionMinimum:true};
+ }
  if(weapon?.isTwoHanded&&equipment.shield)return emptyCombat('A two-handed weapon cannot use an off-hand item.',loadout);
  // Blowpipe darts are contained in the weapon, not a worn ammunition slot.
  if(isBlowpipe(weapon)&&(!equipment.ammo||!usableAmmo(weapon,equipment.ammo,'ranged')))return emptyCombat('A blowpipe requires compatible unpoisoned darts loaded into it.',loadout);

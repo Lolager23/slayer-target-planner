@@ -48,6 +48,12 @@ An analytical master-table estimate is a long-run comparison, not the same resul
 
 **Best in your Slots** performs a bounded search of usable owned gear, or assumed ordinary gear when that setting is enabled. It checks supported styles, ammunition, reviewed equipment requirements and required creature/location items. Explicit gear choices stay pinned while other slots are re-optimised.
 
+**Settings → Minimum ammunition** sets a floor for each ammunition family. Automatic metal floors follow combat level: 3–23 All tiers, 24–43 Iron, 44–64 Steel, 65–85 Mithril, 86–105 Adamant and 106–126 Rune. Unknown combat level includes all tiers. Manual choices survive later imports; returning a selector to Automatic follows imported or edited levels again.
+
+The floor applies to thrown weapons, loaded blowpipe darts, ammunition swaps and weapon pairings. Seeking, poison and fire variants follow their material. Enchanted bolts follow their underlying metal, so a Rune floor excludes adamant ruby/diamond bolts (including enchanted ones); dragon versions remain eligible. Broad bolts, antler bolts, kebbit bolts, chinchompas and salamander tar have separate progressions. Single-tier special ammunition remains eligible; normal weapon/level checks still apply. Tar floors apply in every salamander style.
+
+Bank quantities are retained. If a saved choice falls below a raised minimum, its DPS becomes unavailable with a Settings link. Choose higher-tier ammunition, reset that style’s gear choices, or lower the minimum. The app does not substitute a lower tier silently. Affected searches and hunt timings refresh in background workers, reusing unaffected style searches; measured/manual timing retains its existing priority.
+
 For DPS-neutral armour choices, **Tank** favours defence against the creature's actual attack accuracy types, then prayer. **Prayer** reverses those two priorities. Hybrid names matter: magical melee uses Magic defence. When several defence types genuinely apply, their bonuses are averaged equally. This is not a simulation of incoming damage, attack frequency or survival.
 
 The swap list's DPS belongs to the **whole resulting setup**. Prayer and defensive columns show item bonuses. Weapon previews can rebuild the remaining unpinned gear, while most other one-slot comparisons hold the rest fixed. Read the comparison's own explanation for its scope.
