@@ -46,4 +46,3 @@ app.whenReady().then(async()=>{
  const env={...process.env};delete env.ELECTRON_RUN_AS_NODE;const result=spawnSync(path.resolve('node_modules/electron/dist/electron.exe'),[path.join(root,'runner.cjs')],{env,encoding:'utf8',windowsHide:true,timeout:50000});
  assert.equal(result.status,0,result.stderr||result.stdout||String(result.error));assert.match(result.stdout,/LEGACY_MIGRATION_UI_PASSED/);
 });
-

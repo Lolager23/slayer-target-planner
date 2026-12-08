@@ -52,4 +52,3 @@ test('old-site deploy contains only static redirect/transfer assets with strict 
  const headers=await fs.readFile(path.join(output,'_headers'),'utf8');assert.match(headers,/connect-src 'none'/);assert.match(headers,/frame-ancestors 'none'/);assert.doesNotMatch(headers,/unsafe-inline|unsafe-eval|Access-Control-Allow-Origin/);
  await fs.writeFile(path.join(output,'bank.json'),'private');await assert.rejects(prepareLegacySite(root),/Unexpected/);
 });
-
