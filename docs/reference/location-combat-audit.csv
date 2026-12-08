@@ -913,6 +913,8 @@ giant-bat,Sunbleak Cave,unknown,No unambiguous retained combat-area evidence for
 giant-bat,Secret cavern to Castle Drakan,unknown,No unambiguous retained combat-area evidence for this creature and location.,
 albino-bat,Mos Le'Harmless Cave,single,Confirmed for this assignment’s listed monster area; this is not a claim about every room in the surrounding region.,https://oldschool.runescape.wiki/w/Slayer_task/Bats
 death-wing,Shaman Caves,single,Single-way combat. Summoned/quest attackers have specific exceptions; those do not turn the room into an ordinary multi-target farming area.,https://oldschool.runescape.wiki/w/Single-way_combat
+callisto,Callisto's Den,multi,The listed combat area is multi-combat; this does not establish spawn density or cannon permission.,https://oldschool.runescape.wiki/w/Callisto%27s_Den
+artio,Hunter's End,singles-plus,Singles-plus: another player can interrupt NPC combat. This is not a multi-target NPC area.,https://oldschool.runescape.wiki/w/Singles-plus_combat
 grizzly-bear-cub,Isafdar,unknown,No unambiguous retained combat-area evidence for this creature and location.,
 bear-cub,West Aldarin,unknown,No unambiguous retained combat-area evidence for this creature and location.,
 bear-cub,North of Land's End,unknown,No unambiguous retained combat-area evidence for this creature and location.,
@@ -922,31 +924,7 @@ bear-cub,Kebos Lowlands - south of Mount Quidamortem,unknown,No unambiguous reta
 bear-cub,South-east of Custodia Pass,unknown,No unambiguous retained combat-area evidence for this creature and location.,
 bear-cub,Custodia Mountains,unknown,No unambiguous retained combat-area evidence for this creature and location.,
 reanimated-bear,Arceuus Dark Altar (reanimation area),unknown,No unambiguous retained combat-area evidence for this creature and location.,
-callisto,Callisto's Den,multi,The listed combat area is multi-combat; this does not establish spawn density or cannon permission.,https://oldschool.runescape.wiki/w/Callisto%27s_Den
-artio,Hunter's End,singles-plus,Singles-plus: another player can interrupt NPC combat. This is not a multi-target NPC area.,https://oldschool.runescape.wiki/w/Singles-plus_combat
-terrorbird,Tree Gnome Stronghold,single,Confirmed for this assignment’s listed monster area; this is not a claim about every room in the surrounding region.,https://oldschool.runescape.wiki/w/Defence_pure
-terrorbird,Tree Gnome Stronghold,single,Confirmed for this assignment’s listed monster area; this is not a claim about every room in the surrounding region.,https://oldschool.runescape.wiki/w/Defence_pure
-terrorbird,Tree Gnome Village maze,unknown,No unambiguous retained combat-area evidence for this creature and location.,
-rooster,Rellekka chicken pen,unknown,No unambiguous retained combat-area evidence for this creature and location.,
-rooster,Tenzing's yard,unknown,No unambiguous retained combat-area evidence for this creature and location.,
-rooster,Miscellania,unknown,No unambiguous retained combat-area evidence for this creature and location.,
-rooster,Etceteria,unknown,No unambiguous retained combat-area evidence for this creature and location.,
 chompy-bird,Feldip Hills (baited chompy hunting),unknown,No unambiguous retained combat-area evidence for this creature and location.,
-seagull,Corsair Cove,single,Confirmed for this assignment’s listed monster area; this is not a claim about every room in the surrounding region.,https://oldschool.runescape.wiki/w/Slayer_task/Birds
-seagull,Port Sarim,single,Confirmed for this assignment’s listed monster area; this is not a claim about every room in the surrounding region.,https://oldschool.runescape.wiki/w/Slayer_task/Birds
-seagull,Port Piscarilius,single,Confirmed for this assignment’s listed monster area; this is not a claim about every room in the surrounding region.,https://oldschool.runescape.wiki/w/Slayer_task/Birds
-seagull,Ruins of Unkah,unknown,No unambiguous retained combat-area evidence for this creature and location.,
-seagull,Uzer Oasis,unknown,No unambiguous retained combat-area evidence for this creature and location.,
-seagull,The Node,unknown,No unambiguous retained combat-area evidence for this creature and location.,
-seagull,Aldarin,unknown,No unambiguous retained combat-area evidence for this creature and location.,
-seagull,Vatrachos Island,unknown,No unambiguous retained combat-area evidence for this creature and location.,
-seagull,The Pandemonium,unknown,No unambiguous retained combat-area evidence for this creature and location.,
-seagull,Wyrmscraig,unknown,No unambiguous retained combat-area evidence for this creature and location.,
-seagull,Red Rock,unknown,No unambiguous retained combat-area evidence for this creature and location.,
-seagull,Shimmering Atoll,unknown,No unambiguous retained combat-area evidence for this creature and location.,
-penguin-monster,Ardougne Zoo,unknown,No unambiguous retained combat-area evidence for this creature and location.,
-penguin-monster,North of Miscellania,unknown,No unambiguous retained combat-area evidence for this creature and location.,
-penguin-monster,North-west of Miscellania (Fairy ring AJS),multi,"All 8 published ground-floor spawn tiles are inside the pinned normal-world multi boundaries (AJS Fairy ring penguin island (North of Miscenallia)). This confirms listed spawn tiles, not roaming across the boundary or surrounding rooms. Map absence is never treated as singles.",https://oldschool.runescape.wiki/w/Penguin_%28monster%29; https://github.com/tsbreuer/Multi-Lines/blob/694b258744a4dcb2c9d19b18a7aae38875eb9113/src/main/java/com/tsbreuer/multilines/MultiLinesData.json
 duck,Along the River Lum south of Varrock,single,Confirmed for this assignment’s listed monster area; this is not a claim about every room in the surrounding region.,https://oldschool.runescape.wiki/w/Slayer_task/Birds
 duck,Along the River Lum north of Lumbridge,single,Confirmed for this assignment’s listed monster area; this is not a claim about every room in the surrounding region.,https://oldschool.runescape.wiki/w/Slayer_task/Birds
 duck,Lumbridge pond,unknown,No unambiguous retained combat-area evidence for this creature and location.,
@@ -965,6 +943,29 @@ duck,Fisher Realm,unknown,No unambiguous retained combat-area evidence for this 
 duck,Limbo,unknown,No unambiguous retained combat-area evidence for this creature and location.,
 duckling,Lumbridge,single,Confirmed for this assignment’s listed monster area; this is not a claim about every room in the surrounding region.,https://oldschool.runescape.wiki/w/Slayer_task/Birds
 duckling,Farming Guild,unknown,No unambiguous retained combat-area evidence for this creature and location.,
+penguin-monster,Ardougne Zoo,unknown,No unambiguous retained combat-area evidence for this creature and location.,
+penguin-monster,North of Miscellania,unknown,No unambiguous retained combat-area evidence for this creature and location.,
+penguin-monster,North-west of Miscellania (Fairy ring AJS),multi,"All 8 published ground-floor spawn tiles are inside the pinned normal-world multi boundaries (AJS Fairy ring penguin island (North of Miscenallia)). This confirms listed spawn tiles, not roaming across the boundary or surrounding rooms. Map absence is never treated as singles.",https://oldschool.runescape.wiki/w/Penguin_%28monster%29; https://github.com/tsbreuer/Multi-Lines/blob/694b258744a4dcb2c9d19b18a7aae38875eb9113/src/main/java/com/tsbreuer/multilines/MultiLinesData.json
+rooster,Rellekka chicken pen,unknown,No unambiguous retained combat-area evidence for this creature and location.,
+rooster,Tenzing's yard,unknown,No unambiguous retained combat-area evidence for this creature and location.,
+rooster,Miscellania,unknown,No unambiguous retained combat-area evidence for this creature and location.,
+rooster,Etceteria,unknown,No unambiguous retained combat-area evidence for this creature and location.,
+seagull,Corsair Cove,single,Confirmed for this assignment’s listed monster area; this is not a claim about every room in the surrounding region.,https://oldschool.runescape.wiki/w/Slayer_task/Birds
+seagull,Port Sarim,single,Confirmed for this assignment’s listed monster area; this is not a claim about every room in the surrounding region.,https://oldschool.runescape.wiki/w/Slayer_task/Birds
+seagull,Port Piscarilius,single,Confirmed for this assignment’s listed monster area; this is not a claim about every room in the surrounding region.,https://oldschool.runescape.wiki/w/Slayer_task/Birds
+seagull,Ruins of Unkah,unknown,No unambiguous retained combat-area evidence for this creature and location.,
+seagull,Uzer Oasis,unknown,No unambiguous retained combat-area evidence for this creature and location.,
+seagull,The Node,unknown,No unambiguous retained combat-area evidence for this creature and location.,
+seagull,Aldarin,unknown,No unambiguous retained combat-area evidence for this creature and location.,
+seagull,Vatrachos Island,unknown,No unambiguous retained combat-area evidence for this creature and location.,
+seagull,The Pandemonium,unknown,No unambiguous retained combat-area evidence for this creature and location.,
+seagull,Wyrmscraig,unknown,No unambiguous retained combat-area evidence for this creature and location.,
+seagull,Red Rock,unknown,No unambiguous retained combat-area evidence for this creature and location.,
+seagull,Shimmering Atoll,unknown,No unambiguous retained combat-area evidence for this creature and location.,
+terrorbird,Tree Gnome Stronghold,single,Confirmed for this assignment’s listed monster area; this is not a claim about every room in the surrounding region.,https://oldschool.runescape.wiki/w/Defence_pure
+terrorbird,Tree Gnome Stronghold,single,Confirmed for this assignment’s listed monster area; this is not a claim about every room in the surrounding region.,https://oldschool.runescape.wiki/w/Defence_pure
+terrorbird,Tree Gnome Village maze,unknown,No unambiguous retained combat-area evidence for this creature and location.,
+undead-chicken,"Alice's farm, west of the Ectofuntus",unknown,No unambiguous retained combat-area evidence for this creature and location.,
 brutus,Lumbridge cow field,single,Confirmed for this assignment’s listed monster area; this is not a claim about every room in the surrounding region.,https://oldschool.runescape.wiki/w/Defence_pure; https://oldschool.runescape.wiki/w/Slayer_task/Cows
 buffalo,Ortus Farm,single,Confirmed for this assignment’s listed monster area; this is not a claim about every room in the surrounding region.,https://oldschool.runescape.wiki/w/Slayer_task/Cows
 cow-calf,Lumbridge cow field,single,Confirmed for this assignment’s listed monster area; this is not a claim about every room in the surrounding region.,https://oldschool.runescape.wiki/w/Slayer_task/Cows
@@ -1018,13 +1019,14 @@ monkey-archer,Marim (2),multi,Confirmed for this assignment’s listed monster a
 monkey-zombie,Ape Atoll Dungeon,multi,Confirmed for this assignment’s listed monster area; this is not a claim about every room in the surrounding region.,https://oldschool.runescape.wiki/w/Slayer_task/Monkeys; https://oldschool.runescape.wiki/w/Slayer_task/Zombies
 monkey-zombie,Temple of Marimbo Dungeon,mixed,The retained location table lists both single- and multi-combat sections. The exact room is required for an area-damage assumption.,https://oldschool.runescape.wiki/w/Slayer_task/Monkeys; https://oldschool.runescape.wiki/w/Slayer_task/Zombies
 tortured-gorilla,Crash Site Cavern,mixed,Single- and multi-combat gorilla sections both exist. Check which side of the archway you use.,https://oldschool.runescape.wiki/w/Crash_Site_Cavern
+scurrius,Varrock Sewers,multi,The listed combat area is multi-combat; this does not establish spawn density or cannon permission.,https://oldschool.runescape.wiki/w/Varrock_Sewers
 dungeon-rat,Goblin Cave,unknown,No unambiguous retained combat-area evidence for this creature and location.,
 dungeon-rat,Ardougne Sewers,unknown,No unambiguous retained combat-area evidence for this creature and location.,
 dungeon-rat,Clock Tower Dungeon,unknown,No unambiguous retained combat-area evidence for this creature and location.,
 dungeon-rat,Clock Tower Dungeon,unknown,No unambiguous retained combat-area evidence for this creature and location.,
 crypt-rat,Barrows (tunnels),single,Single-way combat. Summoned/quest attackers have specific exceptions; those do not turn the room into an ordinary multi-target farming area.,https://oldschool.runescape.wiki/w/Single-way_combat
 giant-crypt-rat,Barrows tunnel,single,Single-way combat. Summoned/quest attackers have specific exceptions; those do not turn the room into an ordinary multi-target farming area.,https://oldschool.runescape.wiki/w/Single-way_combat
-scurrius,Varrock Sewers,multi,The listed combat area is multi-combat; this does not establish spawn density or cannon permission.,https://oldschool.runescape.wiki/w/Varrock_Sewers
+scorpia,Cave in the Scorpion Pit (north-east Wilderness),multi,The listed combat area is multi-combat; this does not establish spawn density or cannon permission.,https://oldschool.runescape.wiki/w/Scorpion_Pit
 king-scorpion,Lovakite Mine,unknown,No unambiguous retained combat-area evidence for this creature and location.,
 king-scorpion,Lava Maze,unknown,No unambiguous retained combat-area evidence for this creature and location.,
 king-scorpion,Crandor,unknown,No unambiguous retained combat-area evidence for this creature and location.,
@@ -1034,30 +1036,29 @@ poison-scorpion,Near North Brimhaven mine,unknown,No unambiguous retained combat
 poison-scorpion,Taverley Dungeon,single,The reviewed dungeon/building is single-way combat. Cannon permission is a separate rule.,https://oldschool.runescape.wiki/w/Taverley_Dungeon
 pit-scorpion,Ardougne Zoo,single,Confirmed for this assignment’s listed monster area; this is not a claim about every room in the surrounding region.,https://oldschool.runescape.wiki/w/Slayer_task/Scorpions
 pit-scorpion,Legends' Guild dungeon,unknown,No unambiguous retained combat-area evidence for this creature and location.,
-scorpia,Cave in the Scorpion Pit (north-east Wilderness),multi,The listed combat area is multi-combat; this does not establish spawn density or cannon permission.,https://oldschool.runescape.wiki/w/Scorpion_Pit
 lobstrosity,Underwater area of Fossil Island,unknown,No unambiguous retained combat-area evidence for this creature and location.,
 reanimated-scorpion,Arceuus Dark Altar (reanimation area),unknown,No unambiguous retained combat-area evidence for this creature and location.,
 scorpia-s-offspring-monster,Scorpia's Cave,multi,The listed combat area is multi-combat; this does not establish spawn density or cannon permission.,https://oldschool.runescape.wiki/w/Scorpia
 scorpia-s-guardian,Scorpia’s Cave (summoned guardians),multi,The listed combat area is multi-combat; this does not establish spawn density or cannon permission.,https://oldschool.runescape.wiki/w/Scorpia
+vet-ion,Vet'ion's Rest,multi,The listed combat area is multi-combat; this does not establish spawn density or cannon permission.,https://oldschool.runescape.wiki/w/Vet%27ion%27s_Rest
+calvar-ion,Skeletal Tomb (level 21 Wilderness),singles-plus,Singles-plus: another player can interrupt NPC combat. This is not a multi-target NPC area.,https://oldschool.runescape.wiki/w/Singles-plus_combat
 skeleton-mage,Charred Dungeon,multi,The listed creature uses the ordinary multi-combat section.,https://oldschool.runescape.wiki/w/Charred_Dungeon
 skeleton-mage,Piscatoris Fishing Colony,multi,Listed as a multi-combat area in the retained combat-area reference.,https://oldschool.runescape.wiki/w/Multicombat_area
 skeleton-mage,Waterfall Dungeon,single,The reviewed dungeon/building is single-way combat. Cannon permission is a separate rule.,https://oldschool.runescape.wiki/w/Waterfall_Dungeon
-vet-ion,Vet'ion's Rest,multi,The listed combat area is multi-combat; this does not establish spawn density or cannon permission.,https://oldschool.runescape.wiki/w/Vet%27ion%27s_Rest
 skogre,Jiggig,multi,Confirmed for this assignment’s listed monster area; this is not a claim about every room in the surrounding region.,https://oldschool.runescape.wiki/w/Slayer_task/Skeletons
 skogre,Jiggig Dungeon,single,Confirmed for this assignment’s listed monster area; this is not a claim about every room in the surrounding region.,https://oldschool.runescape.wiki/w/Slayer_task/Skeletons
 skeleton-shayzien-crypts,Shayzien Crypts - upper level,multi,The listed combat area is multi-combat; this does not establish spawn density or cannon permission.,https://oldschool.runescape.wiki/w/Shayzien_Crypts
 skeleton-shayzien-crypts,Shayzien Crypts - middle level,multi,The listed combat area is multi-combat; this does not establish spawn density or cannon permission.,https://oldschool.runescape.wiki/w/Shayzien_Crypts
 skeleton-shayzien-crypts,Shayzien Crypts - lower level,multi,The listed combat area is multi-combat; this does not establish spawn density or cannon permission.,https://oldschool.runescape.wiki/w/Shayzien_Crypts
 skeleton-fremennik,Brine Rat Cavern,single,The reviewed dungeon/building is single-way combat. Cannon permission is a separate rule.,https://oldschool.runescape.wiki/w/Brine_Rat_Cavern
-calvar-ion,Skeletal Tomb (level 21 Wilderness),singles-plus,Singles-plus: another player can interrupt NPC combat. This is not a multi-target NPC area.,https://oldschool.runescape.wiki/w/Singles-plus_combat
+venenatis,Silk Chasm,multi,The listed combat area is multi-combat; this does not establish spawn density or cannon permission.,https://oldschool.runescape.wiki/w/Silk_Chasm
+spindel,Web Chasm (level 29 Wilderness),singles-plus,Singles-plus: another player can interrupt NPC combat. This is not a multi-target NPC area.,https://oldschool.runescape.wiki/w/Singles-plus_combat
+sarachnis,Forthos Dungeon — Burial tomb,mixed,The Spider’s Den is multi; the dungeon has other sections with different combat rules.,https://oldschool.runescape.wiki/w/Forthos_Dungeon
 shadow-spider,Deep Wilderness Dungeon,single,The reviewed dungeon/building is single-way combat. Cannon permission is a separate rule.,https://oldschool.runescape.wiki/w/Deep_Wilderness_Dungeon
 shadow-spider,Waterfall Dungeon,single,The reviewed dungeon/building is single-way combat. Cannon permission is a separate rule.,https://oldschool.runescape.wiki/w/Waterfall_Dungeon
 shadow-spider,Buccaneers' Laboratory,multi,The listed combat area is multi-combat; this does not establish spawn density or cannon permission.,https://oldschool.runescape.wiki/w/Buccaneers%27_Laboratory
 giant-crypt-spider,Barrows tunnel,single,Single-way combat. Summoned/quest attackers have specific exceptions; those do not turn the room into an ordinary multi-target farming area.,https://oldschool.runescape.wiki/w/Single-way_combat
-sarachnis,Forthos Dungeon — Burial tomb,mixed,The Spider’s Den is multi; the dungeon has other sections with different combat rules.,https://oldschool.runescape.wiki/w/Forthos_Dungeon
 temple-spider,Forthos Dungeon,multi,Temple spiders occupy the multi-combat Spider’s Den.,https://oldschool.runescape.wiki/w/Forthos_Dungeon
-venenatis,Silk Chasm,multi,The listed combat area is multi-combat; this does not establish spawn density or cannon permission.,https://oldschool.runescape.wiki/w/Silk_Chasm
-spindel,Web Chasm (level 29 Wilderness),singles-plus,Singles-plus: another player can interrupt NPC combat. This is not a multi-target NPC area.,https://oldschool.runescape.wiki/w/Singles-plus_combat
 big-wolf,Feldip Hills,single,Confirmed for this assignment’s listed monster area; this is not a claim about every room in the surrounding region.,https://oldschool.runescape.wiki/w/Defence_pure; https://oldschool.runescape.wiki/w/Slayer_task/Wolves
 big-wolf,White Wolf Mountain,multi,The listed mountain monster areas are multi-combat; the underground lair is a separate location.,https://oldschool.runescape.wiki/w/Multicombat_area
 desert-wolf,Kharidian Desert,unknown,No unambiguous retained combat-area evidence for this creature and location.,
@@ -1068,7 +1069,6 @@ ice-wolf,Weiss,multi,The listed ice-wolf combat area is multi-combat; nearby fen
 ice-wolf,Ice Path,multi,The listed ice-wolf combat area is multi-combat; nearby fenced/safespot routes differ.,https://oldschool.runescape.wiki/w/Ice_wolf
 ice-wolf,Outside God Wars Dungeon,multi,Listed as a multi-combat area in the retained combat-area reference.,https://oldschool.runescape.wiki/w/Multicombat_area
 jungle-wolf,Kharazi Jungle,unknown,No unambiguous retained combat-area evidence for this creature and location.,
-undead-chicken,"Alice's farm, west of the Ectofuntus",unknown,No unambiguous retained combat-area evidence for this creature and location.,
 undead-druid,Forthos Dungeon,mixed,The Spider’s Den is multi; the dungeon has other sections with different combat rules.,https://oldschool.runescape.wiki/w/Forthos_Dungeon
 undead-one,Shilo Village Entrance,single,Confirmed for this assignment’s listed monster area; this is not a claim about every room in the surrounding region.,https://oldschool.runescape.wiki/w/Slayer_task/Zombies
 undead-one,Ah Za Rhoon,unknown,No unambiguous retained combat-area evidence for this creature and location.,
