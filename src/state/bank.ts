@@ -1,12 +1,14 @@
+import {ELEMENTAL_FRAGMENTS,elementalFragmentDefaults} from '../combat/elemental-spells';
 import {validateAmmunitionMinimums} from '../combat/ammunition-minimum';
 import {TRAVEL_ITEM_IDS,learnImportedTeleports} from './travel';
 import type {BankKind,BankSnapshot,BankState,CombatSettings} from '../combat/types';
 import {canonicalInventoryId,isPlaceholderId,isGearId} from '../combat/item-ids';
 import type {Profile} from '../domain/types';
 export const emptyBank=():BankState=>({version:1,account:null,snapshots:{},manual:{},groupManual:{},includeGroup:false});
-export const defaultCombat=():CombatSettings=>({enabled:false,potions:'none',prayer:'none',uptime:100,rigour:false,augury:false,piety:false,zeal:false,soulreaperStacks:5,allowUnknownRequirements:false,spellbook:'auto',markOfDarkness:false,style:'auto'});
+export const defaultCombat=():CombatSettings=>({...elementalFragmentDefaults(),enabled:false,potions:'none',prayer:'none',uptime:100,rigour:false,augury:false,piety:false,zeal:false,soulreaperStacks:5,allowUnknownRequirements:false,spellbook:'auto',markOfDarkness:false,style:'auto'});
 export function validateCombat(value:unknown):CombatSettings{
  const v={markOfDarkness:false,style:'auto',zeal:false,soulreaperStacks:5,...(value as Partial<CombatSettings>)} as CombatSettings;if(!v||typeof v!=='object')throw Error('Invalid combat settings.');
+ for(const {key}of ELEMENTAL_FRAGMENTS)if(v[key]!==undefined&&typeof v[key]!=='boolean')throw Error('Invalid elemental fragment unlock.');
  for(const key of ['enabled','rigour','augury','piety','zeal','allowUnknownRequirements','markOfDarkness'] as const)if(typeof v[key]!=='boolean')throw Error('Invalid combat switch.');
  if(!['none','standard','saturated-heart'].includes(v.potions)||!['none','standard','unlocked'].includes(v.prayer)||!['auto','standard','ancient','arceuus'].includes(v.spellbook)||!['auto','melee','ranged','magic'].includes(v.style)||!Number.isFinite(v.uptime)||v.uptime<10||v.uptime>100||!Number.isInteger(v.soulreaperStacks)||v.soulreaperStacks<0||v.soulreaperStacks>5)throw Error('Invalid combat assumptions.');
  return {...v,...(v.ammunitionMinimums===undefined?{}:{ammunitionMinimums:validateAmmunitionMinimums(v.ammunitionMinimums)})};

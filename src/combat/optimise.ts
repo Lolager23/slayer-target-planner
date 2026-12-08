@@ -1,4 +1,5 @@
 import {ammunitionMinimumIssue,ammunitionMinimumKey,meetsCombatAmmunitionMinimum} from './ammunition-minimum';
+import {isElementalAmulet} from './elemental-spells';
 import {combatCandidate} from './combat-impact';
 import {ordinaryCombatEquipment} from './item-eligibility';
 import {withoutStrictUpgrades} from './strict-upgrades';
@@ -47,8 +48,8 @@ export function requirementSlots(record:GuideRecord,state:GuideState,location?:L
 const score=(item:EquipmentItem,family:string)=>family==='melee'?item.bonuses.str*5+Math.max(item.offensive.stab,item.offensive.slash,item.offensive.crush):family==='ranged'?item.bonuses.ranged_str*5+item.offensive.ranged:item.bonuses.magic_str*30+item.offensive.magic;
 function slotCandidates(items:EquipmentItem[],family:string,context?:ArmourContext):EquipmentItem[]{
  const sorted=items.sort((a,b)=>score(b,family)-score(a,family)||a.id-b.id);
- // Task and target multipliers can outweigh raw equipment bonuses.
- const specialists=sorted.filter(i=>/slayer helmet|black mask|salve amulet|berserker necklace/i.test(i.name));
+ // Task multipliers and elemental base-hit effects can outweigh raw bonuses.
+ const specialists=sorted.filter(i=>/slayer helmet|black mask|salve amulet|berserker necklace/i.test(i.name)||family==='magic'&&isElementalAmulet(i));
  return [...new Map([...sorted.slice(0,8),...specialists,...(context&&items.some(i=>i.slot!=='weapon'&&i.slot!=='ammo')?fallbackArmour(items,context).slice(0,1):[])].map(i=>[i.id,i])).values()];
 }
 function setSeeds(base:Loadout,owned:EquipmentItem[],required:Partial<Record<EquipmentSlot,(i:EquipmentItem)=>boolean>>,family:string,weapon:EquipmentItem):Loadout[]{

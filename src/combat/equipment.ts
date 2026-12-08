@@ -16,6 +16,9 @@ const additions:Record<string,Record<string,number>>={
  '31575':{ranged:45},'31579':{ranged:55},'31583':{ranged:65},
  '26374':{ranged:80},'28869':{ranged:66,hunter:50},'34681':{ranged:80},
  '9177':{ranged:26},'21012':{ranged:70},
+ // Elemental amulet family: 59 Magic to equip; altar Runecraft is creation only.
+ // Verified 8 December 2026 from the four Amulet_of_<element> Wiki equipment pages.
+ '34407':{magic:59},'34413':{magic:59},'34419':{magic:59},'34425':{magic:59},
  // Wiki Arrows equipment table (checked 8 December 2026). Fletching and
  // The Blood Moon Rises unlock creation; they are not equip requirements.
  // https://oldschool.runescape.wiki/w/Arrows#Seeking_arrows

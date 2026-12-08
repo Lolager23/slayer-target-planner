@@ -1,4 +1,5 @@
 import {Calc,bonuses,speed,styles,spells,monsters,monsterInputs,PotionMap,ammoApplicability,AmmoApplicability,BurnImmunity,burnImmuneIds} from '../../vendor/osrs-dps/runtime.js';
+import {elementalFragmentBuffs,elementalSpellNotes} from './elemental-spells';
 import {eclipseBurnDps,eclipseKillTime} from './eclipse';
 import {ammunitionMinimumIssue,meetsCombatAmmunitionMinimum} from './ammunition-minimum';
 import {isBlowpipe,usableAmmo} from './ranged';
@@ -81,7 +82,7 @@ export function calculateCombat(p:Profile,record:GuideRecord,form:GuideForm,load
   if(family==='ranged'){if(config.prayer==='unlocked'&&config.rigour&&level>=74&&skills.def>=70)prayers.push(14);else add(highest([[44,10],[26,6],[8,2]]));}
   if(family==='magic'){if(config.prayer==='unlocked'&&config.augury&&level>=77&&skills.def>=70)prayers.push(15);else add(highest([[45,11],[27,7],[9,3]]));}
  }
- const player:any={uuid:'planner',name:'Planner',skills,boosts,equipment,style,prayers,spell:spellName?spells.find(s=>s.name===spellName)||null:null,attackSpeed:4,buffs:{potions:[],onSlayerTask:onTask,inWilderness:wilderness,forinthrySurge:false,soulreaperStacks:config.soulreaperStacks??5,baAttackerLevel:0,chinchompaDistance:4,kandarinDiary:false,chargeSpell:false,markOfDarknessSpell:config.markOfDarkness===true&&skills.magic>=59,usingSunfireRunes:false,fragmentOfWind:false,fragmentOfWater:false,fragmentOfEarth:false,fragmentOfFire:false}};
+ const player:any={uuid:'planner',name:'Planner',skills,boosts,equipment,style,prayers,spell:spellName?spells.find(s=>s.name===spellName)||null:null,attackSpeed:4,buffs:{potions:[],onSlayerTask:onTask,inWilderness:wilderness,forinthrySurge:false,soulreaperStacks:config.soulreaperStacks??5,baAttackerLevel:0,chinchompaDistance:4,kandarinDiary:false,chargeSpell:false,markOfDarknessSpell:config.markOfDarkness===true&&skills.magic>=59,usingSunfireRunes:false,...elementalFragmentBuffs(config)}};
  Object.assign(player,bonuses(player,monster));player.attackSpeed=speed(player,monster);
  try{
   const calc=new Calc(player,monster),eclipse=family==='ranged'&&['Eclipse Moon helm','Eclipse Moon chestplate','Eclipse Moon tassets','Eclipse atlatl'].every(name=>Object.values(equipment).some(item=>item?.name===name));
@@ -100,6 +101,7 @@ export function calculateCombat(p:Profile,record:GuideRecord,form:GuideForm,load
   }
   if(full&&(!Number.isFinite(ttk)||ttk<=0))return emptyCombat('The engine could not produce a finite kill time.',loadout);
   const notes:string[]=issues.map(code=>/recoil/.test(code)?'Recoil damage is not included.':/monster/.test(code)?'The creature has encounter mechanics beyond a stationary attack calculation.':'The engine reports an additional equipment-effect limitation.');
+  notes.push(...elementalSpellNotes(config,spell?.element,equipment.neck));
   if(specialWarnings.length)notes.push('Normal attacks are calculated. Unsupported special-attack effects are excluded.');
   let burn:CombatResult['burn'];
   if(eclipse){

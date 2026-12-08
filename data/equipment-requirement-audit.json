@@ -1,16 +1,16 @@
 {
-  "version": "2026-12-08.1",
+  "version": "2026-12-08.2",
   "engineCommit": "3da927f4280c73154fa59e4e90eb374af5123d32",
   "scope": "Skill requirements only. Ordinary combat candidates exclude historical/non-combat/activity/seasonal items and use engine alias deduplication. Uncharged stat jewellery remains usable. Quest, diary, boss-kill, charge and acquisition checks are separate.",
   "allUsableCombat": {
     "items": 3071,
-    "reviewed": 2846,
-    "unreviewed": 225
+    "reviewed": 2850,
+    "unreviewed": 221
   },
   "ordinaryCombat": {
     "items": 2222,
-    "reviewed": 2078,
-    "unreviewed": 144
+    "reviewed": 2082,
+    "unreviewed": 140
   },
   "ordinaryUnreviewed": [
     {
@@ -26,32 +26,8 @@
       "slot": "weapon"
     },
     {
-      "id": 34407,
-      "name": "Amulet of air",
-      "version": "",
-      "slot": "neck"
-    },
-    {
-      "id": 34419,
-      "name": "Amulet of earth",
-      "version": "",
-      "slot": "neck"
-    },
-    {
-      "id": 34425,
-      "name": "Amulet of fire",
-      "version": "",
-      "slot": "neck"
-    },
-    {
       "id": 34762,
       "name": "Amulet of sight",
-      "version": "",
-      "slot": "neck"
-    },
-    {
-      "id": 34413,
-      "name": "Amulet of water",
       "version": "",
       "slot": "neck"
     },
@@ -916,32 +892,8 @@
       "slot": "weapon"
     },
     {
-      "id": 34407,
-      "name": "Amulet of air",
-      "version": "",
-      "slot": "neck"
-    },
-    {
-      "id": 34419,
-      "name": "Amulet of earth",
-      "version": "",
-      "slot": "neck"
-    },
-    {
-      "id": 34425,
-      "name": "Amulet of fire",
-      "version": "",
-      "slot": "neck"
-    },
-    {
       "id": 34762,
       "name": "Amulet of sight",
-      "version": "",
-      "slot": "neck"
-    },
-    {
-      "id": 34413,
-      "name": "Amulet of water",
       "version": "",
       "slot": "neck"
     },
