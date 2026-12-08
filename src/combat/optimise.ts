@@ -74,7 +74,7 @@ function setSeeds(base:Loadout,owned:EquipmentItem[],required:Partial<Record<Equ
 function ownedCacheKey(p:Profile,record:GuideRecord,form:GuideForm,state:GuideState,location?:LocationPlan,priority?:ArmourPriority):string{
  const mode=priority??fightPlan(record,form,state,location).defence;
  const family=state.approach==='auto'?'auto':state.approach.split('-')[0];
- return JSON.stringify([record.id,form.id,family,ammunitionMinimumKey(p,family),mode,state.onTask,location?.name,state.stackSize,family==='auto'?p.gearOverrides?.[record.id]:p.gearOverrides?.[record.id]?.[family as Family]]);
+ return JSON.stringify([record.id,form.id,family,ammunitionMinimumKey(p,family),mode,state.onTask,location?.name,state.stackSize,family==='auto'?p.gearOverrides?.[record.id]:p.gearOverrides?.[record.id]?.[family as Family],family==='auto'||family==='magic'?p.spellOverrides?.[record.id]:undefined]);
 }
 export function cachedOwnedGear(p:Profile,record:GuideRecord,form:GuideForm,state:GuideState,location?:LocationPlan,priority?:ArmourPriority):CombatResult|undefined{
  return cache.get(combatCacheIdentity(p),ownedCacheKey(p,record,form,state,location,priority));
@@ -94,7 +94,8 @@ function search(p:Profile,record:GuideRecord,form:GuideForm,state:GuideState,loc
  const mode=priority??fightPlan(record,form,state,location).defence;
  const allowed=m.allowed||['melee','ranged','magic'],requested=state.approach==='auto'?null:state.approach.split('-')[0];
  const filteredAmmo=eligible.some(item=>!meetsCombatAmmunitionMinimum(p,item,requested??'ranged'));
- let best:CombatResult={...emptyCombat('No compatible usable weapon/ammo setup was found. Check levels, spellbook and required protection.'+(filteredAmmo?' Ammunition below your minimum is excluded. Review Minimum ammunition in Settings or add compatible higher-tier ammunition.':'')),family:requested??'melee',ammunitionMinimum:filteredAmmo};
+ const selectedSpell=p.spellOverrides?.[record.id];
+ let best:CombatResult={...emptyCombat((selectedSpell&&requested!=='melee'&&requested!=='ranged'?'Selected spell '+selectedSpell+': no compatible usable autocasting setup. Check Magic level, spellbook and pinned weapon choices. ':'')+'No compatible usable weapon/ammo setup was found. Check levels, spellbook and required protection.'+(filteredAmmo?' Ammunition below your minimum is excluded. Review Minimum ammunition in Settings or add compatible higher-tier ammunition.':'')),family:requested??'melee',ammunitionMinimum:filteredAmmo};
  const rank=(r:CombatResult)=>r.aggregateDps??r.dps;
  for(const family of requested?[requested]:allowed){
   if(!allowed.includes(family as 'melee'|'ranged'|'magic'))continue;
@@ -123,6 +124,7 @@ function search(p:Profile,record:GuideRecord,form:GuideForm,state:GuideState,loc
   const shortlist:CombatResult[]=[];
   const evaluate=(loadout:Loadout,style:CombatStyle,spell:string|null)=>applyAreaDamage(calculateCombat(p,record,form,loadout,style,spell,state.onTask,isWildernessCombat(record,location),false),record,location,state.stackSize);
   for(const weapon of weapons){
+   if(family==='magic'&&p.spellOverrides?.[record.id]&&/Powered/i.test(weapon.category))continue;
    const choices=(slot:EquipmentSlot)=>pins[slot]?owned.filter(i=>i.id===pins[slot]):slot==='ammo'&&family==='ranged'?rangedAmmoSlotCandidates(owned,weapon,i=>allowedAmmunition(record,i)):slotCandidates(owned.filter(i=>i.slot===slot&&(!required[slot]||required[slot]!(i))&&(slot!=='ammo'||usableAmmo(weapon,i,family))),family,context);
    if(weapon.isTwoHanded&&pins.shield)continue;
    if(pins.ammo&&!usableAmmo(weapon,equipmentItem(pins.ammo)!,family))continue;

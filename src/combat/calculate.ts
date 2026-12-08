@@ -118,10 +118,18 @@ export function calculateCombat(p:Profile,record:GuideRecord,form:GuideForm,load
  }catch(error){return emptyCombat('DPS engine could not evaluate this combination: '+(error instanceof Error?error.message:'invalid inputs'),loadout);}
 }
 
-export function candidateSpells(p:Profile,weapon?:EquipmentItem,record?:GuideRecord):string[]{
- const choices=spellChoices(p.levels.magic??1,(p.combat??defaultCombat()).spellbook,p),groups=new Map<string,string>();
+/** All supported spell tiers, before the automatic search keeps its strongest candidates. */
+export function creatureSpellChoices(p:Profile,record?:GuideRecord):string[]{
+ const choices=spellChoices(p.levels.magic??1,(p.combat??defaultCombat()).spellbook,p);
  if(record?.id==='porazdir')return choices.filter(name=>name==='Flames of Zamorak');
  if(record&&['turoth','kurask'].includes(record.id))return choices.filter(name=>name==='Magic Dart');
+ return choices;
+}
+
+export function candidateSpells(p:Profile,weapon?:EquipmentItem,record?:GuideRecord):string[]{
+ const choices=creatureSpellChoices(p,record),groups=new Map<string,string>();
+ const selected=record&&p.spellOverrides?.[record.id];
+ if(selected)return choices.includes(selected)?[selected]:[];
  for(const name of choices){
   const key=weapon?.name==='Twinflame staff'&&/ (Bolt|Blast|Wave)$/.test(name)?name:/^(Wind|Water|Earth|Fire) /.test(name)?name.split(' ')[0]:/Burst|Barrage/.test(name)?'ancient-area':/Demonbane/.test(name)?'demonbane':name;
   const previous=groups.get(key);if(!previous||(spells.find(s=>s.name===name)?.max_hit??0)>(spells.find(s=>s.name===previous)?.max_hit??0))groups.set(key,name);

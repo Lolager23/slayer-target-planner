@@ -89,3 +89,23 @@ globalThis.fixtureCheck=async()=>{
  panel.querySelector('[data-gear-sort-reset]').click();check(order()[0]===items[0].id,'Reset failed to restore recommended order');check(!panel.querySelector('[data-gear-sort-reset]'),'Reset did not clear sort');check(calculations===1&&picked===0,'Display controls selected gear or reran calculations');
  panel.querySelector('[data-gear-close]').click();open();check(order()[0]===items[0].id,'Cached reopening changed default order');check(!panel.querySelector('[data-gear-attacks]').checked,'Cached reopening retained attack toggle');check(calculations===1,'Cached reopening recalculated');return 'GEAR_SORTING_PASSED';
 };`,'GEAR_SORTING_PASSED'));
+
+test('magic spell selector keeps exact lower tiers and native selection does not activate the style card',{skip:process.platform!=='win32'},()=>verifyBrowser(`
+import {renderOwnedGear} from './src/ui/combat-gear';
+import {catalogue,maxedProfile,emptyBank,defaultCombat,itemForLabel,selectCreatureSpell,bestOwnedGear} from './src/core';
+import {GUIDE,defaultGuideState,guideForm,selectedLocation} from './src/guide/model';
+import {installSelectionSurfaces,enhanceSelectionSurfaces} from './src/ui/selection-surfaces';
+const p=maxedProfile(catalogue);p.assumeAllGear=false;p.bank=emptyBank();p.combat=defaultCombat();p.bank.manual[itemForLabel('Staff of fire').id]=1;
+const record=GUIDE.records.hellhound,state={...defaultGuideState(),variantId:record.id,formId:record.defaultForm,approach:'magic-tank'},form=guideForm(record,state),location=selectedLocation(record,form,state,p);
+const check=(ok,text)=>{if(!ok)throw Error(text)};
+document.body.innerHTML=renderOwnedGear(p,record,form,state,location);installSelectionSurfaces();enhanceSelectionSurfaces(document);
+let activations=0;document.addEventListener('click',event=>{if(event.target.closest('[data-use-style]'))activations++});
+const select=document.querySelector('[data-creature-spell]');check(select,'Missing native selector');check(document.querySelectorAll('[data-creature-spell]').length===1,'Selector duplicated across combat styles');
+check(select.closest('article').querySelector('h3').textContent==='Magic','Wrong gear panel');check([...select.options].some(o=>o.value==='Fire Strike'),'Lower spell tier was pruned');
+select.click();check(activations===0,'Opening spell picker selected the style');
+document.addEventListener('change',event=>{if(event.target===select)selectCreatureSpell(catalogue,p,state,select.value)});
+select.value='Fire Strike';select.dispatchEvent(new Event('change',{bubbles:true}));
+const result=bestOwnedGear(p,record,form,state,location);check(result.supported&&result.spell==='Fire Strike','Native choice did not reach DPS calculation');
+document.body.innerHTML=renderOwnedGear(p,record,form,state,location);check(document.querySelector('[data-creature-spell]').value==='Fire Strike','Rerender lost choice');
+p.levels.magic=1;document.body.innerHTML=renderOwnedGear(p,record,form,state,location);const missing=document.querySelector('[data-creature-spell]');check(missing.selectedOptions[0].disabled,'Unavailable choice silently replaced');check(missing.textContent.includes('currently unavailable'),'Unavailable choice has no label');
+`,'CREATURE_SPELL_SELECTOR_PASSED'));

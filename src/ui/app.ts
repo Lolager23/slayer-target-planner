@@ -10,7 +10,7 @@ import {setTeleport,TELEPORTS,teleportState,travelIdentity} from '../state/trave
 import {requestCharacterDeletion} from './character-delete';
 import {persistCharacterRemoval} from '../state/character-removal';
 import {enhanceSelectionSurfaces,installSelectionSurfaces} from './selection-surfaces';
-import {selectCreatureGear,resetCreatureGear,gearAffectedMasters,type GearSelection} from '../combat/gear-selection';
+import {selectCreatureSpell,selectCreatureGear,resetCreatureGear,gearAffectedMasters,type GearSelection} from '../combat/gear-selection';
 import type {CombatResult} from '../combat/types';
 import type {Family} from '../guide/types';
 import {MethodPreview} from './method-preview';
@@ -94,7 +94,7 @@ const time=(h:number|null)=>{if(h===null||!Number.isFinite(h))return 'Unavailabl
 const options=(values:[string,string][],value:unknown)=>values.map(([key,label])=>`<option value="${esc(key)}" ${String(value)===key?'selected':''}>${esc(label)}</option>`).join('');
 const select=(path:string,label:string,values:[string,string][],value:unknown,kind?:'assignment'|'variant')=>`<label>${esc(label)}<select data-setting="${esc(path)}" ${kind?'data-creature-picker':''}>${kind?creatureOptions(data,kind,values,value):options(values,value)}</select></label>`;
 const bool=(path:string,label:string,value:boolean)=>`<label class="check toggle-card"><input type="checkbox" data-setting="${esc(path)}" ${value?'checked':''}>${esc(label)}</label>`;
-const gearSignature=(profile:Profile,guide:GuideState)=>JSON.stringify([profile.id,combatIdentity(profile),travelIdentity(profile),profile.gearOverrides?.[guide.variantId],guide]);
+const gearSignature=(profile:Profile,guide:GuideState)=>JSON.stringify([profile.id,combatIdentity(profile),travelIdentity(profile),profile.gearOverrides?.[guide.variantId],profile.spellOverrides?.[guide.variantId],guide]);
 const routes:[string,string][]=[['plan','Hunt planner'],['guide','Creature guide'],['bank','Bank & gear'],['settings','Settings'],['account','Account & access'],['tasks','Tasks & blocks'],['methods','Combat methods'],['compare','Compare characters'],['data','Data & sources']];
 const browserExportPicker=new BrowserExportPicker(window as unknown as ExportPickerHost);
 class AppState{
@@ -647,6 +647,14 @@ function changeInput(event:Event):void{
   if(!element.hidden)lastOrigin=captureAction(element,state.route,state.activeId);
   const origin=lastOrigin;
   if(!element.validity.valid){reportActionError(element.validationMessage,origin);return;}
+  if(element.hasAttribute('data-creature-spell')){
+    try{
+      if(state.route==='tutorial')throw Error('Finish the tutorial before changing character spells.');
+      const copy=clone(p());selectCreatureSpell(data,copy,guideState,element.value,state.gearResults?.styles.magic.armourPriority);
+      state.profiles[state.profiles.findIndex(q=>q.id===state.activeId)]=validateProfile(data,copy);state.gearChanged(guideState.variantId);
+    }catch(error){reportActionError(error,origin);}
+    return;
+  }
   if(element.id==='account-folder-import'){readAccountFolder(element as HTMLInputElement).catch(error=>exportError(error,origin));return;}
   if(element.id==='export-folder-choice'){if(element.value&&state.exportFolders[element.value])void reviewExportFiles(state.exportFolders[element.value],element.value).catch(error=>exportError(error,origin));return;}
   if(element.id==='account-file-import'){readAccountExports(element as HTMLInputElement).catch(error=>exportError(error,origin));return;}

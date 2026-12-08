@@ -56,6 +56,7 @@ export function compareOwnedSlot(p:Profile,state:GuideState,result:CombatResult,
   if(weapon?.isTwoHanded&&loadout.shield)return {dps:null,aggregateDps:null,reason:'Two-handed weapon conflicts with the equipped off-hand. Other slots are held fixed.'};
   if(ammo&&weapon&&!usableAmmo(weapon,ammo,result.family))return {dps:null,aggregateDps:null,reason:'Ammunition is incompatible with this weapon/style.'};
   const styles=slot==='weapon'?weaponStylesForFamily(item,result.family).filter(s=>!/defensive|longrange/i.test(s.stance)):[result.style];
+  if(slot==='weapon'&&result.family==='magic'&&p.spellOverrides?.[record.id]&&/Powered/i.test(item.category))return {dps:null,aggregateDps:null,reason:'This powered staff uses its built-in spell. Select Automatic spell to use it.'};
   const spells=slot==='weapon'&&result.family==='magic'&&!/Powered/i.test(item.category)?candidateSpells(p,item,record):[slot==='weapon'?null:result.spell];
   let best:CombatResult|undefined,issue='No attack style in the selected combat family.';
   for(const style of styles)for(const spell of spells){

@@ -23,8 +23,8 @@ export function calculationInputs(request:CalculationRequest):unknown{
  const {id,combatCache,guideFirst,provisionalCombat,profile,guide,...settings}=request;
  const {name,notes,setup,huntPresets,taskHistory,questImport,bank,combat:combatSettings,...facts}=profile;
  const combat={id:profile.id,combat:combatIdentity(profile),access:profile.access,travel:travelIdentity(profile)};
- if(request.kind==='method-timing')return [settings,{...combat,gear:profile.gearOverrides?.[request.variantId]},configuredMethod(catalogue as Catalogue,profile,request.assignmentId,request.variantId)];
- if(request.kind==='gear'||request.kind==='gear-detail')return [settings,{...combat,gear:profile.gearOverrides?.[guide?.variantId]},guide];
+ if(request.kind==='method-timing')return [settings,{...combat,gear:profile.gearOverrides?.[request.variantId],spell:profile.spellOverrides?.[request.variantId]},configuredMethod(catalogue as Catalogue,profile,request.assignmentId,request.variantId)];
+ if(request.kind==='gear'||request.kind==='gear-detail')return [settings,{...combat,gear:profile.gearOverrides?.[guide?.variantId],spell:profile.spellOverrides?.[guide?.variantId]},guide];
  // The guide is only a priority pre-calculation for plans, never a hunt input.
  const {variantId,variantIds,...plannerSettings}=settings;
  return [request.kind==='gear-selection'?settings:plannerSettings,{...facts,questPointAllowance:questPointAllowance(profile),travel:travelIdentity(profile),bank:combatIdentity(profile),importedQuests:Object.fromEntries([...new Set([...Object.keys(profile.quests),...Object.keys(questImport?.states||{})])].map(key=>[key,profile.quests[key]??questImport?.states[key]??null]))},request.kind==='gear-selection'?guide:undefined];

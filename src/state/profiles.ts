@@ -1,3 +1,4 @@
+import {spellChoices} from '../combat/calculate';
 import {validateTravel} from './travel';
 import {retireQuestSelections} from './retired-creatures';
 import {EQUIPMENT_SLOTS} from '../combat/types';
@@ -112,6 +113,14 @@ export function validateProfile(data:Catalogue,value:unknown):Profile{
     for(const [field,maximum]of [['unknownStates',2],['pointRewards',1000]] as const){const values=q[field];if(values!==undefined&&(!values||typeof values!=='object'||Array.isArray(values)||Object.keys(values).length>1000||Object.entries(values).some(([name,n])=>!name||name.length>120||!Number.isSafeInteger(n)||n<0||n>maximum)))throw Error('Invalid imported '+field+'.');}
     if(q.reportedQuestPoints!==undefined&&(!Number.isSafeInteger(q.reportedQuestPoints)||q.reportedQuestPoints<0||q.reportedQuestPoints>1000))throw Error('Invalid imported quest-point total.');
     p.questImport={...(q.unknownStates!==undefined?{unknownStates:q.unknownStates}:{}),...(q.pointRewards!==undefined?{pointRewards:q.pointRewards}:{}),...(q.reportedQuestPoints!==undefined?{reportedQuestPoints:q.reportedQuestPoints}:{}),...(q.pointStates!==undefined?{pointStates:q.pointStates}:{}),...(q.unknownPointQuests!==undefined?{unknownPointQuests:q.unknownPointQuests}:{}),format:q.format,playerName:q.playerName,exportedAt:q.exportedAt,importedAt:q.importedAt,states:q.states};
+  }
+  if(p.spellOverrides!==undefined){
+    if(!p.spellOverrides||typeof p.spellOverrides!=='object'||Array.isArray(p.spellOverrides))throw Error('Invalid creature spell choices.');
+    for(const [id,spell]of Object.entries(p.spellOverrides)){
+      const knownCreature=[...data.variants,...(data.retiredVariants||[])].some(v=>v.id===id);
+      const knownSpell=typeof spell==='string'&&['standard','ancient','arceuus'].some(book=>spellChoices(99,book).includes(spell));
+      if(!knownCreature||!knownSpell)throw Error('Invalid creature spell choices.');
+    }
   }
   if(p.gearOverrides!==undefined){
     if(!p.gearOverrides||typeof p.gearOverrides!=='object'||Array.isArray(p.gearOverrides))throw Error('Invalid creature gear choices.');

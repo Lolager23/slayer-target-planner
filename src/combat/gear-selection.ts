@@ -3,6 +3,8 @@ import type {GuideState,Family} from '../guide/types';
 import type {CombatResult,EquipmentSlot} from './types';
 import {compareOwnedSlot} from './comparisons';
 import {configuredMethod} from './priority';
+import {creatureSpellChoices} from './calculate';
+import {GUIDE} from '../guide/model';
 import {equipmentItem} from './equipment';
 
 export interface GearSelection {family:Family;slot:EquipmentSlot;id:number;ammoId?:number}
@@ -21,11 +23,7 @@ export function selectCreatureGear(data:Catalogue,p:Profile,state:GuideState,res
  // Selecting gear also selects this style for each assignment of this creature.
  // This action opts only these methods into calculated timing; retain rate fields
  // so measured/manual values can still be restored in Combat methods.
- const variant=data.variants.find(v=>v.id===state.variantId)!;
- for(const assignment of variant.assignmentIds){
-  const method=configuredMethod(data,p,assignment,variant.id);
-  p.methods[assignment+'::'+variant.id]={...method,combatStyle:choice.family,combatDefence:result.armourPriority,stackSize:state.stackSize??method.stackSize,timing:'dps',manualCombat:false,useSelectedGear:true};
- }
+ useCreatureTiming(data,p,state,choice.family,result.armourPriority);
 }
 
 /** Include filler dependencies: changing a Turael task can change other masters. */
@@ -40,4 +38,20 @@ export function gearAffectedMasters(data:Catalogue,p:Profile,variantId:string):M
 export function resetCreatureGear(p:Profile,variantId:string,family:Family):void{
  delete p.gearOverrides?.[variantId]?.[family];
  if(p.gearOverrides?.[variantId]&&!Object.keys(p.gearOverrides[variantId]).length)delete p.gearOverrides[variantId];
+}
+
+/** A spell is a creature-specific magic choice, independent of gear slot pins. */
+export function selectCreatureSpell(data:Catalogue,p:Profile,state:GuideState,spell:string,priority?:'tank'|'prayer'):void{
+ const record=GUIDE.records[state.variantId];
+ if(!record||spell&&!creatureSpellChoices(p,record).includes(spell))throw Error('Choose an available spell for this creature, Magic level and spellbook.');
+ p.spellOverrides??={};
+ if(spell)p.spellOverrides[state.variantId]=spell;else delete p.spellOverrides[state.variantId];
+ useCreatureTiming(data,p,state,'magic',priority);
+}
+function useCreatureTiming(data:Catalogue,p:Profile,state:GuideState,family:Family,priority?:'tank'|'prayer'):void{
+ const variant=data.variants.find(v=>v.id===state.variantId)!;
+ for(const assignment of variant.assignmentIds){
+  const method=configuredMethod(data,p,assignment,variant.id);
+  p.methods[assignment+'::'+variant.id]={...method,combatStyle:family,combatDefence:priority,stackSize:state.stackSize??method.stackSize,timing:'dps',manualCombat:false,useSelectedGear:true};
+ }
 }
