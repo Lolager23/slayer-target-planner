@@ -257,6 +257,7 @@ button.character-delete{color:var(--red);border-color:var(--error-border)}
 .combat-metrics{min-block-size:250px}.metrics-pending .gear-dps strong{color:var(--muted)}.gear-dps small{font-size:12px}.gear-selection-status{font-size:14px}.owned-style-grid .selected-style{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}.gear-comparison p,.gear-comparison summary,.gear-comparison label{font-size:14px;line-height:1.6}.gear-comparison label{min-height:38px}.gear-comparison td small{font-size:14px}
 
 .gear-comparison .gear-warning-row td{padding-top:0;text-align:left;white-space:normal}.gear-comparison .gear-warning-row .notice{margin:0;max-inline-size:min(100%,calc(100vw - 80px));white-space:normal}
+.gear-comparison .gear-warning-toggle{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;width:28px;height:28px;min-height:28px;padding:0;margin:0 0 0 10px;border:2px solid #ff6464;border-radius:50%;background:transparent;color:#ff6464;font-weight:800;font-size:18px;line-height:1;flex-shrink:0}.gear-comparison .gear-warning-toggle:hover,.gear-comparison .gear-warning-toggle[aria-expanded=true]{background:#ff64641a}.gear-comparison .gear-warning-toggle:focus-visible{outline:3px solid var(--gold);outline-offset:3px}.gear-comparison .gear-warning-row[hidden]{display:none}
 
 
 /* Bank browsing is local UI state; editing quantities remains explicit. */
