@@ -48,7 +48,11 @@ test('old-site deploy contains only static redirect/transfer assets with strict 
  const root=await fs.mkdtemp(path.join(os.tmpdir(),'slayer-old-site-'));t.after(()=>fs.rm(root,{recursive:true,force:true}));await fs.mkdir(path.join(root,'dist'));
  for(const name of ['transfer.html','legacy-transfer.js','migration.css'])await fs.writeFile(path.join(root,'dist',name),'public');await fs.writeFile(path.join(root,'dist','bank.json'),'private');
  const {prepareLegacySite,LEGACY_FILES}=await import('../tools/hosting/prepare-legacy.mjs'),output=await prepareLegacySite(root);
- assert.deepEqual((await fs.readdir(output)).sort(),LEGACY_FILES.slice().sort());const redirects=await fs.readFile(path.join(output,'_redirects'),'utf8');assert.match(redirects,/\/transfer \/transfer.html 200/);assert.match(redirects,/\/\* https:\/\/slayer-target-planner-web.pages.dev\/legacy-import 301/);
+ assert.deepEqual((await fs.readdir(output)).sort(),LEGACY_FILES.slice().sort());const redirects=await fs.readFile(path.join(output,'_redirects'),'utf8');assert.match(redirects,/\/transfer \/transfer-page 200/);assert.match(redirects,/\/\* https:\/\/slayer-target-planner-web.pages.dev\/legacy-import 301/);
  const headers=await fs.readFile(path.join(output,'_headers'),'utf8');assert.match(headers,/connect-src 'none'/);assert.match(headers,/frame-ancestors 'none'/);assert.doesNotMatch(headers,/unsafe-inline|unsafe-eval|Access-Control-Allow-Origin/);
+ // Cloudflare canonicalises HTML targets before serving them; the previous
+ // /transfer -> /transfer.html rewrite produced a 308 back to /transfer.
+ for(const line of redirects.trim().split('\n').filter(line=>line.endsWith(' 200')))assert.doesNotMatch(line.split(' ')[1],/\.html$|\/index\.html$/);
+ assert.match(headers,/\/transfer\n  Content-Type: text\/html; charset=utf-8/);assert.equal(await fs.readFile(path.join(output,'transfer-page'),'utf8'),'public');
  await fs.writeFile(path.join(output,'bank.json'),'private');await assert.rejects(prepareLegacySite(root),/Unexpected/);
 });

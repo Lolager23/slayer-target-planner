@@ -85,6 +85,11 @@ MIME types, CSP, root and a nested-path redirect, then run a disposable same-bro
 transfer against both live origins. Roll back through Cloudflare's retained
 deployment if needed; never delete browser character storage.
 
+The helper document is deliberately deployed as extensionless `transfer-page`
+with an explicit `text/html` header. A rewrite to `transfer.html` triggers Pages'
+automatic HTML canonicalisation and redirects `/transfer` back to itself. Keep
+the extensionless target when editing the redirect rules.
+
 ## Verify the deployed site
 
 Check the HTTPS production address, first-launch choices, manual file import/review, character persistence after reload, planner worker results, creature-guide gear calculations, Settings and the Windows/source links. Confirm JS/CSS/image MIME types and CSP headers, absence of runtime errors, and a genuine 404 for missing/private paths. Test only synthetic characters; browser imports must not create an upload request.
