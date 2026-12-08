@@ -1,5 +1,5 @@
 {
-  "calculationVersion": "14411187cd6baf876c7ab819c0f80b63034761575009a140792bbdc94aec666a",
+  "calculationVersion": "3c7a2d73e0a52127d53e95fee343b02f488d7f062ddfe96993755d1158d4cf43",
   "creatureRewards": "2026-12-08.1",
   "locationCombatReviews": "2026-12-04.2",
   "locationReviews": "2026-12-04.1",
@@ -19,5 +19,5 @@
   "mortimerRules": "2026-11-19.1",
   "areaRules": "2026-11-21.1",
   "version": "2026-11-19.2",
-  "application": "4.5.0"
+  "application": "4.5.1"
 }
