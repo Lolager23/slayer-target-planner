@@ -74,7 +74,7 @@ export * from './combat/method-preview';
 
 export {selectCreatureGear,resetCreatureGear,gearAffectedMasters} from './combat/gear-selection';
 
-export {strictGearUpgrade,filterStrictUpgrades,compareGearRows} from './combat/strict-upgrades';
+export {strictGearUpgrade,filterStrictUpgrades,compareGearRows,permanentStatGear,withoutStrictUpgrades,STRICT_UPGRADE_POLICY_VERSION} from './combat/strict-upgrades';
 
 export {hasCombatImpact,combatCandidate} from './combat/combat-impact';
 

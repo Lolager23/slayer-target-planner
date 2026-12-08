@@ -64,6 +64,8 @@ The swap list's DPS belongs to the **whole resulting setup**. Prayer and defensi
 
 Enable **Show individual attack bonuses** to compare stab, slash, crush, magic and ranged accuracy alongside the optional defensive bonuses. Weapon rows include their listed ammunition in attack bonuses. Click an item/stat heading to sort, then click again to reverse it. Unavailable DPS stays at the bottom in either direction. **Reset order** restores the default recommendation order with the shown setup first. These display controls do not change gear or recalculate DPS.
 
+The strict-upgrade filter applies only to reviewed permanent stat gear. A candidate must preserve every combat bonus, weight, speed, weapon reach and ammunition option, with at least one improvement. Utility, special attacks, passives, sets, charges and creature protection stay outside that proof. Shortbows do not hide longer-reaching longbows. The bank and swap list share this policy; selected gear stays visible, and the swap list lets you expand stat-inferior choices. “Upgrade” here compares combat stats and capabilities, not price or death-loss risk.
+
 **Mid-level** and **high-end** gear are curated equipment examples. Their displayed DPS is calculated at the active character's levels; the example's item unlocks are assumed. They do not assert that you own those items.
 
 Task time combines combat with configured attack uptime, between-kill delay and travel/banking. If **Combat methods** retains a measured/manual timing, that can take precedence over a DPS estimate. Some boss encounters retain full-fight timings because continuous attack DPS does not model all phases.

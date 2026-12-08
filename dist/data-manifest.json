@@ -1,9 +1,10 @@
 {
-  "calculationVersion": "b78f9bf8306fd64b8b900ea4d4ab89a2c1d2d5be675a728300f7629c084e5847",
+  "calculationVersion": "0b25f1b345cbcf793f115d6a0e39315d69f4d60cb6630ff36edea47b06c40409",
   "locationCombatReviews": "2026-12-04.2",
   "locationReviews": "2026-12-04.1",
   "creatureAccess": "2026-12-04.1",
   "travelOptions": "2026-12-04.2",
+  "strictUpgrades": "2026-12-08.1",
   "equipmentRequirementReviews": "2026-12-08.2",
   "slayerUnlocks": "2026-11-21.1",
   "slayerExtensions": "2026-11-21.1",
