@@ -1,3 +1,4 @@
+import {validateEconomy} from '../analysis/creature-rewards';
 import {spellChoices} from '../combat/calculate';
 import {validateTravel} from './travel';
 import {retireQuestSelections} from './retired-creatures';
@@ -114,6 +115,8 @@ export function validateProfile(data:Catalogue,value:unknown):Profile{
     if(q.reportedQuestPoints!==undefined&&(!Number.isSafeInteger(q.reportedQuestPoints)||q.reportedQuestPoints<0||q.reportedQuestPoints>1000))throw Error('Invalid imported quest-point total.');
     p.questImport={...(q.unknownStates!==undefined?{unknownStates:q.unknownStates}:{}),...(q.pointRewards!==undefined?{pointRewards:q.pointRewards}:{}),...(q.reportedQuestPoints!==undefined?{reportedQuestPoints:q.reportedQuestPoints}:{}),...(q.pointStates!==undefined?{pointStates:q.pointStates}:{}),...(q.unknownPointQuests!==undefined?{unknownPointQuests:q.unknownPointQuests}:{}),format:q.format,playerName:q.playerName,exportedAt:q.exportedAt,importedAt:q.importedAt,states:q.states};
   }
+  if(p.huntMode!==undefined&&!['target','xp'].includes(p.huntMode))throw Error('Invalid hunt mode.');
+  validateEconomy(p,[...data.variants,...(data.retiredVariants||[])]);
   if(p.spellOverrides!==undefined){
     if(!p.spellOverrides||typeof p.spellOverrides!=='object'||Array.isArray(p.spellOverrides))throw Error('Invalid creature spell choices.');
     for(const [id,spell]of Object.entries(p.spellOverrides)){

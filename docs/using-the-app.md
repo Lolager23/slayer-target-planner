@@ -2,6 +2,9 @@
 
 Start with the [illustrated installation and first-hunt guide](../README.md). This reference explains the account fields and results that most often need interpretation. [Downloads and release notes](https://github.com/Lolager23/slayer-target-planner/releases) live in GitHub Releases.
 
+For XP rates, training hunts and gear/loot comparisons, see
+[Slayer XP and assignment variants](features/slayer-rewards.md).
+
 ## After an import
 
 ![Account setup after a synthetic import, with Slayer points, reserve and normal task streak highlighted.](images/account-facts.png)

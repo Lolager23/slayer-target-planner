@@ -1,3 +1,4 @@
+import {completedXp} from './hunt-xp';
 import {sampleLocation} from './konar-outcomes';
 import {emptyWorkload,meanWorkload} from './workload';
 import {combatSeconds} from './timing';
@@ -14,7 +15,7 @@ export function random(seed:number):()=>number{
   let state=seed>>>0;return ()=>{state+=0x6D2B79F5;let t=state;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296;};
 }
 interface Option {masterId?:string;row:Row;kind:string;points:number;quantity:number;target:boolean;modifierValue?:number|null}
-interface Trial {success:boolean;hours:number;exhausted:boolean;spent:number;remaining:number;earned:number;trace:string[];workload:SimulationWorkload}
+interface Trial {slayerXp:number|null;success:boolean;hours:number;exhausted:boolean;spent:number;remaining:number;earned:number;trace:string[];workload:SimulationWorkload}
 export function wilson(successes:number,total:number):[number,number]{
   if(!total)return [0,1];const z=1.95996398454,p=successes/total,d=1+z*z/total;
   const centre=(p+z*z/2/total)/d,half=z*Math.sqrt(p*(1-p)/total+z*z/4/total**2)/d;return [Math.max(0,centre-half),Math.min(1,centre+half)];
@@ -84,13 +85,14 @@ export function simulate(data:Catalogue,plan:Plan,p:Profile,onProgress?:(done:nu
   if(p.goal.kind==='offer')notes.push('An offered target ends the hunt before combat; its future completion reward is not earned.');
   if(p.strategy==='reset-turael')notes.push('Turael replacements use the recorded actual beginner block list; no automatic or proposed filler blocks are purchased. Only the cancelled master’s streak is reset. Turael completion then increments the normal streak. Reset timing uses seconds per reset, each task request, and configured Turael combat/travel rates.');
   if(p.goal.kind==='drop')notes.push('Drop goal includes the selected direct per-kill drop only. Superior spawns and their separate drop tables are not included.');
-  return {meanWorkload:meanWorkload(trials.map(t=>t.workload)),exampleWorkload:trials[0]?.workload||emptyWorkload(),trials:count,successes:success.length,unresolved,meanHours:unresolved?null:success.reduce((s,t)=>s+t.hours,0)/count,medianHours:quantile(.5),p90Hours:quantile(.9),sessionChance:hit/count,sessionInterval:[wilson(hit,count)[0],wilson(hit+trials.filter(t=>!t.success&&t.hours<p.simulation.sessionHours).length,count)[1]],exhaustionChance:trials.filter(t=>t.exhausted).length/count,meanSpent:trials.reduce((s,t)=>s+t.spent,0)/count,meanRemaining:trials.reduce((s,t)=>s+t.remaining,0)/count,meanEarned:trials.reduce((s,t)=>s+t.earned,0)/count,curve,seed:p.simulation.seed,notes,trace:trials[0]?.trace||[]};
+  const knownXp=trials.every(t=>t.slayerXp!==null),totalXp=trials.reduce((s,t)=>s+(t.slayerXp??0),0),totalHours=trials.reduce((s,t)=>s+t.hours,0);
+  return {meanSlayerXp:knownXp?totalXp/count:null,slayerXpPerHour:knownXp&&totalHours>0?totalXp/totalHours:null,meanWorkload:meanWorkload(trials.map(t=>t.workload)),exampleWorkload:trials[0]?.workload||emptyWorkload(),trials:count,successes:success.length,unresolved,meanHours:unresolved?null:success.reduce((s,t)=>s+t.hours,0)/count,medianHours:quantile(.5),p90Hours:quantile(.9),sessionChance:hit/count,sessionInterval:[wilson(hit,count)[0],wilson(hit+trials.filter(t=>!t.success&&t.hours<p.simulation.sessionHours).length,count)[1]],exhaustionChance:trials.filter(t=>t.exhausted).length/count,meanSpent:trials.reduce((s,t)=>s+t.spent,0)/count,meanRemaining:trials.reduce((s,t)=>s+t.remaining,0)/count,meanEarned:trials.reduce((s,t)=>s+t.earned,0)/count,curve,seed:p.simulation.seed,notes,trace:trials[0]?.trace||[]};
 }
 function runTrial(data:Catalogue,plan:Plan,filler:Plan,p:Profile,rng:()=>number,record:boolean,fallback:Map<Row,Row>,pendingPlan?:Plan):Trial{
-  const l=ledger(p),trace:string[]=[];let minutes=0,exhausted=false,progress=0,nextFiller=false,previous:Option|undefined;
+  const l=ledger(p),trace:string[]=[];let slayerXp:number|null=0;let minutes=0,exhausted=false,progress=0,nextFiller=false,previous:Option|undefined;
   const add=(message:string)=>{if(record&&trace.length<40)trace.push(`${minutes.toFixed(1)} min · ${message} · ${l.points.toFixed(0)} points`);};
   const workload=emptyWorkload();
-  const result=(success:boolean):Trial=>({success,hours:minutes/60,exhausted,spent:l.spent,remaining:l.points,earned:l.earned,trace,workload});
+  const result=(success:boolean):Trial=>({slayerXp,success,hours:minutes/60,exhausted,spent:l.spent,remaining:l.points,earned:l.earned,trace,workload});
   if(p.applySetup&&!pay(l,plan.setupCost,p.reserve)){add('Cannot afford block setup');return result(false);}
   if(p.cape&&p.previousTask&&p.previousMasterId){
     const master=data.masters.find(m=>m.id===p.previousMasterId)!;
@@ -113,6 +115,7 @@ function runTrial(data:Catalogue,plan:Plan,filler:Plan,p:Profile,rng:()=>number,
       const actual=sampleKills(p.current.remaining,row.method,rng);
       const done=finishCombat(row,actual,target,p,rng,progress);
       workload.assignedKills+=p.current.remaining;workload.kills+=done.kills;
+      const xp=completedXp(p,row,done.kills,currentMaster.id);slayerXp=slayerXp===null||xp===null?null:slayerXp+xp;
       minutes+=row.method.travel+combatSeconds(done.kills,row.method,row.seconds)/60;progress=done.progress;
       if(!done.success||done.kills===actual){complete(l,currentMaster,p,row.entry,p.current.modifier,p.current.modifierPoints);workload.tasksCompleted++;}
       if(done.success){add('Goal reached during current task'+(done.kills===actual?'; task completion rewarded':''));return result(true);}
@@ -149,6 +152,7 @@ function runTrial(data:Catalogue,plan:Plan,filler:Plan,p:Profile,rng:()=>number,
     const kills=sampleKills(quantity,chosen.row.method,rng);
     const done=finishCombat(chosen.row,kills,chosen.target,p,rng,progress);progress=done.progress;
     workload.assignedKills+=quantity;workload.kills+=done.kills;
+    const xp=completedXp(p,chosen.row,done.kills,m.id);slayerXp=slayerXp===null||xp===null?null:slayerXp+xp;
     minutes+=chosen.row.method.travel+combatSeconds(done.kills,chosen.row.method,chosen.row.seconds)/60;
     if(!done.success||done.kills===kills){complete(l,m,p,chosen.row.entry,chosen.kind,chosen.points);workload.tasksCompleted++;}
     if(done.success){add(`Goal reached at ${chosen.row.variant.name}${done.kills===kills?'; task completion rewarded':''}`);return result(true);}

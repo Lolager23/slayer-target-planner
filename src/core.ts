@@ -47,6 +47,8 @@ export * from './analysis/reset-estimate';
 
 export * from './analysis/boost-estimate';
 export * from './analysis/offer-moments';
+export * from './analysis/creature-rewards';
+export * from './analysis/assignment-comparison';
 
 export * from './combat/area-damage';
 export * from './combat/guide';
@@ -88,3 +90,7 @@ export {isDerivedArea} from './rules/access';
 export {CREATURE_ACCESS,CREATURE_ACCESS_VERSION,EXCLUDED_CREATURES,isDerivedCreature,creatureAccessLabel} from './rules/creature-access';
 
 export {ordinaryCombatEquipment,usableEquipmentState} from './combat/item-eligibility';
+
+export * from './analysis/xp-hunts';
+
+export * from './analysis/hunt-xp';

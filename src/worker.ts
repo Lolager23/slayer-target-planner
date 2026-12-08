@@ -1,3 +1,5 @@
+import {optimiseXpMaster} from './analysis/xp-hunts';
+import {compareAssignment} from './analysis/assignment-comparison';
 import {workerPublisher} from './worker-messages';
 import {deferCombatTiming} from './combat/timing';
 import {withPlanReview} from './analysis/plan-review';
@@ -22,7 +24,15 @@ self.onmessage=(event:MessageEvent)=>{
     deferCombatTiming(provisionalCombat===true);
     const identity=combatCacheIdentity(profile);let calculated=0;
     observeCombatCache((signature,key,result)=>{if(signature===identity){calculated++;publish({id,kind:'combat-cache',key,result});}});
-    if(kind==='combat-warmup'){
+    if(kind==='xp-plans'){
+      const plans=[];for(const [index,master]of catalogue.masters.entries()){
+        plans.push(optimiseXpMaster(catalogue,master,profile,(fraction,current)=>publish({id,kind:'progress',done:index+fraction,total:catalogue.masters.length,current:master.name+' / '+current})));
+        publish({id,kind:'xp-plan-ready',plan:plans.at(-1)});
+      }
+      publish({id,kind,plans});
+    }else if(kind==='assignment-comparison'){
+      const result=compareAssignment(catalogue,profile,assignmentId!,masterId,event.data.style||'auto',(done,total,current)=>publish({id,kind:'progress',done,total,current}));publish({id,kind,result});
+    }else if(kind==='combat-warmup'){
       const offset=preparePriorityCombat(catalogue,profile,guide,guideFirst===true,(done,total,current)=>publish({id,kind:'progress',done,total:total+catalogue.masters.reduce((n,m)=>n+m.tasks.length,0),current}),result=>publish({id,kind:'priority-gear',result}));
       const total=offset+catalogue.masters.reduce((n,m)=>n+m.tasks.length,0);let done=offset;
       for(const master of prioritisedMasters(catalogue,profile)){

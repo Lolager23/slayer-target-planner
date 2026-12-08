@@ -1,3 +1,4 @@
+import {fullCycleXp} from './hunt-xp';
 import {locationAccess} from '../rules/location-pool';
 import {negativeUnknowns,unknownWarnings} from '../rules/unknown-policy';
 import {addKonarOutcomes,locationActions,assignLocationProbabilities} from './konar-outcomes';
@@ -150,12 +151,13 @@ export function evaluate(data:Catalogue,m:Master,p:Profile,blocks:string[],quali
   if(p.applySetup&&p.points!==null&&p.points-setupCost<p.reserve)reason='Insufficient points to apply this block list while preserving the reserve.';
   let chance=reason?null:targetProb,hours=chance? (numerator+p.requestMinutes)/chance/60:null;
   let spend=targetProb?sum(active,r=>r.probability*r.skip*m.skipCost)/targetProb+(p.applySetup?setupCost:0):Infinity;
-  let reset:Plan['reset'];
+  let reset:Plan['reset'],yieldFiller:Plan|undefined;
   if(active.some(resets)){
     // Replacement tasks use the recorded beginner block list. Proposed/automatic
     // filler blocks are not free purchases and must not change reset legality.
     const fp={...p,strategy:'boost-turael' as const,cape:false,applySetup:false};
     const filler=evaluate(data,fillerMaster,fp,[...(p.blocks[fillerMaster.group]||[])],'Recorded Turael blocks',true);
+    yieldFiller=filler;
     reset=resetEstimate(m,active,filler,p,fallback);
     const available=filler.rows.filter(r=>!r.reason&&!r.blocked);
     const access=masterEligibility(fillerMaster,p);
@@ -174,7 +176,7 @@ export function evaluate(data:Catalogue,m:Master,p:Profile,blocks:string[],quali
   }
   let boost:Plan['boost'],simulationOnly=false;
   if(boosting&&m.streakGroup==='normal'){
-    const filler=buildFillerPlan(data,m,p,blocks),issue=fillerIssue(data,filler,p);
+    const filler=buildFillerPlan(data,m,p,blocks),issue=fillerIssue(data,filler,p);yieldFiller=filler;
     unknown.push(...filler.unknown.filter(value=>!unknown.includes(value)));
     if(!reason&&issue)reason=issue;
     if(!reason&&!Number.isInteger(p.streaks.normal))reason='Enter a whole-number normal streak for the boosting schedule.';
@@ -194,7 +196,8 @@ export function evaluate(data:Catalogue,m:Master,p:Profile,blocks:string[],quali
   const targetKillsPerHour=targetRateReason?null:rate;
   const objectiveValue=reason?Infinity:p.objective==='kills-hour'?(targetKillsPerHour!==null&&targetKillsPerHour>0?-targetKillsPerHour:Infinity):p.objective==='chance'?-(chance??0):p.objective==='points'?(hours!==null&&hours<=p.simulation.sessionHours?spend+hours*1e-9:Infinity):hours??Infinity;
   unknown.push(...unknownWarnings(p));
-  return {targetKillsPerHour,targetRateReason,boost,simulationOnly,pointsRateReason,reset,master:m,rows,blocks,setupCost,chance,hours,noSkipHours:!reason&&targetProb?(noSkip+p.requestMinutes)/targetProb/60:null,offers:chance?1/chance:null,average:kept?sum(active,r=>r.probability*(1-r.skip)*r.minutes)/kept:0,skipRate:boost&&boost.requests&&boost.paidSkips!==null?boost.paidSkips/boost.requests:reset?reset.paidSkipsPerCycle/reset.requestsPerCycle:sum(active,r=>r.probability*r.skip),pointsEarned:pointsRateReason?null:boost?boost.pointsEarnedPerHour:cycle?sum(active,r=>r.probability*(1-r.skip)*r.reward)*60/cycle:0,pointsSpent:pointsRateReason?null:boost?boost.pointsSpentPerHour:cycle?sum(active,r=>r.probability*r.skip*m.skipCost)*60/cycle:0,boundary:active.filter(r=>r.skip>1e-9&&r.skip<1-1e-9).map(r=>`${r.name}: ${(r.skip*100).toFixed(1)}%`).join(', '),unknown:[...new Set(unknown)],reason,quality,objectiveValue,searchEvaluations:1,conflicts};
+  const xp=reason?{slayerXpPerHour:null,slayerXpReason:reason}:fullCycleXp(m,rows,p,fallback,yieldFiller);
+  return {...xp,targetKillsPerHour,targetRateReason,boost,simulationOnly,pointsRateReason,reset,master:m,rows,blocks,setupCost,chance,hours,noSkipHours:!reason&&targetProb?(noSkip+p.requestMinutes)/targetProb/60:null,offers:chance?1/chance:null,average:kept?sum(active,r=>r.probability*(1-r.skip)*r.minutes)/kept:0,skipRate:boost&&boost.requests&&boost.paidSkips!==null?boost.paidSkips/boost.requests:reset?reset.paidSkipsPerCycle/reset.requestsPerCycle:sum(active,r=>r.probability*r.skip),pointsEarned:pointsRateReason?null:boost?boost.pointsEarnedPerHour:cycle?sum(active,r=>r.probability*(1-r.skip)*r.reward)*60/cycle:0,pointsSpent:pointsRateReason?null:boost?boost.pointsSpentPerHour:cycle?sum(active,r=>r.probability*r.skip*m.skipCost)*60/cycle:0,boundary:active.filter(r=>r.skip>1e-9&&r.skip<1-1e-9).map(r=>`${r.name}: ${(r.skip*100).toFixed(1)}%`).join(', '),unknown:[...new Set(unknown)],reason,quality,objectiveValue,searchEvaluations:1,conflicts};
 }
 export function optimise(data:Catalogue,m:Master,p:Profile,maxEvaluations=700,progress?:(fraction:number,current:string)=>void):Plan{
   const rows=prepareRows(data,m,p,(done,total,current)=>progress?.(.7*done/Math.max(1,total),'Gear / '+current)),targets=targetAssignments(data,p),slots=blockSlots(m,p).slots;

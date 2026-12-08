@@ -37,6 +37,8 @@ export function validCalculation(message:CalculationMessage,kind:string):boolean
  if(!message||message.kind!==kind)return false;
  if(['plans','gear-selection'].includes(kind))return Array.isArray(message.plans)&&(kind!=='plans'||message.plans.length===catalogue.masters.length)&&message.plans.every((p:any)=>p?.master?.id&&Array.isArray(p.rows));
  if(kind==='gear'||kind==='priority-gear')return !!message.result?.styles&&['melee','ranged','magic'].every(f=>typeof message.result.styles[f]?.supported==='boolean');
+ if(kind==='xp-plans')return Array.isArray(message.plans)&&message.plans.length===catalogue.masters.length&&message.plans.every((p:any)=>p?.master?.id&&Array.isArray(p.rows));
+ if(kind==='assignment-comparison')return typeof message.result?.assignmentId==='string'&&Array.isArray(message.result?.rows);
  if(kind==='simulation')return Number.isInteger(message.result?.trials)&&Array.isArray(message.result?.curve);
  if(kind==='hunt')return !!message.plan?.master?.id&&Array.isArray(message.plan?.rows)&&Number.isInteger(message.result?.trials);
  if(kind==='strategies')return Array.isArray(message.results);
