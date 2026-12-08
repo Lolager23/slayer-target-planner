@@ -4,7 +4,7 @@ import {copyFile,lstat,mkdir,readFile,readdir,writeFile} from 'node:fs/promises'
 import path from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 
-export const BROWSER_FILES=['index.html','planner.js','style.css','app-icon.png','creatures.png','items.png','owned-items.png','data-manifest.json'];
+export const BROWSER_FILES=['index.html','planner.js','style.css','app-icon.png','creatures.png','items.png','owned-items.png','data-manifest.json','legacy-import.html','legacy-import.js','migration.css'];
 const generated=['_headers','source.html','404.html','LICENSE.txt','THIRD_PARTY_NOTICES.txt'];
 const repository='https://github.com/Lolager23/slayer-target-planner';
 const csp="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src blob:; connect-src https://secure.runescape.com; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";

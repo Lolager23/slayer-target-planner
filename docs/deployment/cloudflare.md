@@ -36,7 +36,54 @@ Keep build dependencies enabled: esbuild and TypeScript are development dependen
 
 Every push to `main` automatically builds and publishes production. Other branches may receive preview deployments; those have separate browser storage. Review Cloudflare's deployment status and source commit before treating a push as published. Browser users receive the current assets on reload; Windows users continue to download stable packages from GitHub Releases and use the native updater.
 
-A Direct Upload project cannot be converted to Git integration. The earlier unused `slayer-target-planner` Direct Upload project is separate; create a new Git-connected project rather than repeatedly uploading ZIP files or deleting an existing project to reuse its name.
+A Direct Upload project cannot be converted to Git integration. The earlier `slayer-target-planner` Direct Upload project is separate. It now hosts only the old-address redirect and the browser-local character transfer helper described below.
+
+## Previous address and saved-character transfer
+
+`https://slayer-target-planner.pages.dev/*` permanently redirects to
+`https://slayer-target-planner-web.pages.dev/legacy-import`. The transfer page
+offers **Transfer saved characters** and **Open the latest planner**. Browser
+storage is scoped to each address: an HTTP redirect cannot read or move the old
+characters itself.
+
+The transfer opens a small first-party window at the old address. Both pages
+check the exact origin, actual popup/opener reference and a fresh random nonce
+before exchanging data using `postMessage`. No character data goes through a
+URL, Cloudflare request, external API or server. The user reviews/selects
+characters before saving, and can download the original character JSON backup.
+
+Copies retain bank/manual gear, account facts, unlocks, methods and saved hunts.
+Existing new-site characters are preserved, including changes made in another
+tab while the review is open. Deterministic content-derived copy IDs prevent a
+repeated transfer of the same snapshot from duplicating or overwriting its copy.
+An updated old snapshot imports as another copy. The normal 50-character / 2 MB
+limits apply, and storage failures leave the previous stored record intact.
+Theme/display preferences copy only where the new site has no value. Cached
+calculations and unrelated storage keys are not transferred. The old storage
+is never cleared. Use the same browser/profile as on the old address; privacy
+settings that block popups/storage may require the JSON export/import route.
+
+Settings → Browser version also links to the transfer page. Existing schema-v2
+character export files remain accepted by the sidebar Import control. Unsupported
+future data versions still require the existing explicit rebase review.
+
+After the new receiver is deployed and checked, prepare the old project's small
+deployment from a clean committed checkout:
+
+```text
+node tools/hosting/prepare-legacy.mjs
+```
+
+Upload only `.desktop-build/cloudflare/legacy/` to the **slayer-target-planner**
+Direct Upload project, not the Git-connected current project. Its six-file
+allowlist contains no app, bank or credentials. `_redirects` keeps `/transfer`,
+`/transfer-script` and `/transfer-style` as same-origin proxy aliases for the
+three static helper assets; every other path uses the permanent redirect. These
+exceptions are necessary to read the original browser storage. No framing/CORS
+exceptions, Functions or new credentials are needed. Verify all aliases, JS/CSS
+MIME types, CSP, root and a nested-path redirect, then run a disposable same-browser
+transfer against both live origins. Roll back through Cloudflare's retained
+deployment if needed; never delete browser character storage.
 
 ## Verify the deployed site
 

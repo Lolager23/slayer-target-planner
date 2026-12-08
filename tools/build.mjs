@@ -8,6 +8,8 @@ const calculationVersion=createHash('sha256').update(worker.outputFiles[0].text)
 await build({entryPoints:['src/core.ts'],bundle:true,format:'cjs',platform:'node',target:'node20',outfile:'.desktop-build/core.cjs'});
 await build({entryPoints:['src/guide/index.ts'],bundle:true,format:'cjs',platform:'node',target:'node20',outfile:'.desktop-build/guide.cjs'});
 await build({entryPoints:['src/ui/app.ts'],bundle:true,format:'iife',target:'es2022',minify:true,outfile:'dist/planner.js',define:{WORKER_SOURCE:JSON.stringify(worker.outputFiles[0].text),CALCULATION_BUILD:JSON.stringify(calculationVersion)}});
+for(const [entry,output]of [['receiver','legacy-import'],['sender','legacy-transfer']])await build({entryPoints:[`src/web-migration/${entry}.ts`],bundle:true,format:'iife',target:'es2022',minify:true,outfile:`dist/${output}.js`});
+for(const file of ['legacy-import.html','transfer.html','migration.css'])await copyFile('src/web-migration/'+file,'dist/'+file);
 await copyFile('src/ui/index.html','dist/index.html');await copyFile('src/ui/style.css','dist/style.css');await copyFile('desktop/icon.png','dist/app-icon.png');
 await copyFile('assets/creatures.png','dist/creatures.png');
 await copyFile('assets/items.png','dist/items.png');
