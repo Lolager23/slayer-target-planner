@@ -92,5 +92,6 @@ export {CREATURE_ACCESS,CREATURE_ACCESS_VERSION,EXCLUDED_CREATURES,isDerivedCrea
 export {ordinaryCombatEquipment,usableEquipmentState} from './combat/item-eligibility';
 
 export * from './analysis/xp-hunts';
+export * from './analysis/mortimer-offers';
 
 export * from './analysis/hunt-xp';

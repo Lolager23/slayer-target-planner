@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "2026-12-04.1",
+  "version": "2026-12-14.1",
   "aliases": {
     "Godwars Dungeon": "God Wars Dungeon",
     "Farming guild": "Farming Guild",
@@ -3996,7 +3996,11 @@
         "revision": 15393692,
         "timestamp": "2026-11-04T09:37:16Z"
       },
-      "confirmation": "Confirm 73 Sailing mooring with an adamant keel, or the built Gwenith rowboat after Song of the Elves.",
+      "skills": {
+        "sailing": 73
+      },
+      "rowboatQuest": "Song of the Elves",
+      "confirmation": "Below 73 Sailing, confirm the built Gwenith rowboat after Song of the Elves.",
       "cannon": false
     },
     "ynysdail cavern": {
@@ -4007,7 +4011,11 @@
         "revision": 15212230,
         "timestamp": "2026-05-17T04:35:19Z"
       },
-      "confirmation": "Confirm 73 Sailing mooring with an adamant keel, or the built Gwenith rowboat after Song of the Elves.",
+      "skills": {
+        "sailing": 73
+      },
+      "rowboatQuest": "Song of the Elves",
+      "confirmation": "Below 73 Sailing, confirm the built Gwenith rowboat after Song of the Elves.",
       "cannon": false
     },
     "zanaris": {

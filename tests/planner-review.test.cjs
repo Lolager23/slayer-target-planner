@@ -109,3 +109,25 @@ test('filtering a full proposal leaves every occupied slot and the actual list d
  assert.deepEqual(taskBlocks(p,m,plan,false),plan.blocks);
  p.proposed[m.group]=[];assert.deepEqual(taskBlocks(p,m,plan,false),[]);
 });
+
+test('hunt views separate the comparison, task decisions and a single forecast start',()=>{
+ const {renderHuntNav}=ui('hunt-tools'),{renderMasterComparison}=ui('master-comparison');
+ const p=character(),eligible=c.evaluate(d,master('vannaka'),p,[]),locked=c.evaluate(d,master('duradel'),p,[]);
+ const visible=[eligible,locked],before=c.clone(p);
+ for(const section of ['comparison','lookup','forecast']){
+  const nav=renderHuntNav(d,p,visible,'vannaka',false,false,false,'',false,false,true,section);
+  assert.ok(nav.includes('data-qol="'+section+'" aria-pressed="true"'));
+  assert.equal(nav.match(/aria-pressed="true"/g).length,1);
+  assert.match(nav,/<option value="vannaka" selected/);
+ }
+ const table=renderMasterComparison({data:d,profile:p,visible,selected:'duradel',best:eligible,total:d.masters.length,unavailable:2,showUnavailable:false,pendingRows:'',time:String});
+ assert.match(table,/data-master="vannaka" aria-pressed="false">Vannaka<\/button><span class="best-match">Best match/);
+ assert.match(table,/data-master="duradel" aria-pressed="true"/);
+ assert.match(table,/Requires Basilocked/);
+ assert.match(table,/data-label="Unlimited funds"/);
+ assert.doesNotMatch(table,/data-forecast-master|simulation-start|hunt-task-search/);
+ const forecast=renderSelectedHunt(d,p,eligible,undefined,false,String);
+ assert.equal(forecast.match(/class="simulation-start"/g).length,1);
+ assert.equal(forecast.match(/data-forecast-master="vannaka"/g).length,1);
+ assert.deepEqual(p,before);
+});

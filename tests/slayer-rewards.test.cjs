@@ -59,7 +59,7 @@ test('Konar XP variants remain confined to the randomly assigned location',()=>{
 test('XP hunts ignore old hunt targets and explain unsupported policies without fabricating rates',()=>{
  const p=profile(),m=d.masters.find(m=>m.id==='duradel');p.huntMode='xp';const before=JSON.stringify(p.goal);const plan=c.optimiseXpMaster(d,m,p);assert.ok(plan.slayerXpPerHour>0,plan.reason);assert.equal(JSON.stringify(p.goal),before);assert.ok(plan.rows.every(r=>!r.isTarget));
  p.strategy='reset-turael';assert.equal(c.optimiseXpMaster(d,m,p).slayerXpPerHour,null);assert.match(c.optimiseXpMaster(d,m,p).reason,/XP hunts support/);
- p.strategy='sustainable';assert.equal(c.optimiseXpMaster(d,d.masters.find(m=>m.id==='mortimer'),p).slayerXpPerHour,null);
+ p.strategy='sustainable';const mortimer=c.optimiseXpMaster(d,d.masters.find(m=>m.id==='mortimer'),p);assert.ok(mortimer.slayerXpPerHour>0,mortimer.reason);assert.equal(mortimer.mortimer.count,3);
 });
 test('comparison and guide UI distinguish full task rates, combat rates, partial loot and unknown net profit',()=>{
  const p=profile(),comparison=c.compareAssignment(d,p,'hellhounds','duradel'),view=ui('src/ui/reward-views.ts');const html=view.renderAssignmentComparison(d,p,'hellhounds','duradel','auto',comparison);

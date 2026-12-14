@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "2026-12-04.1",
+  "version": "2026-12-14.1",
   "reviewedOn": "2026-12-04",
   "scope": "Listed entrances and published transport; stock, charges, quest stages and encounter supplies are separate.",
   "aliases": {
@@ -7726,9 +7726,13 @@
         "Ynysdail is an island located north of Gwenith.",
         "As Ynysdail is surrounded by crystal-flecked waters, the player will need a boat equipped with an adamant keel or better to safely sail to the island."
       ],
-      "confirmation": "Confirm 73 Sailing mooring with an adamant keel, or the built Gwenith rowboat after Song of the Elves.",
+      "skills": {
+        "sailing": 73
+      },
+      "rowboatQuest": "Song of the Elves",
+      "confirmation": "Below 73 Sailing, confirm the built Gwenith rowboat after Song of the Elves.",
       "caveats": [
-        "The Gwenith rowboat avoids a Sailing requirement, but needs Song of the Elves and prior construction. The cavern prohibits cannons."
+        "Moor at 73 Sailing with an adamant keel or better. The Gwenith rowboat requires Song of the Elves and prior construction. The cavern prohibits cannons."
       ],
       "cannon": false
     },
@@ -7745,9 +7749,13 @@
       "travel": [
         "Ynysdail Cavern is a dungeon beneath Ynysdail."
       ],
-      "confirmation": "Confirm 73 Sailing mooring with an adamant keel, or the built Gwenith rowboat after Song of the Elves.",
+      "skills": {
+        "sailing": 73
+      },
+      "rowboatQuest": "Song of the Elves",
+      "confirmation": "Below 73 Sailing, confirm the built Gwenith rowboat after Song of the Elves.",
       "caveats": [
-        "The Gwenith rowboat avoids a Sailing requirement, but needs Song of the Elves and prior construction. The cavern prohibits cannons."
+        "Moor at 73 Sailing with an adamant keel or better. The Gwenith rowboat requires Song of the Elves and prior construction. The cavern prohibits cannons."
       ],
       "cannon": false
     },

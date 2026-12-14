@@ -4,7 +4,7 @@ const fieldAttributes=[
   'data-setting','data-target','data-target-field',
   'data-method','data-method-field','data-offer','data-offer-field',
   'data-picker-for','data-block','data-master-id','data-assignment','data-forecast-mode','data-forecast-scope',
-  'data-bank-sort','data-bank-page',
+  'data-bank-sort','data-bank-page','data-section-view',
   'data-teleport-toggle','data-teleport-auto',
 ];
 const rememberedOpen=new Set<string>();

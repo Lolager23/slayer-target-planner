@@ -11,16 +11,24 @@ const esc=escapeHtml;
 const taskName=(data:Catalogue,id:string)=>data.assignments.find(a=>a.id===id)?.name||id;
 const names=(data:Catalogue,ids:string[])=>ids.map(id=>assignmentName(data,id,taskName(data,id))).join(', ')||'None';
 
-export function renderHuntNav(data:Catalogue,p:Profile,plans:Plan[],selected:string,compact:boolean,undo:boolean,redo:boolean,presetId:string,desktop:boolean,pin:boolean,complete=false):string{
+export type HuntPanel='comparison'|'lookup'|'forecast';
+export function renderHuntUtilities(p:Profile,presetId:string):string{
+  return `<div class="hunt-utilities"><button data-qol="compact">Compact hunt</button><details class="toolbar-saved"><summary>Saved hunts</summary><div class="saved-hunt-menu"><label>Saved hunt<select id="hunt-preset"><option value="">Choose a hunt…</option>${(p.huntPresets||[]).map(h=>`<option value="${esc(h.id)}" ${h.id===presetId?'selected':''}>${esc(h.name)}</option>`).join('')}</select></label><div class="tools"><button data-qol="save-hunt">Save hunt</button><button data-qol="delete-hunt">Delete saved hunt</button></div></div></details></div>`;
+}
+export function renderHuntNav(data:Catalogue,p:Profile,plans:Plan[],selected:string,compact:boolean,undo:boolean,redo:boolean,presetId:string,desktop:boolean,pin:boolean,complete=false,panel:HuntPanel='comparison'):string{
   const pending=!complete&&selected&&!plans.some(plan=>plan.master.id===selected)?data.masters.find(m=>m.id===selected):undefined;
   const placeholder=pending?esc(pending.name)+' · Updating…':plans.length?'Choose a master':complete?'No matching masters':'Waiting for master plans…';
   const options=(pending||!plans.length||!selected?`<option value="" disabled selected>${placeholder}</option>`:'')+
     plans.map(plan=>`<option value="${esc(plan.master.id)}" ${plan.master.id===selected?'selected':''}>${esc(masterOptionLabel(data,plan,p))}</option>`).join('');
   if(compact)return `<div class="hunt-nav compact-nav"><label>Viewing strategy for<select id="hunt-master">${options}</select></label><button data-qol="compact">Full planner</button>${desktop?`<button data-qol="pin" aria-pressed="${pin}">${pin?'Unpin window':'Keep on top'}</button>`:''}<button data-qol="undo" ${undo?'':'disabled'}>Undo</button><button data-qol="redo" ${redo?'':'disabled'}>Redo</button></div>`;
-  return `<div class="hunt-nav" aria-label="Hunt controls"><label>Viewing strategy for<select id="hunt-master">${options}</select></label><button data-qol="lookup">Offered task</button><button data-qol="forecast">Forecast</button><button data-qol="comparison">Back to comparison</button><button data-qol="compact">Compact hunt</button><button data-qol="undo" ${undo?'':'disabled'}>Undo</button><button data-qol="redo" ${redo?'':'disabled'}>Redo</button><details class="toolbar-saved"><summary>Saved hunts</summary><div class="saved-hunt-menu"><label>Saved hunt<select id="hunt-preset"><option value="">Choose a hunt…</option>${(p.huntPresets||[]).map(h=>`<option value="${esc(h.id)}" ${h.id===presetId?'selected':''}>${esc(h.name)}</option>`).join('')}</select></label><div class="tools"><button data-qol="save-hunt">Save hunt</button><button data-qol="delete-hunt">Delete saved hunt</button></div></div></details></div>`;
+  const switcher=(id:HuntPanel,label:string)=>`<button data-qol="${id}" aria-pressed="${panel===id}">${label}</button>`;
+  return `<div class="hunt-nav hunt-switcher" aria-label="Hunt controls">
+    <div class="hunt-views" role="group" aria-label="Hunt view">${switcher('comparison','Masters')}${switcher('lookup','Blocks &amp; skips')}${switcher('forecast','Forecast')}</div>
+    <label><span>Master</span><select id="hunt-master">${options}</select></label>
+  </div>`;
 }
 export function renderLookup(data:Catalogue,plan:Plan,p:Profile,query:string,rolls?:OfferRolls,compact=false):string{
-  if(!query.trim())return '<p class="small muted">Search an offered assignment or monster variant to see what to do.</p>';
+  if(!query.trim())return '';
   const future=plan,current=recordedOfferPlan(plan,p);
   if(!current)return '<p class="notice">Checking your recorded block list for this offer. Advice will appear when this master’s calculation finishes.</p>';
   plan=current;

@@ -1,5 +1,5 @@
 {
-  "application": "4.4.0",
+  "application": "4.6.0",
   "syntheticDataOnly": true,
   "screens": [
     {
@@ -28,7 +28,7 @@
     {
       "file": "hunt-planner.png",
       "callouts": [
-        "Assignment + exact creature",
+        "Choose an assignment and creature",
         "Choose the stopping event",
         "Choose a task strategy",
         "Choose what to rank"

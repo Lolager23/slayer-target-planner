@@ -5,6 +5,11 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const root=path.resolve(__dirname,'../..'),c=require(path.join(root,'.desktop-build/core.cjs')),g=require(path.join(root,'.desktop-build/guide.cjs'));
 const output=path.join(root,'docs/images'),scratch=path.join(root,'.desktop-build/docs-guide',String(Date.now()));
 fs.mkdirSync(scratch,{recursive:true});fs.mkdirSync(output,{recursive:true});
+// A Windows GUI launch can outlive the shell that owned stdout and stderr.
+function report(message){
+ fs.appendFileSync(path.join(scratch,'capture.log'),message+'\n');
+ if(process.stdout.isTTY)console.log(message);
+}
 app.setPath('userData',path.join(scratch,'user-data'));app.disableHardwareAcceleration();app.on('window-all-closed',()=>{});
 const d=c.catalogue,stamp={account_name:'Example',session_id:'documentation-demo',exported_at:'2026-12-07T12:00:00Z'};
 const names=['Abyssal whip','Dragon scimitar','Slayer helmet (i)','Mirror shield',"Karil's leathertop","Karil's leatherskirt","Torag's platebody","Torag's platelegs",'Proselyte hauberk','Proselyte cuisse','Rune crossbow','Runite bolts','Trident of the seas',"Ahrim's robetop","Ahrim's robeskirt",'Amulet of fury','Barrows gloves','Dragon boots','Fire cape'];
@@ -32,7 +37,7 @@ async function open(profile,hash=''){
  await until("!!document.querySelector('#content h1')");
 }
 async function click(selector){await js(`document.querySelector(${JSON.stringify(selector)}).click()`);await wait(150);}
-async function scroll(selector){await js(`document.querySelector(${JSON.stringify(selector)}).scrollIntoView({block:'start'});scrollBy(0,-120)`);await wait(750);}
+async function scroll(selector){await js(`document.querySelector(${JSON.stringify(selector)}).scrollIntoView({block:'start',behavior:'instant'});scrollBy({top:-120,behavior:'instant'})`);await wait(750);}
 async function input(selector,value){await js(`{const input=document.querySelector(${JSON.stringify(selector)});input.value=${JSON.stringify(value)};input.dispatchEvent(new Event('input',{bubbles:true}));}`);await wait(200);}
 async function capture(name,callouts){
  await wait(800);
@@ -56,7 +61,7 @@ async function capture(name,callouts){
  if(result?.error)throw Error(result.error);
  const rectangle=name==='first-launch'?await js("(()=>{const r=document.querySelector('.welcome-dialog').getBoundingClientRect();return {x:Math.floor(r.x-24),y:Math.floor(r.y-24),width:Math.ceil(r.width+48),height:Math.ceil(r.height+48)}})()"):name==='hunt-planner'?undefined:{x:280,y:0,width:1120,height:win.getContentSize()[1]};
  await wait(120);fs.writeFileSync(path.join(output,name+'.png'),(await win.webContents.capturePage(rectangle)).toPNG());
- screens.push({file:name+'.png',callouts:callouts.map(c=>c.text)});await js("document.querySelector('#documentation-callouts').remove()");console.log('Captured '+name);
+ screens.push({file:name+'.png',callouts:callouts.map(c=>c.text)});await js("document.querySelector('#documentation-callouts').remove()");report('Captured '+name);
 }
 function scenario(){
  const p=c.practiceCharacter(d);p.id='docs-example';p.name='Example';p.assumeAllGear=false;p.combat={...c.defaultCombat(),enabled:false};p.bank=c.emptyBank();for(const item of items)p.bank.manual[item.id]=item.quantity;
@@ -67,18 +72,18 @@ app.whenReady().then(async()=>{
  await capture('first-launch',[{selector:'.welcome-dialog [value="create"]',text:'Your character',dx:55,dy:48},{selector:'.welcome-dialog [value="maxed"]',text:'Maxed example',dx:55,dy:48}]);
  const fresh=c.newCharacter(d,'Example');fresh.setup.step=1;await open(fresh);await until("!!document.querySelector('[data-action=apply-account-exports]')");
  await scroll('.export-discovery');
- await capture('import-review',[{selector:'.export-discovery .tools',text:'Find or choose your exports'},{selector:'#content section.notice h3',text:'Check the character and files'},{selector:'[data-action=apply-account-exports]',text:'Apply after reviewing',below:true}]);
+ await capture('import-review',[{selector:'.export-discovery .tools',text:'Find or choose your exports',dx:620,dy:37},{selector:'#content section.notice h3',text:'Check the character and files',dx:410,dy:36},{selector:'[data-action=apply-account-exports]',text:'Apply after reviewing',dx:415,dy:37}]);
  await click('[data-action=apply-account-exports]');await click('[data-setup-step="2"]');await scroll('.setup-page');
- await capture('account-facts',[{selector:'#content [data-setting="points"]',text:'Enter Slayer points'},{selector:'#content [data-setting="reserve"]',text:'Set your reserve',below:true},{selector:'#content [data-setting="streaks.normal"]',text:'Check the task streak'}]);
- const p=scenario();await open(p);await until("!!document.querySelector('#master-comparison [data-master=duradel]')");await wait(500);
- await js('scrollTo(0,0)');await capture('hunt-planner',[{selector:'.targetrow',text:'Assignment + exact creature',below:true},{selector:'[data-setting="goal.kind"]',text:'Choose the stopping event'},{selector:'[data-setting="strategy"]',text:'Choose a task strategy'},{selector:'[data-setting="objective"]',text:'Choose what to rank',below:true}]);
- win.setSize(1400,1280);await click('[data-master="duradel"]');await until("document.querySelector('#selected-plan-title')?.textContent.includes('Duradel')");await input('#hunt-task-search','Waterfiends');await scroll('#hunt-task-lookup');
- await capture('task-decisions',[{selector:'#hunt-task-search',text:'Look up the task you rolled'},{selector:'#hunt-task-results',text:'Follow the affordable action',below:true},{selector:'.skip-policy h3',text:'Full and partial skips are separate',below:true}]);
- await click('[data-action="simulate"]');await until("!!document.querySelector('#hunt-simulation svg')||document.querySelector('#hunt-simulation')?.textContent.includes('Completed trials')");await scroll('#hunt-simulation');
+ await capture('account-facts',[{selector:'#content [data-setting="points"]',text:'Enter Slayer points',dy:-25},{selector:'#content [data-setting="reserve"]',text:'Set your reserve',below:true},{selector:'#content [data-setting="streaks.normal"]',text:'Check the task streak',dy:-25}]);
+ const p=scenario();await open(p);await until("document.querySelector('#status')?.textContent.includes('10 master plans')&&!!document.querySelector('#master-comparison [data-master=duradel]')");await wait(500);
+ await js('scrollTo(0,0)');await capture('hunt-planner',[{selector:'.target-emblem',text:'Choose an assignment and creature',dx:250,dy:51},{selector:'[data-setting="goal.kind"]',text:'Choose the stopping event'},{selector:'[data-setting="strategy"]',text:'Choose a task strategy'},{selector:'[data-setting="objective"]',text:'Choose what to rank',below:true}]);
+ win.setSize(1400,1280);await click('[data-master="duradel"]');await until("document.querySelector('#selected-plan-title')?.textContent.includes('Duradel')");await input('#hunt-task-search','Waterfiends');await scroll('#hunt-task-search');
+ await capture('task-decisions',[{selector:'#hunt-task-search',text:'Look up the task you rolled'},{selector:'#hunt-task-results',text:'Follow the affordable action',below:true},{selector:'.skip-policy h3',text:'Full and partial skips are separate',dy:-6}]);
+ await click('[data-qol="forecast"]');await click('#hunt-simulation > summary');await click('[data-action="simulate"]');await until("!!document.querySelector('#hunt-simulation svg')||document.querySelector('#hunt-simulation')?.textContent.includes('Completed trials')");await scroll('#hunt-simulation');
  await capture('simulation',[{selector:'#hunt-simulation .metrics',text:'Read success and time together'},{selector:'#hunt-simulation h3',text:'Tasks and kills per hunt',dx:500,dy:34}]);
  await open(p,'creature-guide');win.setSize(1400,1400);await until("!!document.querySelector('[data-gear-family=melee][data-gear-slot=shield]')");await scroll('.owned-style-grid');
  await capture('creature-gear',[{selector:'[data-gear-family=melee][data-gear-slot=shield]',text:'Required protection is retained'},{selector:'[data-use-style=melee]',text:'Apply this style to task timing',below:true},{selector:'[data-gear-family=ranged][data-gear-slot=weapon]',text:'Click the icon to compare swaps',below:true}]);
  await open(p,'bank');await until("!!document.querySelector('#bank-page-size')");await scroll('.bank-owned');
- await capture('bank-gear',[{selector:'#bank-page-size',text:'Choose visible rows'},{selector:'#bank-slot',text:'Filter by gear slot',below:true},{selector:'[data-bank-sort=quantity]',text:'Click a heading to sort'},{selector:'[data-bank-quantity]',text:'Manual quantity is an owned total',below:true}]);
- assert.deepEqual(errors,[]);const manifest={application:JSON.parse(fs.readFileSync(path.join(root,'package.json'))).version,syntheticDataOnly:true,screens};fs.writeFileSync(path.join(output,'manifest.json'),JSON.stringify(manifest,null,2)+'\n');console.log('Documentation captures passed. No real character data was read.');app.exit(0);
-}).catch(error=>{console.error(error.stack);app.exit(1)});
+ await capture('bank-gear',[{selector:'#bank-page-size',text:'Choose visible rows',dx:-125,dy:35},{selector:'#bank-slot',text:'Filter by gear slot',below:true},{selector:'[data-bank-sort=quantity]',text:'Click a heading to sort'},{selector:'[data-bank-quantity]',text:'Manual quantity is an owned total',below:true}]);
+ assert.deepEqual(errors,[]);const manifest={application:JSON.parse(fs.readFileSync(path.join(root,'package.json'))).version,syntheticDataOnly:true,screens};fs.writeFileSync(path.join(output,'manifest.json'),JSON.stringify(manifest,null,2)+'\n');report('Documentation captures passed. No real character data was read.');app.exit(0);
+}).catch(error=>{report(error.stack||String(error));app.exit(1)});

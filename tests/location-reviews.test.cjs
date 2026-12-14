@@ -41,6 +41,39 @@ test('a creature or area Yes cannot bypass a known hard entrance failure',()=>{
  p.restrictBasicAccess=true;p.access['location:Stalker Den']=0;assert.equal(c.resolveAccess('location:Stalker Den',p).value,0);
 });
 
+test('73 Sailing opens Ynysdail and its cavern without a boat confirmation on imported characters',()=>{
+ const p=profile();p.id='custom-sailor';p.access={};p.quests['Song of the Elves']=0;
+ for(const level of [null,72,73,99]){
+  p.levels.sailing=level;
+  for(const name of ['Ynysdail','Ynysdail Cavern'])assert.equal(c.locationAccess(name,p).value===1,level>=73,name+' at '+level);
+ }
+ p.levels.sailing=73;
+ for(const id of ['aquanite','jelly','rockslug']){
+  const record=g.GUIDE.records[id],state={...g.defaultGuideState(),variantId:id};
+  const location=g.rankLocations(record,record.forms[0],state,p).find(l=>l.name==='Ynysdail Cavern');
+  assert.equal(location.available,true,id);assert.match(location.requires.join(' '),/adamant keel/);
+ }
+ p.access['location:Ynysdail Cavern']=0;
+ assert.equal(c.locationAccess('Ynysdail Cavern',p).value,1);
+ p.restrictBasicAccess=true;assert.equal(c.locationAccess('Ynysdail Cavern',p).value,0);
+ p.restrictBasicAccess=false;p.levels.sailing=72;p.access['location:Ynysdail Cavern']=1;
+ assert.notEqual(c.locationAccess('Ynysdail Cavern',p).value,1);
+ p.quests['Song of the Elves']=2;assert.equal(c.locationAccess('Ynysdail Cavern',p).value,1);
+});
+
+test('Aquanite XP planning uses the cavern at 73 Sailing while retaining master reward and Slayer checks',()=>{
+ const p=profile();p.id='custom-aquanites';p.access={};p.strategy='none';p.quests['Song of the Elves']=0;
+ p.levels.sailing=73;p.levels.slayer=78;p.unlocks['lured-in']=1;
+ for(const id of ['nieve','duradel']){
+  const m=d.masters.find(m=>m.id===id),master={...m,tasks:m.tasks.filter(t=>t.id==='aquanites')};
+  const row=()=>c.optimiseXpMaster(d,master,p).rows.find(r=>r.id==='aquanites');
+  const task=row();assert.equal(task.methodReason,'');assert.ok(!task.reason);assert.ok(task.xp>0);
+  p.unlocks['lured-in']=0;assert.ok(row().reason);p.unlocks['lured-in']=1;
+  p.levels.slayer=77;assert.ok(row().reason);p.levels.slayer=78;
+  p.levels.sailing=72;assert.ok(row().reason);p.levels.sailing=73;
+ }
+});
+
 test('guild exteriors stay open while actual inside creatures check their skill or quest point requirement',()=>{
  const p=profile();p.levels.fishing=1;p.levels.farming=1;p.levels.crafting=1;p.questPoints=0;
  assert.equal(c.locationAccess('Outside Fishing Guild',p,'Fishing Guild').value,1);

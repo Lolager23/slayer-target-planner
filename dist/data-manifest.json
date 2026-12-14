@@ -1,8 +1,8 @@
 {
-  "calculationVersion": "bb210b634a86f680937cbab507eedfc6af27e67362862908c00fbfaeb9022711",
+  "calculationVersion": "e90d00f2ae1b68580026ff6e5eff7cccc2f84999b52a98487779db4ed3376a72",
   "creatureRewards": "2026-12-08.1",
   "locationCombatReviews": "2026-12-04.2",
-  "locationReviews": "2026-12-04.1",
+  "locationReviews": "2026-12-14.1",
   "creatureAccess": "2026-12-04.1",
   "travelOptions": "2026-12-14.1",
   "strictUpgrades": "2026-12-08.1",
@@ -19,5 +19,5 @@
   "mortimerRules": "2026-11-19.1",
   "areaRules": "2026-11-21.1",
   "version": "2026-11-19.2",
-  "application": "4.5.2"
+  "application": "4.6.0"
 }

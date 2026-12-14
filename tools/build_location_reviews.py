@@ -121,7 +121,10 @@ for name, skill, level in [
 review('Tear of the Soul', caveats=['Sailing 61 and an inoculation station for mooring; alternatively use the rowboat from the Isle of Souls. Do not apply the Sailing requirement to the rowboat route.'], travel=['Edgeville Soul Wars portal', 'Isle of Souls: south-east shore', 'Take the unlocked rowboat to Tear of the Soul'], confirmation='The rowboat must first be built, or use the 61 Sailing mooring route with an inoculation station.')
 quest('Vatrachos Island', 'Children of the Sun', caveats=['The 46 Sailing mooring route has a built-rowboat alternative from Stonecutter Outpost.'], confirmation='Confirm the built rowboat from Stonecutter Outpost, or the 46 Sailing mooring route.')
 review('Wyrmscraig', caveats=['62 Sailing for first mooring; necklace of passage/Slayer ring destinations unlock through Fallen From Grace.'], confirmation='Confirm the first 62 Sailing visit or the unlocked Fallen From Grace teleport route.', proof=['Fallen From Grace'])
-review('Ynysdail|Ynysdail Cavern', confirmation='Confirm 73 Sailing mooring with an adamant keel, or the built Gwenith rowboat after Song of the Elves.', caveats=['The Gwenith rowboat avoids a Sailing requirement, but needs Song of the Elves and prior construction. The cavern prohibits cannons.'], cannon=False)
+review('Ynysdail|Ynysdail Cavern', skills={'sailing':73}, rowboatQuest='Song of the Elves',
+       confirmation='Below 73 Sailing, confirm the built Gwenith rowboat after Song of the Elves.',
+       caveats=['Moor at 73 Sailing with an adamant keel or better. The Gwenith rowboat requires Song of the Elves and prior construction. The cavern prohibits cannons.'],
+       cannon=False)
 review('Grimstone', skills={'sailing':87}, caveats=['An eternal brazier is needed for the icy-seas approach. Fairy ring DLP only becomes available after first mooring.'])
 review('Deepfin Point', skills={'sailing':67})
 review('Champions\' Guild', questPoints=32)
@@ -211,7 +214,7 @@ def build():
         record=dict(name=title,source=dict(title=page['title'],url='https://oldschool.runescape.wiki/w/'+quote(page['title'].replace(' ','_'),safe='/:'),revision=revision['revid'],timestamp=revision['timestamp']),
                     summary=summary[:1500],transportNotes=notes,travel=approach,**rule)
         records[title.casefold()]=record
-    return dict(schemaVersion=1,version='2026-12-04.1',reviewedOn='2026-12-04',
+    return dict(schemaVersion=1,version='2026-12-14.1',reviewedOn='2026-12-04',
                 scope='Listed entrances and published transport; stock, charges, quest stages and encounter supplies are separate.',
                 aliases={**redirects, 'Godwars Dungeon':'God Wars Dungeon'},records=records)
 

@@ -19,7 +19,7 @@ export function compareAssignment(data:Catalogue,p:Profile,assignmentId:string,m
  const rows=assignment.variantIds.map((variantId,index):AssignmentComparisonRow=>{
   const variant=data.variants.find(v=>v.id===variantId)!,record=GUIDE.records[variantId];
   progress?.(index,assignment.variantIds.length,variant.name);
-  const status=variantEligibility(variant,p,master,assignmentId);let reason=master.id==='mortimer'?'Mortimer modifier-aware XP/time is not modelled in this comparison; select another master.':status.failed.join('; ');
+  const status=variantEligibility(variant,p,master,assignmentId);let reason=status.failed.join('; ');
   let method=configuredMethod(data,p,assignmentId,variantId);
   if(style!=='auto')method={...method,combatStyle:style as Family};
   if(forcedLocation){if(!konarVariantAvailableAt(entry,variant,forcedLocation,p))reason='Not present at '+forcedLocation;method={...method,location:record?.locations.find(l=>sameKonarLocation(l.name,forcedLocation)||sameKonarLocation(l.page||'',forcedLocation))?.name||forcedLocation};}

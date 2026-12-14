@@ -1,3 +1,4 @@
+import {revealSection} from './page-sections';
 import {escapeHtml as esc} from './html';
 import type {ActionOrigin,FeedbackFix} from './action-feedback';
 export type NoticeLevel='error'|'warning'|'info';
@@ -50,6 +51,7 @@ export class ActionNotice {
 }
 
 export function focusCorrection(element:HTMLElement,block:ScrollLogicalPosition='center'):void{
+ revealSection(element);
  for(let ancestor=element.parentElement;ancestor;ancestor=ancestor.parentElement)if(ancestor instanceof HTMLDetailsElement)ancestor.open=true;
  if(element instanceof HTMLSelectElement&&element.dataset.creatureEnhanced)element=element.nextElementSibling as HTMLElement||element;
  element.focus({preventScroll:true});element.scrollIntoView({block,behavior:'auto'});

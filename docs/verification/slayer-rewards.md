@@ -35,9 +35,18 @@ GE fees, complete shared/conditional tables, collection losses and superiors are
 not fully valued. Separate wave/minion XP and generic boss-task bonuses are excluded.
 
 XP mode supports complete-all, sustainable skips and an unlimited-funds benchmark.
-It is not a finite-session forecast and does not rank Mortimer, cape, boost or reset
-XP policies. Existing target hunts retain their strategies; XP accounting includes
-ordinary boosting/reset filler. Unsupported modifier XP remains unavailable.
+The original model excluded Mortimer. Since 4.6.0, the Mortimer comparison
+weights distinct assignments without replacement and averages equally likely
+unlocked modifier types and their permitted values. The optimiser checks legal
+block sets up to two slots and counts a paid skip once per rejected offer.
+The live chooser uses the recorded blocks, unlocked choice count and available
+points after the reserve. It leaves your character unchanged. Clue and superior
+modifiers have no extra loot value in this model. See the [modifier rules](mortimer-modifiers-verification.md)
+and the small-pool enumeration checks in `tests/mortimer-xp.test.cjs`.
+
+The XP ranking describes repeated task cycles. Cape repeats, boosting and resets
+remain outside that ranking. Target hunts retain their strategies and include XP
+from ordinary boosting and reset filler.
 The fractional skip objective is exact for fixed rows/block choices; variant and
 block selection remain bounded and are not a global-optimum proof.
 
