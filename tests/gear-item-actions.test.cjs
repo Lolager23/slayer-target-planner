@@ -36,6 +36,41 @@ for(const [index,id] of ['owned','example'].entries()){
 }
 'GEAR_ICON_ACTIONS_PASSED';`,'GEAR_ICON_ACTIONS_PASSED'));
 
+test('weapon search prioritises the requested item and keeps a focused preview stable while results arrive',{skip:process.platform!=='win32'},()=>verifyBrowser(`
+import {GearInspector} from './src/ui/gear-inspector';
+import {calculationCache} from './src/state/calculation-cache';
+import {catalogue,maxedProfile,emptyBank,itemForLabel,bestOwnedGear,compareOwnedSlot} from './src/core';
+import {GUIDE,defaultGuideState,guideForm,selectedLocation} from './src/guide/model';
+Object.defineProperty(calculationCache,'available',{get:()=>false});
+const p=maxedProfile(catalogue);p.assumeAllGear=false;p.bank=emptyBank();
+for(const name of ['Dragon scimitar','Mirror shield','Ursine chainmace'])p.bank.manual[itemForLabel(name).id]=1;
+const guide={...defaultGuideState(),approach:'melee-tank'},record=GUIDE.records[guide.variantId],form=guideForm(record,guide);
+const result=bestOwnedGear(p,record,form,guide,selectedLocation(record,form,guide,p));
+const requests=[];let worker,picked=0;
+window.Worker=class{constructor(){worker=this}postMessage(request){requests.push(request)}terminate(){}};
+document.body.innerHTML='<div data-gear-slot="weapon" data-gear-family="melee"><button data-gear-info>Compare</button></div>';
+new GearInspector('fixture',()=>({key:'same',profile:p,guide,results:{styles:{melee:result}}}),()=>picked++);
+const check=(ok,message)=>{if(!ok)throw Error(message)};
+document.querySelector('[data-gear-info]').click();
+const field=document.querySelector('[data-gear-search]'),id=itemForLabel('Ursine chainmace').id;
+check(field===document.activeElement&&document.body.textContent.includes('DPS pending'),'Search or pending names unavailable');
+field.value='ursine';field.dispatchEvent(new Event('input',{bubbles:true}));
+check(requests.length===2&&requests[1].kind==='gear-priority'&&requests[1].ids[0]===id,'Search did not prioritise the item');
+const preview=document.querySelector('[data-gear-preview]');preview.focus();
+const comparison=compareOwnedSlot(p,guide,result,'weapon',{rebuildWeapons:true});
+const rows=[...comparison.rows,...comparison.outclassed].filter(row=>row.id===id);
+const publish=data=>worker.onmessage({data:{id:requests[0].id,...data}});
+publish({kind:'gear-item',rows,done:1,total:2,current:'Ursine chainmace'});
+check(document.activeElement===preview&&preview.textContent.includes(rows[0].dps.toFixed(3)),'Focused weapon was replaced');
+preview.click();const pick=document.querySelector('[data-gear-pick]');
+check(pick.textContent.includes('switch to Melee')&&!picked,'Preview did not explain the style change');
+pick.focus();publish({kind:'gear-detail',result:comparison});
+check(document.activeElement===pick&&field.value==='Ursine chainmace','Completion replaced focused choice or search');
+pick.click();check(picked===1,'Expected exactly one explicit selection');
+document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
+check(document.activeElement===document.querySelector('[data-gear-info]'),'Escape lost keyboard focus');
+`,'WEAPON_SEARCH_FOCUS_PASSED'));
+
 test('real renderer requires an unchecked opt-in for override rows and resets it on reopening',{skip:process.platform!=='win32'},()=>verifyBrowser(`
 import {GearInspector} from './src/ui/gear-inspector';
 import {itemForLabel} from './src/combat/equipment';

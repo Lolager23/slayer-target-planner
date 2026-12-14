@@ -68,7 +68,8 @@ export function openPicker(select:HTMLSelectElement,trigger:HTMLButtonElement,la
       if(event.key==='Enter')choose(active);else setActive(event.key==='Home'?0:event.key==='End'?matches.length-1:active+(event.key==='ArrowDown'?1:-1),true);
     }
   };
-  dialog.addEventListener('close',()=>{trigger.setAttribute('aria-expanded','false');dialog.remove();if(trigger.isConnected)trigger.focus({preventScroll:true});},{once:true});
+  dialog.addEventListener('close',()=>{trigger.setAttribute('aria-expanded','false');dialog.remove();const current=document.querySelector<HTMLButtonElement>(`button[data-picker-for="${CSS.escape(key)}"]`);
+    if(current&&(document.activeElement===document.body||document.activeElement===trigger))current.focus({preventScroll:true});},{once:true});
   dialog.addEventListener('click',event=>{if(event.target===dialog){const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close();}});
   trigger.setAttribute('aria-expanded','true');render();dialog.showModal();search.focus();setActive(active,true);
 }

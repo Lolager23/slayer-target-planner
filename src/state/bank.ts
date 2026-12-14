@@ -28,7 +28,12 @@ export function validateQuantities(value:unknown):Record<string,number>{
 export function validateTravelStock(value:unknown):Record<string,number>{
  if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).length>1000)throw Error('Invalid teleport item quantities.');
  const result:Record<string,number>={};
- for(const [id,n]of Object.entries(value)){if(!TRAVEL_ITEM_IDS.has(Number(id))||!Number.isSafeInteger(n)||(n as number)<0||(n as number)>2147483647)throw Error('Invalid teleport item quantity.');result[id]=n as number;}
+ for(const [id,n]of Object.entries(value)){
+  if(!Number.isSafeInteger(n)||(n as number)<0||(n as number)>2147483647)throw Error('Invalid teleport item quantity.');
+  if(id==='3690')continue; // Older backups retained the uncharged lyre as teleport evidence.
+  if(!TRAVEL_ITEM_IDS.has(Number(id)))throw Error('Invalid teleport item quantity.');
+  result[id]=n as number;
+ }
  return result;
 }
 export function validateBank(value:unknown):BankState{
@@ -57,11 +62,14 @@ export function applyBankSnapshots(p:Profile,previews:BankPreview[],levels:Recor
  }
  copy.combat??=defaultCombat();copy.combat.enabled=enableTiming;return copy;
 }
-export function parseBankImport(text:string,kindOverride?:BankKind):BankPreview{
+export function parseBankImport(text:string,selectedKind?:BankKind,filename?:string):BankPreview{
  if(text.length>5_000_000)throw Error('Item file exceeds 5 MB.');
  const value=JSON.parse(text.replace(/^\uFEFF/,''));safe(value);
  if(!value||typeof value!=='object'||!Array.isArray(value.items)||value.items.length>10000)throw Error('Choose a Character Export container JSON with an items array.');
- const kind=kindOverride??value.kind;if(!kinds.includes(kind))throw Error('Select Bank, Inventory, Equipment or Group Storage as the source.');
+ const namedKind=kinds.find(kind=>filename?.toLowerCase()===kind+'.json');
+ const kind=value.kind===undefined?selectedKind??namedKind:value.kind;
+ if(!kinds.includes(kind))throw Error('Select Bank, Inventory, Equipment or Group Storage as the source.');
+ if(namedKind&&namedKind!==kind||selectedKind&&selectedKind!==kind)throw Error('Container type does not match the filename or selected source. Choose the matching export file.');
  const items:Record<string,number>={},travelItems:Record<string,number>={};let omitted=0;
  for(const row of value.items){
   if(!row||!Number.isInteger(row.id)||row.id<1||row.id>999999||!Number.isSafeInteger(row.quantity)||row.quantity<0||row.quantity>2147483647)throw Error('Each item needs a valid ID and quantity.');
@@ -73,6 +81,7 @@ export function parseBankImport(text:string,kindOverride?:BankKind):BankPreview{
  const date=value.exported_at??value.lastUpdated;
  const at=typeof date==='string'&&Number.isFinite(Date.parse(date))?new Date(date).toISOString():null;
  const warnings=[`${omitted} non-equipment or unmodelled item rows omitted; wearable gear/ammunition and a separate teleport-stock allowlist are retained.`,'Import replaces only this container snapshot. Manual item quantities stay in effect.'];
+ if(value.kind===undefined&&!selectedKind)warnings.push('Container type inferred from '+namedKind+'.json.');
  if(!account)warnings.push('This export does not name the account; verify its character folder.');
  if(kind==='group_storage')warnings.push('Group items are shared; include them only if you can use them. Character Export does not currently export this container.');
  return {kind,snapshot:{items,...(Object.keys(travelItems).length?{travelItems}:{}),account,at,label:kind},rows:value.items.length,warnings};

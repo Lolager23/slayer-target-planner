@@ -3,7 +3,7 @@ import {readingAnchor} from './viewport-anchor';
 const fieldAttributes=[
   'data-setting','data-target','data-target-field',
   'data-method','data-method-field','data-offer','data-offer-field',
-  'data-picker-for',
+  'data-picker-for','data-block','data-master-id','data-assignment','data-forecast-mode','data-forecast-scope',
   'data-bank-sort','data-bank-page',
   'data-teleport-toggle','data-teleport-auto',
 ];
@@ -67,7 +67,7 @@ export function preserveView(anchor=false):()=>void{
       let next=document.querySelectorAll(selector)[index]as HTMLElement|undefined;
       // Number inputs have no selectionStart API. Keep their native editor,
       // including the caret and unfinished decimal/exponent, across renders.
-      if(next&&active?.type==='number'&&next!==active){next.replaceWith(active);next=active;}
+      if(next&&active&&(active.type==='number'||(anchor&&['task-search','hunt-task-search'].includes(active.id)))&&next!==active){next.replaceWith(active);next=active;}
       next?.focus({preventScroll:true});
     }
     window.scrollTo({top:Math.max(0,y+delta()),behavior:anchor?'instant':'auto'});

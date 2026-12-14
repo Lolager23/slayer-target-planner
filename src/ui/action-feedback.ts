@@ -43,6 +43,10 @@ export function feedbackFix(data:Catalogue,p:Profile,message:string,origin?:Acti
     setting:skill?'levels.'+skill:quest?'quests.'+quest:undefined,selector:unlock?'[data-fact-toggle="unlocks"][data-key="'+unlock+'"]':undefined};
   }
  }
+ if(p.setup?.step===1&&!p.setup.complete&&(!origin||origin.route==='setup'||origin.action==='find-account-exports')&&!origin?.setting&&origin?.action!=='export-profile'){
+  const files=origin?.action==='choose-account-exports'||origin?.selector==='#account-file-import';
+  return {route:'setup',selector:files?'[data-action="choose-account-exports"]':'[data-action="choose-account-folder"]',label:files?'Choose matching export files':'Choose a character folder'};
+ }
  if(origin?.setting)return setting(origin.setting,'Review this value',origin.route);
  if(origin?.selector?.includes('data-method-field'))return {route:origin.route,selector:origin.selector,label:'Review this value'};
  if(origin?.action?.includes('quest'))return {route:'account',selector:origin.action==='preview-quests'?'#quest-json':'[data-action="choose-quests"]',label:'Review quest import'};

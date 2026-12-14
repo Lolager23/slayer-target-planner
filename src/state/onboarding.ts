@@ -2,6 +2,7 @@ import type {Catalogue,Profile} from '../domain/types';
 import {questPointAllowance} from '../rules/quest-points';
 import {newProfile} from './profiles';
 import {defaultCombat} from './bank';
+import {refreshDiaries} from './diaries';
 import {knownAccessKeys,resolveAccess,relevantQuests,isDerivedArea} from '../rules/access';
 export const SETUP_STEPS=['Install & export','Import files','Combat & points','Slayer rewards','Access & quests','Travel options','Ready to hunt'] as const;
 export const SETUP_SKILLS=['attack','strength','defence','hitpoints','ranged','magic','prayer','slayer','agility','firemaking','hunter','sailing','mining','woodcutting','crafting','thieving','fishing','farming'] as const;
@@ -24,6 +25,6 @@ export function setupUnanswered(data:Catalogue,p:Profile):{skills:string[];quest
  return {skills:SETUP_SKILLS.filter(key=>p.levels[key]==null),quests:relevantQuests(data).filter(key=>p.quests[key]==null&&p.questImport?.states[key]==null&&!p.questImport&&!p.negativeUnknowns),areas:knownAccessKeys(data).filter(key=>key.startsWith('location:')&&!isDerivedArea(key)&&resolveAccess(key,p).value===null),points:(!questPointAllowance(p).complete&&questPointAllowance(p).minimum<300)||p.points===null};
 }
 export function acceptSetupDefaults(data:Catalogue,p:Profile,section:'combat'|'rewards'):void{
- if(section==='combat')for(const key of ['lumbridge','kourend','western'] as const)if(p.diaries[key]==null)p.diaries[key]=0;
+ if(section==='combat')refreshDiaries(p);
  if(section==='rewards')for(const key of Object.keys(data.unlocks))if(p.unlocks[key]==null)p.unlocks[key]=0;
 }

@@ -1,6 +1,6 @@
-import type {Catalogue,Profile,Master} from '../domain/types';
+import type {Catalogue,Profile,Master,Method} from '../domain/types';
 import type {GuideState,Family} from '../guide/types';
-import type {CombatResult,EquipmentSlot} from './types';
+import type {CombatResult,EquipmentSlot,Loadout} from './types';
 import {compareOwnedSlot} from './comparisons';
 import {configuredMethod} from './priority';
 import {creatureSpellChoices} from './calculate';
@@ -8,10 +8,52 @@ import {GUIDE} from '../guide/model';
 import {equipmentItem} from './equipment';
 
 export interface GearSelection {family:Family;slot:EquipmentSlot;id:number;ammoId?:number}
+const timingFields=['combatStyle','combatDefence','stackSize','timing','manualCombat','useSelectedGear'] as const;
+export interface GearUndo {
+ profileId:string;variantId:string;family:Family;previousStyle:string;
+ before?:Loadout;after:Loadout;
+ methods:{key:string;before?:Method;after:Method;inherited:Method}[];
+}
+
+/** Only the affected style and assignment methods belong to this edit. */
+export function gearUndoRecord(data:Catalogue,before:Profile,after:Profile,variantId:string,family:Family):GearUndo{
+ const assignments=data.variants.find(v=>v.id===variantId)!.assignmentIds;
+ const methods=assignments.map(assignment=>{
+  const key=assignment+'::'+variantId;
+  return {key,before:before.methods[key],after:after.methods[key],inherited:configuredMethod(data,before,assignment,variantId)};
+ });
+ const active=assignments.findIndex(id=>before.goal.targets.some(t=>t.assignmentId===id&&t.variantId===variantId));
+ const previousStyle=methods[Math.max(0,active)].inherited.combatStyle||before.combat?.style||'auto';
+ return structuredClone({profileId:before.id,variantId,family,previousStyle,methods,
+  before:before.gearOverrides?.[variantId]?.[family],after:after.gearOverrides![variantId][family]!});
+}
+export function canUndoGear(p:Profile,undo:GearUndo):boolean{
+ const current=p.gearOverrides?.[undo.variantId]?.[undo.family];
+ return p.id===undo.profileId&&!!current&&Object.keys(current).length===Object.keys(undo.after).length&&
+  Object.entries(undo.after).every(([slot,id])=>current[slot as EquipmentSlot]===id)&&
+  undo.methods.every(({key,after})=>p.methods[key]&&timingFields.every(field=>p.methods[key][field]===after[field]));
+}
+export function undoGearSelection(p:Profile,undo:GearUndo):void{
+ if(!canUndoGear(p,undo))throw Error('The saved gear or combat method has changed. Review the current setup.');
+ if(undo.before)p.gearOverrides![undo.variantId][undo.family]={...undo.before};
+ else resetCreatureGear(p,undo.variantId,undo.family);
+ for(const {key,before,after,inherited} of undo.methods){
+  const method=p.methods[key];
+  // Remove newly created overrides entirely unless the player has since edited them.
+  const changed=(Object.keys(method) as (keyof Method)[]).some(field=>method[field]!==after[field]);
+  if(!before&&!changed){delete p.methods[key];continue;}
+  const previous=before??inherited;
+  for(const field of timingFields){
+   if(previous[field]===undefined)delete method[field];
+   else Object.assign(method,{[field]:previous[field]});
+  }
+ }
+}
+
 /** Accept a validated one-slot swap, never DPS figures supplied by the UI. */
 export function selectCreatureGear(data:Catalogue,p:Profile,state:GuideState,result:CombatResult,choice:GearSelection):void{
  if(result.source!=='bank'||result.family!==choice.family||!result.supported&&!(result.ammunitionMinimum&&(choice.slot==='ammo'||choice.slot==='weapon'))&&result.missingEquipment!==choice.slot&&!(result.missingEquipment&&choice.slot==='weapon'))throw Error('Choose an available character gear setup first.');
- const comparison=compareOwnedSlot(p,state,result,choice.slot);
+ const comparison=compareOwnedSlot(p,state,result,choice.slot,{itemId:choice.id});
  const row=[...comparison.rows,...(comparison.outclassed||[])].find(row=>row.id===choice.id&&row.ammoId===choice.ammoId);
  if(!row||row.dps===null&&!row.pendingEquipment||!row.owned&&!p.assumeAllGear)throw Error('This item cannot be used in the current setup. Review its levels and ammunition.');
  p.gearOverrides??={};p.gearOverrides[state.variantId]??={};

@@ -12,6 +12,38 @@ test('account bundles import base levels, filter gear, derive quests and preserv
  const original=c.clone(p),preview=c.parseAccountExports(d,bundle()),q=c.applyAccountExports(d,p,preview,'2026-11-21T10:00:00Z');
  assert.deepEqual(p,original);assert.equal(q.levels.attack,80);assert.equal(q.levels.combat,102);assert.equal(q.bank.snapshots.bank.items['995'],undefined);assert.equal(q.bank.manual['4151'],0);assert.equal(q.bank.snapshots.equipment.items['1127'],1);assert.equal(q.combat.enabled,true);assert.equal(q.diaries.lumbridge,0);assert.equal(q.diaries.kourend,1);assert.equal(q.diaries.western,0);assert.equal(c.questState(q,'The Fremennik Exiles'),0);assert.equal(c.resolveAccess("location:Jormungand's Prison",q).value,0);assert.equal(q.points,123);assert.equal(q.questPoints,200);assert.equal(q.unlocks.basilocked,1);assert.equal(c.questState(q,'Recipe for Disaster - Sir Amik Varze'),2);
 });
+test('setup defaults and partial imports refresh elite diaries without replacing omitted regions',()=>{
+ const apply=(p,files)=>c.applyAccountExports(d,p,c.parseAccountExports(d,files),stamp.exported_at);
+ const reload=p=>c.importProfiles(d,c.exportProfiles([p],p.id)).profiles[0];
+ const diary=(region,complete)=>file('diaries.json',{...stamp,diaries:{[region]:{elite:{complete}}}});
+ const nieve=d.masters.find(m=>m.id==='nieve'),konar=d.masters.find(m=>m.id==='konar');
+ for(const initial of [null,'bank.json','character.json','quests.json']){
+  let p=c.newCharacter(d,'Refresh');p.questPoints=300;
+  if(initial)p=apply(p,bundle().filter(f=>f.name===initial));else c.acceptSetupDefaults(d,p,'combat');
+  assert.deepEqual(p.diaries,{lumbridge:0,kourend:0,western:0});
+  p=apply(reload(p),bundle());assert.deepEqual(p.diaries,{lumbridge:1,kourend:1,western:0});
+  const q=apply(reload(p),[diary('Western Provinces',true)]);
+  assert.deepEqual(q.diaries,{lumbridge:1,kourend:1,western:1});
+  assert.deepEqual([c.blockSlots(nieve,q).slots,c.basePoints(nieve,q),c.basePoints(konar,q)],[7,15,20]);
+  const gear=apply(q,bundle().filter(f=>f.name==='bank.json'));assert.deepEqual(gear.diaries,q.diaries);
+  assert.equal(apply(gear,[diary('Lumbridge & Draynor',false)]).diaries.lumbridge,0);
+ }
+});
+test('trusted container names supply missing metadata and conflicting sources fail before applying',()=>{
+ for(const kind of ['bank','equipment','inventory','group_storage']){
+  const f=file(kind.toUpperCase()+'.JSON',{items:[]});
+  const [container]=c.parseAccountExports(d,[f]).containers;
+  assert.equal(container.kind,kind);assert.ok(container.warnings.some(w=>w.includes('inferred')));
+  assert.equal(c.parseBankImport(f.text,kind).kind,kind);
+  for(const mismatch of [null,'',false,kind==='bank'?'equipment':'bank']){
+   assert.throws(()=>c.parseAccountExports(d,[file(f.name,{kind:mismatch,items:[]})]),/source|match/);
+  }
+ }
+ assert.throws(()=>c.parseAccountExports(d,[file('inventory-copy.json',{items:[]})]),/Unsupported export/);
+ assert.throws(()=>c.parseBankImport('{"items":[]}',undefined,'player-bank.json'),/Select Bank/);
+ assert.throws(()=>c.parseBankImport('{"items":[],"kind":"inventory"}','bank'),/does not match/);
+ assert.throws(()=>c.parseBankImport('{"items":[]}','bank','equipment.json'),/does not match/);
+});
 test('mixed characters, mixed sessions, duplicates, unsafe objects and invalid diary facts are rejected',()=>{
  const b=bundle();b[1]=file('bank.json',{...stamp,account_name:'Other',kind:'bank',items:[]});assert.throws(()=>c.parseAccountExports(d,b),/different accounts/);
  const sessions=bundle();sessions[1]=file('bank.json',{...stamp,session_id:'two',kind:'bank',items:[]});assert.throws(()=>c.parseAccountExports(d,sessions),/different RuneLite sessions/);

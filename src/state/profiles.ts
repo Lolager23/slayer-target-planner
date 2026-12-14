@@ -1,6 +1,7 @@
 import {validateEconomy} from '../analysis/creature-rewards';
 import {spellChoices} from '../combat/calculate';
 import {validateTravel} from './travel';
+import {validateDiarySources} from './diaries';
 import {retireQuestSelections} from './retired-creatures';
 import {EQUIPMENT_SLOTS} from '../combat/types';
 import {equipmentItem} from '../combat/equipment';
@@ -70,10 +71,12 @@ export function validateProfile(data:Catalogue,value:unknown):Profile{
   for(const group of ['levels','quests','unlocks','access','streaks','blocks','proposed','preferences','methods','methodPresets','diaries'])if(!p[group as keyof Profile]||typeof p[group as keyof Profile]!=='object'||Array.isArray(p[group as keyof Profile]))throw Error(`Missing ${group} fields.`);
   for(const [k,n] of Object.entries(p.levels))numeric(n,0,k==='combat'?126:99,`${k} level`,true);
   for(const group of [p.quests,p.unlocks,p.access,p.diaries])for(const n of Object.values(group))numeric(n,0,2,'Requirement state',true);
+  validateDiarySources(p);
   for(const n of Object.values(p.streaks))numeric(n,0,1e9,'Streak',true);
   numeric(p.questPoints,0,1000,'Quest points',true);numeric(p.blockLimit,0,7,'Block limit',true);numeric(p.mortimerTasks,0,1e9,'Mortimer tasks',true);
   numeric(p.points,0,1e9,'Points',true);numeric(p.reserve,0,1e9,'Point reserve');numeric(p.globalDps,.1,10000,'DPS');numeric(p.skipSeconds,0,10000,'Skip seconds');numeric(p.requestMinutes,0,10000,'Request minutes');
   numeric(p.hypotheticalChoices,2,3,'Hypothetical choices',true);
+  if(p.useRecordedBlocks!==undefined&&typeof p.useRecordedBlocks!=='boolean')throw Error('Invalid block list selection.');
   if(typeof p.assumeUnknown!=='boolean'||typeof p.applySetup!=='boolean'||typeof p.cape!=='boolean')throw Error('Invalid profile switches.');
   if(p.negativeUnknowns!==undefined&&typeof p.negativeUnknowns!=='boolean')throw Error('Invalid missing-requirement policy.');
   if(!['time','chance','points','kills-hour'].includes(p.objective)||!['none','sustainable','funded','boost-turael','boost-mazchna','reset-turael'].includes(p.strategy))throw Error('Unknown objective or strategy.');
@@ -110,6 +113,11 @@ export function validateProfile(data:Catalogue,value:unknown):Profile{
     if(Object.keys(q.states).length>1000)throw Error('Too many imported quests.');
     for(const [name,state]of Object.entries(q.states))if(name.length>120||!name||!Number.isInteger(state)||state<0||state>2)throw Error('Invalid imported quest state.');
     if(q.pointStates!==undefined&&(!q.pointStates||typeof q.pointStates!=='object'||Array.isArray(q.pointStates)||Object.keys(q.pointStates).length>1000||Object.entries(q.pointStates).some(([name,state])=>!name||name.length>120||!Number.isInteger(state)||state<0||state>2)))throw Error('Invalid quest point states.');
+    // Older imports kept this medallion prerequisite only for quest points.
+    if(q.pointStates?.['A Taste of Hope']!==undefined&&q.states['A Taste of Hope']===undefined){
+      if(Object.keys(q.states).length===1000)throw Error('Too many imported quests.');
+      q.states['A Taste of Hope']=q.pointStates['A Taste of Hope'];
+    }
     if(q.unknownPointQuests!==undefined&&(!Array.isArray(q.unknownPointQuests)||q.unknownPointQuests.length>1000||q.unknownPointQuests.some(name=>typeof name!=='string'||!name||name.length>120)))throw Error('Invalid unknown quest point records.');
     for(const [field,maximum]of [['unknownStates',2],['pointRewards',1000]] as const){const values=q[field];if(values!==undefined&&(!values||typeof values!=='object'||Array.isArray(values)||Object.keys(values).length>1000||Object.entries(values).some(([name,n])=>!name||name.length>120||!Number.isSafeInteger(n)||n<0||n>maximum)))throw Error('Invalid imported '+field+'.');}
     if(q.reportedQuestPoints!==undefined&&(!Number.isSafeInteger(q.reportedQuestPoints)||q.reportedQuestPoints<0||q.reportedQuestPoints>1000))throw Error('Invalid imported quest-point total.');
@@ -181,6 +189,7 @@ function validateHuntExtras(data:Catalogue,p:Profile):void{
     if(!Array.isArray(p.huntPresets)||p.huntPresets.length>30)throw Error('Maximum 30 hunt presets.');
     const seen=new Set<string>();
     for(const h of p.huntPresets){
+      if(h?.blockBasis!==undefined&&!['recorded','buy','assumed'].includes(h.blockBasis))throw Error('Invalid saved hunt block selection.');
       if(!h||typeof h.id!=='string'||!h.id||seen.has(h.id)||typeof h.name!=='string'||!h.name.trim()||h.name.length>100||!data.masters.some(m=>m.id===h.masterId))throw Error('Invalid hunt preset.');
       seen.add(h.id);
       const retired=new Set((data.retiredVariants||[]).map(v=>v.id));

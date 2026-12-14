@@ -73,5 +73,16 @@ test('actual worker publishes XP plans and variant comparisons with progress and
  const run=request=>{const messages=[],self={postMessage:m=>messages.push(structuredClone(m))};vm.runInNewContext(source,{self,structuredClone,console});self.onmessage({data:{id:1,profile:p,...request}});assert.equal(messages.some(m=>m.kind==='error'),false,JSON.stringify(messages.filter(m=>m.kind==='error')));return messages;};
  const variants=run({kind:'assignment-comparison',assignmentId:'hellhounds',masterId:'duradel',style:'melee'});assert.ok(variants.some(m=>m.kind==='progress'&&m.current.includes('Hellhound')));assert.equal(variants.at(-1).result.rows[0].style,'melee');
  const xp=run({kind:'xp-plans'});assert.equal(xp.at(-1).plans.length,d.masters.length);assert.equal(xp.filter(m=>m.kind==='xp-plan-ready').length,d.masters.length);assert.ok(xp.some(m=>m.kind==='progress'));assert.ok(xp.at(-1).plans.some(p=>p.slayerXpPerHour>0));
+ const completed=xp.at(-1).plans.slice(0,-1);
+ const resumed=run({kind:'xp-plans',completedXp:completed});
+ const ready=resumed.filter(m=>m.kind==='xp-plan-ready');
+ assert.deepEqual(ready.map(m=>m.plan.master.id),[xp.at(-1).plans.at(-1).master.id]);
+ assert.deepEqual(resumed.at(-1).plans,xp.at(-1).plans);
+ const {renderXpHunt}=ui('src/ui/reward-views.ts'),eligible=xp.at(-1).plans.find(plan=>!plan.reason);
+ const partial=renderXpHunt(d,{...p,strategy:'funded'},[{...eligible,pointsEarnedPerHour:107,pointsSpentPerHour:1731}],'',true);
+ for(const label of ['Best so far','Partial results','1 of '+d.masters.length+' checked','Resume comparison','Net Slayer points','1,624 spent / h · balance will fall','unlimited-points benchmark'])assert.ok(partial.includes(label),label);
+ assert.doesNotMatch(partial,/Recommended master/);
+ const complete=renderXpHunt(d,p,xp.at(-1).plans,'');
+ assert.match(complete,/Recommended master/);assert.doesNotMatch(complete,/Resume comparison|Best so far/);
  const cache=ui('src/state/calculation-cache.ts');assert.equal(cache.validCalculation(xp.at(-1),'xp-plans'),true);assert.equal(cache.validCalculation(variants.at(-1),'assignment-comparison'),true);
 });

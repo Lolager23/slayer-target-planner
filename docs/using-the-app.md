@@ -17,7 +17,7 @@ For XP rates, training hunts and gear/loot comparisons, see
 | --- | --- |
 | Base combat skills | Imported base levels, with combat level derived automatically unless manually overridden |
 | Quest points | Known completed-quest rewards, plus supplied rewards/totals for unknown names; enter an in-game total to override |
-| Elite diaries | Confirmed completion of the supported elite diary, rather than lower tiers |
+| Elite diaries | New imports refresh automatic answers. A saved choice takes priority until you select **Use automatic detection**. |
 | Unlocked prayers | Prayers you actually unlocked; review these after importing |
 | Purchased task unlocks | Rewards bought or enabled in game; high stats or completed quests do not purchase them |
 | Task extensions | Extensions you bought; these apply across masters and variants for that assignment |
@@ -49,7 +49,21 @@ An analytical master-table estimate is a long-run comparison, not the same resul
 
 The **Starts from your saved character** panel beside the forecast and simulator lists your starting points, reserve, affordable skips and relevant task streak. Check these against your in-game account: Character Export does not supply points or streaks. At a low ordinary streak, the panel explains the remaining completions that award no points. Unaffordable skips become completed tasks in the simulation.
 
-Check the block assumption too. A proposed block list can differ from your recorded list. When **Pay for new blocks before the hunt** is off, the simulation assumes the proposal is already in place without deducting its setup cost; when on, that cost reduces your available points. The panel links directly to the controls for editing these starting conditions.
+Choose **Blocks for this hunt** before running a forecast. The options apply to every master in the comparison. They leave your recorded blocks unchanged.
+
+| Choice | Blocks used | Cost at the start |
+| --- | --- | --- |
+| Use my current blocks | The list you recorded in **Tasks & blocks** | None |
+| Buy proposed blocks | The proposed list | The cost of blocks you still need to buy |
+| Assume already paid | The proposed list | None |
+
+For example, Vannaka proposes seven new blocks at 60 points each. With 500 points and a reserve of 50, paying 420 leaves 30 spendable points for one skip. Assuming you already paid leaves 450 spendable points for 15 skips.
+
+![Vannaka starting conditions showing 15 paid skips with current blocks, one after buying the proposal and 15 if already paid.](images/block-choices.png)
+
+To replace a block on a full list, tick the new task and choose the one to remove. Cancelling leaves the list unchanged. If your target is already blocked, **Compare proposed blocks** lets you try a different list without changing your recorded one.
+
+When maximising Slayer XP, the comparison uses proposed blocks. **Best so far** covers only the masters checked. If you cancel, **Resume comparison** picks up the remaining masters. Check **Net Slayer points** to see whether the strategy spends more than it earns.
 
 ## Gear DPS and task time
 
@@ -70,6 +84,8 @@ For DPS-neutral armour choices, **Tank** favours defence against the creature's 
 **Elemental spell unlocks** are recorded in Settings, Account & access and the setup wizard. Confirm only fragments you have broken and consumed: whispering wind, deep water, living earth and burning fire each permanently add +2 base max hit to their own element’s standard spells. They work independently of prayers and stack with a matching elemental amulet. Normal characters start with these off; Maxed assumes all four unlocked. Imports preserve your choices and do not infer consumption from bank ownership or quests.
 
 Elemental amulet and the four component amulets require 59 Magic to equip; altar Runecraft requirements apply to making them. Their +2 is added before magic damage and elemental weakness bonuses, so a final max-hit increase can exceed two. Component amulets affect their own element; Elemental amulet covers all four. The gear search retains these effects even when higher raw-stat necklaces are available. Combat assumptions identify the applied amulet and fragment bonuses.
+
+Search for a weapon while the comparisons are still running. The guide works on matching weapons first. Saving an item can also switch the creature’s combat style. Use **Undo item and style change** to restore the previous choice during the same session.
 
 The swap list's DPS belongs to the **whole resulting setup**. Prayer and defensive columns show item bonuses. Weapon previews can rebuild the remaining unpinned gear, while most other one-slot comparisons hold the rest fixed. Read the comparison's own explanation for its scope.
 
