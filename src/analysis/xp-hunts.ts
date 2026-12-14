@@ -1,4 +1,6 @@
 import type {Catalogue,Master,Profile,Row} from '../domain/types';
+import {mortimerXp} from './mortimer-xp';
+import type {MortimerPolicy} from './mortimer-offers';
 import {prepareRows} from './planner';
 import {compareAssignment} from './assignment-comparison';
 import {creatureRates} from './creature-rewards';
@@ -6,7 +8,7 @@ import {masterEligibility,blockSlots} from '../rules/eligibility';
 import {negativeUnknowns} from '../rules/unknown-policy';
 import {pointRewardUnknown} from '../rules/points';
 export interface XpTask extends Row {xp:number|null;gross:number|null;net:number|null;yieldReason:string}
-export interface XpPlan {master:Master;rows:XpTask[];blocks:string[];setupCost:number;slayerXpPerHour:number|null;grossGpPerHour:number|null;netGpPerHour:number|null;killsPerHour:number|null;pointsEarnedPerHour:number|null;pointsSpentPerHour:number|null;reason:string;quality:string}
+export interface XpPlan {mortimer?:MortimerPolicy;master:Master;rows:XpTask[];blocks:string[];setupCost:number;slayerXpPerHour:number|null;grossGpPerHour:number|null;netGpPerHour:number|null;killsPerHour:number|null;pointsEarnedPerHour:number|null;pointsSpentPerHour:number|null;reason:string;quality:string}
 const sum=(rows:XpTask[],fn:(r:XpTask)=>number)=>rows.reduce((s,r)=>s+fn(r),0);
 /** Fractional skip decisions maximise XP/time subject to the stationary point budget.
  * Dinkelbach turns the ratio into a linear objective; its one resource constraint
@@ -39,7 +41,7 @@ export function evaluateXp(master:Master,p:Profile,prepared:XpTask[],blocks:stri
  return {master,rows,blocks,setupCost,slayerXpPerHour:hourly(r=>r.xp??0),killsPerHour:hourly(r=>r.meanKills),grossGpPerHour:kept.some(r=>r.gross===null)?null:hourly(r=>r.gross??0),netGpPerHour:kept.some(r=>r.net===null)?null:hourly(r=>r.net??0),pointsEarnedPerHour:!reason?earned*60/minutes:null,pointsSpentPerHour:!reason?spent*60/minutes:null,reason,quality:'Long-run full-task cycles; requests, skips, extensions, bracelets and travel included. Block search is bounded. Sustainable points use the steady-state reward cycle; current points/streaks are not a finite-session forecast. Loot is a partial dated estimate; net profit needs supply costs.'};
 }
 export function optimiseXpMaster(data:Catalogue,master:Master,p:Profile,progress?:(fraction:number,current:string)=>void):XpPlan{
- const unsupported=master.id==='mortimer'?'Mortimer XP/combat modifiers require a separate modifier-aware XP model.':p.cape?'Disable cape repeats for the stationary XP model.':!['none','sustainable','funded'].includes(p.strategy)?'XP hunts support complete-all, sustainable skips or an unlimited-funds benchmark; choose one of these strategies.':'';
+ const unsupported=master.id==='mortimer'&&p.mortimerTasks===null?'Enter completed Mortimer tasks to determine your unlocked modifiers.':p.cape?'Disable cape repeats for the stationary XP model.':!['none','sustainable','funded'].includes(p.strategy)?'XP hunts support complete-all, sustainable skips or an unlimited-funds benchmark; choose one of these strategies.':'';
  const empty=():XpPlan=>({master,rows:[],blocks:[],setupCost:0,slayerXpPerHour:null,grossGpPerHour:null,netGpPerHour:null,killsPerHour:null,pointsEarnedPerHour:null,pointsSpentPerHour:null,reason:unsupported,quality:''});
  if(unsupported)return empty();
  const status=masterEligibility(master,p);if(status.failed.length)return {...empty(),reason:status.failed.join('; ')};
@@ -58,6 +60,7 @@ export function optimiseXpMaster(data:Catalogue,master:Master,p:Profile,progress
     methodReason:selected?'':comparison.rows.map(r=>r.name+': '+(r.reason||'Slayer XP is unreviewed')).join('; '),xp:selected&&rates?.xpPerKill!==null?selected.kills*(rates?.xpPerKill??0):null,gross:rates?.grossGpPerHour!==null&&rates?.grossGpPerHour!==undefined?rates.grossGpPerHour*selected!.minutes/60:null,net:rates?.netGpPerHour!==null&&rates?.netGpPerHour!==undefined?rates.netGpPerHour*selected!.minutes/60:null,yieldReason:selected?.reason||'No reviewed available variant'});
   }
  }
+ if(master.id==='mortimer')return mortimerXp(master,p,prepared,progress);
  const slots=blockSlots(master,p).slots,candidates=[...new Set(prepared.filter(r=>!r.reason&&!['keep','protect'].includes(p.preferences[r.id])).map(r=>r.id))];
  const fixed=p.proposed[master.group];
  if(fixed){const result=evaluateXp(master,p,prepared,fixed);if(fixed.length>slots)result.reason='Proposed blocks exceed confirmed block slots.';return result;}
@@ -79,7 +82,7 @@ export function optimiseXpMaster(data:Catalogue,master:Master,p:Profile,progress
 /** Loot/cost edits are arithmetic only; keep gear searches and XP policies intact. */
 export function repriceXpPlan(p:Profile,plan:XpPlan):XpPlan{
  const rows=plan.rows.map(row=>{if(!Number.isFinite(row.minutes)||row.minutes<=0)return {...row,gross:null,net:null};const rates=creatureRates(p,row.variant.id,row.meanKills*60/row.minutes);return {...row,gross:rates.grossGpPerHour===null?null:rates.grossGpPerHour*row.minutes/60,net:rates.netGpPerHour===null?null:rates.netGpPerHour*row.minutes/60};});
- const active=rows.filter(r=>r.probability>0),kept=active.filter(r=>r.skip<1-1e-10),minutes=p.requestMinutes+sum(active,r=>r.probability*((r.skip<1?(1-r.skip)*r.minutes:0)+r.skip*p.skipSeconds/60));
+ const active=rows.filter(r=>r.probability>0),kept=active.filter(r=>r.skip<1-1e-10),minutes=p.requestMinutes+(plan.mortimer?.skipChance??0)*p.skipSeconds/60+sum(active,r=>r.probability*((r.skip<1?(1-r.skip)*r.minutes:0)+r.skip*p.skipSeconds/60));
  const hourly=(key:'gross'|'net')=>plan.reason||kept.some(r=>r[key]===null)?null:sum(active,r=>r.skip<1?r.probability*(1-r.skip)*(r[key]??0):0)*60/minutes;
  return {...plan,rows,grossGpPerHour:hourly('gross'),netGpPerHour:hourly('net')};
 }

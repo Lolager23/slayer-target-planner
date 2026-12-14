@@ -1,5 +1,6 @@
 export const THEMES = [
   ['woodland', 'Woodland'],
+  ['dark', 'Dark mode'],
   ['midnight', 'Midnight'],
   ['ember', 'Ember'],
   ['amethyst', 'Amethyst'],

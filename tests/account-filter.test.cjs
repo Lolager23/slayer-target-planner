@@ -11,16 +11,16 @@ function harness(){
  const profile=c.newCharacter(d,'Account filters'),content={innerHTML:'',dataset:{}},listeners={},controls=new Map(),calls={focus:[],selection:[]};
  const control=id=>{if(!controls.has(id))controls.set(id,{focus:()=>calls.focus.push(id),setSelectionRange:(start,end)=>calls.selection.push([id,start,end])});return controls.get(id);};
  const state={route:'plan',accessSearch:'',activeId:profile.id,display:{showCompletedAccess:false},gearKey:'same',gearResults:null,restrictedAreaQuery:'',questPreview:null,preserveQuestOverrides:true,questDraft:'',taskMaster:'nieve'};
- const context={state,data:d,p:()=>profile,renderedRoute:'',lastOrigin:null,content,guideState:{},gearSignature:()=> 'same',resetDepartedAccountFilter:filters.resetDepartedAccountFilter,renderAccountFilter:filters.renderAccountFilter,
+ const context={...ui('page-sections'),mountSections(){},state,data:d,p:()=>profile,renderedRoute:'',lastOrigin:null,content,guideState:{},gearSignature:()=> 'same',resetDepartedAccountFilter:filters.resetDepartedAccountFilter,renderAccountFilter:filters.renderAccountFilter,
   travelAcceptance:{capture(){},pending:()=>new Map(),finishRender(){}},travelScope:()=>'',TELEPORTS:[],preservePage:()=>()=>{},methodPreview:{deactivate(){}},gearInspector:{refresh(){}},actionNotice:{refresh(){}},
   enhanceCreaturePickers(){},enhanceSelectionSurfaces(){},renderPlan:()=>'',renderTasks:()=>'',renderMethods:()=>'',renderCompare:()=>'',renderData:()=>'',renderCreatureGuide:()=>'',
   head:(_eyebrow,title)=>'<h1>'+title+'</h1>',esc:ui('html').escapeHtml,renderQuestImport:()=>'',renderQuestPoints:()=>'',input:()=>'',bool:()=>'',blockSlots:()=>({slots:0}),renderDiaryCards:ui('diary-cards').renderDiaryCards,visibleQuestNames:()=>[],relevantQuests:()=>[],renderSpecialAccess:()=>'',accessKeys:()=>[],
   renderElementalUnlocks:ui('elemental-unlocks').renderElementalUnlocks,renderAreaAccess:ui('account-import').renderAreaAccess,renderExtensionRewards:ui('extension-rewards').renderExtensionRewards,rewardCards,questLabel:()=>'',resolveAccess:c.resolveAccess,locationPoolKeys:()=>[],
   setDiary:ui('../state/diaries').setDiary,update:fn=>{fn(profile);context.renderTestContent();},
   captureAction:()=>null,focusCorrection:()=>{},accountRequirementControl:()=>control('requirement'),CSS:{escape:value=>value},window:{matchMedia:()=>({matches:true})},
-  document:{addEventListener:(name,listener)=>listeners[name]=listener,getElementById:id=>id==='app'?{}:control(id),querySelector:()=>control('requirement')},$:id=>id==='content'?content:control(id)};
+  document:{addEventListener:(name,listener)=>listeners[name]=listener,getElementById:id=>id==='app'?{}:control(id),querySelector:selector=>selector==='.toolbar-saved[open]'?null:control('requirement')},$:id=>id==='content'?content:control(id)};
  vm.createContext(context);vm.runInContext(code,context);context.renderShell=()=>context.renderTestContent();context.renderTestContent();
- const click=dataset=>listeners.click({target:{closest:()=>({dataset})}});
+ const click=dataset=>listeners.click({target:{closest:()=>({dataset,hasAttribute:key=>key==='data-live-offers'&&dataset.liveOffers!==undefined})}});
  return {state,profile,content,calls,render:context.renderTestContent,click,input:(id,value,start,end=start)=>listeners.input({target:{id,value,type:'search',dataset:{accountSearch:''},selectionStart:start,selectionEnd:end}})};
 }
 

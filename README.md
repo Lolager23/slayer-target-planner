@@ -34,7 +34,7 @@ This is a portable Windows x64 app: no installer, administrator access or Node.j
 1. **Create my first character** starts your account setup. Leave **Character Setup Wizard** ticked when creating later characters too.
 2. **Use default Maxed** lets you explore with maxed skills, completed quests, area access and all ordinary gear assumed available. Purchased Slayer rewards and task extensions start off; enable only the ones you want to assume.
 
-The sidebar's **New** button adds another character. Switch between characters with the selector above it. You can resume setup or replay the skippable first-hunt tutorial from **Settings → Learn & set up**.
+The sidebar's **New** button adds another character. Switch between characters with the selector above it. You can resume setup or replay the skippable first-hunt tutorial from **Settings → Help & updates**.
 
 ## Import your character
 
@@ -92,21 +92,21 @@ The built-in tutorial practices this hunt without changing your real points, ban
 
 ![Hunt planner with annotated assignment/variant, stopping event, strategy and ranking controls.](docs/images/hunt-planner.png)
 
-1. Set **Assignment → Basilisks** and **Desired monster variant → Basilisk Knight**. The assignment is what the master offers; the variant is what you want to fight.
-2. Choose **Finish when…**: receive a compatible task, reach a kill quantity, or obtain a selected drop.
+1. Click the creature beside **Target hunt**. Choose **Basilisks** as the assignment and **Basilisk Knight** as the variant.
+2. Use **Finish when…** to stop at an offer, a kill count or a drop.
 3. Start with **Sustainable skips (long-run)**, or choose another strategy below.
-4. Choose **Rank plans by**. Use **Highest target kills per hour** when your aim is to kill the creature as efficiently as possible across full task cycles.
+4. Set **Rank by** to **Most target kills / h** to compare how often you can kill your target over full task cycles.
 
 Confirm the requirements and purchased unlocks shown by the planner. For this example, review the **Basilocked** reward and the quest/access requirements for Knights. A task-unlock warning links to the place to record it.
 
 ### 2. Compare masters and choose a strategy
 
-Scroll to **Compare your masters**. Click a master's name to open its plan and jump to its block/skip details.
+In **Masters**, click a master's name to open **Blocks & skips**.
 
 | Measure | How to read it |
 | --- | --- |
-| Target / offer | Chance an offer can satisfy the selected creature and location |
-| Offer estimate | Long-run time to a compatible task; excludes fighting the target when the goal is a task offer |
+| Chance | Chance an offer can satisfy the selected creature and location |
+| Time to offer | Long-run time to a compatible task; excludes fighting the target when the goal is a task offer |
 | Target kills / h | Target throughput over complete cycles, including intervening tasks and travel |
 | Setup cost | Points needed for proposed block changes, separate from skipping |
 
@@ -139,9 +139,17 @@ Use **Forecast** or **Simulate** for your selected master, current funds, streak
 
 The results also show assigned kills, creatures killed, tasks completed and tasks skipped. Kill/drop goals include fighting; an offer goal stops when the compatible task is obtained. [Annotated forecast and interpretation](docs/using-the-app.md#read-a-full-hunt-forecast).
 
+## Train Slayer and compare Mortimer offers
+
+Choose **Maximise Slayer XP** at the top of the Hunt planner. **Compare masters** ranks full task cycles. Select a master to see its **Blocks & tasks**.
+
+For Mortimer, enter **Completed Mortimer tasks** in **Account & access → Levels & diaries**. Open **Compare Mortimer offers** and enter each assignment, modifier and value shown in game. The chooser uses your recorded blocks and unlocked choices. It checks your balance and reserve before recommending a paid skip. The long-run comparison can suggest a different block list.
+
+Use **Compare variants** for base task sizes. Mortimer's rolled modifiers are included in the XP planner and live chooser.
+
 ## Prepare your gear and route
 
-Open **Creature guide**, or use **Prepare this hunt** from the planner. The guide also works independently of a hunt.
+Open **Creature guide** beside the current target to prepare for that hunt. Open it from the sidebar to browse creatures independently.
 
 Select the exact creature/form, then review its stats, attack styles and weaknesses. **Your gear**, **Locations**, **Trip kit** and **Creature stats** jump to the relevant section.
 
@@ -172,9 +180,9 @@ Choose **Personal items** or **Group Storage** before editing. Enable **Include 
 
 ## Settings, updates and saved characters
 
-**Settings** contains themes, combat assumptions, travel options, tutorial/setup controls and optional interface sections. Restricted-account settings let you disable normally open locations for a snowflake account or League scenario. Reveal completed access checks there when you need to review them.
+In **Settings → Appearance**, choose a theme such as **Dark mode** and decide which sections or completed access checks to show. Use **Restrictions** to disable normally open locations for restricted accounts or Leagues.
 
-The Windows app can check for stable releases at startup. Use **Settings → Application updates → Check for updates**, then **Restart and update** when ready. For a manual update, close the app and replace the complete application folder with the extracted new release. Your character storage is separate:
+The Windows app can check for stable releases at startup. Use **Settings → Help & updates → Application updates → Check for updates**, then **Restart and update** when ready. For a manual update, close the app and replace the complete application folder with the extracted new release. Your character storage is separate:
 
 ```text
 %APPDATA%\Slayer Target Planner\
