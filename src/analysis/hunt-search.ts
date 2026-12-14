@@ -21,7 +21,7 @@ export function searchHunt(data:Catalogue,master:Master,p:Profile,progress?:(n:n
     if(baseline.blocks.includes(row.id))continue;
     for(let i=0;i<Math.min(2,baseline.blocks.length);i++){const list=[...baseline.blocks];list[i]=row.id;configurations.push(list);}
   }
-  const candidates=Object.hasOwn(p.proposed,master.group)?[baseline.blocks]:configurations;
+  const candidates=p.useRecordedBlocks||Object.hasOwn(p.proposed,master.group)?[baseline.blocks]:configurations;
   const unique=[...new Map(candidates.map(b=>[[...b].sort().join('|'),b])).values()].filter(b=>b.length<=blockSlots(master,p).slots);
   const scenario=clone(p);scenario.simulation.trials=Math.min(400,p.simulation.trials);
   let best:Plan|undefined,bestScore=Infinity;

@@ -22,7 +22,7 @@ export function renderUnlockHuntNotice():string{
   return '<div class="notice"><strong>Your target requires a Slayer unlock.</strong><p>Available masters remain selectable below. Review the highlighted reward and record it only after purchasing it in game; this target’s odds and KPH remain pending until then.</p></div>';
 }
 export function renderPlanCosts(data:Catalogue,plan:Plan,p:Profile):string{
-  if(plan.chance===null&&requiredTargetUnlocks(data,plan,p).length)return '<td>—</td><td>—</td><td>—</td>';
+  if(plan.chance===null&&!plan.simulationOnly&&!plan.reason?.startsWith('Cape repeat policies'))return '<td>—</td><td>—</td><td>—</td>';
   const points=plan.pointsEarned===null||plan.pointsSpent===null?'Use simulation':plan.pointsEarned.toFixed(1)+' earned<br>'+plan.pointsSpent.toFixed(1)+' spent';
   return `<td>${plan.blocks.length}</td><td>${plan.setupCost}</td><td>${points}</td>`;
 }

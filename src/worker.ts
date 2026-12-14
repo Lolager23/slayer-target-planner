@@ -8,14 +8,17 @@ import {calculateGuideCombat} from './combat/guide';
 import {calculateMethodPreview} from './combat/method-preview';
 import type {GuideState} from './guide/types';
 import type {CombatResult,EquipmentSlot} from './combat/types';
-import {compareOwnedSlot} from './combat/comparisons';
+import {compareOwnedSlot,prepareGearComparison} from './combat/comparisons';
+import {compareWeapons} from './combat/gear-queue';
 import {preparePriorityCombat,prioritisedMasters} from './combat/priority';
 import {combatCacheIdentity,type CombatCacheSnapshot} from './combat/cache';
 import {observeCombatCache,restoreCombatCache} from './combat/optimise';
 import {catalogue,evaluate,optimise,simulate,searchHunt,prepareRows} from './core';
 import {withExtensionComparisons} from './analysis/extensions';
 import type {Profile} from './domain/types';
-self.onmessage=(event:MessageEvent)=>{
+let gearPriority:number[]=[];
+self.onmessage=async(event:MessageEvent)=>{
+  if(event.data.kind==='gear-priority'){gearPriority=event.data.ids;return;}
   const publish=workerPublisher(message=>self.postMessage(message));
   const reviewed=(plan:ReturnType<typeof evaluate>,p:Profile)=>withPlanReview(catalogue,withExtensionComparisons(catalogue,plan,p),p);
   const {id,kind,profile,masterId,blocks,guide,guideFirst,combat,slot,combatCache,assignmentId,variantId,variantIds,provisionalCombat}=event.data as {id:number;kind:string;profile:Profile;masterId?:string;blocks?:string[];guide?:GuideState;guideFirst?:boolean;combat?:CombatResult;slot?:EquipmentSlot;combatCache?:CombatCacheSnapshot;assignmentId?:string;variantId?:string;variantIds?:string[];provisionalCombat?:boolean};
@@ -25,7 +28,12 @@ self.onmessage=(event:MessageEvent)=>{
     const identity=combatCacheIdentity(profile);let calculated=0;
     observeCombatCache((signature,key,result)=>{if(signature===identity){calculated++;publish({id,kind:'combat-cache',key,result});}});
     if(kind==='xp-plans'){
-      const plans=[];for(const [index,master]of catalogue.masters.entries()){
+      // A cancelled comparison may already have completed several masters.
+      // AppState discards these snapshots on every change to the inputs.
+      const plans:ReturnType<typeof optimiseXpMaster>[]=[...(event.data.completedXp||[])];
+      for(const master of catalogue.masters){
+        if(plans.some(plan=>plan.master.id===master.id))continue;
+        const index=plans.length;
         plans.push(optimiseXpMaster(catalogue,master,profile,(fraction,current)=>publish({id,kind:'progress',done:index+fraction,total:catalogue.masters.length,current:master.name+' / '+current})));
         publish({id,kind:'xp-plan-ready',plan:plans.at(-1)});
       }
@@ -45,6 +53,12 @@ self.onmessage=(event:MessageEvent)=>{
       publish({id,kind:'progress',done:0,total:1,current:'Calculating '+name+' / selected completion method'});
       const result=calculateMethodPreview(catalogue,profile,assignmentId!,variantId!);
       publish({id,kind:'progress',done:1,total:1,current:name+' / method ready'});
+      publish({id,kind,result});
+    }else if(kind==='gear-detail'&&slot==='weapon'&&event.data.interactive){
+      const job=prepareGearComparison(profile,guide!,combat!,slot,{rebuildWeapons:true});
+      const result=await compareWeapons(job,()=>gearPriority,(rows,done,total,name)=>{
+        publish({id,kind:'gear-item',rows,done,total,current:name});
+      });
       publish({id,kind,result});
     }else if(kind==='gear-detail'){
       publish({id,kind,result:compareOwnedSlot(profile,guide!,combat!,slot!,{rebuildWeapons:true,progress:(done,total,current)=>publish({id,kind:'progress',done,total,current:'Comparing gear / '+current})})});

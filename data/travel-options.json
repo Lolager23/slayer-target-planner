@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-04.2",
+  "version": "2026-12-14.1",
   "teleports": [
     {
       "id": "fairy-rings",
@@ -113,13 +113,13 @@
     {
       "id": "drakan",
       "name": "Drakan's medallion",
-      "kind": "consumable",
-      "quest": "The Branches of Darkmeyer",
+      "kind": "permanent",
+      "quest": "A Taste of Hope",
       "questGrant": true,
       "items": [
         22400
       ],
-      "note": "Rechargeable medallion; Darkmeyer still requires Sins of the Father. Remote use and charge rules apply.",
+      "note": "Unlimited teleports to Ver Sinhaza after A Taste of Hope. Darkmeyer also requires Sins of the Father.",
       "source": "Drakan's medallion"
     },
     {
@@ -139,7 +139,6 @@
       "kind": "consumable",
       "quest": "The Fremennik Trials",
       "items": [
-        3690,
         3691,
         6125,
         6126,
@@ -156,18 +155,16 @@
       "items": [
         13393
       ],
-      "note": "Lookout/Glade/Inferno destinations; Xeric's Heart needs Architectural Alliance, recorded separately. Inert talismans do not count.",
+      "note": "Includes Xeric's Heart, Lookout, Glade and Inferno. Inert talismans do not count.",
       "source": "Xeric's talisman"
     },
     {
       "id": "xeric-heart",
       "name": "Xeric's Heart destination",
       "kind": "permanent",
-      "quest": "Architectural Alliance",
-      "questGrant": true,
       "items": [],
-      "note": "Destination unlock only; also needs a charged or mounted talisman.",
-      "source": "Architectural Alliance"
+      "note": "Available with a charged or mounted talisman.",
+      "source": "Xeric's talisman"
     },
     {
       "id": "mounted-xeric",
@@ -245,8 +242,9 @@
     },
     {
       "id": "glory",
-      "name": "Charged amulets of glory",
+      "name": "Charged or eternal amulet of glory",
       "kind": "consumable",
+      "unlimitedItems": [19707],
       "items": [
         1706,
         1708,
@@ -261,7 +259,7 @@
         11964,
         11966
       ],
-      "note": "Al Kharid, Draynor, Karamja and Edgeville routes; uncharged amulets do not prove teleport stock.",
+      "note": "Al Kharid, Draynor, Karamja and Edgeville. Eternal glory provides unlimited teleports. Ordinary amulets need charges.",
       "source": "Amulet of glory"
     },
     {

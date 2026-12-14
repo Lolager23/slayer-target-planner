@@ -36,6 +36,9 @@ test('linked character folders are not searched or accepted as selected export f
  await fs.symlink(outside,path.join(exportRoot(home),'linked'),process.platform==='win32'?'junction':'dir');let calls=0;
  assert.equal(await findCharacterExports({home,chooseFolder:async()=>{calls++;return null;}}),null);assert.equal(calls,1);
  await assert.rejects(findCharacterExports({home,chooseFolder:async()=>path.join(exportRoot(home),'linked')},'choose'),/regular character/);
+ await writeCharacter(home,'Actual');
+ const result=await findCharacterExports({home,chooseFolder:async()=>assert.fail('Only the regular character should count')});
+ assert.equal(result.source,'automatic');assert.equal(result.folder,'Actual');
 });
 test('folder imports group character exports by their own folder, ignoring unrelated and nested backup files',()=>{
  const f=(relativePath)=>({name:relativePath.split('/').at(-1),relativePath});

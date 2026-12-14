@@ -23,7 +23,7 @@ function fixture(){
  const window={innerWidth:1200,innerHeight:900,addEventListener(){}};
  class Worker {constructor(){this.terminated=false;workers.push(this);}postMessage(request){this.request=request;}terminate(){this.terminated=true;}}
  function dispatch(type,target,relatedTarget=null,extra={}){const event={target,relatedTarget,...extra};if(type==='pointerenter'){for(const fn of target.listeners[type]||[])fn(event);return;}for(let node=target;node;node=node.parent)for(const fn of node.listeners[type]||[])fn(event);for(const fn of document.listeners[type]||[])fn(event);}
- const mod={exports:{}};new Function('module','exports','document','window','Node','Worker','URL','setTimeout','clearTimeout',source)(mod,mod.exports,document,window,Node,Worker,{createObjectURL:()=> 'fixture',revokeObjectURL(){}},fn=>{const id=++timerId;timers.set(id,fn);return id;},id=>timers.delete(id));
+ const mod={exports:{}};new Function('module','exports','document','window','navigator','Node','Worker','URL','setTimeout','clearTimeout',source)(mod,mod.exports,document,window,{userAgent:'test'},Node,Worker,{createObjectURL:()=> 'fixture',revokeObjectURL(){}},fn=>{const id=++timerId;timers.set(id,fn);return id;},id=>timers.delete(id));
  const context={key:'same-character-and-setup',profile:{id:'popup-fixture'},guide:{variantId:'hellhound'},results:{styles:{melee:{supported:true}}}},picks=[];
  const inspector=new mod.exports.GearInspector('fixture worker',()=>context,(...args)=>picks.push(args));
  const panel=document.body.children[0],body=new Node({comparisonBody:''}),table=new Node(),footer=new Node(),close=new Node({gearClose:''});panel.append(body);body.append(table);body.append(footer);panel.append(close);

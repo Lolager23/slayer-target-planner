@@ -24,7 +24,9 @@ async function characterFolders(root){
   if(++count>500)return [];
   if(!entry.isDirectory()||entry.isSymbolicLink())continue;
   const folder=path.join(root,entry.name);
-  if((await exportNames(folder)).length)found.push(folder);
+  // Some Windows directory listings report a junction as an ordinary directory.
+  // Apply the same lstat check here as when opening a chosen character.
+  if(await directoryExists(folder)&&(await exportNames(folder)).length)found.push(folder);
   // Two candidates already make the result ambiguous; do not scan other accounts.
   if(found.length===2)break;
  }

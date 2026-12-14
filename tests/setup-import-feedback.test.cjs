@@ -29,8 +29,19 @@ test('Continue reaches remaining account facts after import without navigating t
  assert.equal(h.state.route,'setup');assert.equal(h.context.p().setup.step,2);assert.match(h.calls.html,/Fill the remaining account facts/);assert.equal(h.calls.shown.length,0);
 });
 test('failed import retains the review and wizard progress and shows a genuine local correction',async()=>{
- const h=harness();h.context.p().bank.account='Other Player';const before=JSON.stringify(h.context.p());await h.context.runAction('apply-account-exports');
+ const h=harness();h.context.p().bank.account='Other Player';h.context.renderContent();const before=JSON.stringify(h.context.p());await h.context.runAction('apply-account-exports');
  assert.equal(JSON.stringify(h.context.p()),before);assert.equal(h.state.exportPreview,h.preview);assert.equal(h.state.route,'setup');assert.equal(h.context.p().setup.step,1);assert.equal(h.calls.shown.length,1);assert.equal(h.calls.shown[0].level,'error');assert.equal(h.calls.shown[0].fix.route,'setup');assert.match(h.calls.shown[0].message,/another character/);
+ const fix=h.calls.shown[0].fix;assert.equal(fix.selector,'[data-action="choose-account-folder"]');
+ assert.ok(h.calls.html.includes(fix.selector.slice(1,-1)));
+});
+test('wizard file errors focus an available import control even when the error says export',()=>{
+ const h=harness();
+ assert.equal(feedbackFix(data,h.context.p(),'Invalid export').selector,'[data-action="choose-account-folder"]');
+ assert.equal(feedbackFix(data,h.context.p(),'Invalid export',{route:'bank',action:'find-account-exports'}).route,'setup');
+ for(const [action,destination]of [['choose-account-exports','choose-account-exports'],['choose-account-folder','choose-account-folder'],['find-account-exports','choose-account-folder']]){
+  const fix=feedbackFix(data,h.context.p(),'The selected exports belong to different accounts.',{route:'setup',action});
+  assert.equal(fix.route,'setup');assert.equal(fix.selector,'[data-action="'+destination+'"]');
+ }
 });
 test('ordinary success notices have no correction link while actionable errors retain theirs',()=>{
  const h=harness();h.state.message='Public levels imported. Quest stages, diaries and unlocks were preserved.';h.context.renderFeedback();assert.equal(h.calls.shown.at(-1).level,'info');assert.equal(h.calls.shown.at(-1).fix,undefined);

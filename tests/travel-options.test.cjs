@@ -102,9 +102,65 @@ test('new travel quests survive quest imports and automatic detection respects m
 test('location routes rank usable teleports first and preserve individual destination requirements',()=>{
  const p=fresh();p.quests['Song of the Elves']=2;let routes=locationTravel('Iorwerth Dungeon',p,['Walk to the entrance']);assert.equal(routes[0].name,'Ordinary approach');
  c.setTeleport(p,'eternal-crystal',true);routes=locationTravel('Iorwerth Dungeon',p,[]);assert.match(routes[0].name,/Eternal crystal/);assert.ok(routes[0].available);
- c.setTeleport(p,'xeric',true);let heart=locationTravel('Catacombs of Kourend',p,[]).find(r=>r.name==='Xeric’s Heart');assert.equal(heart.available,false);
- p.quests['Architectural Alliance']=2;heart=locationTravel('Catacombs of Kourend',p,[]).find(r=>r.name==='Xeric’s Heart');assert.ok(heart.available);
+ p.quests['Architectural Alliance']=0;
+ const heart=()=>locationTravel('Catacombs of Kourend',p,[]).find(r=>r.name==='Xeric’s Heart');
+ assert.equal(heart().available,false);c.setTeleport(p,'xeric',true);assert.ok(heart().available);
+ c.setTeleport(p,'xeric',false);c.setTeleport(p,'mounted-xeric',true);assert.equal(heart().available,false);
+ assert.ok(locationTravel('Catacombs of Kourend',p,[]).find(r=>r.methods.includes('mounted-xeric')).available);
+ assert.doesNotMatch(renderTravelSettings(p,true),/Architectural Alliance|data-teleport-toggle="xeric-heart"/);
  p.quests['Song of the Elves']=0;assert.equal(locationTravel('Iorwerth Dungeon',p,[]).find(r=>/Eternal crystal/.test(r.name)).available,false);
+});
+test('Xeric’s Heart follows the charged talisman and forgets spent charges',()=>{
+ const load=(p,id)=>c.applyBankSnapshots(p,[bank([[id,1]])],null,null,false);
+ const charged=load(fresh(),13393),inert=load(charged,13392);
+ assert.equal(c.teleportState(charged,teleport('xeric-heart')).enabled,true);
+ assert.equal(c.teleportState(inert,teleport('xeric-heart')).enabled,false);
+ assert.equal(locationTravel('Catacombs of Kourend',inert,[]).find(r=>r.methods.includes('xeric')).available,false);
+});
+test('A Taste of Hope grants the permanent medallion, while Darkmeyer needs Sins of the Father too',()=>{
+ const preview=c.parseQuestImport(d,JSON.stringify({quests:[{name:'A Taste of Hope',state:'FINISHED'},{name:'Sins of the Father',state:'NOT_STARTED'}]}));
+ const p=c.applyQuestImport(d,fresh(),preview,true,'2026-12-14'),medallion=teleport('drakan');
+ const route=()=>locationTravel('Darkmeyer',p,[]).find(r=>r.methods.includes('drakan'));
+ assert.equal(medallion.kind,'permanent');assert.equal(c.teleportState(p,medallion).enabled,true);
+ const old=c.clone(p);delete old.questImport.states['A Taste of Hope'];
+ const migrated=c.importProfiles(d,c.exportProfiles([old],old.id)).profiles[0];
+ assert.equal(c.teleportState(migrated,medallion).enabled,true);assert.equal(c.questState(migrated,'Sins of the Father'),0);
+ assert.equal(route().available,false);p.quests['Sins of the Father']=2;assert.equal(route().available,true);
+ p.quests['A Taste of Hope']=1;assert.equal(route().available,false);
+ assert.ok(c.teleportState(c.applyBankSnapshots(p,[bank([[22400,1]])],null,null,false),medallion).blocked);
+});
+test('uncharged lyres no longer grant routes and old stock loads without the invalid travel evidence',()=>{
+ const p=fresh();p.quests['The Fremennik Trials']=2;
+ const route=q=>locationTravel('Fremennik Slayer Dungeon',q,[]).find(r=>r.methods.includes('lyre'));
+ const uncharged=c.applyBankSnapshots(p,[bank([[3690,1]])],null,null,false);
+ assert.equal(route(uncharged).available,false);assert.equal(c.travelStock(uncharged)[3690],undefined);
+ uncharged.bank.snapshots.bank.travelItems={3690:1,13249:2};
+ const saved=c.importProfiles(d,c.exportProfiles([uncharged],uncharged.id)).profiles[0];
+ assert.deepEqual(saved.bank.snapshots.bank.travelItems,{13249:2});assert.equal(route(saved).available,false);
+ assert.equal(route(c.applyBankSnapshots(saved,[bank([[3691,1]])],null,null,false)).available,true);
+});
+test('group-only unlimited teleports never become a permanent personal unlock',()=>{
+ const p=fresh();p.bank=c.emptyBank();p.bank.includeGroup=true;
+ const group=items=>c.parseBankImport(JSON.stringify({kind:'group_storage',items}));
+ const q=c.applyBankSnapshots(p,[group([{id:19707,quantity:1}])],null,null,false);
+ const available=player=>c.teleportState(player,teleport('glory')).enabled;
+ assert.equal(available(q),true);
+ const saved=c.importProfiles(d,c.exportProfiles([q],q.id)).profiles[0];
+ saved.bank.includeGroup=false;assert.equal(available(saved),false);
+ saved.bank.includeGroup=true;assert.equal(available(saved),true);
+ assert.equal(available(c.applyBankSnapshots(saved,[group([])],null,null,false)),false);
+});
+test('eternal glory survives gear grouping, reload and later empty stock while ordinary glory needs charges',()=>{
+ for(const [id,enabled]of [[1704,false],[1712,true],[19707,true]]){
+  const p=c.applyBankSnapshots(fresh(),[bank([[id,1]])],null,null,false);
+  const route=q=>locationTravel('Kalphite Cave',q,[]).find(r=>r.methods.includes('glory'));
+  assert.equal(route(p).available,enabled);
+  if(enabled)assert.equal(p.bank.snapshots.bank.travelItems[id],1);
+  const saved=c.importProfiles(d,c.exportProfiles([p],p.id)).profiles[0];
+  const refreshed=c.applyBankSnapshots(saved,[bank([])],null,null,false);
+  assert.equal(route(refreshed).available,id===19707);
+  c.setTeleport(refreshed,'glory',false);assert.equal(route(refreshed).available,false);
+ }
 });
 test('Kalphite cards show multiple practical routes and only PvP locations carry red PvP labels',()=>{
  const p=c.maxedProfile(d),record=g.GUIDE.records['kalphite-worker'],state={...g.defaultGuideState(),variantId:record.id,assignmentId:'kalphite',formId:record.defaultForm},form=g.guideForm(record,state);

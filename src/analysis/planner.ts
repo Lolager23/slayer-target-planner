@@ -148,7 +148,7 @@ export function evaluate(data:Catalogue,m:Master,p:Profile,blocks:string[],quali
   if(!reason&&active.some(r=>!r.isTarget&&r.methodReason&&r.skip<1&&!resets(r)))reason='A non-target assignment has no available completion method; change the method or block/skip it.';
   if(!reason&&p.cape)reason='Cape repeat policies require simulation; analytical ranking is unavailable.';
   const actual=p.blocks[m.group]||[],setupCost=blocks.filter(id=>!actual.includes(id)).length*m.blockCost;
-  if(p.applySetup&&p.points!==null&&p.points-setupCost<p.reserve)reason='Insufficient points to apply this block list while preserving the reserve.';
+  if((!reason||reason.startsWith('Cape repeat policies'))&&p.applySetup&&p.points!==null&&p.points-setupCost<p.reserve)reason='Insufficient points to apply this block list while preserving the reserve.';
   let chance=reason?null:targetProb,hours=chance? (numerator+p.requestMinutes)/chance/60:null;
   let spend=targetProb?sum(active,r=>r.probability*r.skip*m.skipCost)/targetProb+(p.applySetup?setupCost:0):Infinity;
   let reset:Plan['reset'],yieldFiller:Plan|undefined;
@@ -203,6 +203,7 @@ export function optimise(data:Catalogue,m:Master,p:Profile,maxEvaluations=700,pr
   const rows=prepareRows(data,m,p,(done,total,current)=>progress?.(.7*done/Math.max(1,total),'Gear / '+current)),targets=targetAssignments(data,p),slots=blockSlots(m,p).slots;
   let reported=0;
   const scorePlan=(blocks:string[],quality='Evaluated configuration')=>{progress?.(.7+.29*Math.min(1,reported++/maxEvaluations),'Blocks and skips / candidate '+reported);return evaluate(data,m,p,blocks,quality,false,rows);};
+  if(p.useRecordedBlocks)return scorePlan([...(p.blocks[m.group]||[])],'Recorded in-game block list');
   const fixed=p.proposed[m.group]||[];
   if(Object.hasOwn(p.proposed,m.group))return scorePlan([...fixed],'Fixed proposed list');
   const candidates=rows.filter(r=>!r.reason&&!targets.has(r.id)&&p.preferences[r.id]!=='protect');

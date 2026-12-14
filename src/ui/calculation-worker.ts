@@ -4,6 +4,12 @@ export class CalculationWorker {
  onmessage:((event:{data:CalculationMessage})=>void)|null=null;
  onerror:((event?:unknown)=>void)|null=null;
  private worker?:Worker;private stopped=false;
+ private gearPriority?:number[];
+ /** A search may arrive while the original request is still checking storage. */
+ prioritiseGear(ids:number[]):void{
+  this.gearPriority=ids;
+  this.worker?.postMessage({kind:'gear-priority',ids});
+ }
  constructor(private source:string,private cache:CalculationCache=calculationCache,private restoreTimeout=1500){}
  postMessage(request:CalculationRequest):void{
   if(!this.cache.available){this.start(request);return;}
@@ -48,5 +54,6 @@ export class CalculationWorker {
    this.onmessage?.({data:message});
   };
   worker.onerror=event=>{if(!this.stopped)this.onerror?.(event);};worker.postMessage(request);
+  if(this.gearPriority)this.prioritiseGear(this.gearPriority);
  }
 }

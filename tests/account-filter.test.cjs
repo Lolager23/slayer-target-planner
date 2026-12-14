@@ -14,8 +14,9 @@ function harness(){
  const context={state,data:d,p:()=>profile,renderedRoute:'',lastOrigin:null,content,guideState:{},gearSignature:()=> 'same',resetDepartedAccountFilter:filters.resetDepartedAccountFilter,renderAccountFilter:filters.renderAccountFilter,
   travelAcceptance:{capture(){},pending:()=>new Map(),finishRender(){}},travelScope:()=>'',TELEPORTS:[],preservePage:()=>()=>{},methodPreview:{deactivate(){}},gearInspector:{refresh(){}},actionNotice:{refresh(){}},
   enhanceCreaturePickers(){},enhanceSelectionSurfaces(){},renderPlan:()=>'',renderTasks:()=>'',renderMethods:()=>'',renderCompare:()=>'',renderData:()=>'',renderCreatureGuide:()=>'',
-  head:(_eyebrow,title)=>'<h1>'+title+'</h1>',esc:ui('html').escapeHtml,renderQuestImport:()=>'',renderQuestPoints:()=>'',input:()=>'',bool:()=>'',blockSlots:()=>({slots:0}),visibleFactKeys:()=>[],visibleQuestNames:()=>[],relevantQuests:()=>[],renderSpecialAccess:()=>'',accessKeys:()=>[],
+  head:(_eyebrow,title)=>'<h1>'+title+'</h1>',esc:ui('html').escapeHtml,renderQuestImport:()=>'',renderQuestPoints:()=>'',input:()=>'',bool:()=>'',blockSlots:()=>({slots:0}),renderDiaryCards:ui('diary-cards').renderDiaryCards,visibleQuestNames:()=>[],relevantQuests:()=>[],renderSpecialAccess:()=>'',accessKeys:()=>[],
   renderElementalUnlocks:ui('elemental-unlocks').renderElementalUnlocks,renderAreaAccess:ui('account-import').renderAreaAccess,renderExtensionRewards:ui('extension-rewards').renderExtensionRewards,rewardCards,questLabel:()=>'',resolveAccess:c.resolveAccess,locationPoolKeys:()=>[],
+  setDiary:ui('../state/diaries').setDiary,update:fn=>{fn(profile);context.renderTestContent();},
   captureAction:()=>null,focusCorrection:()=>{},accountRequirementControl:()=>control('requirement'),CSS:{escape:value=>value},window:{matchMedia:()=>({matches:true})},
   document:{addEventListener:(name,listener)=>listeners[name]=listener,getElementById:id=>id==='app'?{}:control(id),querySelector:()=>control('requirement')},$:id=>id==='content'?content:control(id)};
  vm.createContext(context);vm.runInContext(code,context);context.renderShell=()=>context.renderTestContent();context.renderTestContent();
@@ -23,6 +24,23 @@ function harness(){
  return {state,profile,content,calls,render:context.renderTestContent,click,input:(id,value,start,end=start)=>listeners.input({target:{id,value,type:'search',dataset:{accountSearch:''},selectionStart:start,selectionEnd:end}})};
 }
 
+test('explicit diary choices survive reload and reimport until the player restores automatic detection',()=>{
+ const h=harness(),p=h.profile;
+ const refresh=complete=>{
+  const preview=c.parseAccountExports(d,[{name:'diaries.json',text:JSON.stringify({diaries:{'Western Provinces':{elite:{complete}}}})}]);
+  const saved=c.importProfiles(d,c.exportProfiles([p],p.id)).profiles[0];
+  Object.assign(p,c.applyAccountExports(d,saved,preview,'2026-12-14T00:00:00Z'));h.render();
+ };
+ h.click({route:'account'});refresh(false);
+ h.click({diaryToggle:'western'});h.click({diaryToggle:'western'});refresh(true);
+ assert.equal(p.diaries.western,0);assert.match(h.content.innerHTML,/Latest import says Yes/);
+ assert.match(h.content.innerHTML,/data-diary-auto="western"/);
+ h.click({diaryAuto:'western'});assert.equal(p.diaries.western,1);
+ refresh(false);assert.equal(p.diaries.western,0);
+ delete p.diarySources;refresh(true);assert.equal(p.diaries.western,0,'an old unmarked answer may have been manual');
+ h.click({diaryAuto:'western'});assert.equal(p.diaries.western,1);
+ p.diarySources.western.imported=2;assert.throws(()=>c.validateProfile(d,p),/diary source/);
+});
 test('planner Basilocked correction stays visible through edits, then leaving and returning restores all unlocks',()=>{
  const h=harness(),before=c.clone(h.profile);
  h.click({issueRoute:'account',issueFilter:'Basilocked',issueUnlock:'basilocked'});

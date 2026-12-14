@@ -5,7 +5,7 @@ import {interfaceIcon} from './interface-icons';
 import {escapeHtml as esc} from './html';
 import type {AcceptedTravel} from './travel-acceptance';
 export function renderTravelSettings(p:Profile,showCompleted=false,wizard=false,accepted:AcceptedTravel=new Map()):string{
- const rows=TELEPORTS.filter(t=>{const s=teleportState(p,t);return !(wizard&&s.blocked)&&(t.kind==='consumable'||!s.enabled||showCompleted||accepted.has(t.id));});
+ const rows=TELEPORTS.filter(t=>{const s=teleportState(p,t);return t.id!=='xeric-heart'&&!(wizard&&s.blocked)&&(t.kind==='consumable'||!s.enabled||showCompleted||accepted.has(t.id));});
  const cards=(kind:string,assumed=false)=>rows.filter(t=>t.kind===kind&&!!teleportState(p,t).assumed===assumed).map(t=>{
   const s=teleportState(p,t),elapsed=!showCompleted&&s.enabled&&t.kind==='permanent'?accepted.get(t.id):undefined;
   return `<div class="travel-choice${elapsed!==undefined?' travel-accepted':''}" data-travel-id="${esc(t.id)}"${elapsed!==undefined?` style="animation-delay:-${Math.max(0,Math.round(elapsed))}ms"`:''}>${factCard(t.name,s.enabled?1:0,`data-teleport-toggle="${esc(t.id)}" ${s.blocked?'disabled':''}`,interfaceIcon('route'),s.reason+' '+t.note)}<a class="small" href="https://oldschool.runescape.wiki/w/${encodeURIComponent(t.source.replaceAll(' ','_'))}" target="_blank" rel="noopener">Teleport source</a>${p.travel?.overrides?.[t.id]!==undefined?`<button class="text-button" data-teleport-auto="${esc(t.id)}">Use automatic detection</button>`:''}${s.blocked?'<button class="text-button" data-route="account">Review quest requirement</button>':''}</div>`;

@@ -15,16 +15,43 @@ app.whenReady().then(async()=>{
  await wait('!!document.querySelector("[data-route=variants]")');await js('document.querySelector("[data-route=variants]").click()');await wait('!!document.querySelector("#reward-assignment")');
  await js('let a=document.querySelector("#reward-assignment");a.value="ankou";a.dispatchEvent(new Event("change",{bubbles:true}));');
  const row='document.querySelector("[data-reward-guide=dark-ankou]")?.closest("tr")';
- await wait(row+'?.innerText.includes("Calculated gear")');assert.ok(await js(row+'.children[3].textContent')!=='Unknown');assert.equal(await js(row+'.querySelector(".notice.error")===null'),true);
+ await wait(row+'?.innerText.includes("Calculated DPS · extra phase downtime excluded")');assert.ok(await js(row+'.querySelector("[data-metric=kills]").textContent')!=='Unknown');assert.equal(await js(row+'.querySelector(".notice.error")===null'),true);
  const capture=async name=>{await js(row+'.scrollIntoView({block:"center"})');await js('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true))))');await new Promise(r=>setTimeout(r,300));fs.writeFileSync(path.join(__dirname,name+'.png'),(await window.webContents.capturePage()).toPNG());};
  await capture('calculated');
  await js('let r='+row+';r.querySelector("details").open=true;r.querySelector("[data-reward-method]").click();');
  await wait('document.querySelector("#method-variant")?.value==="dark-ankou"');await wait('document.querySelector(".notice[aria-label]")?.textContent.includes("Calculated")');
  await js('let rate=document.querySelector("[data-method-field=rate]");rate.value="100";rate.dispatchEvent(new Event("input",{bubbles:true}));let timing=document.querySelector("[data-method-field=timing]");timing.value="kills-hour";timing.dispatchEvent(new Event("change",{bubbles:true}));');
  await wait('document.body.textContent.includes("Measured timing retained")');await js('document.querySelector("[data-route=variants]").click()');
- await wait(row+'?.innerText.includes("Measured kills/hour")');assert.equal(await js(row+'.children[3].textContent'),'100');
+ await wait(row+'?.innerText.includes("Manual rate · Measured kills/hour")');assert.equal(await js(row+'.querySelector("[data-metric=kills]").textContent'),'100');
  const saved=await js('JSON.parse(localStorage.getItem("slayer-target-planner-v2")).profiles.find(p=>p.id==="encounter-dps-ui").methods["ankou::dark-ankou"]');assert.equal(saved.timing,'kills-hour');assert.equal(saved.rate,100);assert.deepEqual(errors,[]);
- await capture('measured');console.log('ENCOUNTER_DPS_UI_PASSED '+__dirname);app.exit(0);
+ await capture('measured');
+ for(const width of [320,390]){
+  window.setContentSize(width,900);
+  await wait('Math.abs(window.innerWidth-'+width+')<2');
+  assert.equal(await js('document.querySelector(".sidebar [aria-current]").getBoundingClientRect().right<=innerWidth && document.querySelector("#planner-more").offsetWidth>0'),true);
+  for(const sort of ['xp','kills','gold','profit']){
+   await js('(()=>{const control=document.querySelector("#reward-sort");control.value="'+sort+'";control.dispatchEvent(new Event("change",{bubbles:true}));})()');
+   const layout=await js('(()=>{const cell=document.querySelector(".variant-primary"),table=cell.closest(".variant-table");return [cell.dataset.metric,cell.clientWidth>0,cell.scrollWidth<=cell.clientWidth,table.scrollWidth<=table.clientWidth,document.documentElement.scrollWidth<=innerWidth]})()');
+   assert.deepEqual(layout,[sort,true,true,true,true]);
+  }
+ }
+ window.setContentSize(1500,1100);
+ await js(row+'.querySelector("[data-reward-guide]").click()');
+ await wait('document.querySelector(".active-timing")?.innerText.includes("Manual rate · Measured kills/hour")');
+ await js('document.querySelector(".active-timing [data-issue-route=methods]").click()');
+ await wait('document.querySelector("#method-variant")?.value==="dark-ankou"');
+ await js('document.querySelector("[data-settings-section=settings-combat]").click()');
+ await wait('document.activeElement?.id==="settings-combat" && document.activeElement.getBoundingClientRect().top < 80');
+ await js('document.querySelector("[data-route=data]").click()');
+ assert.equal(await js('document.querySelector("#data-assumptions").getBoundingClientRect().top < document.querySelector("#mortimer-modifiers").getBoundingClientRect().top'),true);
+ await js('document.querySelector("[data-route=plan]").click()');
+ await wait('document.querySelector(".active-timing")?.textContent.includes("Manual rate · Measured kills/hour")');
+ await js('document.querySelector("[data-hunt-picker]").click();let field=document.querySelector(".creature-dialog input");field.value="Kraken";field.dispatchEvent(new Event("input",{bubbles:true}));for(const key of ["ArrowDown","Enter"])field.dispatchEvent(new KeyboardEvent("keydown",{key,bubbles:true}));');
+ await wait('document.activeElement?.dataset.huntPicker==="0" && document.activeElement.textContent.includes("Kraken")');
+ await js('document.querySelector(".hunt-preparation [data-current-hunt]").click()');
+ await wait('document.querySelector("#reward-assignment")?.value==="cave kraken"');
+ assert.deepEqual(errors,[]);
+ console.log('ENCOUNTER_DPS_UI_PASSED '+__dirname);app.exit(0);
 }).catch(error=>{console.error(error.stack);app.exit(1)});setTimeout(()=>app.exit(2),60000);
 `);
  const env={...process.env};delete env.ELECTRON_RUN_AS_NODE;const result=spawnSync(path.resolve('node_modules/electron/dist/electron.exe'),[path.join(root,'runner.cjs')],{env,encoding:'utf8',windowsHide:true,timeout:65000});

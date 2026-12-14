@@ -41,5 +41,5 @@ test('editing a simulation start opens the main planner field rather than its Qu
  for(const setting of ['points','streaks.normal','applySetup'])context.openFeedbackFix({route:'plan',setting});
  assert.equal(renders,3);assert.deepEqual(focus,[main,main,main]);
  assert.match(source,/if\(button.dataset.simulationSetting\)\{openFeedbackFix/);
- assert.match(source,/Simulate the full hunt<\/h2>.*renderSimulationStart\(plan,p\(\)\)/);
+ assert.match(source,/Simulate the full hunt<\/h2>.*renderSimulationStart\(plan,p\(\),'details'\)/);
 });

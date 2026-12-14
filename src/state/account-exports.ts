@@ -1,9 +1,10 @@
 import {learnImportedTeleports} from './travel';
+import {refreshDiaries,type DiaryImport} from './diaries';
 import type {Catalogue,Profile} from '../domain/types';
 import {parseBankImport,parseCharacterLevels,applyBankSnapshots,type BankPreview} from './bank';
 import {parseQuestImport,applyQuestImport,type QuestPreview} from './quest-import';
 export interface ExportFile {name:string;text:string}
-export interface AccountExportPreview {account:string|null;levels:Record<string,number>|null;containers:BankPreview[];quests:QuestPreview|null;diaries:Partial<Profile['diaries']>;files:string[];notes:string[]}
+export interface AccountExportPreview {account:string|null;levels:Record<string,number>|null;containers:BankPreview[];quests:QuestPreview|null;diaries:DiaryImport;files:string[];notes:string[]}
 const accountKey=(s:string)=>s.toLowerCase().replace(/[_\u00a0]/g,' ').trim();
 function safe(value:unknown,depth=0):void{
  if(depth>25)throw Error('Export nesting is too deep.');
@@ -33,7 +34,7 @@ export function parseAccountExports(data:Catalogue,files:ExportFile[]):AccountEx
     if(key){if(typeof complete!=='boolean')throw Error('Missing elite diary completion flag for '+name+'.');result.diaries[key]=complete?1:0;}
    }
    if(!Object.keys(result.diaries).length)throw Error('No supported elite diaries in this file.');
-  }else {const container=parseBankImport(file.text,name==='group_storage.json'?'group_storage':undefined);result.containers.push(container);result.notes.push(...container.warnings.map(w=>file.name+" ("+container.kind+"): "+w));}
+  }else {const container=parseBankImport(file.text,undefined,name);result.containers.push(container);result.notes.push(...container.warnings.map(w=>file.name+" ("+container.kind+"): "+w));}
   result.files.push(name);
  }
  if(!result.files.length)throw Error('No usable account exports selected.');
@@ -52,8 +53,7 @@ export function applyAccountExports(data:Catalogue,p:Profile,preview:AccountExpo
  let copy=applyBankSnapshots(p,preview.containers,preview.levels,preview.account,p.combat?.enabled===true||preview.containers.length>0);
  copy.negativeUnknowns=true;copy.assumeUnknown=false;
  if(preview.quests)copy=applyQuestImport(data,copy,preview.quests,true,now);
- for(const [key,value]of Object.entries(preview.diaries))if(copy.diaries[key as keyof Profile['diaries']]==null)copy.diaries[key as keyof Profile['diaries']]=value;
- for(const key of ['lumbridge','kourend','western'] as const)copy.diaries[key]??=0;
+ refreshDiaries(copy,preview.diaries);
  for(const key of Object.keys(data.unlocks))copy.unlocks[key]??=0;
  const defaults='Slayer points are not imported; an unanswered balance stays unknown. Zero streaks are starting assumptions unless entered separately. Rewards, diaries and special access use conservative defaults.';
  if(!copy.notes.includes(defaults))copy.notes.push(defaults);
