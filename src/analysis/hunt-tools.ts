@@ -1,3 +1,4 @@
+import {completionReward,pointRewardUnknown} from '../rules/points';
 import type {Catalogue,Plan,Profile,Row} from '../domain/types';
 import {paidSkipFraction,shouldReset,skipPreference} from '../rules/task-policy';
 import {evaluate} from './planner';
@@ -17,7 +18,10 @@ export function taskAdvice(data:Catalogue,plan:Plan,p:Profile,row:Row):{action:s
   if(p.preferences[row.id]==='keep'||p.preferences[row.id]==='protect')return {action:'Complete',detail:'Your keep/protect preference takes priority.'};
   if(shouldReset(plan.master,row,p,data.masters.find(m=>m.id==='turael')!))return {action:'Reset',detail:'Replace through Turael. This resets the selected master’s streak; complete the replacement task.'};
   const fraction=paidSkipFraction(row,p),saved=Math.max(0,row.minutes-p.skipSeconds/60);
-  if(fraction>1e-9)return {action:fraction>=1-1e-9?'Skip':`Skip ${(fraction*100).toFixed(1)}%`,detail:`${skipPreference(p,row)?'Saved skip preference.':'Time saved per point spent or foregone determines the automatic order.'} About ${saved.toFixed(1)} minutes saved per skip; costs ${plan.master.skipCost} points and forgoes an estimated ${row.reward.toFixed(1)} completion points. ${fraction<1-1e-9?partialSkipInstruction(plan,p,fraction)+' ':''}Paid skips preserve the reserve.${row.methodReason?' Completion fallback needs a valid method: '+row.methodReason:''}`};
+  const streak=p.streaks[plan.master.streakGroup];
+  const reward=plan.master.id!=='mortimer'&&streak!=null&&!pointRewardUnknown(plan.master,p).length?
+   'Skipping keeps your streak at '+streak+'. The next completion here pays '+completionReward(plan.master,p,streak+1,row.entry)+' points. ' : '';
+  if(fraction>1e-9)return {action:fraction>=1-1e-9?'Skip':`Skip ${(fraction*100).toFixed(1)}%`,detail:`${skipPreference(p,row)?'Saved skip preference.':'Time saved per point spent or foregone determines the automatic order.'} About ${saved.toFixed(1)} minutes saved per skip. This costs ${plan.master.skipCost} points. ${reward}Long-run average per completion: ${row.reward.toFixed(1)} points. ${fraction<1-1e-9?partialSkipInstruction(plan,p,fraction)+' ':''}Paid skips preserve the reserve.${row.methodReason?' Completion fallback needs a valid method: '+row.methodReason:''}`};
   return {action:'Complete',detail:row.methodReason|| (p.strategy==='none'?'Skipping is disabled.':p.objective==='points'?'Point-saving objective keeps automatic paid skips off.':'Completing this task funds skips or takes less time than skipping.')};
 }
 export function fundingForecast(plan:Plan,p:Profile){

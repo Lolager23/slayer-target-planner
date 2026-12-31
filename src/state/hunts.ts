@@ -40,7 +40,7 @@ export function recordTask(data:Catalogue,p:Profile,input:TaskInput,at:string,id
   }
   const l=ledger(q),before=l.points,streakBefore=l.streaks[m.streakGroup];
   if(input.action==='complete'&&streakBefore+1>=5&&pointRewardUnknown(m,q).length)throw Error('Confirm the elite diary point bonus before recording actual completion points.');
-  if(input.action==='skip'){if(!pay(l,m.skipCost,q.reserve))throw Error('This skip would spend the point reserve.');}
+  if(input.action==='skip'){if(!pay(l,m.skipCost,q.reserve))throw Error(l.points<m.skipCost?'You need '+(m.skipCost-l.points)+' more Slayer points to skip. Your balance is '+l.points+'.':'This skip would spend the point reserve.');}
   else complete(l,m,q,row.entry,input.modifier,input.modifierPoints);
   q.points=l.points;q.streaks=l.streaks;if(m.id==='mortimer')q.mortimerTasks=l.mortimerTasks;
   const record:TaskRecord={...input,id,at,variantId:row.variant.id,pointsBefore:before,pointsAfter:l.points,streakBefore,streakAfter:l.streaks[m.streakGroup],method:clone(row.method)};

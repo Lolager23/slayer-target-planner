@@ -15,7 +15,7 @@ export function searchHunt(data:Catalogue,master:Master,p:Profile,progress?:(n:n
     progress?.(1,1);return {plan,result};
   }
   const baseline=optimise(data,master,p,100),targets=targetAssignments(data,p);
-  const eligible=prepareRows(data,master,p).filter(r=>!r.reason&&!targets.has(r.id)&&p.preferences[r.id]!=='protect');
+  const eligible=prepareRows(data,master,p).filter(r=>!r.reason&&!targets.has(r.id)&&!['keep','protect'].includes(p.preferences[r.id]));
   const configurations:string[][]=[baseline.blocks,p.blocks[master.group]||[],[]];
   for(const row of eligible.sort((a,b)=>b.weight*b.minutes-a.weight*a.minutes).slice(0,8)){
     if(baseline.blocks.includes(row.id))continue;

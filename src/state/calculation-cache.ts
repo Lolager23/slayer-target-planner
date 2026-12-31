@@ -1,6 +1,7 @@
 import type {Profile} from '../domain/types';
 import type {CombatCacheSnapshot} from '../combat/cache';
 import {combatIdentity,combatCacheIdentity} from '../combat/cache';
+import {guideMethodInputs} from '../guide/model';
 import {configuredMethod} from '../combat/priority';
 import catalogue from '../../data/catalogue.json';
 import type {Catalogue} from '../domain/types';
@@ -23,8 +24,8 @@ export function calculationInputs(request:CalculationRequest):unknown{
  const {id,combatCache,guideFirst,provisionalCombat,completedXp,profile,guide,...settings}=request;
  const {name,notes,setup,huntPresets,taskHistory,questImport,bank,combat:combatSettings,...facts}=profile;
  const combat={id:profile.id,combat:combatIdentity(profile),access:profile.access,travel:travelIdentity(profile)};
- if(request.kind==='method-timing')return [settings,{...combat,gear:profile.gearOverrides?.[request.variantId],spell:profile.spellOverrides?.[request.variantId]},configuredMethod(catalogue as Catalogue,profile,request.assignmentId,request.variantId)];
- if(request.kind==='gear'||request.kind==='gear-detail')return [settings,{...combat,gear:profile.gearOverrides?.[guide?.variantId],spell:profile.spellOverrides?.[guide?.variantId]},guide];
+ if(request.kind==='method-timing')return [settings,{...combat,form:profile.creatureForms?.[request.variantId],gear:profile.gearOverrides?.[request.variantId],spell:profile.spellOverrides?.[request.variantId]},configuredMethod(catalogue as Catalogue,profile,request.assignmentId,request.variantId)];
+ if(request.kind==='gear'||request.kind==='gear-detail')return [settings,{...combat,method:guide&&guideMethodInputs(profile,guide),gear:profile.gearOverrides?.[guide?.variantId],spell:profile.spellOverrides?.[guide?.variantId]},guide];
  // The guide is only a priority pre-calculation for plans, never a hunt input.
  const {variantId,variantIds,...plannerSettings}=settings;
  return [request.kind==='gear-selection'?settings:plannerSettings,{...facts,questPointAllowance:questPointAllowance(profile),travel:travelIdentity(profile),bank:combatIdentity(profile),importedQuests:Object.fromEntries([...new Set([...Object.keys(profile.quests),...Object.keys(questImport?.states||{})])].map(key=>[key,profile.quests[key]??questImport?.states[key]??null]))},request.kind==='gear-selection'?guide:undefined];
@@ -77,7 +78,7 @@ export class CalculationCache {
   const epoch=this.ownerEpochs.get(profile.id);
   try{const context=this.version+':combat:'+await digest(canonical([profile.id,combatCacheIdentity(profile)])),entry=context+':'+await digest(key);if(this.ownerEpochs.get(profile.id)!==epoch)return;await this.write(entry,profile.id,context,[key,result]);}catch{this.fail();}
  }
- async removeCharacter(id:string):Promise<void>{this.ownerEpochs.set(id,(this.ownerEpochs.get(id)||0)+1);try{await this.storage?.removeOwner(id);}catch{this.fail();}}
+ async removeCharacter(id:string,variant?:string):Promise<void>{this.ownerEpochs.set(id,(this.ownerEpochs.get(id)||0)+1);try{await this.storage?.removeOwner(id,variant);}catch{this.fail();}}
  private async write(key:string,owner:string,context:string,value:unknown):Promise<void>{
   const bytes=new TextEncoder().encode(JSON.stringify(value)).byteLength;if(bytes>8*1024*1024)return;
   await this.storage!.write({key,owner,context,version:this.version,updated:Date.now(),bytes,value});

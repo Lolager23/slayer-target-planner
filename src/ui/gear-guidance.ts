@@ -11,11 +11,7 @@ export function gearStyleName(style:string):string{
  return style==='auto'?'Fastest available style':style.charAt(0).toUpperCase()+style.slice(1);
 }
 
-export function savedGearMethod(p:Profile,record:GuideRecord){
- const assignment=record.assignmentIds.find(id=>p.goal?.targets.some(t=>t.assignmentId===id&&t.variantId===record.id))||record.assignmentIds[0];
- const method={...(p.methods?.[assignment]?.variantId===record.id?p.methods[assignment]:{}),...p.methods?.[assignment+'::'+record.id]};
- return {method,selected:method.combatStyle||p.combat?.style||'auto'};
-}
+export {savedGearMethod} from '../guide/model';
 
 export function gearReset(p:Profile,variantId:string,family:Family,selectedName:string,undo?:GearUndo):string{
  if(!p.gearOverrides?.[variantId]?.[family])return '';

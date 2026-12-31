@@ -1,3 +1,4 @@
+import {creatureForm} from './creature-form';
 import {panel,sectionNav} from './page-sections';
 import type {Catalogue,Profile} from '../domain/types';
 import {renderMortimerChooser,mortimerRates,type OfferDraft} from './mortimer-chooser';
@@ -48,7 +49,7 @@ function variantDetails(p:Profile,row:AssignmentComparisonRow,other:Rate[],maxXp
   </details>`;
 }
 function variantTable(p:Profile,result:AssignmentComparison,sort:string):string{
- const rows=result.rows.map(row=>({...row,...creatureRates(p,row.variantId,row.killsPerHour)}));
+ const rows=result.rows.map(row=>({...row,...creatureRates(p,row.variantId,row.killsPerHour,row.method.resolvedForm)}));
  const selected:Rate=sort==='gold'||sort==='profit'||sort==='kills'?sort:'xp';
  const value=(row:AssignmentComparisonRow)=>selected==='gold'?row.grossGpPerHour:selected==='profit'?row.netGpPerHour:selected==='kills'?row.killsPerHour:row.slayerXpPerHour;
  rows.sort((a,b)=>sort==='name'?a.name.localeCompare(b.name):(value(b)??-Infinity)-(value(a)??-Infinity)||a.name.localeCompare(b.name));
@@ -57,7 +58,7 @@ function variantTable(p:Profile,result:AssignmentComparison,sort:string):string{
  return `<div class="tablewrap variant-table"><table aria-label="Assignment variants by ${sort==='name'?'name':rateLabels[selected]}">
  <thead><tr><th ${sort==='name'?'aria-sort="ascending"':''}>Variant</th><th ${sort==='name'?'':'aria-sort="descending"'}>${rateLabels[selected]}</th>${other.map(key=>`<th>${rateLabels[key]}</th>`).join('')}<th>Gear and timing</th></tr></thead>
  <tbody>${rows.map((row,index)=>`<tr data-variant="${esc(row.variantId)}">
-   <td class="variant-name"><span class="variant-rank">${sort==='name'||value(row)!==null?'#'+(index+1):'—'}</span> ${creatureName(row.variantId,row.name)}
+   <td class="variant-name"><span class="variant-rank">${sort==='name'||value(row)!==null?'#'+(index+1):'—'}</span> ${creatureName(row.variantId,row.name)}${creatureForm(p,row.variantId,result.assignmentId,result.masterId==='krystilia')}
    ${row.wilderness?'<span class="badge pvp-warning">Wilderness PvP</span>':''}</td>
    <td class="variant-primary" data-metric="${selected}"><span class="variant-label">${rateLabels[selected]}</span>${metric(row,selected,maxXp)}</td>
    ${other.map(key=>`<td class="variant-secondary" data-metric="${key}">${metric(row,key,maxXp)}</td>`).join('')}
@@ -66,13 +67,13 @@ function variantTable(p:Profile,result:AssignmentComparison,sort:string):string{
    ${variantDetails(p,row,other,maxXp)}</td>
  </tr>`).join('')}</tbody></table></div>`;
 }
-export function renderAssignmentComparison(data:Catalogue,p:Profile,aid:string,masterId:string,style:string,result?:AssignmentComparison,sort='xp'):string{
+export function renderAssignmentComparison(data:Catalogue,p:Profile,aid:string,masterId:string,style:string,result?:AssignmentComparison,sort='xp',paused=false):string{
  return `<div class="pagehead"><div><h1>Compare variants</h1>
  <p>Compare gear, Slayer XP and profit without changing your hunt.</p></div><div class="tools">${renderCompareHunt(data,p)}</div></div>
  <section class="card variant-comparison">
  <div class="formgrid"><label>Assignment<select id="reward-assignment" data-creature-picker>${creatureOptions(data,'assignment',data.assignments.filter(a=>data.masters.some(m=>m.tasks.some(t=>t.id===a.id))).map(a=>[a.id,a.name]),aid)}</select></label><label>Task size / master<select id="reward-master">${data.masters.filter(m=>m.tasks.some(t=>t.id===aid)).map(m=>`<option value="${m.id}" ${m.id===masterId?'selected':''}>${esc(m.name)}</option>`).join('')}</select></label><label>Gear style<select id="reward-style">${['auto','melee','ranged','magic'].map(s=>`<option value="${s}" ${s===style?'selected':''}>${s==='auto'?'Saved style or fastest':s}</option>`).join('')}</select></label><label>Sort by<select id="reward-sort">${[...Object.entries(rateLabels).filter(([id])=>id!=='perKill'),['name','Name']].map(([id,name])=>`<option value="${id}" ${id===sort?'selected':''}>${name}</option>`).join('')}</select></label></div>
  <p class="notice small">Loot values are partial estimates. Enter supply costs to see net profit.</p>
- ${result?.masterId==='mortimer'?'<p class="small muted">Mortimer uses base task sizes here. Open Maximise Slayer XP to compare modifier rolls.</p>':''}${result?variantTable(p,result,sort):'<p aria-busy="true">Comparing variants in the background…</p>'}
+ ${result?.masterId==='mortimer'?'<p class="small muted">Mortimer uses base task sizes here. Open Maximise Slayer XP to compare modifier rolls.</p>':''}${result?variantTable(p,result,sort):paused?'<p class="notice">Variant comparison stopped. <button data-action="recalculate">Recalculate</button></p>':'<p aria-busy="true">Comparing variants in the background…</p>'}
  <details><summary>How timing, Slayer XP and loot are estimated</summary>
  <p>Rates include task size, extensions, bracelets, delay and travel. Calculated DPS covers bosses and switches. Measured rates and manual overrides take priority. Previewing another style leaves your saved method unchanged.</p>
  <p>XP excludes separate waves, minions and boss-task completion bonuses. Loot uses direct drops and instant-sell prices from ${esc(REWARD_DATA.priceCaptured.slice(0,10))}, before GE fees. Shared and conditional drops, keys, chests, superiors and collection losses are only partially valued. Rare drops are long-run averages.</p>

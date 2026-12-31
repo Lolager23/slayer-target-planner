@@ -9,6 +9,13 @@ const skills='attack strength defence ranged prayer magic runecraft construction
 const gearNote='All ordinary-game gear is assumed available for this scenario. Actual bank contents are preserved separately; change the assumption in Settings.';
 const rewardNote='Slayer-point reward purchases start off. Enable purchased creature unlocks in Account & access as needed.';
 
+// The original preset note is also present in older backups and duplicates.
+export function characterNotes(p:Profile):string[]{
+  return p.notes.map(note=>note===gearNote
+    ? (p.assumeAllGear?'All ordinary-game gear is assumed available.':'Only recorded gear is available.')+' Change this in Combat settings.'
+    : note);
+}
+
 export function maxedProfile(data:Catalogue):Profile{
   const p=newProfile(data,'Maxed');
   p.id=MAXED_PROFILE_ID;

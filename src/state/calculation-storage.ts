@@ -4,7 +4,7 @@ export interface CalculationStorage {
  read(key:string):Promise<unknown>;
  write(entry:CachedCalculation):Promise<void>;
  context(key:string):Promise<unknown[]>;
- removeOwner(owner:string):Promise<void>;
+ removeOwner(owner:string,variant?:string):Promise<void>;
 }
 const request=<T>(value:IDBRequest<T>):Promise<T>=>new Promise((resolve,reject)=>{value.onsuccess=()=>resolve(value.result);value.onerror=()=>reject(value.error);});
 const completed=(tx:IDBTransaction):Promise<void>=>new Promise((resolve,reject)=>{tx.oncomplete=()=>resolve();tx.onabort=()=>reject(tx.error||Error('Calculation storage transaction aborted.'));tx.onerror=()=>reject(tx.error);});
@@ -34,9 +34,18 @@ export class IndexedCalculationStorage implements CalculationStorage {
   const db=await this.open(),metadata=await request(db.transaction('metadata').objectStore('metadata').index('context').getAll(key)) as Omit<CachedCalculation,'value'>[];
   const tx=db.transaction('values'),values=tx.objectStore('values');return Promise.all(metadata.map(entry=>request(values.get(entry.key))));
  }
- async removeOwner(owner:string):Promise<void>{
+ async removeOwner(owner:string,variant?:string):Promise<void>{
   const db=await this.open(),rows=await request(db.transaction('metadata').objectStore('metadata').index('owner').getAll(owner)) as Omit<CachedCalculation,'value'>[];
-  await this.remove(db,rows.map(row=>row.key));
+  if(!variant)return this.remove(db,rows.map(row=>row.key));
+  // Job snapshots combine several creatures. Retain unrelated raw DPS entries
+  // without restoring a plan containing the stale calculation.
+  const keys=rows.filter(row=>row.context==='jobs').map(row=>row.key);
+  const store=db.transaction('values').objectStore('values');
+  await Promise.all(rows.filter(row=>row.context!=='jobs').map(async row=>{
+   const saved=await request(store.get(row.key));
+   if(Array.isArray(saved)&&typeof saved[0]==='string'&&saved[0].startsWith('['+JSON.stringify(variant)+','))keys.push(row.key);
+  }));
+  await this.remove(db,keys);
  }
  private async prune(db:IDBDatabase,version:string):Promise<void>{
   const rows=await request(db.transaction('metadata').objectStore('metadata').getAll()) as Omit<CachedCalculation,'value'>[];

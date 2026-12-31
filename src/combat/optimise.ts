@@ -163,7 +163,11 @@ function search(p:Profile,record:GuideRecord,form:GuideForm,state:GuideState,loc
   }
   // Screen every retained weapon/spell first, then refine four finalists. This
   // avoids thousands of full slot searches for obviously weaker weapons.
-  for(let seed of shortlist.sort((a,b)=>rank(b)-rank(a)).slice(0,4)){
+  const ordered=shortlist.sort((a,b)=>rank(b)-rank(a));
+  // The opening attacks matter on short fights. Re-score a ramping axe with
+  // the full hit distribution before comparing it with other finalists.
+  const ramping=p.combat?.soulMode&&p.combat.soulMode!=='fixed';
+  for(let seed of ordered.filter((s,i)=>i<4||ramping&&equipmentItem(s.loadout.weapon!)?.name==='Soulreaper axe')){
    const weapon=equipmentItem(seed.loadout.weapon!)!;
    for(let pass=0;pass<2;pass++)for(const slot of EQUIPMENT_SLOTS){
     if(slot==='weapon'||pins[slot]||slot==='shield'&&(weapon.isTwoHanded||record.id==='lobstrosity'))continue;
@@ -177,6 +181,10 @@ function search(p:Profile,record:GuideRecord,form:GuideForm,state:GuideState,loc
     }
    }
    seed=completeArmour(seed,owned,{...required,...Object.fromEntries(Object.keys(pins).map(slot=>[slot,()=>true]))},context,evaluate,prayerValue>0?rank:undefined);
+   if(ramping&&weapon.name==='Soulreaper axe'){
+    const exact=calculateCombat(p,record,form,seed.loadout,seed.style,seed.spell,state.onTask,isWildernessCombat(record,location));
+    if(exact.supported)seed=applyAreaDamage(exact,record,location,state.stackSize);
+   }
    if(rank(seed)>rank(best)||Math.abs(rank(seed)-rank(best))<1e-10&&sustain(seed.loadout,best.loadout,context)>0)best=seed;
   }
  }

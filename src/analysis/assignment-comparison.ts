@@ -30,7 +30,7 @@ export function compareAssignment(data:Catalogue,p:Profile,assignmentId:string,m
   }
   const timing=taskTiming(entry,variant,method),kph=!reason&&Number.isFinite(timing.minutes)&&timing.minutes>0?timing.kills*60/timing.minutes:null;
   if(kph===null&&!reason)reason='No finite timing; set a measured method or usable gear.';
-  const rates=creatureRates(p,variantId,kph);
+  const rates=creatureRates(p,variantId,kph,method.resolvedForm);
   return {...rates,wilderness:location?.wilderness,variantId,name:variant.name,available:!reason,reason:reason||(!method.calculated?(method.combatNote||'Configured timing; calculated gear is not used for this rate.'):'')+(status.unknown.length?' Unconfirmed: '+status.unknown.join('; '):'')+(check(entry.requirements,p).failed.length?' Assignment unlocks/requirements needed: '+check(entry.requirements,p).failed.join('; '):''),location:location?.name||method.location,style:gear?.family||method.combatStyle||'auto',gear,method,minutes:timing.minutes,kills:timing.kills,timingSource:method.calculated?'Calculated gear':method.timing==='kills-hour'?'Measured kills/hour':method.timing==='task-minutes'?'Measured task duration':'Manual/default DPS'};
  });
  progress?.(rows.length,rows.length,'Variant comparison ready');return {assignmentId,masterId:master.id,style,rows};
@@ -47,7 +47,7 @@ export function comparisonInput(data:Catalogue,p:Profile,assignmentId:string,mas
   if(!reason&&record&&master.id==='konar'){
    const areas=konarPool(entry,p).locations.filter(name=>konarVariantAvailableAt(entry,variant,name,p));
    const state={...defaultGuideState(),variantId,assignmentId,location:method.location};
-   const forms=[...record.forms].sort((a,b)=>Number(b.id===record.defaultForm)-Number(a.id===record.defaultForm));
+   const forms=[...record.forms].sort((a,b)=>Number(b.id===p.creatureForms?.[variantId])-Number(a.id===p.creatureForms?.[variantId])||Number(b.id===record.defaultForm)-Number(a.id===record.defaultForm));
    // An explicit location can belong to a non-default combat level. Never
    // substitute the nearest ranked room when that exact choice is illegal.
    const match=forms.flatMap(form=>rankLocations(record,form,state,p)).find(l=>l.available&&

@@ -4,8 +4,11 @@ import {canRankPlan} from './planner-ranking';
 import {assignmentName} from './creature-art';
 import {escapeHtml as esc} from './html';
 
+function overBudget(plan:Plan):boolean{
+  return !!plan.reason?.startsWith('Insufficient points to apply this block list');
+}
 export function canShowAvailableMaster(data:Catalogue,plan:Plan|undefined,p:Profile):boolean{
-  return !!plan&&(canRankPlan(plan,p)||requiredTargetUnlocks(data,plan,p).length>0);
+  return !!plan&&(canRankPlan(plan,p)||overBudget(plan)||requiredTargetUnlocks(data,plan,p).length>0);
 }
 export function masterOptionLabel(data:Catalogue,plan:Plan,p:Profile):string{
   const unlocks=requiredTargetUnlocks(data,plan,p);
@@ -16,6 +19,7 @@ export function renderTargetUnlockWarning(data:Catalogue,plan:Plan,p:Profile,com
   return `<div class="target-unlock-warning" role="note"><strong>Master available</strong>${unlocks.map(u=>`<p>Requires <strong>${esc(u.label)}</strong> for ${u.assignments.map(id=>assignmentName(data,id)).join(', ')}.</p><button class="text-button" data-issue-route="account" data-issue-unlock="${esc(u.key)}" data-issue-filter="${esc(u.label)}">Review ${esc(u.label)}</button>`).join('')}${compact?'':`<p class="small">${plan.chance===null?'Purchase the required reward in game, then record it as owned to calculate this target’s hunt.':'Current estimates include only targets permitted by your recorded rewards and assumptions.'} Reviewing the reward does not purchase or enable it.</p>`}</div>`;
 }
 export function renderMasterStatus(data:Catalogue,plan:Plan,p:Profile):string{
+  if(overBudget(plan))return '<strong>Proposed blocks over budget</strong><small>'+plan.setupCost+' points needed · '+p.reserve+' reserved</small><button class="text-button" data-current-blocks>Compare with current blocks</button>';
   return renderTargetUnlockWarning(data,plan,p,true)||`<small>${esc(plan.reason||(p.objective==='kills-hour'&&plan.targetRateReason)||plan.unknown.length+' unconfirmed facts')}</small>`;
 }
 export function renderUnlockHuntNotice():string{

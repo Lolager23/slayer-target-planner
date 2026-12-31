@@ -39,22 +39,25 @@ export class BrowserExportPicker {
  private directory?:ExportDirectoryHandle;
  constructor(private host:ExportPickerHost){}
  private options():PickerOptions{return {id:EXPORT_PICKER_ID,...(this.directory?{startIn:this.directory}:{})};}
- async folder(fallback:()=>void):Promise<Record<string,File[]>|null>{
+ async folder(fallback:()=>void,onSelection?:()=>void):Promise<Record<string,File[]>|null>{
   if(!this.host.showDirectoryPicker||this.host.isSecureContext===false||this.host.location?.protocol==='file:'){fallback();return null;}
-  try{
-   const directory=await this.host.showDirectoryPicker({...this.options(),mode:'read'});
-   const groups=await browserExportFolders(directory);
-   if(Object.keys(groups).length)this.directory=directory;
-   return groups;
-  }catch(error){if(cancelled(error))return null;throw error;}
+  let directory:ExportDirectoryHandle;
+  try{directory=await this.host.showDirectoryPicker({...this.options(),mode:'read'});}
+  catch(error){if(cancelled(error))return null;throw error;}
+  onSelection?.();
+  const groups=await browserExportFolders(directory);
+  if(Object.keys(groups).length)this.directory=directory;
+  return groups;
  }
- async files(fallback:()=>void):Promise<File[]|null>{
+ async files(fallback:()=>void,onSelection?:()=>void):Promise<File[]|null>{
   if(!this.host.showOpenFilePicker||this.host.isSecureContext===false||this.host.location?.protocol==='file:'){fallback();return null;}
-  try{
-   const handles=await this.host.showOpenFilePicker({...this.options(),multiple:true,types:[{description:'Character Export JSON',accept:{'application/json':['.json']}}]});
-   if(handles.length>10)throw Error('Choose at most 10 export files.');
-   if(handles.some(handle=>![...CHARACTER_EXPORT_FILES,'group_storage.json'].includes(handle.name.toLowerCase())))throw Error('Choose the named Character Export JSON files.');
-   return Promise.all(handles.map(handle=>handle.getFile()));
-  }catch(error){if(cancelled(error))return null;throw error;}
+  let handles:ExportFileHandle[];
+  try{handles=await this.host.showOpenFilePicker({...this.options(),multiple:true,types:[{description:'Character Export JSON',accept:{'application/json':['.json']}}]});}
+  catch(error){if(cancelled(error))return null;throw error;}
+  if(!handles.length)return null;
+  onSelection?.();
+  if(handles.length>10)throw Error('Choose at most 10 export files.');
+  if(handles.some(handle=>![...CHARACTER_EXPORT_FILES,'group_storage.json'].includes(handle.name.toLowerCase())))throw Error('Choose the named Character Export JSON files.');
+  return Promise.all(handles.map(handle=>handle.getFile()));
  }
 }

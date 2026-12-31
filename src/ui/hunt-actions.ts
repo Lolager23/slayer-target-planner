@@ -6,12 +6,13 @@ import {configuredMethod} from '../combat/priority';
 import {modifierKinds,rangeValues} from '../rules/points';
 import {escapeHtml as esc,renderBlockChanges,reviewDialog} from './hunt-tools';
 
-export interface HuntContext {data:Catalogue;profile:()=>Profile;plan:()=>Plan|undefined;commit:(p:Profile)=>void;select:(id:string)=>void}
+export interface HuntContext {selectedMaster?:string;data:Catalogue;profile:()=>Profile;plan:()=>Plan|undefined;commit:(p:Profile)=>void;select:(id:string)=>void}
 function guard(ctx:HuntContext,before:string):void{
   if(JSON.stringify(ctx.profile())!==before)throw Error('The profile changed during review. Open the review again.');
 }
 export async function saveHuntDialog(ctx:HuntContext):Promise<void>{
-  const p=ctx.profile(),before=JSON.stringify(p),plan=ctx.plan();if(!plan)throw Error('Select a master first.');
+  const p=ctx.profile(),before=JSON.stringify(p),master=ctx.plan()?.master.id||ctx.selectedMaster;
+  if(!master||!ctx.data.masters.some(m=>m.id===master))throw Error('Select a master before saving the hunt.');
   const fields=await reviewDialog('Save named hunt','<p>Saves targets, strategy, objective, proposed blocks, preferences and combat methods. Account facts, actual blocks, points, current task and logs stay with this character.</p><label>Hunt name<input name="name" required maxlength="100"></label>','Save hunt');
   if(!fields)return;guard(ctx,before);
   const name=String(fields.get('name'));
@@ -19,7 +20,7 @@ export async function saveHuntDialog(ctx:HuntContext):Promise<void>{
     if(!await reviewDialog('Replace saved hunt',`<p>Replace the saved settings for ${esc(name)}?</p>`,'Replace'))return;
     guard(ctx,before);
   }
-  ctx.commit(saveHunt(p,name,plan.master.id,crypto.randomUUID()));
+  ctx.commit(saveHunt(p,name,master,crypto.randomUUID()));
 }
 export function applyHunt(ctx:HuntContext,id:string):void{
   const loaded=loadHunt(ctx.data,ctx.profile(),id);ctx.select(loaded.masterId);ctx.commit(loaded.profile);

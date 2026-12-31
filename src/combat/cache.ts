@@ -43,6 +43,12 @@ export class CombatCacheStore {
   if(snapshot?.identity!==identity)return;
   for(const [key,result]of snapshot.entries.slice(-this.entryLimit))this.put(identity,key,result);
  }
+ size(identity:string){return this.contexts.get(identity)?.size??0;}
+ invalidate(identity:string,id?:string){
+  const entries=this.contexts.get(identity);
+  if(!id)this.contexts.delete(identity);
+  else if(entries)for(const key of entries.keys())if(key.startsWith('['+JSON.stringify(id)+','))entries.delete(key);
+ }
  clear():void{this.contexts.clear();}
  private touch(identity:string,entries:Map<string,CombatResult>):void{
   this.contexts.delete(identity);this.contexts.set(identity,entries);

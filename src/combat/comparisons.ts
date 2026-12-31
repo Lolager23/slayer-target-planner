@@ -44,7 +44,7 @@ export function prepareGearComparison(p:Profile,state:GuideState,result:CombatRe
  const rangedWeapon=slot==='weapon'&&result.family==='ranged';
  const rebuildsWeapons=slot==='weapon'&&result.source==='bank'&&options.rebuildWeapons===true;
  const evaluate=(item:EquipmentItem,ammoId?:number):{dps:number|null;aggregateDps:number|null;reason:string;equipmentWarnings?:string[];pendingEquipment?:boolean;preferenceScore?:number;totalPrayer?:number}=>{
-  const areaNote=slot==='weapon'&&location?.multi&&/Venator bow|Hallowfell|Obligator/i.test(item.name)?' Secondary-target hits are excluded; this row is primary-target damage only.':'';
+  const areaNote=slot==='weapon'&&location?.multi&&/Venator bow|Hallowfell|Obligator/i.test(item.name)?' Stacked estimates require a suitable attack, spacing and a pod larger than one.':'';
   const minimumIssue=!meetsCombatAmmunitionMinimum(p,item,result.family)&&ammunitionMinimumIssue(p,item);if(minimumIssue)return {dps:null,aggregateDps:null,reason:minimumIssue};
   if(!canEquip(item,p)){
    const requirements=itemRequirements(item),missing=requirements&&Object.entries(requirements).filter(([skill,level])=>(p.levels[skill]??0)<level).map(([skill,level])=>skill+' '+level);

@@ -1,7 +1,7 @@
 import type {Profile} from '../domain/types';
 import type {GuideState,Family,GearSet,GuideRecord,GuideForm,FightPlan,LocationPlan} from '../guide/types';
 import type {CombatResult} from './types';
-import {GUIDE,guideForm,fightPlan,selectedLocation,gearSet} from '../guide';
+import {GUIDE,guideForm,characterFightPlan,selectedLocation,gearSet} from '../guide';
 import {bestOwnedGear,exampleLoadout} from './optimise';
 import {calculateCombat,combatStyles,familyOf,isWildernessCombat,emptyCombat} from './calculate';
 import {applyAreaDamage} from './area-damage';
@@ -18,7 +18,7 @@ export function exampleCombat(p:Profile,record:GuideRecord,form:GuideForm,state:
  result.source='example';result.armourPriority=plan.defence;return applyAreaDamage(result,record,location,state.stackSize);
 }
 export function calculateGuideCombat(p:Profile,state:GuideState,progress?:(done:number,current:string)=>void):GuideCombat{
- const record=GUIDE.records[state.variantId],form=guideForm(record,state),location=selectedLocation(record,form,state,p),plan=fightPlan(record,form,state,location);
+ const record=GUIDE.records[state.variantId],form=guideForm(record,state),location=selectedLocation(record,form,state,p),plan=characterFightPlan(p,record,form,state,location);
  if(!location&&record.locations.length>0){
   const unavailable=()=>emptyCombat('No available location remains for this form. Review this character’s location pool in Settings.');
   return {mid:unavailable(),max:unavailable(),styles:{melee:unavailable(),ranged:unavailable(),magic:unavailable()}};

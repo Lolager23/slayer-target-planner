@@ -27,7 +27,7 @@ export function combatKillRate(p:Profile,result:CombatResult,delay=0):number|nul
  return result.supported&&Number.isFinite(seconds)&&seconds>0?3600/seconds:null;
 }
 export function rowXp(row:Row):number|null{
- const xp=creatureXp(row.variant.id);return xp===null?null:xp*row.meanKills;
+ const xp=creatureXp(row.variant.id,row.method.resolvedForm);return xp===null?null:xp*row.meanKills;
 }
 export function validateEconomy(p:Profile,variants:Variant[]):void{
  if(p.economy===undefined)return;

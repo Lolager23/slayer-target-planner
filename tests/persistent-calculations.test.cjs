@@ -47,6 +47,18 @@ test('guide and method keys ignore hunt-only edits but include selected creature
  const method=fixture('method-timing');method.assignmentId='hellhounds';const mk=await cache.key(method);method.profile.goal.quantity=99;assert.equal(await cache.key(method),mk);method.profile.methods.hellhounds={...c.defaultMethod(d,method.profile,'hellhounds'),variantId:'hellhound',manualCombat:true};assert.notEqual(await cache.key(method),mk);
 });
 
+test('the automatic guide cache follows saved style, armour and location without invalidating explicit previews',async()=>{
+ const cache=new CalculationCache(new MemoryStorage(),'one'),r=fixture('gear');
+ const fixed=await cache.key(r);
+ r.guide.approach='auto';
+ const automatic=await cache.key(r),m=r.profile.methods['hellhounds::hellhound']={...c.defaultMethod(d,r.profile,'hellhounds'),variantId:'hellhound',combatStyle:'ranged'};
+ const ranged=await cache.key(r);assert.notEqual(ranged,automatic);
+ m.combatDefence='prayer';const prayer=await cache.key(r);assert.notEqual(prayer,ranged);
+ m.location='Taverley Dungeon';const room=await cache.key(r);assert.notEqual(room,prayer);
+ m.travel=55;assert.equal(await cache.key(r),room);
+ r.guide.approach='ranged-tank';assert.equal(await cache.key(r),fixed);
+});
+
 test('a changed target restores saved individual combat results before computing its new plan',async()=>{
  const storage=new MemoryStorage(),cache=new CalculationCache(storage,'one'),r=fixture();await cache.saveCombat(r.profile,'hellhound-key',c.emptyCombat('saved fixture'));
  const h=workerHarness(new CalculationCache(storage,'one'));h.proxy.postMessage(r);await until(()=>h.native.length);

@@ -32,11 +32,11 @@ export function renderGuideTiming(data:Catalogue,p:Profile,s:GuideState,record:G
  const source=status?.error?'Timing unavailable · '+status.error:timingSource(p,status?.resolved??method);
  return `<p class="active-timing">Hunt timing for ${esc(assignment.name)} · <strong>${esc(source)}</strong> ${editTiming(aid,variant.id)}</p>`;
 }
-export function renderTargetTiming(data:Catalogue,p:Profile,plan?:Plan):string{
+export function renderTargetTiming(data:Catalogue,p:Profile,plan?:Plan,paused=false):string{
  return p.goal.targets.map(({assignmentId,variantId})=>{
   const method=plan?.rows.find(row=>row.id===assignmentId&&row.variant.id===variantId)?.method;
   const name=data.variants.find(v=>v.id===variantId)?.name??variantId;
-  const source=timingSource(p,method??configuredMethod(data,p,assignmentId,variantId));
+  const source=paused&&method?.combatNote?.startsWith('Provisional')?'Provisional 5 DPS · paused':timingSource(p,method??configuredMethod(data,p,assignmentId,variantId));
   return `<p class="active-timing">${esc(name)} · <strong>${esc(!method&&plan?'No matching task for this master':source)}</strong> ${editTiming(assignmentId,variantId)}</p>`;
  }).join('');
 }

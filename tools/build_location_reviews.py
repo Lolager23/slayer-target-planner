@@ -103,7 +103,7 @@ review('Wilderness God Wars Dungeon', anySkills={'strength':60,'agility':60}, tr
 for name, skill, level in [
     ('Ah Za Rhoon', 'agility', 32), ('Cairn Isle', 'agility', 15),
     ('Brimhaven Dungeon', 'woodcutting', 10), ('Chaos Druid Tower', 'thieving', 46),
-    ('Magic axe hut', 'thieving', 32), ("Pirates' Hideout", 'thieving', 39),
+    ('Magic axe hut', 'thieving', 23), ("Pirates' Hideout", 'thieving', 39),
     ('Moss Giant Island', 'agility', 10), ('Mining Guild', 'mining', 60),
     ("Wizards' Guild", 'magic', 66), ('Woodcutting Guild', 'woodcutting', 60),
     ('Fishing Guild', 'fishing', 68), ('Farming Guild', 'farming', 45),
@@ -192,6 +192,11 @@ def build():
         text = without_media(revision['slots']['main']['content'])
         rule = dict(REVIEWS.get(title.casefold(), {}))
         lead = re.split(r'(?m)^==',text)[0]
+        # The old hut lead transposes the threshold. Krystilia's assignment,
+        # the Magic axe spawn list and the Thieving doors table agree on 23.
+        # https://oldschool.runescape.wiki/w/Thieving#Doors
+        if title.casefold() == 'magic axe hut':
+            lead = lead.replace('level 32', 'level 23')
         summary = clean(lead)
         summary = re.sub(r'^(?:left|right|thumb|\d+px)(?:\|[^ ]*)?\s*','',summary)
         # Retain bounded, attributed entrance/transport notes, not arbitrary tables
