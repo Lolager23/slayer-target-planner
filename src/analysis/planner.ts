@@ -39,7 +39,9 @@ export function taskSelection(data:Catalogue,m:Master,p:Profile,entry:Master['ta
       const available=a.variantIds.map(id=>data.variants.find(v=>v.id===id)!).map(variant=>({variant,status:variantEligibility(variant,p,m,entry.id)})).filter(choice=>choice.status.eligible);
       const legal=m.id==='krystilia'?available.filter(({variant})=>wildernessChoice(p,variant,'').location):available;
       const pool=legal.length?legal:available;
-      const confirmed=pool.filter(choice=>!choice.status.unknown.length),choices=confirmed.length?confirmed:pool;
+      const ordinary=pool.filter(c=>!c.variant.id.startsWith('reanimated-'));
+      const candidates=ordinary.length?ordinary:pool;
+      const confirmed=candidates.filter(choice=>!choice.status.unknown.length),choices=confirmed.length?confirmed:candidates;
       // A low-HP unreviewed spawn must not displace a confirmed ordinary method.
       if(choices.length){v=choices.map(choice=>choice.variant).reduce((best,next)=>best.hp/best.multiplier<=next.hp/next.multiplier?best:next);method={...method,...p.methods[entry.id+'::'+v.id],variantId:v.id};}
     }
@@ -217,7 +219,7 @@ export function optimise(data:Catalogue,m:Master,p:Profile,maxEvaluations=700,pr
   if(p.useRecordedBlocks)return scorePlan([...(p.blocks[m.group]||[])],'Recorded in-game block list');
   const fixed=p.proposed[m.group]||[];
   if(Object.hasOwn(p.proposed,m.group))return scorePlan([...fixed],'Fixed proposed list');
-  const candidates=rows.filter(r=>!r.reason&&!targets.has(r.id)&&p.preferences[r.id]!=='protect');
+  const candidates=rows.filter(r=>!r.reason&&!targets.has(r.id)&&!['protect','keep'].includes(p.preferences[r.id]));
   const count=Math.min(slots,candidates.length);
   const rateObjective=p.objective==='kills-hour',variableSize=rateObjective||p.objective==='points';
   const score=(r:Row)=>p.objective==='chance'?r.weight:r.weight*(r.minutes+(rateObjective?p.requestMinutes:0));

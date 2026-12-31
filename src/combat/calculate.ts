@@ -1,3 +1,4 @@
+import {openingStacks,soulFight} from './soul-stacks';
 import {Calc,bonuses,speed,styles,spells,monsters,monsterInputs,PotionMap,ammoApplicability,AmmoApplicability,BurnImmunity,burnImmuneIds} from '../../vendor/osrs-dps/runtime.js';
 import {elementalFragmentBuffs,elementalSpellNotes} from './elemental-spells';
 import {eclipseBurnDps,eclipseKillTime} from './eclipse';
@@ -95,7 +96,7 @@ export function calculateCombat(p:Profile,record:GuideRecord,form:GuideForm,load
   if(family==='ranged'){if(config.prayer==='unlocked'&&config.rigour&&level>=74&&skills.def>=70)prayers.push(14);else add(highest([[44,10],[26,6],[8,2]]));}
   if(family==='magic'){if(config.prayer==='unlocked'&&config.augury&&level>=77&&skills.def>=70)prayers.push(15);else add(highest([[45,11],[27,7],[9,3]]));}
  }
- const player:any={uuid:'planner',name:'Planner',skills,boosts,equipment,style,prayers,spell:spellName?spells.find(s=>s.name===spellName)||null:null,attackSpeed:4,buffs:{potions:[],onSlayerTask:onTask,inWilderness:wilderness,forinthrySurge:false,soulreaperStacks:config.soulreaperStacks??5,baAttackerLevel:0,chinchompaDistance:4,kandarinDiary:false,chargeSpell:false,markOfDarknessSpell:config.markOfDarkness===true&&skills.magic>=59,usingSunfireRunes:false,...elementalFragmentBuffs(config)}};
+ const player:any={uuid:'planner',name:'Planner',skills,boosts,equipment,style,prayers,spell:spellName?spells.find(s=>s.name===spellName)||null:null,attackSpeed:4,buffs:{potions:[],onSlayerTask:onTask,inWilderness:wilderness,forinthrySurge:false,soulreaperStacks:openingStacks(config),baAttackerLevel:0,chinchompaDistance:4,kandarinDiary:false,chargeSpell:false,markOfDarknessSpell:config.markOfDarkness===true&&skills.magic>=59,usingSunfireRunes:false,...elementalFragmentBuffs(config)}};
  Object.assign(player,bonuses(player,monster));player.attackSpeed=speed(player,monster);
  try{
   const calc=new Calc(player,monster),eclipse=family==='ranged'&&['Eclipse Moon helm','Eclipse Moon chestplate','Eclipse Moon tassets','Eclipse atlatl'].every(name=>Object.values(equipment).some(item=>item?.name===name));
@@ -124,10 +125,21 @@ export function calculateCombat(p:Profile,record:GuideRecord,form:GuideForm,load
    if(estimate)ttk=estimate.seconds;dps+=extra;burn={dps:extra,trials:estimate?2048:0,ttkError:estimate?.error??0};
    notes.push(immune?'Eclipse burn: this target is immune; direct-hit DPS and kill time are retained.':'Eclipse burn included: 20% per accurate attack, up to five independent 40-tick stacks, 1 damage every 4 ticks. Sustained DPS uses the capped steady-state proc rate. Finite-fight kill time uses 2,048 paired seeded trials; burns stop at death and reset for each creature.'+(estimate?' Kill-time standard error: '+estimate.error.toFixed(3)+' s.':''));
   }
-  if(/Soulreaper axe/i.test(weapon?.name||''))notes.push('Soulreaper assumes '+(config.soulreaperStacks??5)+' maintained stacks throughout combat. This sustained estimate excludes stack ramp-up/decay; choose 0 in Combat settings for an unstacked comparison.');
+  if(/Soulreaper axe/i.test(weapon?.name||'')){
+   const first=openingStacks(config);
+   if(!config.soulMode||config.soulMode==='fixed')notes.push('Soulreaper assumes '+first+' maintained stacks. Choose a fresh start or a break in Combat settings to include ramp-up.');
+   else{
+    const swings=Array.from({length:6},(_,i)=>{
+     const model=i<=first?calc:new Calc({...player,buffs:{...player.buffs,soulreaperStacks:i}},monster);
+     return {dps:model.getDps(),hits:()=>model.getDistribution().dists[0].hits.map(hit=>({damage:hit.getSum(),probability:hit.probability}))};
+    });
+    ({ttk,dps}=soulFight(form.hitpoints!,calc.getExpectedAttackSpeed()*.6,first,swings,full));
+    notes.push('Soulreaper opens at '+first+' stacks per kill. Each attack, including a miss, grants one stack after damage up to five. Max hit shown is the opening hit. Search approximates ramp-up, final timing uses the hit distribution.');
+   }
+  }
   if(/chinchompa/i.test(weapon?.name||''))notes.push('Chinchompa accuracy assumes four-tile distance. Area estimates use identical stacked creatures and the same primary-target accuracy; mixed-defence target lures are not modelled.');
   if(hpDependent)notes.push('DPS is measured at full NPC HP. Kill time recalculates HP-dependent effects after every hit.');
-  return {dps,ttk,maxHit:calc.getMax(),hitChance:calc.getHitChance(),attackSeconds:calc.getExpectedAttackSpeed()*.6,style,spell:spellName,loadout:{...loadout},notes,supported:true,reason:'',source:'bank',family,hpDependent,...(burn?{burn}:{})};
+  return {targetSize:form.size??1,targetHp:form.hitpoints??undefined,dps,ttk,maxHit:calc.getMax(),hitChance:calc.getHitChance(),attackSeconds:calc.getExpectedAttackSpeed()*.6,style,spell:spellName,loadout:{...loadout},notes,supported:true,reason:'',source:'bank',family,hpDependent,...(burn?{burn}:{})};
  }catch(error){return emptyCombat('DPS engine could not evaluate this combination: '+(error instanceof Error?error.message:'invalid inputs'),loadout);}
 }
 

@@ -22,6 +22,7 @@ export class MethodPreview {
   return this.view;
  }
  deactivate():void{if(this.worker){this.worker.terminate();this.worker=undefined;this.key='';}}
+ clear(){this.cache.clear();this.deactivate();this.key='';}
  retry():void{this.cache.delete(this.key);this.deactivate();this.key='';}
  cancel():void{if(!this.worker)return;const key=this.key;this.deactivate();this.key=key;this.view={...this.view,pending:false,error:'Calculation cancelled. Retry when ready.'};}
  private start(p:Profile,assignmentId:string,variantId:string):void{

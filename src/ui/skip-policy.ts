@@ -4,9 +4,10 @@ import {taskAdvice} from '../analysis/hunt-tools';
 import {skipRecommendations} from '../analysis/skip-policy';
 
 const esc=(s:string)=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
-export function renderSkipPolicy(data:Catalogue,plan:Plan,p:Profile):string{
+export function renderSkipPolicy(data:Catalogue,plan:Plan,p:Profile,firstId?:string):string{
   if(plan.reason&&plan.reason!=='Cape repeat policies require simulation; analytical ranking is unavailable.')return '<h3>Skip policy</h3><p class="small muted">Resolve the plan issues above to see skip recommendations.</p>';
   const {full,partial,resets}=skipRecommendations(data,plan,p);
+  if(firstId)full.sort((a,b)=>Number(b.row.id===firstId)-Number(a.row.id===firstId));
   const explanation=(row:typeof plan.rows[number])=>esc(taskAdvice(data,plan,p,row).detail);
   return `<div class="skip-policy"><h3>Skip policy</h3><p>${(plan.skipRate*100).toFixed(1)}% of offers skipped in the long-run model.</p>
     <h4>Skip whenever affordable (${full.length})</h4>

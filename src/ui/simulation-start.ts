@@ -8,7 +8,8 @@ export function selectBlockBasis(p:Profile,mode:BlockBasis):void{
  p.applySetup=mode==='buy';
  if(mode==='recorded')p.useRecordedBlocks=true;else delete p.useRecordedBlocks;
 }
-export function blockBasisLabel(p:Profile):string{
+export function blockBasisLabel(p:Profile,plan?:Plan):string{
+ if(plan&&plan.blocks.length===(p.blocks[plan.master.group]||[]).length&&plan.blocks.every(id=>p.blocks[plan.master.group]?.includes(id)))return 'Current blocks';
  return p.useRecordedBlocks?'Current blocks':p.applySetup?'Pay for proposed blocks':'Proposed blocks assumed paid';
 }
 function blockOptions(plan:Plan,p:Profile,scope:string):string{
@@ -26,7 +27,8 @@ function blockOptions(plan:Plan,p:Profile,scope:string):string{
 }
 
 /** The simulation spends an actual balance; its block proposal is a separate assumption. */
-export function renderSimulationStart(plan:Plan,p:Profile,scope='summary'):string{
+export function renderSimulationStart(plan:Plan,p:Profile,scope='summary',offered=false):string{
+ if(offered)return `<aside class="simulation-start" aria-label="Simulation starting conditions"><strong>Target already offered</strong><p>Your current assignment or offer meets this goal. No wait, block purchase or skip is needed. Your balance stays at ${p.points} points.</p><p class="small muted">Change the starting situation under Full simulation to plan for your next offer.</p></aside>`;
  const budget=fundingForecast(plan,p),group=plan.master.streakGroup;
  const streak=p.streaks[group],label=group==='wilderness'?'Wilderness':group==='mortimer'?'Mortimer':'Normal';
  const recorded=p.blocks[plan.master.group]||[];

@@ -25,6 +25,14 @@ export function parseGuideState(text:string|null):GuideState{
       location:typeof value.location==='string'?value.location.slice(0,500):''};
   }catch{return base;}
 }
+// Some rooms share the same combat level and have separate idle/attacking forms.
+export function formForRoom(record:GuideRecord,form:GuideForm,name:string):GuideForm{
+ if(!name||!form.label.endsWith(')'))return form;
+ const base=form.label.slice(0,form.label.lastIndexOf(' (')+2);
+ if(base.length<3)return form;
+ return record.forms.find(f=>f.label.startsWith(base)&&f.label.endsWith(')')&&
+  f.combat===form.combat&&name.split(' - ')[0]===f.label.slice(base.length,-1))??form;
+}
 export function guideForm(record:GuideRecord,state:GuideState):GuideForm{return record.forms.find(f=>f.id===state.formId)||record.forms.find(f=>f.id===record.defaultForm)||record.forms[0];}
 export function leastDefended(form:GuideForm,keys:(keyof GuideForm)[]):(keyof GuideForm)[]{
   const known=keys.filter(k=>typeof form[k]==='number');if(!known.length)return [];
@@ -97,7 +105,7 @@ export function rankLocations(record:GuideRecord,form:GuideForm,state:GuideState
   }).sort((a,b)=>b.score-a.score||a.name.localeCompare(b.name));
 }
 export function selectedLocation(record:GuideRecord,form:GuideForm,state:GuideState,p?:Profile):LocationPlan|undefined{
-  const ranked=rankLocations(record,form,state,p).filter(loc=>!loc.accessBlocked);return ranked.find(loc=>loc.name===state.location)||ranked.find(loc=>loc.available)||ranked[0];
+  const ranked=rankLocations(record,form,state,p).filter(loc=>!loc.accessBlocked);return ranked.find(loc=>loc.name===state.location)||ranked.find(loc=>loc.available&&formForRoom(record,form,loc.name)===form)||ranked.find(loc=>loc.available)||ranked[0];
 }
 export function guideSources(record:GuideRecord):Source[]{
   const sources=[record.source,GUIDE.strategySources['slayer training']];
@@ -105,4 +113,26 @@ export function guideSources(record:GuideRecord):Source[]{
   if(GUIDE.strategySources[key])sources.push(GUIDE.strategySources[key]);
   if(['branda-the-fire-queen','eldric-the-ice-king'].includes(record.id))sources.push(GUIDE.strategySources['royal titans/strategies']);
   return sources.filter(Boolean);
+}
+
+export function savedGearMethod(p:Profile,record:GuideRecord){
+ const assignment=record.assignmentIds.find(id=>p.goal?.targets.some(t=>t.assignmentId===id&&t.variantId===record.id))||record.assignmentIds[0];
+ const method={...(p.methods?.[assignment]?.variantId===record.id?p.methods[assignment]:{}),...p.methods?.[assignment+'::'+record.id]};
+ return {method,selected:method.combatStyle||p.combat?.style||'auto'};
+}
+
+// Automatic example equipment and the trip kit follow the saved method.
+// Only style, armour preference and room change the guide's calculation.
+export function guideMethodInputs(p:Profile,state:GuideState){
+ const record=GUIDE.records[state.variantId];
+ if(!record||state.approach!=='auto')return;
+ const {selected,method}=savedGearMethod(p,record);
+ if(selected!=='auto')return [selected,method.combatDefence,method.location];
+}
+
+export function characterFightPlan(p:Profile,record:GuideRecord,form:GuideForm,state:GuideState,location:LocationPlan|undefined){
+ const baseline=fightPlan(record,form,state,location),saved=savedGearMethod(p,record);
+ if(state.approach!=='auto'||saved.selected==='auto'||(saved.method.location&&saved.method.location!==location?.name))return baseline;
+ const approach=(saved.selected+'-'+(saved.method.combatDefence||baseline.defence)) as GuideState['approach'];
+ return fightPlan(record,form,{...state,approach},location);
 }

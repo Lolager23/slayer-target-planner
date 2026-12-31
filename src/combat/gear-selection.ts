@@ -94,6 +94,6 @@ function useCreatureTiming(data:Catalogue,p:Profile,state:GuideState,family:Fami
  const variant=data.variants.find(v=>v.id===state.variantId)!;
  for(const assignment of variant.assignmentIds){
   const method=configuredMethod(data,p,assignment,variant.id);
-  p.methods[assignment+'::'+variant.id]={...method,combatStyle:family,combatDefence:priority,stackSize:state.stackSize??method.stackSize,timing:'dps',manualCombat:false,useSelectedGear:true};
+  p.methods[assignment+'::'+variant.id]={...method,combatStyle:family,combatDefence:priority,stackSize:state.stackSize??method.stackSize,...(method.timing==='dps'&&!method.manualCombat?{useSelectedGear:true}:{})};
  }
 }

@@ -14,7 +14,7 @@ import type {WildernessChoice} from './wilderness';
 interface Setup {
  record:GuideRecord; form:GuideForm; state:GuideState; location?:LocationPlan; priority:'tank'|'prayer';
 }
-export interface CombatCounts {remaining:number;computed:number;cached:number;shared:number}
+export interface CombatCounts {elapsedMs?:number;slowest?:{id:string;ms:number}[];remaining:number;computed:number;cached:number;shared:number}
 export function combatSummary(counts:CombatCounts):string{
  return 'DPS: '+counts.remaining+' remaining, '+counts.computed+' calculated, '+counts.cached+' reused from cache, '+counts.shared+' duplicates avoided';
 }
@@ -25,7 +25,8 @@ export function preparePlannerCombat(data:Catalogue,profile:Profile,masters:Mast
  report:(counts:CombatCounts,current:string)=>void,priorityKeys:ReadonlySet<string>,restoredPriority:ReadonlySet<string>):CombatCounts{
  const p=xp?{...profile,goal:{...profile.goal,targets:[]}}:profile;
  const identity=combatCacheIdentity(p),seen=new Set([...priorityKeys,...restoredPriority]),pending:Setup[]=[];
- const counts={remaining:0,computed:priorityKeys.size,cached:restoredPriority.size,shared:0};
+ const started=Date.now();
+ const counts:CombatCounts={remaining:0,computed:priorityKeys.size,cached:restoredPriority.size,shared:0};
  function add(setup:Setup){
   const {record,form,state,location,priority}=setup;
   const key=ownedCacheKey(p,record,form,state,location,priority);
@@ -57,7 +58,10 @@ export function preparePlannerCombat(data:Catalogue,profile:Profile,masters:Mast
  counts.remaining=pending.length;
  for(const {record,form,state,location,priority} of pending){
   report({...counts},record.name+(location?' / '+location.name:''));
+  const before=Date.now();
   bestOwnedGear(p,record,form,state,location,priority);
+  counts.elapsedMs=Date.now()-started;
+  counts.slowest=[...(counts.slowest||[]),{id:record.id,ms:Date.now()-before}].sort((a,b)=>b.ms-a.ms).slice(0,5);
   counts.computed++;counts.remaining--;
  }
  report({...counts},'Combat ready');

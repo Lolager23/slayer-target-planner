@@ -1,3 +1,4 @@
+import {bossFields} from '../combat/boss-time';
 import {validateEconomy} from '../analysis/creature-rewards';
 import {spellChoices} from '../combat/calculate';
 import {validateTravel} from './travel';
@@ -125,6 +126,7 @@ export function validateProfile(data:Catalogue,value:unknown):Profile{
   }
   if(p.huntMode!==undefined&&!['target','xp'].includes(p.huntMode))throw Error('Invalid hunt mode.');
   validateEconomy(p,[...data.variants,...(data.retiredVariants||[])]);
+  if(p.creatureForms!==undefined&&(!p.creatureForms||typeof p.creatureForms!=='object'||Array.isArray(p.creatureForms)||Object.entries(p.creatureForms).some(([k,v])=>!data.variants.some(r=>r.id===k)||typeof v!=='string'||!/^[\w-]{1,100}$/.test(v))))throw Error('Invalid creature forms.');
   if(p.spellOverrides!==undefined){
     if(!p.spellOverrides||typeof p.spellOverrides!=='object'||Array.isArray(p.spellOverrides))throw Error('Invalid creature spell choices.');
     for(const [id,spell]of Object.entries(p.spellOverrides)){
@@ -152,10 +154,14 @@ export function validateProfile(data:Catalogue,value:unknown):Profile{
   return p;
 }
 function validateMethod(data:Catalogue,m:Method,aid?:string):void{
-  delete m.calculated;delete m.combatNote;
+  delete m.calculated;delete m.combatNote;delete m.resolvedForm;delete m.resolvedHp;
   if(m.useSelectedGear!==undefined&&typeof m.useSelectedGear!=='boolean')throw Error('Invalid selected gear timing option.');
   if(m.combatDefence!==undefined&&!['tank','prayer'].includes(m.combatDefence))throw Error('Invalid armour priority.');
   if(m.combatStyle!==undefined&&!['auto','melee','ranged','magic'].includes(m.combatStyle))throw Error('Invalid combat style.');
+
+  for(const key of bossFields){
+   const n=m[key];if(n!==undefined&&(!Number.isFinite(n)||n<0||n>3600||key==='bossTrip'&&(!Number.isInteger(n)||n<1)))throw Error('Invalid boss timing.');
+  }
   if(m.stackSize!==undefined&&(!Number.isInteger(m.stackSize)||m.stackSize<1||m.stackSize>9))throw Error('Stack size must be 1–9.');
   if(m.manualCombat!==undefined&&typeof m.manualCombat!=='boolean')throw Error('Invalid manual combat override.');
   const v=data.variants.find(v=>v.id===m.variantId);if(!v||aid&&!v.assignmentIds.includes(aid))throw Error('Invalid method variant.');

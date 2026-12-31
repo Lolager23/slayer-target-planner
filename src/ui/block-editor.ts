@@ -6,11 +6,12 @@ import {escapeHtml as esc} from './html';
 export function taskBlocks(p:Profile,m:Master,plan:Pick<Plan,'blocks'>|undefined,actual:boolean):string[]{
  return actual?p.blocks[m.group]||[]:p.proposed[m.group]||plan?.blocks||[];
 }
-export function renderBlockUsage(data:Catalogue,p:Profile,m:Master,plan:Pick<Plan,'blocks'>|undefined):string{
+export function renderBlockUsage(data:Catalogue,p:Profile,m:Master,plan:Pick<Plan,'blocks'>|undefined,stopped=''):string{
  const slots=blockSlots(m,p).slots;
  return '<div class="block-usage">'+[true,false].map(actual=>{
   const ids=taskBlocks(p,m,plan,actual),label=actual?'Actual':'Proposed';
-  const count=!actual&&!plan&&!p.proposed[m.group]?'Calculating…':ids.length+' of '+slots+' slots used';
+  if(!actual&&!plan&&!p.proposed[m.group])return `<span>Proposed · ${esc(stopped||'Calculating…')}</span>`;
+  const count=ids.length+' of '+slots+' slots used';
   return `<details><summary>${label} · ${count}</summary><div class="chips">${ids.map(id=>`<button data-find-block="${esc(id)}">${assignmentName(data,id)}</button>`).join('')||'No blocks'}</div></details>`;
  }).join('')+'</div>';
 }

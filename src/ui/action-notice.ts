@@ -13,6 +13,7 @@ export function noticePosition(anchor:{left:number;top:number;bottom:number}|und
 /** A persistent top-layer banner survives worker-driven content replacement.
  * Errors stay until dismissed or a successful edit; appearance never steals focus. */
 export class ActionNotice {
+ private hideInfo?:ReturnType<typeof setTimeout>;
  private panel=document.createElement('section');private origin?:ActionOrigin;private fix?:FeedbackFix;
  constructor(private context:()=>{route:string;characterId:string},private correct:(fix:FeedbackFix)=>void,private dismissed:()=>void){
   this.panel.id='action-notice';this.panel.className='action-notice';this.panel.setAttribute('popover','manual');this.panel.setAttribute('aria-label','Action feedback');
@@ -26,12 +27,17 @@ export class ActionNotice {
   window.addEventListener('resize',()=>this.position());window.addEventListener('scroll',()=>this.position(),{passive:true});
  }
  show(content:NoticeContent,origin?:ActionOrigin):void{
+  clearTimeout(this.hideInfo);
+  if(content.level==='info')this.hideInfo=setTimeout(()=>{
+   if(!this.panel.contains(document.activeElement))this.close();
+  },5000);
   this.origin=origin;this.fix=content.fix;this.panel.dataset.level=content.level;
   this.panel.setAttribute('role',content.level==='info'?'status':'alert');
   this.panel.innerHTML=`<div class="action-notice-icon" aria-hidden="true">${content.level==='info'?'i':'!'}</div><div class="action-notice-copy"><strong>${content.level==='error'?'Action needs attention':content.level==='warning'?'Check this before continuing':'Update'}</strong><p>${esc(content.message)}</p>${content.fix?`<a href="#${esc(content.fix.route)}" data-notice-fix>${esc(content.fix.label)} <span aria-hidden="true">→</span></a>`:''}</div><button type="button" data-notice-close aria-label="Dismiss notification">×</button>`;
   if(!this.panel.matches(':popover-open'))this.panel.showPopover();this.position();
  }
  close(notify=true):void{
+  clearTimeout(this.hideInfo);
   const restore=this.panel.contains(document.activeElement),current=this.context();
   const target=current.route===this.origin?.route&&current.characterId===this.origin.characterId&&this.origin.selector?document.querySelectorAll<HTMLElement>(this.origin.selector)[this.origin.index]:undefined;
   if(this.panel.matches(':popover-open'))this.panel.hidePopover();this.origin=undefined;this.fix=undefined;
@@ -45,7 +51,8 @@ export class ActionNotice {
   const rect=target?.getBoundingClientRect(),anchor=same?(rect&&rect.width&&rect.height?rect:this.origin?.rect):undefined;
   const width=document.documentElement?.clientWidth||window.innerWidth;
   this.panel.style.maxWidth=Math.max(0,width-24)+'px';
-  const position=noticePosition(anchor,this.panel.getBoundingClientRect(),{width,height:window.innerHeight});
+  const info=this.panel.dataset.level==='info';
+  const position=noticePosition(info?undefined:anchor,this.panel.getBoundingClientRect(),{width,height:window.innerHeight-(info&&width<=900?80:0)});
   this.panel.style.left=position.left+'px';this.panel.style.top=position.top+'px';
  }
 }

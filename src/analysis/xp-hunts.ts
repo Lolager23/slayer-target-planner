@@ -60,7 +60,7 @@ export function optimiseXpMaster(data:Catalogue,master:Master,p:Profile,progress
    const comparison=compareAssignment(data,scenario,parent.id,master.id,'auto',undefined,outcome.location);
    const selected=comparison.rows.filter(r=>r.available&&r.slayerXpPerHour!==null).sort((a,b)=>b.slayerXpPerHour!-a.slayerXpPerHour!||a.variantId.localeCompare(b.variantId))[0];
    const row=outcome.row,variant=selected?data.variants.find(v=>v.id===selected.variantId)!:row.variant;
-   const rates=selected?creatureRates(p,variant.id,selected.kills*60/selected.minutes):null;
+   const rates=selected?creatureRates(p,variant.id,selected.kills*60/selected.minutes,selected.method.resolvedForm):null;
    prepared.push({...row,locationOutcomes:outcome.location?[{location:outcome.location,weight:outcome.weight,row:{...row,locationOutcomes:undefined}}]:undefined,weight:parent.weight,variant,method:selected?.method||row.method,minutes:selected?.minutes||row.minutes,meanKills:selected?.kills||row.meanKills,isTarget:false,targetFraction:0,
     methodReason:selected?'':comparison.rows.map(r=>r.name+': '+(r.reason||'Slayer XP is unreviewed')).join('; '),xp:selected&&rates?.xpPerKill!==null?selected.kills*(rates?.xpPerKill??0):null,gross:rates?.grossGpPerHour!==null&&rates?.grossGpPerHour!==undefined?rates.grossGpPerHour*selected!.minutes/60:null,net:rates?.netGpPerHour!==null&&rates?.netGpPerHour!==undefined?rates.netGpPerHour*selected!.minutes/60:null,yieldReason:selected?.reason||'No reviewed available variant'});
   }

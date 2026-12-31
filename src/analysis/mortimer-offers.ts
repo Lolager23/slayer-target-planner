@@ -23,7 +23,7 @@ export function mortimerYield(row:XpTask,kind:Mortifier,value:number|null):Yield
   kills/=hi-lo+1;
   minutes=method.travel+(method.timing==='task-minutes'?kills*method.rate/base.kills:combatSeconds(kills,method,base.seconds)/60);
  }
- const xp=creatureXp(variant.id);
+ const xp=creatureXp(variant.id,method.resolvedForm);
  if(xp===null||row.methodReason||!Number.isFinite(minutes)||minutes<=0)throw Error(row.methodReason||'Missing Slayer XP or usable timing for '+row.name);
  return {kills,minutes,xp:kills*xp*(kind==='xp'?1+amount/100:1),points:kind==='points'?amount:0};
 }

@@ -16,10 +16,13 @@ test('the selected practice master leads to an actionable skip frequency and a w
  const p=core.practiceCharacter(data),plans=core.practicePlans(data,p);
  const step=i=>renderFirstHunt(data,p,plans,i,p.strategy,'konar');
  assert.match(step(2),/Konar[^<]*<\/strong> selected\. Continue to see/);
- const konar=plans.find(plan=>plan.master.id==='konar'),nagua=konar.rows.find(row=>row.name==='Lesser nagua');
- const partial=nagua.locationOutcomes.find(outcome=>outcome.location==='Crypt of Tonali').row;
+ const konar=plans.find(plan=>plan.master.id==='konar');
+ // The partial assignment changes when default completion methods change.
+ const partial=konar.rows.flatMap(r=>r.locationOutcomes?.map(o=>o.row)||[]).find(row=>row.skip>0&&row.skip<1);
+ assert.ok(partial?.method.location,'Konar should have a partial skip at a specific location');
+ assert.equal(step(5).match(/<li data-task="([^"]+)"/)?.[1],'waterfiends');
  const html=step(3);
- assert.ok(html.includes('Skip <strong>'+(partial.skip*100).toFixed(1)+'%</strong> of '+partial.name+' offers at Crypt of Tonali.'));
+ assert.ok(html.includes('Skip <strong>'+(partial.skip*100).toFixed(1)+'%</strong> of '+partial.name+' offers at '+partial.method.location+'.'));
  assert.match(html,/\d+ h \d+ min average wait/);
  assert.match(html,/Complete the rest/);
 });

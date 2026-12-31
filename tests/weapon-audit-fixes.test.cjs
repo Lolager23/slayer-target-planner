@@ -73,7 +73,7 @@ test('Zeal, maintained Soulreaper stacks and saturated heart are explicit valida
 test('chinchompas use reviewed pods while secondary-hit weapons disclose their remaining limitation',()=>{
  const t=setup(['Black chinchompa','Slayer helmet (i)'],'dust-devil','ranged','Catacombs of Kourend'),r=t.best();assert.ok(r.supported,r.reason);assert.equal(r.targets,8);assert.equal(r.aggregateDps,r.dps*8);assert.equal(r.effectiveTtk,r.ttk/8);
  const single=c.applyAreaDamage(r,t.record,{...t.location,multi:false},9);assert.equal(single.targets,1);assert.equal(single.aggregateDps,r.dps);
- const v=setup(['Venator bow','Amethyst arrows','Slayer helmet (i)'],'dust-devil','ranged','Catacombs of Kourend').best();assert.match(v.notes.join(' '),/Secondary-target hits.*not included/);assert.equal(v.targets,1);
+ const v=setup(['Venator bow','Amethyst arrows','Slayer helmet (i)'],'dust-devil','ranged','Catacombs of Kourend').best();assert.match(v.notes.join(' '),/two bounces/);assert.equal(v.targets,3);assert.ok(v.aggregateDps>v.dps*2);
  t.p.methods['dust devils']={...c.defaultMethod(c.catalogue,t.p,'dust devils'),variantId:'dust-devil',location:'Catacombs of Kourend',combatStyle:'ranged',delay:2};
  const method=c.withCalculatedTiming(t.p,c.catalogue.variants.find(v=>v.id==='dust-devil'),t.p.methods['dust devils']);assert.equal(method.calculated.targets,8);assert.equal(method.calculated.dps,r.aggregateDps);assert.equal(c.combatSeconds(1,method,0),r.ttk+2);assert.equal(c.combatSeconds(16,method,0),2*(r.ttk+2));
 });

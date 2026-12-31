@@ -57,7 +57,9 @@ export function openPicker(select:HTMLSelectElement,trigger:HTMLButtonElement,la
     list.replaceChildren();count.textContent=matches.length?`${matches.length} ${matches.length===1?'creature':'creatures'}`:'No matching creatures. Try another name.';
     matches.forEach((option,index)=>{const button=document.createElement('button');button.type='button';button.id=id+'-'+index;button.tabIndex=-1;button.setAttribute('role','option');button.disabled=option.disabled;button.innerHTML=creatureName(option.creatureId,option.name);button.onclick=()=>choose(index);list.append(button);});setActive(active);
   };
-  search.oninput=()=>{matches=all.filter(o=>o.name.toLowerCase().includes(search.value.trim().toLowerCase()));active=0;render();};
+  search.oninput=()=>{const needle=search.value.trim().toLowerCase();
+    const rank=(label:string)=>{const name=label.split(' · ')[0].toLowerCase();return name===needle?0:name.startsWith(needle)?1:name.includes(needle)?2:3;};
+    matches=all.filter(o=>o.name.toLowerCase().includes(needle)).sort((a,b)=>rank(a.name)-rank(b.name));active=0;render();};
   search.onkeydown=event=>{
     // Search inputs consume Escape to clear their text in some Chromium builds.
     // Close explicitly so cancelling is consistent with the picker guidance.
