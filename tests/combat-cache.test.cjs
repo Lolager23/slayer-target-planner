@@ -65,3 +65,20 @@ test('cache remains bounded with LRU eviction and callers cannot mutate stored r
  store.put('b','one',value);store.get('a','one');store.put('c','one',value);assert.equal(store.snapshot('b').entries.length,0);
  store.restore('c',store.snapshot('a'));assert.equal(store.get('c','three'),undefined);store.clear();assert.equal(store.snapshot('a').entries.length,0);
 });
+
+test('worker finishes unique DPS searches before publishing master plans and reports true reuse',()=>{
+ const guide=g.defaultGuideState(),cold=run(profile(),undefined,guide),warm=run(profile(),cold.snapshot,guide);
+ for(const {messages,final} of [cold,warm]){
+  const writes=messages.filter(m=>m.kind==='combat-cache');
+  const counts=final.combatCounts;
+  assert.equal(new Set(writes.map(m=>m.key)).size,writes.length);
+  assert.equal(counts.computed,writes.length);assert.equal(counts.remaining,0);
+  assert.ok(counts.shared>0);
+  assert.ok(messages.findLastIndex(m=>m.kind==='combat-cache')<messages.findIndex(m=>m.kind==='plan-ready'));
+  assert.ok(messages.some(m=>m.kind==='progress'&&m.combatCounts&&/remaining.*reused.*duplicates avoided/.test(m.current)));
+ }
+ assert.equal(warm.final.combatCounts.computed,0);
+ assert.equal(warm.final.combatCounts.shared,cold.final.combatCounts.shared);
+ assert.equal(warm.final.combatCounts.cached,cold.final.combatCounts.computed);
+ assert.deepEqual(warm.final.plans,cold.final.plans);
+});

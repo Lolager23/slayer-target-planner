@@ -67,6 +67,10 @@ When maximising Slayer XP, the comparison uses proposed blocks. **Best so far** 
 
 ## Gear DPS and task time
 
+The progress bar counts distinct DPS searches. **Calculated** counts new searches, **reused from cache** counts saved results, and **duplicates avoided** counts additional requests that share a result. Masters still use their own task sizes, weights, skips and points. While the background search runs, unfinished automatic methods show a provisional 5 DPS.
+
+Locations can share a result when combat conditions match. Creature form, Wilderness combat, heat protection and stack size can require separate searches. For example, Krystilia's Hellhounds use Wilderness bonuses. A saved location outside the Wilderness is flagged for that master. The Wilderness zombie estimate uses level 18 because the source lists levels 18 and 24 without assigning a level to each spawn.
+
 **Best in your Slots** performs a bounded search of usable owned gear, or assumed ordinary gear when that setting is enabled. It checks supported styles, ammunition, reviewed equipment requirements and required creature/location items. Explicit gear choices stay pinned while other slots are re-optimised.
 
 Under **Settings → Combat**, set **DPS value per prayer bonus** to allow prayer gear to replace a faster setup. The default is 0. At 0.05, gaining 8 prayer permits up to 0.4 DPS lost. The search compares actual aggregate DPS plus the preference multiplied by total setup prayer, so swaps use the net prayer gained. Stacked attacks use aggregate DPS. The preference applies to all combat styles, including tank setups, while required protection and pinned gear remain fixed. Comparisons show a separate sortable preference score; displayed DPS and kill time always use actual gear performance. This setting is saved per character and is not an estimate of potion cost or prayer duration.

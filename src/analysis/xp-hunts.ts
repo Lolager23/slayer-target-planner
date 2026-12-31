@@ -40,12 +40,17 @@ export function evaluateXp(master:Master,p:Profile,prepared:XpTask[],blocks:stri
  const hourly=(fn:(r:XpTask)=>number)=>!reason?sum(active,r=>r.probability*(1-r.skip)*fn(r))*60/minutes:null;
  return {master,rows,blocks,setupCost,slayerXpPerHour:hourly(r=>r.xp??0),killsPerHour:hourly(r=>r.meanKills),grossGpPerHour:kept.some(r=>r.gross===null)?null:hourly(r=>r.gross??0),netGpPerHour:kept.some(r=>r.net===null)?null:hourly(r=>r.net??0),pointsEarnedPerHour:!reason?earned*60/minutes:null,pointsSpentPerHour:!reason?spent*60/minutes:null,reason,quality:'Long-run full-task cycles; requests, skips, extensions, bracelets and travel included. Block search is bounded. Sustainable points use the steady-state reward cycle; current points/streaks are not a finite-session forecast. Loot is a partial dated estimate; net profit needs supply costs.'};
 }
-export function optimiseXpMaster(data:Catalogue,master:Master,p:Profile,progress?:(fraction:number,current:string)=>void):XpPlan{
+export function xpUnavailable(master:Master,p:Profile):string{
  const unsupported=master.id==='mortimer'&&p.mortimerTasks===null?'Enter completed Mortimer tasks to determine your unlocked modifiers.':p.cape?'Disable cape repeats for the stationary XP model.':!['none','sustainable','funded'].includes(p.strategy)?'XP hunts support complete-all, sustainable skips or an unlimited-funds benchmark; choose one of these strategies.':'';
+ if(unsupported)return unsupported;
+ const status=masterEligibility(master,p);if(status.failed.length)return status.failed.join('; ');
+ const pointsUnknown=pointRewardUnknown(master,p);if(pointsUnknown.length&&!p.assumeUnknown&&!negativeUnknowns(p)&&p.strategy==='sustainable')return pointsUnknown.join('; ');
+ return '';
+}
+export function optimiseXpMaster(data:Catalogue,master:Master,p:Profile,progress?:(fraction:number,current:string)=>void):XpPlan{
+ const unsupported=xpUnavailable(master,p);
  const empty=():XpPlan=>({master,rows:[],blocks:[],setupCost:0,slayerXpPerHour:null,grossGpPerHour:null,netGpPerHour:null,killsPerHour:null,pointsEarnedPerHour:null,pointsSpentPerHour:null,reason:unsupported,quality:''});
  if(unsupported)return empty();
- const status=masterEligibility(master,p);if(status.failed.length)return {...empty(),reason:status.failed.join('; ')};
- const pointsUnknown=pointRewardUnknown(master,p);if(pointsUnknown.length&&!p.assumeUnknown&&!negativeUnknowns(p)&&p.strategy==='sustainable')return {...empty(),reason:pointsUnknown.join('; ')};
  const scenario={...p,goal:{...p.goal,targets:[]}};
  const base=prepareRows(data,master,scenario),prepared:XpTask[]=[];
  for(const [index,parent]of base.entries()){

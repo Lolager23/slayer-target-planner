@@ -45,6 +45,7 @@ import {resolveAccess} from '../rules/access';
 import {GUIDE_KEY,GUIDE} from '../guide';
 import type {GuideCombat} from '../combat/guide';
 import {GearInspector} from './gear-inspector';
+import {combatSummary,type CombatCounts} from '../combat/planner-queue';
 import {CombatCacheStore,combatIdentity,combatCacheIdentity} from '../combat/cache';
 import type {GuideState} from '../guide/types';
 import {renderBank,gearBankSearch,type BankView} from './bank';
@@ -118,6 +119,7 @@ class AppState{
 
   gearPlanOverrides=new Map<string,Plan|undefined>();gearPendingVariants=new Set<string>();
   combatCache=new CombatCacheStore(5000);reusedCombat=false;restoredCalculations=false;
+  combatCounts?:CombatCounts;
   combatWorkIdentity='';combatCompleteIdentity='';combatRefreshTimer:ReturnType<typeof setTimeout>|undefined;
   liveOffer:OfferDraft={profileId:'',rolls:[]};
   xpPlans:XpPlan[]|undefined;xpMaster='';variantResult:AssignmentComparison|undefined;variantKey='';variantAssignment='basilisks';variantMaster='duradel';variantStyle='auto';variantSort='xp';
@@ -148,6 +150,8 @@ class AppState{
   cancel(channel?:string):void{for(const [key,w]of this.workers)if(!channel||key===channel){w.terminate();this.workers.delete(key);delete this.busy[key];}}
   warmCombat():void{
     const profile=this.profile,identity=combatIdentity(profile);
+    // XP compares all eligible variants itself. Avoid a simultaneous target queue.
+    if(profile.huntMode==='xp'&&this.route!=='setup'&&this.route!=='tutorial'){this.cancel('combat');return;}
     if(!profile.combat?.enabled||!profile.bank&&!profile.assumeAllGear)return;
     if(this.combatCompleteIdentity===identity||this.workers.has('combat')&&this.combatWorkIdentity===identity)return;
     this.cancel('combat');this.combatWorkIdentity=identity;this.run('combat','combat-warmup',profile);
@@ -170,6 +174,10 @@ class AppState{
       const result=event.data;
       if(result.kind==='combat-cache'){this.combatCache.put(cacheIdentity,result.key,result.result);if(channel==='combat')this.refreshCombatPlans();return;}
       if(result.fromCache)this.restoredCalculations=true;
+      if(result.combatCounts&&!result.fromCache){
+        const activePlan=channel==='plans'&&!this.workers.has('combat');
+        if(channel==='combat'||activePlan&&(!this.combatCounts||this.combatCounts.remaining||result.combatCounts.computed))this.combatCounts=result.combatCounts;
+      }
       if(result.kind==='progress'){this.busy[channel]={done:result.done,total:result.total,current:result.current||'Calculating'};renderStatus();return;}
       if(result.kind==='xp-plan-ready'){if(channel==='compare')return;this.xpPlans=[...(this.xpPlans||[]).filter(plan=>plan.master.id!==result.plan.master.id),result.plan];if(this.route==='plan'||this.route==='tasks'&&this.taskMaster===result.plan.master.id)renderBackground();return;}
       if(result.kind==='priority-gear'){if(this.gearKey===requestedGuideKey){this.gearResults=result.result;if(this.route==='guide')renderBackground();}return;}
@@ -236,7 +244,7 @@ class AppState{
     if(this.profile.huntMode==='xp'){this.xpPlans=undefined;this.gearPendingVariants.clear();this.run('gear','gear',this.profile,undefined,guideState);this.run('plans','xp-plans',this.profile);}else this.run('gear-selection','gear-selection',this.profile,undefined,guideState);renderContent();renderStatus();
   }
   changed(record=true,key=''):void{
-    this.gearPlanOverrides.clear();this.gearPendingVariants.clear();this.restoredCalculations=false;
+    this.gearPlanOverrides.clear();this.gearPendingVariants.clear();this.restoredCalculations=false;this.combatCounts=undefined;
     methodPreview.deactivate();
     if(this.route==='setup'&&!this.profile.setup)this.route='account';
     if(record)this.history.record({profiles:this.profiles,activeId:this.activeId},key);
@@ -325,11 +333,13 @@ function openFeedbackFix(fix:FeedbackFix):void{
 }
 
 function renderStatus():void{
-  if(state.route==='setup'){ $('status').textContent='Character setup · hunt calculations start when you finish or exit';return;}
-  if(state.route==='tutorial'){ $('status').textContent='Practice scenario';return;}
+  const background=state.busy.combat?.current;
+  if(state.route==='setup'){ $('status').textContent=background||'Character setup · hunt calculations start when you finish or exit';return;}
+  if(state.route==='tutorial'){ $('status').textContent=background?'Practice scenario / '+background:'Practice scenario';return;}
   const busy=Object.keys(state.busy).length>0;
-  const message=busy?'Provisional results · '+Object.entries(state.busy).map(([key,value])=>`${key==='gear-selection'?'Creature gear & affected masters':key}: ${Math.min(100,Math.floor(value.done/Math.max(1,value.total)*100))}% - ${value.current||'Calculating'}`).join(' · '):`${p().huntMode==='xp'&&state.xpPlans&&state.xpPlans.length<data.masters.length?'Partial XP results · '+state.xpPlans.length+' of '+data.masters.length+' checked':(p().huntMode==='xp'?(state.xpPlans?.length??0):state.plans.length)+' master plans'}${state.restoredCalculations?' · Saved calculations restored':state.reusedCombat?' · Reused combat results':''} · ${p().assumeUnknown?'Conditional assumptions enabled':'Confirmed facts required'}`;
-  updateCalculationStatus($('status'),message+(calculationCache.warning?' · '+calculationCache.warning:''),busy);
+  const message=busy?'Provisional results · '+Object.entries(state.busy).map(([key,value])=>`${key==='gear-selection'?'Creature gear & affected masters':key}: ${Math.min(100,Math.floor(value.done/Math.max(1,value.total)*100))}% - ${value.current||'Calculating'}`).join(' · '):`${p().huntMode==='xp'&&state.xpPlans&&state.xpPlans.length<data.masters.length?'Partial XP results · '+state.xpPlans.length+' of '+data.masters.length+' checked':(p().huntMode==='xp'?(state.xpPlans?.length??0):state.plans.length)+' master plans'}${state.restoredCalculations?' · Saved calculations restored':state.reusedCombat&&!state.combatCounts?' · Reused combat results':''} · ${p().assumeUnknown?'Conditional assumptions enabled':'Confirmed facts required'}`;
+  const summary=!busy&&state.combatCounts&&!state.combatCounts.remaining?' · '+combatSummary(state.combatCounts):'';
+  updateCalculationStatus($('status'),message+summary+(calculationCache.warning?' · '+calculationCache.warning:''),busy);
 }
 function renderContent(background=false):void{
   if(renderedRoute!==state.route)state.travelQuery='';

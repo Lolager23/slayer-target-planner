@@ -69,7 +69,7 @@ export function rankLocations(record:GuideRecord,form:GuideForm,state:GuideState
   const locationForm=levelMatches.filter(loc=>form.label.length>10&&loc.name.toLowerCase().includes(form.label.toLowerCase()));
   return (locationForm.length?locationForm:levelMatches).filter(loc=>{const key=loc.name.toLowerCase();if(seen.has(key))return false;seen.add(key);return true;}).map(loc=>{
     const review=locationReview(loc.name,loc.page),meta=['Wilderness God Wars Dungeon','Scorpia'].includes(review?.name||'')?undefined:LOCATION_NOTES.find(m=>m.match.test(review?.name||loc.name));
-    const wilderness=review?.name==='Ferox Enclave'?false:/wilderness/i.test(loc.region||'')||/wilderness|revenant|callisto|artio|vet[’']ion|calvar|venenatis|spindel|scorpia|web chasm|skeletal tomb|hunter.?s end|king black dragon|bone yard|demonic ruins|lava maze|resource area|dark warriors.? fortress|frozen waste|mage arena/i.test(loc.name);
+    const wilderness=review?.name==='Ferox Enclave'&&loc.name==='Ferox Enclave'?false:/wilderness/i.test(loc.region||'')||/wilderness|revenant|callisto|artio|vet[’']ion|calvar|venenatis|spindel|scorpia|web chasm|skeletal tomb|hunter.?s end|king black dragon|bone yard|demonic ruins|lava maze|resource area|dark warriors.? fortress|frozen waste|mage arena/i.test(loc.name);
     const riskKnown=wilderness||!!loc.region||!!meta;
     const limited=loc.limited||/quest encounter|random spawn|trap spawn|boss summon|summoned/i.test(loc.name);
     const access=p?locationAccess(loc.name,p,loc.page):null;

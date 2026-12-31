@@ -301,7 +301,7 @@ dialog[aria-labelledby=replace-block-title]{max-width:min(460px,94vw)}
 
 /* Keep worker progress and forms stable while the player interacts. */
 .statusline{height:62px;min-height:62px;max-height:62px;overflow:hidden;flex-wrap:nowrap}
-.statusline>span{min-width:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.statusline>span{min-width:0;flex:1;white-space:normal;line-height:1.45;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
 .statusline>button{flex-shrink:0;min-height:42px}
 .master-setup{grid-column:1/-1}.master-setup select{max-width:460px}.master-question{max-width:650px;padding:16px;margin:18px 0;border:1px solid var(--notice-border);border-radius:8px}.master-setup>.small{margin-top:12px}.all-account-facts{margin:20px 0}
 .practical-forecast h3{font-size:22px}.secondary-offer-estimate span{font-size:14px}.secondary-offer-estimate{opacity:.85}
