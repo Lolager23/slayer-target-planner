@@ -3,6 +3,7 @@ import {locationAccess} from '../rules/location-pool';
 import {negativeUnknowns,unknownWarnings} from '../rules/unknown-policy';
 import {addKonarOutcomes,locationActions,assignLocationProbabilities} from './konar-outcomes';
 import {KONAR_AUDIT} from '../rules/konar-locations';
+import {wildernessChoice} from '../combat/wilderness';
 import {withCalculatedTiming} from '../combat/timing';
 import {configuredMethod,prioritisedTasks} from '../combat/priority';
 import type {Catalogue,Master,Profile,Row,Plan} from '../domain/types';
@@ -25,8 +26,8 @@ export function prepareRows(data:Catalogue,m:Master,p:Profile,progress?:(done:nu
   const rows=prepareBaseRows(data,m,p,(done,_,current)=>progress?.(done,total,current));let done=m.tasks.length;
   return addKonarOutcomes(data,m,p,rows,(master,scenario)=>prepareBaseRows(data,master,scenario),current=>progress?.(done++,total,'Konar location / '+current));
 }
-function prepareBaseRows(data:Catalogue,m:Master,p:Profile,progress?:(done:number,total:number,current:string)=>void):Row[]{
-  const rows=prioritisedTasks(m,p).map((entry,index)=>{
+/** Resolve the method without computing gear, quantities or task duration. */
+export function taskSelection(data:Catalogue,m:Master,p:Profile,entry:Master['tasks'][number]){
     const a=data.assignments.find(a=>a.id===entry.id)!;
     const targets=p.goal.targets.filter(t=>t.assignmentId===entry.id);
     const ordered=[...targets].sort((a,b)=>b.priority-a.priority);
@@ -36,11 +37,20 @@ function prepareBaseRows(data:Catalogue,m:Master,p:Profile,progress?:(done:numbe
     let v=data.variants.find(v=>v.id===method.variantId)!;
     if(!target&&!p.methods[entry.id]&&!p.methods[entry.id+'::'+variantId]){
       const available=a.variantIds.map(id=>data.variants.find(v=>v.id===id)!).map(variant=>({variant,status:variantEligibility(variant,p,m,entry.id)})).filter(choice=>choice.status.eligible);
-      const confirmed=available.filter(choice=>!choice.status.unknown.length),choices=confirmed.length?confirmed:available;
+      const legal=m.id==='krystilia'?available.filter(({variant})=>wildernessChoice(p,variant,'').location):available;
+      const pool=legal.length?legal:available;
+      const confirmed=pool.filter(choice=>!choice.status.unknown.length),choices=confirmed.length?confirmed:pool;
       // A low-HP unreviewed spawn must not displace a confirmed ordinary method.
       if(choices.length){v=choices.map(choice=>choice.variant).reduce((best,next)=>best.hp/best.multiplier<=next.hp/next.multiplier?best:next);method={...method,...p.methods[entry.id+'::'+v.id],variantId:v.id};}
     }
     method.extended=p.extensions?.[entry.id]??method.extended;
+    const wild=m.id==='krystilia'?wildernessChoice(p,v,method.location):undefined;
+    return {a,v,method,target,wild};
+}
+function prepareBaseRows(data:Catalogue,m:Master,p:Profile,progress?:(done:number,total:number,current:string)=>void):Row[]{
+  const rows=prioritisedTasks(m,p).map((entry,index)=>{
+    const {a,v,target,wild,method:chosen}=taskSelection(data,m,p,entry);
+    let method=chosen;
     const eligibility=check(entry.requirements,p),variant=variantEligibility(v,p,m,entry.id),loc=locationFraction(entry,v,method,m,p);
     if(m.id==='konar'&&entry.locations?.length&&entry.locations.every(l=>resolveAccess('location:'+l,p).value===0))eligibility.failed.push('No accessible assignment location');
     const methodAccess=method.location?(p.restrictBasicAccess?locationAccess(method.location,p):resolveAccess('location:'+method.location,p)):null;
@@ -51,9 +61,10 @@ function prepareBaseRows(data:Catalogue,m:Master,p:Profile,progress?:(done:numbe
     if(methodAccess?.value===null)variant.unknown.push(`Method location ${method.location}: ${methodAccess.reason}`);
     const locationRestriction=methodLocationRestriction(v,m,method.location);
     if(locationRestriction)variant.failed.push(locationRestriction);
+    else if(wild?.invalid&&wild.reason)variant.failed.push(wild.reason);
     variant.eligible=!variant.failed.length;
     progress?.(index,m.tasks.length,v.name);
-    method=withCalculatedTiming(p,v,method);
+    method=withCalculatedTiming(p,v,method,wild);
     const timing=taskTiming(entry,v,method);
     const modifier=modifierKinds(p.mortimerTasks??0,entry);
     let reward=basePoints(m,p)*1.775;

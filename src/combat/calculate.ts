@@ -18,6 +18,19 @@ const npcList=monsters();
 const normal=(s:string)=>s.toLowerCase().replace(/[’‘]/g,"'").replace(/[^a-z0-9]/g,'');
 const npcIndex=new Map<string,Record<string,any>[]>();
 for(const npc of npcList){const key=normal(npc.name);npcIndex.set(key,[...(npcIndex.get(key)||[]),npc]);}
+/** Some guide records retain only the lowest-level form. Fill combat fields
+ * from the same pinned NPC table used by monsterFor, never from a different level. */
+export function additionalCombatForm(record:GuideRecord,npcId:number,level:number):GuideForm{
+ const npc=npcList.find(n=>n.id===npcId&&n.name===record.name);
+ if(!npc)throw Error('Missing combat form for '+record.name+' ('+npcId+')');
+ const {skills,defensive}=npc;
+ return {...record.forms[0],id:'npc-'+npc.id,label:npc.version,combat:level,combatText:String(level),
+  att:skills.atk,str:skills.str,def:skills.def,mage:skills.magic,range:skills.ranged,hitpoints:skills.hp,size:npc.size,
+  dstab:defensive.stab,dslash:defensive.slash,dcrush:defensive.crush,dmagic:defensive.magic,
+  dlight:defensive.light,dstandard:defensive.standard,dheavy:defensive.heavy,
+  'attack style':npc.style,'attack speed':npc.speed,attackSpeedText:String(npc.speed),'max hit':String(npc.maxHit),
+  elementalweaknesstype:npc.weakness?.element??null,elementalweaknesspercent:npc.weakness?.severity??null};
+}
 const npcCache=new WeakMap<GuideForm,Record<string,any>>();
 export function monsterFor(record:GuideRecord,form:GuideForm):Record<string,any>|undefined{
  const cached=npcCache.get(form);if(cached)return structuredClone(cached);

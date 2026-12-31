@@ -24,6 +24,7 @@ export function combatCacheIdentity(p:Profile):string{
 export class CombatCacheStore {
  private contexts=new Map<string,Map<string,CombatResult>>();
  constructor(private entryLimit=5000,private contextLimit=3){}
+ has(identity:string,key:string):boolean{return this.contexts.get(identity)?.has(key)??false;}
  get(identity:string,key:string):CombatResult|undefined{
   const entries=this.contexts.get(identity),value=entries?.get(key);if(!value)return;
   entries!.delete(key);entries!.set(key,value);this.touch(identity,entries!);return structuredClone(value);

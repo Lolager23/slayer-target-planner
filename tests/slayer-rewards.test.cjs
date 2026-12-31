@@ -73,6 +73,10 @@ test('actual worker publishes XP plans and variant comparisons with progress and
  const run=request=>{const messages=[],self={postMessage:m=>messages.push(structuredClone(m))};vm.runInNewContext(source,{self,structuredClone,console});self.onmessage({data:{id:1,profile:p,...request}});assert.equal(messages.some(m=>m.kind==='error'),false,JSON.stringify(messages.filter(m=>m.kind==='error')));return messages;};
  const variants=run({kind:'assignment-comparison',assignmentId:'hellhounds',masterId:'duradel',style:'melee'});assert.ok(variants.some(m=>m.kind==='progress'&&m.current.includes('Hellhound')));assert.equal(variants.at(-1).result.rows[0].style,'melee');
  const xp=run({kind:'xp-plans'});assert.equal(xp.at(-1).plans.length,d.masters.length);assert.equal(xp.filter(m=>m.kind==='xp-plan-ready').length,d.masters.length);assert.ok(xp.some(m=>m.kind==='progress'));assert.ok(xp.at(-1).plans.some(p=>p.slayerXpPerHour>0));
+ const jobs=xp.filter(m=>m.kind==='combat-cache');
+ assert.ok(jobs.length>0);assert.equal(xp.at(-1).combatCounts.computed,jobs.length);
+ assert.equal(new Set(jobs.map(m=>m.key)).size,jobs.length);
+ assert.ok(xp.findLastIndex(m=>m.kind==='combat-cache')<xp.findIndex(m=>m.kind==='xp-plan-ready'));
  const completed=xp.at(-1).plans.slice(0,-1);
  const resumed=run({kind:'xp-plans',completedXp:completed});
  const ready=resumed.filter(m=>m.kind==='xp-plan-ready');

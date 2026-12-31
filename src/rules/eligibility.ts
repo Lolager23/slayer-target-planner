@@ -38,7 +38,10 @@ export function blockSlots(master:Master,p:Profile):{slots:number;unknown:boolea
 export function variantEligibility(v:Variant,p:Profile,master:Master,assignmentId?:string):Eligibility{
   const status=check(v.requirements,p);
   if(allVariantLocationsDisabled(v.id,p))status.failed.push('All reviewed locations for this creature are disabled or inaccessible in this character’s location pool.');
-  if(v.masterAssignments&&(!v.masterAssignments[master.id]||assignmentId&&!v.masterAssignments[master.id].includes(assignmentId)))status.failed.push("This master/assignment has no reviewed mapping to this variant");
+  // The Nechryael task source lists Krystilia and the Greater form in the
+  // Wilderness Slayer Cave. The original master map only lists the tower form.
+  const wildGreater=master.id==='krystilia'&&v.id==='greater-nechryael'&&(!assignmentId||assignmentId==='nechryael');
+  if(!wildGreater&&v.masterAssignments&&(!v.masterAssignments[master.id]||assignmentId&&!v.masterAssignments[master.id].includes(assignmentId)))status.failed.push("This master/assignment has no reviewed mapping to this variant");
   if(v.id==='boss-pool'&&p.goal.targets.some(t=>t.variantId===v.id))status.failed.push('Select a directly mapped creature assignment; specific boss secondary rolls are not supported.');
   if(master.id==='krystilia'&&['demonic-gorilla','tormented-demon','cerberus','kraken','alchemical-hydra','basilisk-knight','baby-black-dragon','baby-blue-dragon'].includes(v.id))status.failed.push('Variant is outside the Wilderness assignment area');
   if(master.id==='konar'&&v.id==='tormented-demon')status.failed.push('Konar cannot assign the Ancient Guthixian Temple');

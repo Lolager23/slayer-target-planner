@@ -1,3 +1,4 @@
+import {combatSummary,preparePlannerCombat,type CombatCounts} from './combat/planner-queue';
 import {optimiseXpMaster} from './analysis/xp-hunts';
 import {compareAssignment} from './analysis/assignment-comparison';
 import {workerPublisher} from './worker-messages';
@@ -25,29 +26,39 @@ self.onmessage=async(event:MessageEvent)=>{
   try{
     restoreCombatCache(profile,combatCache);
     deferCombatTiming(provisionalCombat===true);
-    const identity=combatCacheIdentity(profile);let calculated=0;
-    observeCombatCache((signature,key,result)=>{if(signature===identity){calculated++;publish({id,kind:'combat-cache',key,result});}});
+    const identity=combatCacheIdentity(profile),newKeys=new Set<string>(),reusedKeys=new Set<string>();let calculated=0;
+    observeCombatCache((signature,key,result)=>{
+      if(signature===identity){calculated++;newKeys.add(key);publish({id,kind:'combat-cache',key,result});}
+    },(signature,key)=>{
+      if(signature===identity&&!newKeys.has(key))reusedKeys.add(key);
+    });
+    const prepareDps=(masters:typeof catalogue.masters,start:number,masterSteps:number)=>{
+      const extraSteps=start-newKeys.size;
+      const progress=(counts:CombatCounts,current:string)=>{
+        const searches=counts.remaining+counts.computed;
+        publish({id,kind:'progress',done:extraSteps+counts.computed,total:Math.max(1,extraSteps+searches+masterSteps),
+          current:combatSummary(counts)+' / '+current,combatCounts:counts});
+      };
+      return preparePlannerCombat(catalogue,profile,masters,kind==='xp-plans',progress,newKeys,reusedKeys);
+    };
     if(kind==='xp-plans'){
       // A cancelled comparison may already have completed several masters.
       // AppState discards these snapshots on every change to the inputs.
       const plans:ReturnType<typeof optimiseXpMaster>[]=[...(event.data.completedXp||[])];
-      for(const master of catalogue.masters){
-        if(plans.some(plan=>plan.master.id===master.id))continue;
+      const remaining=catalogue.masters.filter(master=>!plans.some(plan=>plan.master.id===master.id));
+      const counts=prepareDps(remaining,plans.length,remaining.length);
+      for(const master of remaining){
         const index=plans.length;
-        plans.push(optimiseXpMaster(catalogue,master,profile,(fraction,current)=>publish({id,kind:'progress',done:index+fraction,total:catalogue.masters.length,current:master.name+' / '+current})));
+        plans.push(optimiseXpMaster(catalogue,master,profile,(fraction,current)=>publish({id,kind:'progress',done:counts.computed+index+fraction,total:counts.computed+catalogue.masters.length,current:master.name+' / '+current})));
         publish({id,kind:'xp-plan-ready',plan:plans.at(-1)});
       }
-      publish({id,kind,plans});
+      publish({id,kind,plans,combatCounts:counts,combatCalculated:calculated});
     }else if(kind==='assignment-comparison'){
       const result=compareAssignment(catalogue,profile,assignmentId!,masterId,event.data.style||'auto',(done,total,current)=>publish({id,kind:'progress',done,total,current}));publish({id,kind,result});
     }else if(kind==='combat-warmup'){
-      const offset=preparePriorityCombat(catalogue,profile,guide,guideFirst===true,(done,total,current)=>publish({id,kind:'progress',done,total:total+catalogue.masters.reduce((n,m)=>n+m.tasks.length,0),current}),result=>publish({id,kind:'priority-gear',result}));
-      const total=offset+catalogue.masters.reduce((n,m)=>n+m.tasks.length,0);let done=offset;
-      for(const master of prioritisedMasters(catalogue,profile)){
-        prepareRows(catalogue,master,profile,(n,count,current)=>publish({id,kind:'progress',done:done+master.tasks.length*n/Math.max(1,count),total,current:'Background DPS / '+master.name+' / '+current}));
-        done+=master.tasks.length;
-      }
-      publish({id,kind,combatCalculated:calculated});
+      const offset=preparePriorityCombat(catalogue,profile,guide,guideFirst===true,(done,total,current)=>publish({id,kind:'progress',done,total,current}),result=>publish({id,kind:'priority-gear',result}));
+      const counts=prepareDps(prioritisedMasters(catalogue,profile),offset,0);
+      publish({id,kind,combatCalculated:calculated,combatCounts:counts});
     }else if(kind==='method-timing'){
       const name=catalogue.variants.find(v=>v.id===variantId)?.name||'selected method';
       publish({id,kind:'progress',done:0,total:1,current:'Calculating '+name+' / selected completion method'});
@@ -78,17 +89,20 @@ self.onmessage=async(event:MessageEvent)=>{
       }
       publish({id,kind,plans,combatCalculated:calculated});
     }else if(kind==='plans'){
-      const offset=provisionalCombat?0:preparePriorityCombat(catalogue,profile,guide,guideFirst===true,(done,total,current)=>publish({id,kind:'progress',done,total,current}),result=>publish({id,kind:'priority-gear',result}));
-      const plans=[],total=offset+catalogue.masters.length;
-      for(const [index,master]of prioritisedMasters(catalogue,profile).entries()){
+      const priority=provisionalCombat?0:preparePriorityCombat(catalogue,profile,guide,guideFirst===true,(done,total,current)=>publish({id,kind:'progress',done,total,current}),result=>publish({id,kind:'priority-gear',result}));
+      const masters=prioritisedMasters(catalogue,profile);
+      const prioritySearches=newKeys.size;
+      const counts=provisionalCombat?undefined:prepareDps(masters,priority,masters.length);
+      const plans=[],offset=priority-prioritySearches+(counts?.computed??0),total=offset+masters.length;
+      for(const [index,master]of masters.entries()){
         publish({id,kind:'progress',done:offset+index,total,current:master.name+' / preparing methods'});
-        const plan=optimise(catalogue,master,profile,master.id==='mortimer'?60:250,(fraction,current)=>publish({id,kind:'progress',done:offset+index+.9*fraction,total,current:master.name+' / '+current}));
+        const plan=optimise(catalogue,master,profile,master.id==='mortimer'?60:250,(fraction,current)=>publish({id,kind:'progress',done:offset+index+.9*fraction,total,current:master.name+' / '+current.replace(/^Gear \/ /,'Task timing / ')}));
         publish({id,kind:'progress',done:offset+index+.9,total,current:master.name+' / Comparing task extensions'});
         plans.push(reviewed(plan,profile));
         publish({id,kind:'plan-ready',plan:plans[plans.length-1]});
         publish({id,kind:'progress',done:offset+plans.length,total,current:master.name+' / finished'});
       }
-      publish({id,kind:'plans',plans,combatCalculated:calculated,combatRestored:combatCache?.identity===identity?combatCache.entries.length:0});
+      publish({id,kind:'plans',plans,combatCounts:counts,combatCalculated:calculated,combatRestored:combatCache?.identity===identity?combatCache.entries.length:0});
     }else if(kind==='hunt'){const master=catalogue.masters.find(m=>m.id===masterId)!;publish({id,kind:'progress',done:0,total:1,current:'Preparing full-hunt search / '+master.name});const found=searchHunt(catalogue,master,profile,(done,total)=>publish({id,kind:'progress',done,total,current:'Searching full-hunt block candidates'}));found.plan=reviewed(found.plan,profile);publish({id,kind:'hunt',...found,masterId});
     }else if(kind==='strategies'){
       const master=catalogue.masters.find(m=>m.id===masterId)!;

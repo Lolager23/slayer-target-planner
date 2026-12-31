@@ -12,7 +12,7 @@ import {isBlowpipe,isCrossbow,rangedWeaponCandidates,rangedAmmoSlotCandidates,is
 export {usableAmmo} from './ranged';
 import {fightPlan} from '../guide/model';
 import {fallbackArmour,compareLoadoutSustain,defenceBasis,type ArmourPriority,type ArmourContext} from './armour';
-import {applyAreaDamage} from './area-damage';
+import {applyAreaDamage,podSize} from './area-damage';
 import {automaticRequirements,equipmentRequirementWarnings,requirementDescription} from './gear-requirements';
 import type {Profile} from '../domain/types';
 import type {GuideRecord,GuideForm,GuideState,LocationPlan,GearSet,Family} from '../guide/types';
@@ -27,8 +27,12 @@ import {CombatCacheStore,combatCacheIdentity,type CombatCacheSnapshot} from './c
 
 const cache=new CombatCacheStore();
 let cacheObserver:((identity:string,key:string,result:CombatResult)=>void)|undefined;
-export function observeCombatCache(observer:typeof cacheObserver):void{cacheObserver=observer;}
+let reuseObserver:((identity:string,key:string)=>void)|undefined;
+export function observeCombatCache(observer:typeof cacheObserver,reuse?:typeof reuseObserver):void{
+ cacheObserver=observer;reuseObserver=reuse;
+}
 export function restoreCombatCache(p:Profile,snapshot?:CombatCacheSnapshot):void{cache.restore(combatCacheIdentity(p),snapshot);}
+export function hasOwnedGear(identity:string,key:string):boolean{return cache.has(identity,key);}
 export function clearCombatCache():void{cache.clear();}
 export function requirementSlots(record:GuideRecord,state:GuideState,location?:LocationPlan,p?:Profile):Partial<Record<EquipmentSlot,(i:EquipmentItem)=>boolean>>{
  const m=encounter(record),slots:Partial<Record<EquipmentSlot,(i:EquipmentItem)=>boolean>>={};
@@ -37,7 +41,7 @@ export function requirementSlots(record:GuideRecord,state:GuideState,location?:L
  if(m.head)slots.head=i=>i.name.toLowerCase()===m.head!.toLowerCase()||/slayer helmet/i.test(i.name);
  if(m.neck)slots.neck=i=>i.name.toLowerCase()===m.neck!.toLowerCase();
  if(m.boots)slots.feet=i=>i.name.toLowerCase()===m.boots!.toLowerCase();
- if(location&&/karuulm/i.test(location.name)&&p?.diaries.kourend!==1)slots.feet=i=>/boots of (stone|brimstone)|granite boots/i.test(i.name);
+ if(needsHeatProtection(p,location))slots.feet=i=>/boots of (stone|brimstone)|granite boots/i.test(i.name);
  if(m.shayzien)for(const slot of ['head','body','legs','hands','feet'] as const)slots[slot]=i=>/shayzien.*\(5\)/i.test(i.name);
  if(m.shayzien&&p?.diaries.kourend===1)slots.head=i=>/shayzien.*\(5\)|slayer helmet/i.test(i.name);
  if(['turoth','kurask'].includes(record.id))slots.weapon=leafyWeapon;
@@ -72,18 +76,31 @@ function setSeeds(base:Loadout,owned:EquipmentItem[],required:Partial<Record<Equ
  if(weapon.name==='Dual macuahuitl')add(['Blood Moon helm','Blood Moon chestplate','Blood Moon tassets']);
  return result;
 }
-function ownedCacheKey(p:Profile,record:GuideRecord,form:GuideForm,state:GuideState,location?:LocationPlan,priority?:ArmourPriority):string{
+function needsHeatProtection(p?:Profile,location?:LocationPlan):boolean{
+ return !!location&&/karuulm/i.test(location.name)&&p?.diaries.kourend!==1;
+}
+// Different entrances can share a search. Keep route-specific notes out of the stored result.
+export function ownedCacheKey(p:Profile,record:GuideRecord,form:GuideForm,state:GuideState,location?:LocationPlan,priority?:ArmourPriority):string{
  const mode=priority??fightPlan(record,form,state,location).defence;
  const family=state.approach==='auto'?'auto':state.approach.split('-')[0];
- return JSON.stringify([record.id,form.id,family,ammunitionMinimumKey(p,family),mode,state.onTask,location?.name,state.stackSize,family==='auto'?p.gearOverrides?.[record.id]:p.gearOverrides?.[record.id]?.[family as Family],family==='auto'||family==='magic'?p.spellOverrides?.[record.id]:undefined]);
+ return JSON.stringify([record.id,form.id,family,ammunitionMinimumKey(p,family),mode,state.onTask,isWildernessCombat(record,location),podSize(record,location,state.stackSize),needsHeatProtection(p,location),family==='auto'?p.gearOverrides?.[record.id]:p.gearOverrides?.[record.id]?.[family as Family],family==='auto'||family==='magic'?p.spellOverrides?.[record.id]:undefined]);
+}
+function forLocation(result:CombatResult,p:Profile,record:GuideRecord,state:GuideState,location?:LocationPlan):CombatResult{
+ if(!result.supported)return result;
+ const copy=applyAreaDamage(result,record,location,state.stackSize);
+ copy.equipmentWarnings=equipmentRequirementWarnings(record,location,requirementSlots(record,state,location,p),copy.loadout);
+ copy.notes.push(...copy.equipmentWarnings);
+ return copy;
 }
 export function cachedOwnedGear(p:Profile,record:GuideRecord,form:GuideForm,state:GuideState,location?:LocationPlan,priority?:ArmourPriority):CombatResult|undefined{
- return cache.get(combatCacheIdentity(p),ownedCacheKey(p,record,form,state,location,priority));
+ const saved=cache.get(combatCacheIdentity(p),ownedCacheKey(p,record,form,state,location,priority));
+ return saved&&forLocation(saved,p,record,state,location);
 }
 export function bestOwnedGear(p:Profile,record:GuideRecord,form:GuideForm,state:GuideState,location?:LocationPlan,priority?:ArmourPriority):CombatResult{
  const signature=combatCacheIdentity(p),key=ownedCacheKey(p,record,form,state,location,priority);
- const saved=cache.get(signature,key);if(saved)return saved;
- const result=search(p,record,form,state,location,priority);cache.put(signature,key,result);cacheObserver?.(signature,key,structuredClone(result));return structuredClone(result);
+ const saved=cache.get(signature,key);
+ if(saved){reuseObserver?.(signature,key);return forLocation(saved,p,record,state,location);}
+ const result=search(p,record,form,state,location,priority);cache.put(signature,key,result);cacheObserver?.(signature,key,structuredClone(result));return forLocation(result,p,record,state,location);
 }
 function search(p:Profile,record:GuideRecord,form:GuideForm,state:GuideState,location?:LocationPlan,priority?:ArmourPriority):CombatResult{
  const requestedFamily=state.approach==='auto'?undefined:state.approach.split('-')[0] as Family;
@@ -164,13 +181,12 @@ function search(p:Profile,record:GuideRecord,form:GuideForm,state:GuideState,loc
   }
  }
  if(!best.supported)return best;
- const result=applyAreaDamage(calculateCombat(p,record,form,best.loadout,best.style,best.spell,state.onTask,isWildernessCombat(record,location)),record,location,state.stackSize);
+ const result=calculateCombat(p,record,form,best.loadout,best.style,best.spell,state.onTask,isWildernessCombat(record,location));
  const savedChoices=p.gearOverrides?.[record.id]?.[result.family as Family];
- result.equipmentWarnings=equipmentRequirementWarnings(record,location,requirements,result.loadout);
- result.notes.push(...result.equipmentWarnings);
+
  if(savedChoices&&Object.values(savedChoices).some(id=>{const item=equipmentItem(id!);return item&&!relevant(item);}))result.notes.push('Saved choices without combat benefit in this encounter were ignored. The bank and saved choices are unchanged; reset this style to clear those choices.');
  if(savedChoices)result.notes.push('Combat-relevant saved gear choices for this creature/style are held fixed; remaining slots are optimised automatically. Reset gear choices to restore automatic selection.');
- if(prayerValue>0)result.notes.push('Prayer preference: '+prayerValue+' DPS per net prayer bonus. Recommendation score = '+(result.aggregateDps??result.dps).toFixed(3)+' actual '+((result.targets??1)>1?'aggregate ':'')+'DPS + '+loadoutPrayer(result.loadout)+' total prayer x '+prayerValue+' = '+rank(result).toFixed(3)+'. Preference score is not damage; displayed DPS and kill time use the actual setup. Pinned gear and required protection remain in force.');
+ if(prayerValue>0){const scored=applyAreaDamage(result,record,location,state.stackSize);result.notes.push('Prayer preference: '+prayerValue+' DPS per net prayer bonus. Recommendation score = '+(scored.aggregateDps??scored.dps).toFixed(3)+' actual '+((scored.targets??1)>1?'aggregate ':'')+'DPS + '+loadoutPrayer(result.loadout)+' total prayer x '+prayerValue+' = '+rank(scored).toFixed(3)+'. Preference score is not damage; displayed DPS and kill time use the actual setup. Pinned gear and required protection remain in force.');}
  result.armourPriority=mode;result.armourFallback=best.armourFallback;
  result.notes.push('Armour defence ranking: '+defenceBasis(form)+' for '+(form['attack style']||'unknown attack style')+'. Multiple relevant defence types are averaged equally; attack frequencies and damage taken are not modelled.');
  if(best.armourFallback?.length)result.notes.push('Armour fallback ('+(mode==='prayer'?'prayer bonus first':'defence against listed attacks first')+'): '+best.armourFallback.map(slot=>slotNames[slot]+' / '+equipmentItem(result.loadout[slot]!)!.name).join('; ')+'. These slots were not DPS upgrades. Displayed DPS and kill time include the selected armour and any accuracy penalties.');
