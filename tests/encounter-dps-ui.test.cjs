@@ -46,7 +46,13 @@ app.whenReady().then(async()=>{
  assert.equal(await js('document.querySelector("#data-assumptions").getBoundingClientRect().top < document.querySelector("#mortimer-modifiers").getBoundingClientRect().top'),true);
  await js('document.querySelector("[data-route=plan]").click()');
  await wait('document.querySelector(".active-timing")?.textContent.includes("Manual rate · Measured kills/hour")');
- await js('document.querySelector("[data-hunt-picker]").click();let field=document.querySelector(".creature-dialog input");field.value="Kraken";field.dispatchEvent(new Event("input",{bubbles:true}));for(const key of ["ArrowDown","Enter"])field.dispatchEvent(new KeyboardEvent("keydown",{key,bubbles:true}));');
+ await js('document.querySelector("[data-hunt-picker]").click();let field=document.querySelector(".creature-dialog input");field.value="Kraken";field.dispatchEvent(new Event("input",{bubbles:true}));');
+ const highlighted=()=>js('document.getElementById(field.getAttribute("aria-activedescendant")).textContent.trim().split(" · ")[0]');
+ const press=key=>js('field.dispatchEvent(new KeyboardEvent("keydown",{key:'+JSON.stringify(key)+',bubbles:true}))');
+ assert.equal(await highlighted(),'Kraken');
+ await press('ArrowDown');assert.equal(await highlighted(),'Cave kraken');
+ await press('ArrowUp');assert.equal(await highlighted(),'Kraken');
+ await press('Enter');
  await wait('document.activeElement?.dataset.huntPicker==="0" && document.activeElement.textContent.includes("Kraken")');
  await js('document.querySelector(".hunt-preparation [data-current-hunt]").click()');
  await wait('document.querySelector("#reward-assignment")?.value==="cave kraken"');
