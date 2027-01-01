@@ -27,8 +27,11 @@ export function calculationInputs(request:CalculationRequest):unknown{
  if(request.kind==='method-timing')return [settings,{...combat,form:profile.creatureForms?.[request.variantId],gear:profile.gearOverrides?.[request.variantId],spell:profile.spellOverrides?.[request.variantId]},configuredMethod(catalogue as Catalogue,profile,request.assignmentId,request.variantId)];
  if(request.kind==='gear'||request.kind==='gear-detail')return [settings,{...combat,method:guide&&guideMethodInputs(profile,guide),gear:profile.gearOverrides?.[guide?.variantId],spell:profile.spellOverrides?.[guide?.variantId]},guide];
  // The guide is only a priority pre-calculation for plans, never a hunt input.
- const {variantId,variantIds,...plannerSettings}=settings;
- return [request.kind==='gear-selection'?settings:plannerSettings,{...facts,questPointAllowance:questPointAllowance(profile),travel:travelIdentity(profile),bank:combatIdentity(profile),importedQuests:Object.fromEntries([...new Set([...Object.keys(profile.quests),...Object.keys(questImport?.states||{})])].map(key=>[key,profile.quests[key]??questImport?.states[key]??null]))},request.kind==='gear-selection'?guide:undefined];
+ const {variantId,variantIds,refreshMasterIds,proposalChoices,...plannerSettings}=settings;
+ // Only the points objective uses session length in the analytical optimiser.
+ // Simulated hunts, strategy comparisons and trials keep every simulation input.
+ const inputs=request.kind==='plans'?{...facts,simulation:profile.objective==='points'?{sessionHours:profile.simulation.sessionHours}:undefined}:facts;
+ return [request.kind==='gear-selection'?settings:plannerSettings,{...inputs,questPointAllowance:questPointAllowance(profile),travel:travelIdentity(profile),bank:combatIdentity(profile),importedQuests:Object.fromEntries([...new Set([...Object.keys(profile.quests),...Object.keys(questImport?.states||{})])].map(key=>[key,profile.quests[key]??questImport?.states[key]??null]))},request.kind==='gear-selection'?guide:undefined];
 }
 async function digest(value:string):Promise<string>{
  if(typeof crypto==='undefined'||!crypto.subtle)return value;

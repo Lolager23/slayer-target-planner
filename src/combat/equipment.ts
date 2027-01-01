@@ -35,7 +35,13 @@ export function equipmentDisplayName(item:EquipmentItem):string{
  const poison=/^Poison(\+{0,2})$/i.exec(item.version);
  return poison?item.name+'(p'+poison[1]+')':item.name;
 }
+const labelMatches=new Map<string,EquipmentItem|undefined>();
 export function itemForLabel(label:string):EquipmentItem|undefined{
+ const key=label.toLowerCase();
+ if(!labelMatches.has(key))labelMatches.set(key,findLabel(label));
+ return labelMatches.get(key);
+}
+function findLabel(label:string):EquipmentItem|undefined{
  const alias=Object.entries(itemArt.aliases).find(([name])=>name.toLowerCase()===label.toLowerCase())?.[1];
  if(alias?.itemId)return equipmentItem(alias.itemId);
  return ITEMS.filter(i=>i.name.toLowerCase()===label.toLowerCase()&&!/broken|uncharged|inactive|\b0\b/i.test(i.version)).sort((a,b)=>Number(!!a.version&&a.version.toLowerCase()!=='normal')-Number(!!b.version&&b.version.toLowerCase()!=='normal')||a.id-b.id)[0];

@@ -104,11 +104,23 @@ export function completionFallbacks(data:Catalogue,m:Master,p:Profile,rows:Row[]
   for(const row of rows){const other=alternatives.find(r=>r.id===row.id);if(other&&row.isTarget&&row.targetFraction<1)result.set(row,other);}
   return result;
 }
-export function buildFillerPlan(data:Catalogue,m:Master,p:Profile,blocks:string[]):Plan{
+// One optimiser call fixes the profile, strategy and timing inputs. A shared
+// block group can still give the filler a different list for each candidate.
+type FillerCache=Map<string,Plan>;
+function fillerPlan(data:Catalogue,master:Master,scenario:Profile,blocks:string[],quality:string,cache?:FillerCache){
+ const key=JSON.stringify([master.id,quality,blocks]);
+ const hit=cache?.get(key);
+ if(hit)return hit;
+ const plan=evaluate(data,master,scenario,[...blocks],quality,true);
+ // Avoid retaining an entire plan for every distinct shared-group candidate.
+ if(cache&&cache.size<8)cache.set(key,plan);
+ return plan;
+}
+export function buildFillerPlan(data:Catalogue,m:Master,p:Profile,blocks:string[],cache?:FillerCache):Plan{
   const id=p.strategy==='boost-mazchna'?'mazchna':'turael',master=data.masters.find(m=>m.id===id);
   if(!master)throw Error('The filler master is missing from this catalogue.');
   const scenario={...p,strategy:p.strategy==='none'?'none' as const:'boost-turael' as const,cape:false,applySetup:false};
-  return evaluate(data,master,scenario,master.group===m.group?[...blocks]:[...(p.blocks[master.group]||[])],'Recorded filler block list',true);
+  return fillerPlan(data,master,scenario,master.group===m.group?blocks:p.blocks[master.group]||[],'Recorded filler block list',cache);
 }
 export function fillerIssue(data:Catalogue,filler:Plan,p:Profile):string{
   const status=masterEligibility(filler.master,p),rows=filler.rows.filter(r=>!r.reason&&!r.blocked);
@@ -119,8 +131,16 @@ export function fillerIssue(data:Catalogue,filler:Plan,p:Profile):string{
   if(rows.some(r=>(fallback.get(r)||r).methodReason&&r.targetFraction<1&&paidSkipFraction(fallback.get(r)||r,p)<1))return 'A '+filler.master.name+' filler task has no available completion method.';
   return '';
 }
-export function evaluate(data:Catalogue,m:Master,p:Profile,blocks:string[],quality='Evaluated configuration',asFiller=false,baseRows?:Row[]):Plan{
-  const rows=baseRows?structuredClone(baseRows):prepareRows(data,m,p),status=masterEligibility(m,p),slots=blockSlots(m,p),targets=targetAssignments(data,p);
+// Only these row objects receive per-candidate probabilities and skip decisions.
+export function copyCandidateRows(source:Row[]):Row[]{
+ return source.map(row=>{
+  const copy={...row};
+  if(row.locationOutcomes)copy.locationOutcomes=row.locationOutcomes.map(o=>({...o,row:{...o.row}}));
+  return copy;
+ });
+}
+export function evaluate(data:Catalogue,m:Master,p:Profile,blocks:string[],quality='Evaluated configuration',asFiller=false,baseRows?:Row[],fillers?:FillerCache):Plan{
+  const rows=baseRows?copyCandidateRows(baseRows):prepareRows(data,m,p),status=masterEligibility(m,p),slots=blockSlots(m,p),targets=targetAssignments(data,p);
   const conflicts:string[]=[];
   if(blocks.length>slots.slots&&!slots.unknown)conflicts.push(`Block list exceeds ${slots.slots} slots.`);
   if(blocks.length>7)conflicts.push('Block list exceeds the maximum of 7 slots.');
@@ -169,7 +189,7 @@ export function evaluate(data:Catalogue,m:Master,p:Profile,blocks:string[],quali
     // Replacement tasks use the recorded beginner block list. Proposed/automatic
     // filler blocks are not free purchases and must not change reset legality.
     const fp={...p,strategy:'boost-turael' as const,cape:false,applySetup:false};
-    const filler=evaluate(data,fillerMaster,fp,[...(p.blocks[fillerMaster.group]||[])],'Recorded Turael blocks',true);
+    const filler=fillerPlan(data,fillerMaster,fp,p.blocks[fillerMaster.group]||[],'Recorded Turael blocks',fillers);
     yieldFiller=filler;
     reset=resetEstimate(m,active,filler,p,fallback);
     const available=filler.rows.filter(r=>!r.reason&&!r.blocked);
@@ -189,7 +209,7 @@ export function evaluate(data:Catalogue,m:Master,p:Profile,blocks:string[],quali
   }
   let boost:Plan['boost'],simulationOnly=false;
   if(boosting&&m.streakGroup==='normal'){
-    const filler=buildFillerPlan(data,m,p,blocks),issue=fillerIssue(data,filler,p);yieldFiller=filler;
+    const filler=buildFillerPlan(data,m,p,blocks,fillers),issue=fillerIssue(data,filler,p);yieldFiller=filler;
     unknown.push(...filler.unknown.filter(value=>!unknown.includes(value)));
     if(!reason&&issue)reason=issue;
     if(!reason&&!Number.isInteger(p.streaks.normal))reason='Enter a whole-number normal streak for the boosting schedule.';
@@ -212,10 +232,11 @@ export function evaluate(data:Catalogue,m:Master,p:Profile,blocks:string[],quali
   const xp=reason?{slayerXpPerHour:null,slayerXpReason:reason}:fullCycleXp(m,rows,p,fallback,yieldFiller);
   return {...xp,targetKillsPerHour,targetRateReason,boost,simulationOnly,pointsRateReason,reset,master:m,rows,blocks,setupCost,chance,hours,noSkipHours:!reason&&targetProb?(noSkip+p.requestMinutes)/targetProb/60:null,offers:chance?1/chance:null,average:kept?sum(active,r=>r.probability*(1-r.skip)*r.minutes)/kept:0,skipRate:boost&&boost.requests&&boost.paidSkips!==null?boost.paidSkips/boost.requests:reset?reset.paidSkipsPerCycle/reset.requestsPerCycle:sum(active,r=>r.probability*r.skip),pointsEarned:pointsRateReason?null:boost?boost.pointsEarnedPerHour:cycle?sum(active,r=>r.probability*(1-r.skip)*r.reward)*60/cycle:0,pointsSpent:pointsRateReason?null:boost?boost.pointsSpentPerHour:cycle?sum(active,r=>r.probability*r.skip*m.skipCost)*60/cycle:0,boundary:active.filter(r=>r.skip>1e-9&&r.skip<1-1e-9).map(r=>`${r.name}: ${(r.skip*100).toFixed(1)}%`).join(', '),unknown:[...new Set(unknown)],reason,quality,objectiveValue,searchEvaluations:1,conflicts};
 }
-export function optimise(data:Catalogue,m:Master,p:Profile,maxEvaluations=700,progress?:(fraction:number,current:string)=>void):Plan{
-  const rows=prepareRows(data,m,p,(done,total,current)=>progress?.(.7*done/Math.max(1,total),'Gear / '+current)),targets=targetAssignments(data,p),slots=blockSlots(m,p).slots;
+export function optimise(data:Catalogue,m:Master,p:Profile,maxEvaluations=700,progress?:(fraction:number,current:string)=>void,prepared?:Row[]):Plan{
+  const rows=prepared??prepareRows(data,m,p,(done,total,current)=>progress?.(.7*done/Math.max(1,total),'Gear / '+current)),targets=targetAssignments(data,p),slots=blockSlots(m,p).slots;
+  const fillers:FillerCache=new Map();
   let reported=0;
-  const scorePlan=(blocks:string[],quality='Evaluated configuration')=>{progress?.(.7+.29*Math.min(1,reported++/maxEvaluations),'Blocks and skips / candidate '+reported);return evaluate(data,m,p,blocks,quality,false,rows);};
+  const scorePlan=(blocks:string[],quality='Evaluated configuration')=>{progress?.(.7+.29*Math.min(1,reported++/maxEvaluations),'Blocks and skips / candidate '+reported);return evaluate(data,m,p,blocks,quality,false,rows,fillers);};
   if(p.useRecordedBlocks)return scorePlan([...(p.blocks[m.group]||[])],'Recorded in-game block list');
   const fixed=p.proposed[m.group]||[];
   if(Object.hasOwn(p.proposed,m.group))return scorePlan([...fixed],'Fixed proposed list');

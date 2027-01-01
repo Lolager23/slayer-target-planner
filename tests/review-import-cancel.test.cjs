@@ -19,7 +19,7 @@ const flow=transformSync([
  'Object.setPrototypeOf(state,AppState.prototype);'
 ].join('\n'),{loader:'ts',target:'es2022'}).code;
 const ui={exports:{}};
-const modules=['../core','../analysis/observed-goal','../guide/model','creature-guide','export-picker','block-editor','hunt-tools','master-comparison','reward-views','calculation-status','timing-source','account-import','bank'];
+const modules=['../core','plan-refresh','../analysis/observed-goal','../guide/model','creature-guide','export-picker','block-editor','hunt-tools','live-hunt','master-comparison','reward-views','calculation-status','timing-source','account-import','bank'];
 const code=buildSync({stdin:{contents:modules.map(name=>"export * from './"+name+"'").join('\n'),resolveDir:'src/ui'},bundle:true,write:false,format:'cjs',platform:'node',define:{LOCATION_REVIEW_DETAILS:'false'}}).outputFiles[0].text;
 new Function('module','exports',code)(ui,ui.exports);
 const c=ui.exports,data=c.catalogue,noop=()=>'';
@@ -28,7 +28,7 @@ function fixture(route='account'){
  const state={route,activeId:profile.id,profiles:[profile],plans:[],updatingMasters:[],gearPlanOverrides:new Map(),gearPendingVariants:new Set(),
   busy:{},workers:new Map(),history:{},taskMaster:'duradel',taskPage:0,taskSearch:'Dust',taskFilter:'',selected:'vannaka',huntPanel:'lookup',
   questRequest:0,bankRequest:0,exportRequest:0,bankView:{kind:'auto',previews:[],query:'',group:false},exportDiscovery:{folders:[]},exportSearched:new Set(),
-  changed(){},sequence:0,combatCache:{snapshot:()=>({entries:[]})}};
+  changed(){},sequence:0,planRefresh:new c.PlanRefresh(),combatCache:new c.CombatCacheStore()};
  const field={value:''},copy={},button={dataset:{}},status={querySelector:key=>key==='[data-calculation-status]'?copy:button};
  const view={html:'',errors:[],stopped:[],requests:[],copy,button},listeners={};
  const context={...c,state,data,view,p:()=>state.profile,window:{},lastOrigin:null,calculationCache:{},guideState:{},gearSignature:noop,WORKER_SOURCE:'',
@@ -134,7 +134,7 @@ test('returning to cancelled XP gear and variant views shows retry without relau
  h.start('gear');h.start('variants');h.start('plans');await h.action('cancel');
  Object.assign(h,{guideState:c.guideState,renderedRoute:'tasks',resetDepartedAccountFilter:noop,travelScope:noop,
   travelAcceptance:{capture:noop,pending:noop,finishRender:noop},preservePage:()=>noop,methodPreview:{deactivate:noop},
-  gearInspector:{refresh:noop},actionNotice:{refresh:noop},window:{matchMedia:()=>({matches:true})},
+  gearInspector:{refresh:noop},trips:{restore:noop},actionNotice:{refresh:noop},window:{matchMedia:()=>({matches:true})},
   renderAccount:noop,renderData:noop,renderMethods:noop,renderCompare:noop,mountSections:noop,enhanceCreaturePickers:noop,
   enhanceSelectionSurfaces:noop,$:()=>content});
  vm.runInNewContext(transformSync(section('function renderContent(','function travelScope('),{loader:'ts'}).code,h);

@@ -1,3 +1,4 @@
+import {sourceLine,liveBar} from './live-hunt';
 import type {Catalogue,Plan,Profile,Simulation} from '../domain/types';
 import {recordedOfferPlan} from './offered-task';
 import {renderOfferRoll,type OfferRolls} from './offer-roll';
@@ -13,9 +14,9 @@ const names=(data:Catalogue,ids:string[])=>ids.map(id=>assignmentName(data,id,ta
 
 export type HuntPanel='comparison'|'lookup'|'forecast';
 export function renderHuntUtilities(p:Profile,presetId:string):string{
-  return `<div class="hunt-utilities"><button data-qol="compact">Compact hunt</button><details class="toolbar-saved"><summary>Saved hunts</summary><div class="saved-hunt-menu"><label>Saved hunt<select id="hunt-preset"><option value="">Choose a hunt…</option>${(p.huntPresets||[]).map(h=>`<option value="${esc(h.id)}" ${h.id===presetId?'selected':''}>${esc(h.name)}</option>`).join('')}</select></label><div class="tools"><button data-qol="save-hunt">Save hunt</button><button data-qol="delete-hunt">Delete saved hunt</button></div></div></details></div>`;
+  return `<div class="hunt-utilities"><button data-qol="compact">Compact hunt</button><details class="toolbar-saved"><summary>Saved hunts</summary><div class="saved-hunt-menu"><label>Saved hunt<select id="hunt-preset"><option value="">Choose a hunt…</option>${(p.huntPresets||[]).map(h=>`<option value="${esc(h.id)}" ${h.id===presetId?'selected':''}>${esc(h.name)}</option>`).join('')}</select></label><div class="tools"><button data-qol="save-hunt">Save hunt</button>${presetId&&p.huntPresets?.some(h=>h.id===presetId)?'<button data-qol="delete-hunt">Delete saved hunt</button>':''}</div></div></details></div>`;
 }
-export function renderHuntNav(data:Catalogue,p:Profile,plans:Plan[],selected:string,compact:boolean,undo:boolean,redo:boolean,presetId:string,desktop:boolean,pin:boolean,complete=false,panel:HuntPanel='comparison',paused=false):string{
+export function renderHuntNav(data:Catalogue,p:Profile,plans:Plan[],selected:string,compact:boolean,undo:boolean,redo:boolean,presetId:string,desktop:boolean,pin:boolean,complete=false,panel:HuntPanel='comparison',paused=false,query='',comparing=false):string{
   const pending=!complete&&selected&&!plans.some(plan=>plan.master.id===selected)?data.masters.find(m=>m.id===selected):undefined;
   const placeholder=pending?esc(pending.name)+(paused?' · Paused':' · Updating…'):plans.length?'Choose a master':paused?'Comparison paused':complete?'No matching masters':'Waiting for master plans…';
   const options=(pending||!plans.length||!selected?`<option value="" disabled selected>${placeholder}</option>`:'')+
@@ -26,9 +27,10 @@ export function renderHuntNav(data:Catalogue,p:Profile,plans:Plan[],selected:str
   return `<div class="hunt-nav hunt-switcher" aria-label="Hunt controls">
     <div class="hunt-views" role="group" aria-label="Hunt view">${switcher('comparison','Masters')}${switcher('lookup','Blocks &amp; skips')}${switcher('forecast',forecastMaster?'Forecast · '+esc(forecastMaster):'Forecast')}</div>
     <label><span>Master</span><select id="hunt-master">${options}</select></label>
+    ${liveBar(p,plans.find(plan=>plan.master.id===selected),query,comparing,undo)}
   </div>`;
 }
-export function renderLookup(data:Catalogue,plan:Plan,p:Profile,query:string,rolls?:OfferRolls,compact=false):string{
+export function renderLookup(data:Catalogue,plan:Plan,p:Profile,query:string,rolls?:OfferRolls,compact=false,exactId=''):string{
   if(!query.trim())return '';
   const future=plan,current=recordedOfferPlan(plan,p);
   if(!current)return '<p class="notice">Checking your recorded block list for this offer. Advice will appear when this master’s calculation finishes.</p>';
@@ -37,7 +39,7 @@ export function renderLookup(data:Catalogue,plan:Plan,p:Profile,query:string,rol
   const warning=plan.reason?`<p class="notice">Resolve this plan issue before following recommendations: ${esc(plan.reason)}</p>`:'';
   const needle=query.trim().toLowerCase();
   const priority=(r:Plan['rows'][number])=>r.name.toLowerCase()===needle?0:r.variant.name.toLowerCase()===needle?1:r.reason?4:r.name.toLowerCase().startsWith(needle)?2:3;
-  const matches=plan.rows.filter(r=>(r.name+' '+r.variant.name).toLowerCase().includes(needle)).sort((a,b)=>priority(a)-priority(b));
+  const matches=plan.rows.filter(r=>exactId?r.id===exactId:(r.name+' '+r.variant.name).toLowerCase().includes(needle)).sort((a,b)=>priority(a)-priority(b));
   if(!matches.length)return '<p>No matching assignments from this master.</p>';
   return `<p class="small muted">Current-offer advice uses your recorded block list and balance. Proposed purchases apply to future offers.</p>${warning}${matches.length>10?'<p>Showing the first 10 matches. Refine your search.</p>':''}${matches.slice(0,10).map(row=>{
     const recordedBlocked=(p.blocks[plan.master.group]||[]).includes(row.id);
@@ -49,7 +51,7 @@ export function renderLookup(data:Catalogue,plan:Plan,p:Profile,query:string,rol
     }
     const proposed=future.blocks.includes(row.id)&&!recordedBlocked&&!['protect','keep'].includes(p.preferences[row.id]);
     const futureNote=proposed?`<p class="small future-block-note">Consider blocking for future hunts. This is an unapplied proposal (${plan.master.blockCost} points for this new block); it does not cancel this offer. No purchase is assumed.</p>`:'';
-    return `<article class="lookup-result"><strong>${assignmentName(data,row.id,row.name)} · ${esc(advice.action)}</strong>${rolls&&!recordedBlocked?renderOfferRoll(plan,currentProfile,row,rolls):''}${futureNote}${compact||row.skip>0&&row.skip<1?`<details><summary>Why this policy?</summary><p>${esc(advice.detail)}</p></details>`:`<p>${esc(advice.detail)}</p>`}<p class="small muted">Completion method: ${creatureName(row.variant.id,row.variant.name)} · ${row.minutes.toFixed(1)} estimated minutes.</p><div class="tools"><button data-qol="record-task" data-task="${esc(row.id)}" data-record-action="complete" ${row.reason?'disabled':''}>Record completed task</button><button data-qol="record-task" data-task="${esc(row.id)}" data-record-action="skip" ${row.reason?'disabled':''}>Record paid skip</button></div></article>`;
+    return `<article class="lookup-result"><strong>${assignmentName(data,row.id,row.name)} · ${esc(advice.action)}</strong>${rolls&&!recordedBlocked?renderOfferRoll(plan,currentProfile,row,rolls):''}${futureNote}${compact||row.skip>0&&row.skip<1?`<details><summary>Why this policy?</summary><p>${esc(advice.detail)}</p></details>`:`<p>${esc(advice.detail)}</p>`}<p class="small muted">Completion method: ${creatureName(row.variant.id,row.variant.name)} · ${row.minutes.toFixed(1)} estimated minutes.<br>${sourceLine(p,row)}</p><div class="tools">${!row.reason&&!row.methodReason&&plan.master.id!=='mortimer'?'<button class="primary" data-qol="quick-complete" data-task="'+esc(row.id)+'">Quick complete</button>':''}<button data-qol="record-task" data-task="${esc(row.id)}" data-record-action="complete" ${row.reason?'disabled':''}>Record completed task</button><button data-qol="record-task" data-task="${esc(row.id)}" data-record-action="skip" ${row.reason?'disabled':''}>Record paid skip</button></div>${!compact&&p.taskHistory?.length?renderTimingSuggestion(p,row.id,row.variant.id):''}</article>`;
   }).join('')}`;
 }
 export function renderForecast(plan:Plan,p:Profile,result:Simulation|null,offered=false):string{
@@ -63,11 +65,11 @@ export function renderBlockChanges(data:Catalogue,plan:Plan,p:Profile):string{
 }
 export function renderTaskHistory(data:Catalogue,p:Profile):string{
   const records=p.taskHistory||[];
-  return `<details><summary>Task and timing log (${records.length}/200)</summary><p class="small muted">Local observations only. Record actual kills and combat minutes excluding travel/banking; rates are applied only after review. The latest 200 records are retained. Undo reverses the last recorded action during this session.</p>${records.length?`<div class="tablewrap"><table><thead><tr><th>When / master</th><th>Task / variant</th><th>Action</th><th>Points</th><th>Streak</th><th>Combat</th></tr></thead><tbody>${[...records].reverse().slice(0,30).map(r=>`<tr><td>${esc(new Date(r.at).toLocaleString())}<small>${esc(data.masters.find(m=>m.id===r.masterId)?.name)}</small></td><td>${assignmentName(data,r.assignmentId,taskName(data,r.assignmentId))}<small>${creatureName(r.variantId,data.variants.find(v=>v.id===r.variantId)?.name||r.variantId)}</small></td><td>${esc(r.action)}</td><td>${r.pointsBefore} → ${r.pointsAfter}</td><td>${r.streakBefore} → ${r.streakAfter}</td><td>${r.kills??'—'} kills / ${r.combatMinutes??'—'} min</td></tr>`).join('')}</tbody></table></div><p class="small muted">Showing the latest 30. Profile export includes the full retained log.</p>`:'<p>No tasks recorded yet. Search an assignment above to record a completion or paid skip.</p>'}</details>`;
+  return `<details><summary>Task and timing log (${records.length}/200)</summary><p class="small muted">Local observations only. Record actual kills and combat minutes excluding travel/banking; rates are applied only after review. The latest 200 records are retained. Undo reverses the last recorded action during this session.</p>${records.length?`<div class="tablewrap"><table><thead><tr><th>When / master</th><th>Task / variant</th><th>Action</th><th>Points</th><th>Streak</th><th>Combat</th></tr></thead><tbody>${[...records].reverse().slice(0,30).map(r=>`<tr><td>${esc(new Date(r.at).toLocaleString())}<small>${esc(data.masters.find(m=>m.id===r.masterId)?.name)}</small></td><td>${assignmentName(data,r.assignmentId,taskName(data,r.assignmentId))}<small>${creatureName(r.variantId,data.variants.find(v=>v.id===r.variantId)?.name||r.variantId)}</small></td><td>${esc(r.action)}</td><td>${r.pointsBefore} → ${r.pointsAfter}</td><td>${r.streakBefore} → ${r.streakAfter}</td><td>${r.kills??'—'} kills / ${r.combatMinutes??'—'} min${r.gatherMinutes||r.respawnMinutes?`<br>Gather ${r.gatherMinutes??0} min · Respawn ${r.respawnMinutes??0} min`:'' }</td></tr>`).join('')}</tbody></table></div><p class="small muted">Showing the latest 30. Profile export includes the full retained log.</p>`:'<p>No tasks recorded yet. Search an assignment above to record a completion or paid skip.</p>'}</details>`;
 }
 export function renderTimingSuggestion(p:Profile,aid:string,vid:string):string{
   const s=timingSuggestion(p,aid,vid);
-  return s?`<div class="notice"><strong>Measured timing suggestion: ${s.rate.toFixed(1)} kills/hour</strong><p>${s.samples} completed tasks · ${s.kills} actual kills over ${s.minutes.toFixed(1)} combat minutes. Check that locations and equipment match your intended method.</p><button data-qol="apply-timing" data-assignment="${esc(aid)}" data-variant="${esc(vid)}">Review measured rate</button></div>`:'';
+  return s?`<div class="notice"><strong>Measured timing suggestion: ${s.rate.toFixed(1)} kills/hour</strong><p>${s.samples} completed task${s.samples===1?'':'s'} · ${s.kills} actual kills over ${s.minutes.toFixed(1)} minutes including ${(s.gather??0).toFixed(1)} gathering and ${(s.respawn??0).toFixed(1)} respawning. Check that locations and equipment match your intended method.</p><button data-qol="apply-timing" data-assignment="${esc(aid)}" data-variant="${esc(vid)}">Review measured rate</button></div>`:'';
 }
 /** Review dialogs keep draft inputs separate from saved characters. */
 export function reviewDialog(title:string,body:string,commit='Apply'):Promise<FormData|null>{

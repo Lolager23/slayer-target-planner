@@ -57,6 +57,7 @@ export function simulate(data:Catalogue,plan:Plan,p:Profile,onProgress?:(done:nu
   if(p.current.kind==='offer'&&!pending)throw Error('Choose a valid pending-offer master.');
   if(p.cape&&p.current.kind==='new'&&!p.previousMasterId)throw Error('Choose the actual previous task master before simulating cape repeats.');
   if(p.cape&&p.current.kind==='new'&&p.previousMasterId){
+    if(!p.previousTask)throw Error('Choose the previous assignment before simulating cape repeats.');
     const master=data.masters.find(m=>m.id===p.previousMasterId)!;
     const row=prepareRows(data,master,p).find(r=>r.id===p.previousTask);
     if(!row)throw Error('The previous master cannot assign that previous task.');
@@ -94,7 +95,7 @@ function runTrial(data:Catalogue,plan:Plan,filler:Plan,p:Profile,rng:()=>number,
   const workload=emptyWorkload();
   const result=(success:boolean):Trial=>({slayerXp,success,hours:minutes/60,exhausted,spent:l.spent,remaining:l.points,earned:l.earned,trace,workload});
   if(p.applySetup&&!pay(l,plan.setupCost,p.reserve)){add('Cannot afford block setup');return result(false);}
-  if(p.cape&&p.previousTask&&p.previousMasterId){
+  if(p.cape&&p.current.kind==='new'&&p.previousTask&&p.previousMasterId){
     const master=data.masters.find(m=>m.id===p.previousMasterId)!;
     const rows=prepareRows(data,master,p),row=rows.find(r=>r.id===p.previousTask);
     if(row){const target=actualTarget(row,p.previousTargetCompatible,'previous'),other=completionFallbacks(data,master,p,rows).get(row)||row;previous={row:sampleLocation(target?row:other,rng,target),masterId:master.id,kind:'none',points:0,quantity:0,target};}
@@ -131,7 +132,7 @@ function runTrial(data:Catalogue,plan:Plan,filler:Plan,p:Profile,rng:()=>number,
     if(!rows.length){add('No eligible assignments');return result(false);}
     if(!(offer===0&&p.current.kind==='offer'))minutes+=p.requestMinutes;
     const repeat=p.cape&&previous?.masterId===m.id&&rows.some(r=>r.id===previous!.row.id)&&rng()<.1;
-    const supplied=pending?p.current.options!.map(o=>{const row=rows.find(r=>r.id===o.assignmentId);if(!row)throw Error('Pending offer is not eligible under this setup.');if(row.isTarget&&o.target&&row.targetFraction<=0)throw Error('This pending option cannot fulfil the target variant.');const target=row.isTarget&&o.target,other=!target?(fallback.get(row)||row):row;return {row:{...sampleLocation(other,rng,target),blocked:false},masterId:m.id,kind:o.modifier,points:o.points,quantity:o.quantity,target};}):null;
+    const supplied=pending?p.current.options!.map(o=>{const row=rows.find(r=>r.id===o.assignmentId);if(!row)throw Error('Pending offer is not eligible under this setup.');if(row.isTarget&&o.target&&row.targetFraction<=0)throw Error('This pending option cannot fulfil the target variant.');const target=row.isTarget&&o.target,other=!target?(fallback.get(row)||row):row;return {row:{...sampleLocation(other,rng,target),blocked:false},masterId:m.id,kind:m.id==='mortimer'?o.modifier:'none',points:m.id==='mortimer'&&o.modifier==='points'?o.points:0,quantity:m.id==='mortimer'&&o.modifier==='quantity'?o.quantity:0,target};}):null;
     const offered=supplied|| (repeat?[previous!]:sampleOffer(rows,m.id==='mortimer'?choices({...p,mortimerTasks:l.mortimerTasks}):1,rng).map(row=>makeOption(row,m,p,l,rng,fallback)));
     const targets=offered.filter(o=>o.target);
     const chosen=(targets.length?targets:offered).reduce((a,b)=>score(a,p,m)<score(b,p,m)?a:b);

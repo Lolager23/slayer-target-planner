@@ -4,13 +4,14 @@ import type {CombatResult} from '../combat/types';
 import {GUIDE,defaultGuideState,rankLocations} from '../guide/model';
 import {bestOwnedGear} from '../combat/optimise';
 import {wildernessChoice} from '../combat/wilderness';
+import {cannonEffect} from '../combat/cannon';
 import {timingSetup,withCalculatedTiming} from '../combat/timing';
 import {configuredMethod} from '../combat/priority';
 import {variantEligibility,check} from '../rules/eligibility';
 import {konarVariantAvailableAt,sameKonarLocation,konarPool} from '../rules/konar-locations';
 import {taskTiming} from './timing';
 import {creatureRates} from './creature-rewards';
-export interface AssignmentComparisonRow extends ReturnType<typeof creatureRates> {variantId:string;name:string;available:boolean;reason:string;location:string;style:string;gear?:CombatResult;method:Method;minutes:number;kills:number;timingSource:string;wilderness?:boolean}
+export interface AssignmentComparisonRow extends ReturnType<typeof creatureRates> {cannonCost?:number;variantId:string;name:string;available:boolean;reason:string;location:string;style:string;gear?:CombatResult;method:Method;minutes:number;kills:number;timingSource:string;wilderness?:boolean}
 export interface AssignmentComparison {assignmentId:string;masterId:string;style:string;rows:AssignmentComparisonRow[]}
 export function compareAssignment(data:Catalogue,p:Profile,assignmentId:string,masterId?:string,style='auto',progress?:(done:number,total:number,current:string)=>void,forcedLocation?:string):AssignmentComparison{
  const assignment=data.assignments.find(a=>a.id===assignmentId);if(!assignment)throw Error('Choose a Slayer assignment.');
@@ -30,8 +31,9 @@ export function compareAssignment(data:Catalogue,p:Profile,assignmentId:string,m
   }
   const timing=taskTiming(entry,variant,method),kph=!reason&&Number.isFinite(timing.minutes)&&timing.minutes>0?timing.kills*60/timing.minutes:null;
   if(kph===null&&!reason)reason='No finite timing; set a measured method or usable gear.';
-  const rates=creatureRates(p,variantId,kph,method.resolvedForm);
-  return {...rates,wilderness:location?.wilderness,variantId,name:variant.name,available:!reason,reason:reason||(!method.calculated?(method.combatNote||'Configured timing; calculated gear is not used for this rate.'):'')+(status.unknown.length?' Unconfirmed: '+status.unknown.join('; '):'')+(check(entry.requirements,p).failed.length?' Assignment unlocks/requirements needed: '+check(entry.requirements,p).failed.join('; '):''),location:location?.name||method.location,style:gear?.family||method.combatStyle||'auto',gear,method,minutes:timing.minutes,kills:timing.kills,timingSource:method.calculated?'Calculated gear':method.timing==='kills-hour'?'Measured kills/hour':method.timing==='task-minutes'?'Measured task duration':'Manual/default DPS'};
+  const cannonCost=cannonEffect(method,location)?.cost??0;
+  const rates=creatureRates(p,variantId,kph,method.resolvedForm,true,cannonCost);
+  return {...rates,cannonCost,wilderness:location?.wilderness,variantId,name:variant.name,available:!reason,reason:reason||(!method.calculated?(method.combatNote||'Configured timing; calculated gear is not used for this rate.'):'')+(status.unknown.length?' Unconfirmed: '+status.unknown.join('; '):'')+(check(entry.requirements,p).failed.length?' Assignment unlocks/requirements needed: '+check(entry.requirements,p).failed.join('; '):''),location:location?.name||method.location,style:gear?.family||method.combatStyle||'auto',gear,method,minutes:timing.minutes,kills:timing.kills,timingSource:method.calculated?'Calculated gear':method.timing==='kills-hour'?'Measured kills/hour':method.timing==='task-minutes'?'Measured task duration':'Manual/default DPS'};
  });
  progress?.(rows.length,rows.length,'Variant comparison ready');return {assignmentId,masterId:master.id,style,rows};
 }

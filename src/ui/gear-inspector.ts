@@ -1,3 +1,4 @@
+import {combatCacheIdentity,type CombatCacheStore} from '../combat/cache';
 import {CalculationWorker} from './calculation-worker';
 import {enhanceSelectionSurfaces} from './selection-surfaces';
 import type {GearSelection} from '../combat/gear-selection';
@@ -35,7 +36,7 @@ export function renderGearComparison(comparison:GearComparison,selectable=false,
  <label class="check"><input type="checkbox" data-gear-attacks ${display.showAttacks?'checked':''}>Show individual attack bonuses</label><label class="check"><input type="checkbox" data-gear-defences ${display.showDefences?'checked':''}>Show individual defensive bonuses</label>${display.sort?'<button data-gear-sort-reset>Reset order</button>':''}${rows.length?`<div class="gear-comparison-scroll">${gearTable(comparison,rows,selectable,multi,display)}</div>`:''}${hidden.length?`<details class="outclassed-gear"><summary>Show ${hidden.length} strictly outclassed ${hidden.length===1?'item':'items'}</summary><p class="small muted">These have an available reviewed stat upgrade with no worse bonuses, attack speed, weight or setup DPS. Weapon reach and ammunition options are preserved; utility and special-effect items stay visible. You can still select an intentional downgrade.</p><div class="gear-comparison-scroll">${gearTable(comparison,hidden,selectable,multi,display)}</div></details>`:''}<details><summary>Comparison assumptions</summary><p class="small muted">Cosmetic/skilling-only gear without combat benefit is omitted. Required protection and useful zero-stat effects are kept. Default order puts the shown setup first. Click a column heading to sort; click it again to reverse. Default alternatives rank by ${comparison.prayerDpsValue?'actual DPS plus your prayer preference, then ':''}${comparison.armourPriority==='tank'?(comparison.prayerDpsValue?'relevant defence, then prayer':'DPS, then relevant defence, then prayer'):(comparison.prayerDpsValue?'prayer, then relevant defence':'DPS, then prayer, then average defence against this creature’s attack types')}. DPS and Δ describe the whole setup; attack, prayer and defence are item bonuses (weapon rows add listed ammunition to attack bonuses).</p><p class="small muted">${esc(comparison.notes)}</p></details>`;
 }
 
-interface InspectorContext {profile:Profile;guide:GuideState;results?:GuideCombat;key:string}
+interface InspectorContext {store?:CombatCacheStore;profile:Profile;guide:GuideState;results?:GuideCombat;key:string}
 /** Click-opened, cancellable comparisons avoid work while browsing gear slots. */
 export class GearInspector {
  private panel=document.createElement('section');private anchor:HTMLElement|null=null;
@@ -130,6 +131,7 @@ export class GearInspector {
   this.panel.querySelector<HTMLElement>('[data-gear-search]')?.focus({preventScroll:true});
   const key=(tier||'owned')+'|'+family+'|'+slot,saved=this.cache.get(key);if(saved){this.finish(saved);return;}
   const worker=new CalculationWorker(this.source);this.worker=worker;
+  if(context.store)worker.combatSource={store:context.store,identity:combatCacheIdentity(context.profile),variantId:context.guide.variantId};
   const id=++this.sequence;
   worker.onmessage=event=>{
    if(this.worker!==worker||event.data.id!==id)return;

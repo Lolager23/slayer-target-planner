@@ -1,3 +1,4 @@
+import {gearValue,kitValue,budgetSeed,priceDate} from './wilderness-budget';
 import {ammunitionMinimumIssue,ammunitionMinimumKey,meetsCombatAmmunitionMinimum} from './ammunition-minimum';
 import {combatPreferenceScore,prayerDpsValue,prayerCandidates,loadoutPrayer} from './prayer-preference';
 import {isElementalAmulet} from './elemental-spells';
@@ -83,7 +84,7 @@ function needsHeatProtection(p?:Profile,location?:LocationPlan):boolean{
 export function ownedCacheKey(p:Profile,record:GuideRecord,form:GuideForm,state:GuideState,location?:LocationPlan,priority?:ArmourPriority):string{
  const mode=priority??fightPlan(record,form,state,location).defence;
  const family=state.approach==='auto'?'auto':state.approach.split('-')[0];
- return JSON.stringify([record.id,form.id,family,ammunitionMinimumKey(p,family),mode,state.onTask,isWildernessCombat(record,location),podSize(record,location,state.stackSize),needsHeatProtection(p,location),family==='auto'?p.gearOverrides?.[record.id]:p.gearOverrides?.[record.id]?.[family as Family],family==='auto'||family==='magic'?p.spellOverrides?.[record.id]:undefined]);
+ return JSON.stringify([record.id,form.id,family,ammunitionMinimumKey(p,family),mode,state.onTask,isWildernessCombat(record,location),location?.wilderness?p.combat?.wildernessBudget||0:0,podSize(record,location,state.stackSize),needsHeatProtection(p,location),family==='auto'?p.gearOverrides?.[record.id]:p.gearOverrides?.[record.id]?.[family as Family],family==='auto'||family==='magic'?p.spellOverrides?.[record.id]:undefined]);
 }
 function forLocation(result:CombatResult,p:Profile,record:GuideRecord,state:GuideState,location?:LocationPlan):CombatResult{
  if(!result.supported)return result;
@@ -92,8 +93,11 @@ function forLocation(result:CombatResult,p:Profile,record:GuideRecord,state:Guid
  copy.notes.push(...copy.equipmentWarnings);
  return copy;
 }
+let deferredObserver:((key:string,hit:boolean)=>void)|undefined;
+export function observeDeferredGear(observer?:typeof deferredObserver):void{deferredObserver=observer;}
 export function cachedOwnedGear(p:Profile,record:GuideRecord,form:GuideForm,state:GuideState,location?:LocationPlan,priority?:ArmourPriority):CombatResult|undefined{
- const saved=cache.get(combatCacheIdentity(p),ownedCacheKey(p,record,form,state,location,priority));
+ const key=ownedCacheKey(p,record,form,state,location,priority),saved=cache.get(combatCacheIdentity(p),key);
+ deferredObserver?.(key,!!saved);
  return saved&&forLocation(saved,p,record,state,location);
 }
 export function bestOwnedGear(p:Profile,record:GuideRecord,form:GuideForm,state:GuideState,location?:LocationPlan,priority?:ArmourPriority):CombatResult{
@@ -108,12 +112,13 @@ function search(p:Profile,record:GuideRecord,form:GuideForm,state:GuideState,loc
  if(!p.bank&&!p.assumeAllGear)return emptyCombat('Import bank/equipment files or add your owned gear first.');
  const config=p.combat??defaultCombat(),requirements=requirementSlots(record,state,location,p),m=encounter(record);
  const relevant=(item:EquipmentItem)=>ordinaryCombatEquipment(item)&&combatCandidate(item,requirements[item.slot]?.(item));
- const eligible=availableItems(p).filter(i=>canEquip(i,p)&&relevant(i));
+ const cap=location?.wilderness?config.wildernessBudget||0:0;
+ const eligible=availableItems(p).filter(i=>canEquip(i,p)&&relevant(i)&&(!cap||gearValue(i.id)<=cap));
  const mode=priority??fightPlan(record,form,state,location).defence;
  const allowed=m.allowed||['melee','ranged','magic'],requested=state.approach==='auto'?null:state.approach.split('-')[0];
  const filteredAmmo=eligible.some(item=>!meetsCombatAmmunitionMinimum(p,item,requested??'ranged'));
  const selectedSpell=p.spellOverrides?.[record.id];
- let best:CombatResult={...emptyCombat((selectedSpell&&requested!=='melee'&&requested!=='ranged'?'Selected spell '+selectedSpell+': no compatible usable autocasting setup. Check Magic level, spellbook and pinned weapon choices. ':'')+'No compatible usable weapon/ammo setup was found. Check levels, spellbook and required protection.'+(filteredAmmo?' Ammunition below your minimum is excluded. Review Minimum ammunition in Settings or add compatible higher-tier ammunition.':'')),family:requested??'melee',ammunitionMinimum:filteredAmmo};
+ let best:CombatResult={...emptyCombat((selectedSpell&&requested!=='melee'&&requested!=='ranged'?'Selected spell '+selectedSpell+': no compatible usable autocasting setup. Check Magic level, spellbook and pinned weapon choices. ':'')+(cap?'Wilderness limit '+cap.toLocaleString()+' GP excludes unpriced or over-budget equipment. ':'')+'No compatible usable weapon/ammo setup was found. Check levels, spellbook and required protection.'+(filteredAmmo?' Ammunition below your minimum is excluded. Review Minimum ammunition in Settings or add compatible higher-tier ammunition.':'')),family:requested??'melee',ammunitionMinimum:filteredAmmo};
  const prayerValue=prayerDpsValue(p),rank=(r:CombatResult)=>combatPreferenceScore(p,r);
  const sustain=(a:Loadout,b:Loadout,context:ArmourContext)=>(prayerValue>0?loadoutPrayer(a)-loadoutPrayer(b):0)||compareLoadoutSustain(a,b,context);
  for(const family of requested?[requested]:allowed){
@@ -123,15 +128,16 @@ function search(p:Profile,record:GuideRecord,form:GuideForm,state:GuideState,loc
   const minimumPin=Object.values(pins).map(id=>equipmentItem(id!)).filter((item):item is EquipmentItem=>!!item).find(item=>!meetsCombatAmmunitionMinimum(p,item,family));
   if(minimumPin){const issue={...emptyCombat(ammunitionMinimumIssue(p,minimumPin)!,pins),family,ammunitionMinimum:true};if(requested)return issue;if(!best.supported)best=issue;continue;}
   const permitted=eligible.filter(item=>meetsCombatAmmunitionMinimum(p,item,family));
-  const owned=withoutStrictUpgrades(permitted,item=>Object.values(pins).includes(item.id)||!!requirements[item.slot]?.(item));
+  const owned=cap?permitted:withoutStrictUpgrades(permitted,item=>Object.values(pins).includes(item.id)||!!requirements[item.slot]?.(item));
   const invalid=Object.entries(pins).find(([slot,id])=>{const item=owned.find(i=>i.id===id);return !item||item.slot!==slot&&!(slot==='ammo'&&item.slot==='weapon')||slot==='weapon'&&!weaponSupportsFamily(item,family);});
-  if(invalid){if(requested)return emptyCombat('Saved '+slotNames[invalid[0] as EquipmentSlot]+' choice is no longer usable. Reset this style’s gear choices or update your bank.');continue;}
+  if(invalid){if(requested)return emptyCombat('Saved '+slotNames[invalid[0] as EquipmentSlot]+' choice is no longer usable.'+(cap?' Check the Wilderness equipment budget. ':'')+' Reset this style’s gear choices or update your bank.');continue;}
   const required=automaticRequirements(requirements,pins),forced:Loadout={};
   let missing:CombatResult|undefined;
   for(const [slot,accept]of Object.entries(required)){
    if(slot==='shield'&&record.id==='lobstrosity')continue;
    const choices=owned.filter(i=>i.slot===slot&&accept(i));
-   if(!choices.length){missing={...emptyCombat('Missing usable required '+slotNames[slot as EquipmentSlot]+': '+requirementDescription(record,slot as EquipmentSlot,location)+'.',{...forced,...pins}),family,missingEquipment:slot as EquipmentSlot};break;}
+   if(!choices.length){missing={...emptyCombat((cap?'Check the Wilderness budget. Unpriced and unaffordable gear is excluded. ':'')+'Missing usable required '+slotNames[slot as EquipmentSlot]+': '+requirementDescription(record,slot as EquipmentSlot,location)+'.',{...forced,...pins}),family,missingEquipment:slot as EquipmentSlot};break;}
+   if(cap)choices.sort((a,b)=>gearValue(a.id)-gearValue(b.id));
    forced[slot as EquipmentSlot]=choices[0].id;
   }
   if(missing){missing.equipmentWarnings=equipmentRequirementWarnings(record,location,requirements,missing.loadout);if(requested)return missing;if(!best.supported)best=missing;continue;}
@@ -141,7 +147,20 @@ function search(p:Profile,record:GuideRecord,form:GuideForm,state:GuideState,loc
   const specialists=retained.filter(i=>specialistWeapon(i)||isCrossbow(i)||isBlowpipe(i)||/Powered/i.test(i.category)||/Twisted bow|faerdhinen|Scythe|fang|Arclight|Emberlight|Darklight|Silverlight|Scorching bow|Purging staff|Dragon hunter|Keris|Inquisitor.s mace|rat|Bone (mace|staff|shortbow)|leaf-bladed|obsidian|toktz/i.test(i.name)||m.weapon?.some(n=>n.toLowerCase()===i.name.toLowerCase()));
   const weapons=[...new Map([...retained.slice(0,12),...prayerCandidates(retained,prayerValue),...specialists].map(i=>[i.id,i])).values()];
   const shortlist:CombatResult[]=[];
-  const evaluate=(loadout:Loadout,style:CombatStyle,spell:string|null)=>applyAreaDamage(calculateCombat(p,record,form,loadout,style,spell,state.onTask,isWildernessCombat(record,location),false),record,location,state.stackSize);
+  const locked=new Set([...Object.keys(pins),...Object.keys(required)]);
+  // Preliminary scores only. The final TTK and ramping weapons still use the
+  // full distribution. Slot order is stable even after removing and re-adding gear.
+  const scores=new Map<string,CombatResult>();
+  const wilderness=isWildernessCombat(record,location);
+  const evaluate=(loadout:Loadout,style:CombatStyle,spell:string|null)=>{
+   const key=JSON.stringify([style,spell,...EQUIPMENT_SLOTS.map(slot=>loadout[slot])]);
+   const saved=scores.get(key);
+   if(saved)return saved;
+   const value=cap&&kitValue(loadout)>cap?emptyCombat('Wilderness equipment budget exceeded.'):
+    applyAreaDamage(calculateCombat(p,record,form,loadout,style,spell,state.onTask,wilderness,false),record,location,state.stackSize);
+   scores.set(key,value);
+   return value;
+  };
   for(const weapon of weapons){
    if(family==='magic'&&p.spellOverrides?.[record.id]&&/Powered/i.test(weapon.category))continue;
    const choices=(slot:EquipmentSlot)=>pins[slot]?owned.filter(i=>i.id===pins[slot]):slot==='ammo'&&family==='ranged'?rangedAmmoSlotCandidates(owned,weapon,i=>allowedAmmunition(record,i)):slotCandidates(owned.filter(i=>i.slot===slot&&(!required[slot]||required[slot]!(i))&&(slot!=='ammo'||usableAmmo(weapon,i,family))),family,context,prayerValue);
@@ -157,7 +176,8 @@ function search(p:Profile,record:GuideRecord,form:GuideForm,state:GuideState,loc
    let seed=emptyCombat('No damaging style for this weapon.');
    const ammo=(isCrossbow(weapon)||isBlowpipe(weapon))?choices('ammo'):[undefined];
    for(const initial of setSeeds(loadout,owned,required,family,weapon).filter(seed=>Object.entries(pins).every(([slot,id])=>seed[slot as EquipmentSlot]===id)))for(const ammunition of ammo)for(const style of styles)for(const spell of spells){
-    const value=evaluate(ammunition?{...initial,ammo:ammunition.id}:initial,style,spell);if(value.supported&&(rank(value)>rank(seed)||prayerValue>0&&Math.abs(rank(value)-rank(seed))<1e-10&&sustain(value.loadout,seed.loadout,context)>0))seed=value;
+    const equipped=ammunition?{...initial,ammo:ammunition.id}:initial;
+    const value=evaluate(cap?budgetSeed(equipped,locked,cap):equipped,style,spell);if(value.supported&&(rank(value)>rank(seed)||prayerValue>0&&Math.abs(rank(value)-rank(seed))<1e-10&&sustain(value.loadout,seed.loadout,context)>0))seed=value;
    }
    if(seed.supported)shortlist.push(seed);
   }
@@ -194,6 +214,7 @@ function search(p:Profile,record:GuideRecord,form:GuideForm,state:GuideState,loc
 
  if(savedChoices&&Object.values(savedChoices).some(id=>{const item=equipmentItem(id!);return item&&!relevant(item);}))result.notes.push('Saved choices without combat benefit in this encounter were ignored. The bank and saved choices are unchanged; reset this style to clear those choices.');
  if(savedChoices)result.notes.push('Combat-relevant saved gear choices for this creature/style are held fixed; remaining slots are optimised automatically. Reset gear choices to restore automatic selection.');
+ if(cap)result.notes.push('Wilderness kit '+kitValue(result.loadout).toLocaleString()+' / '+cap.toLocaleString()+' GP at '+priceDate+' prices. Counts 100 projectiles. Supplies, charges, protected items and death rules excluded.');
  if(prayerValue>0){const scored=applyAreaDamage(result,record,location,state.stackSize);result.notes.push('Prayer preference: '+prayerValue+' DPS per net prayer bonus. Recommendation score = '+(scored.aggregateDps??scored.dps).toFixed(3)+' actual '+((scored.targets??1)>1?'aggregate ':'')+'DPS + '+loadoutPrayer(result.loadout)+' total prayer x '+prayerValue+' = '+rank(scored).toFixed(3)+'. Preference score is not damage; displayed DPS and kill time use the actual setup. Pinned gear and required protection remain in force.');}
  result.armourPriority=mode;result.armourFallback=best.armourFallback;
  result.notes.push('Armour defence ranking: '+defenceBasis(form)+' for '+(form['attack style']||'unknown attack style')+'. Multiple relevant defence types are averaged equally; attack frequencies and damage taken are not modelled.');

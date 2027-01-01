@@ -128,7 +128,10 @@ test('cape cannot repeat a filler assignment from a different master',()=>{
 test('cape starting state requires the real previous master and partial Konar location confirmation',()=>{
   const {d,p,main}=fixture();p.strategy='none';p.cape=true;p.levels.slayer=99;p.previousTask='target';
   assert.throws(()=>c.simulate(d,c.evaluate(d,main,p,[]),p),/previous task master/);
-  main.id='konar';p.previousMasterId=main.id;p.methods.target.locationChance=.25;p.assumeUnknown=true;
+  p.previousMasterId=main.id;p.previousTask='';
+  assert.doesNotThrow(()=>c.validateProfile(d,p));
+  assert.throws(()=>c.simulate(d,c.evaluate(d,main,p,[]),p),/previous assignment/);
+  p.previousTask='target';main.id='konar';p.previousMasterId=main.id;p.methods.target.locationChance=.25;p.assumeUnknown=true;
   assert.throws(()=>c.simulate(d,c.evaluate(d,main,p,[]),p),/previous task location/);
 });
 test('an actual current assignment supplies cape history without inventing a different previous task',()=>{
