@@ -3,6 +3,7 @@ import {requiredTargetUnlocks} from '../analysis/target-unlocks';
 import {escapeHtml as esc} from './html';
 import {renderMasterStatus,renderPlanCosts} from './master-availability';
 import {renderPlanIssues,planIssueTooltip} from './plan-issues';
+import {sourceLine} from './live-hunt';
 import {renderTargetRateCell} from './target-rate';
 
 interface Comparison {
@@ -40,6 +41,7 @@ export function renderMasterComparison(view:Comparison):string{
   p.goal.kind==='offer'?'Average time to receive a matching task. Forecast uses your saved balance and streak.':
   'Offer times exclude the target fight. Open Forecast for your full hunt.';
  return `<section id="master-comparison" tabindex="-1" aria-label="Compare masters">
+  ${active?.rows.filter(row=>row.isTarget&&!row.reason).map(row=>'<p class="small muted">'+esc(active.master.name)+' · '+esc(row.variant.name)+' · '+sourceLine(p,row)+'</p>').join('')||''}
   <div class="compare-actions"><p>${status}</p><label>Block list for estimates<select id="comparison-blocks">
     <option value="recorded" ${p.useRecordedBlocks?'selected':''}>My current blocks</option>
     <option value="assumed" ${!p.useRecordedBlocks&&!p.applySetup?'selected':''}>Proposed · assume paid</option>

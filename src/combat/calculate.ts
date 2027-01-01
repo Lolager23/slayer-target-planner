@@ -6,14 +6,13 @@ import {ammunitionMinimumIssue,meetsCombatAmmunitionMinimum} from './ammunition-
 import {isBlowpipe,usableAmmo} from './ranged';
 import type {Profile} from '../domain/types';
 import type {GuideRecord,GuideForm,Family} from '../guide/types';
-import type {CombatResult,CombatStyle,Loadout} from './types';
+import type {CombatResult,CombatStyle,Loadout,EquipmentItem} from './types';
 import {equipmentItem} from './equipment';
 import {EQUIPMENT_SLOTS} from './types';
 import {defaultCombat} from '../state/bank';
 import {canAutocast} from './autocast';
 import {expectedKillSeconds} from './kill-time';
 import {specialOnlyIssue} from './engine-issues';
-import type {EquipmentItem} from './types';
 
 const npcList=monsters();
 const normal=(s:string)=>s.toLowerCase().replace(/[’‘]/g,"'").replace(/[^a-z0-9]/g,'');
@@ -60,6 +59,13 @@ export function spellChoices(level:number,book:string,p?:Profile):string[]{
 export function emptyCombat(reason:string,loadout:Loadout={},source:CombatResult['source']='bank'):CombatResult{
  return {dps:0,ttk:0,maxHit:0,hitChance:0,attackSeconds:0,style:{name:'Unavailable',type:null,stance:''},spell:null,loadout,notes:[],supported:false,reason,source,family:'melee'};
 }
+// Engine adjustments and loaded darts must never mutate the catalogue.
+export function combatItem(item:EquipmentItem|undefined):EquipmentItem|null{
+ if(!item)return null;
+ const copy={...item,bonuses:{...item.bonuses},offensive:{...item.offensive},defensive:{...item.defensive}};
+ if(item.itemVars)copy.itemVars={...item.itemVars};
+ return copy;
+}
 export function calculateCombat(p:Profile,record:GuideRecord,form:GuideForm,loadout:Loadout,style:CombatStyle,spellName:string|null,onTask:boolean,wilderness:boolean,full=true):CombatResult{
  loadout={...loadout};
  const spell=spellName?spells.find(s=>s.name.toLowerCase()===spellName!.toLowerCase()):undefined;
@@ -69,7 +75,7 @@ export function calculateCombat(p:Profile,record:GuideRecord,form:GuideForm,load
  const monster=monsterFor(record,form);if(!monster)return emptyCombat('No unambiguous NPC mapping for this source form.',loadout);
  const config=p.combat??defaultCombat();
  if(['attack','strength','defence','ranged','magic','prayer','hitpoints'].some(key=>p.levels[key]==null))return emptyCombat('Enter or import every combat skill, including Attack and Prayer.',loadout);
- const equipment=Object.fromEntries(EQUIPMENT_SLOTS.map(slot=>[slot,loadout[slot]?structuredClone(equipmentItem(loadout[slot]!))||null:null]));
+ const equipment=Object.fromEntries(EQUIPMENT_SLOTS.map(slot=>[slot,loadout[slot]?combatItem(equipmentItem(loadout[slot]!)):null]));
  for(const slot of EQUIPMENT_SLOTS)if(loadout[slot]&&(!equipment[slot]||equipment[slot].slot!==slot&&!(slot==='ammo'&&isBlowpipe(equipment.weapon)&&equipment[slot]&&usableAmmo(equipment.weapon,equipment[slot],'ranged'))))return emptyCombat('Unknown equipment or item placed in the wrong gear slot.',loadout);
  const weapon=equipment.weapon;
  if(isBlowpipe(weapon)&&weapon.version!=='Charged')return emptyCombat('A charged blowpipe with compatible loaded darts is required.',loadout);

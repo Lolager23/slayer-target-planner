@@ -34,6 +34,8 @@ test('task quantity, pending master, cape history and modifier errors link into 
   ['Choose a valid pending-offer master.','current.masterId'],
   ['Choose the actual previous task master before simulating cape repeats.','previousMasterId'],
   ['Enter the actual current-task modifier.','current.modifier'],
+  ['Enter a valid actual Mortimer point modifier.','current.modifierPoints'],
+  ['Choose the previous assignment before simulating cape repeats.','previousTask'],
   ['Mortimer cape choice policies are not modelled; disable the cape for this scenario.','cape']
  ])assert.equal(feedbackFix(d,p,message,origin).setting,field,message);
  assert.equal(feedbackFix(d,p,'Supply the actual pending offer options.',origin).selector,'[data-action="add-offer"]');
@@ -41,6 +43,8 @@ test('task quantity, pending master, cape history and modifier errors link into 
 test('pending Mortimer modifier failures point to the offer options instead of current-task modifiers',()=>{
  const p=profile();p.current.kind='offer';const fix=feedbackFix(d,p,'Choose an unlocked actual Mortimer modifier.',origin);
  assert.equal(fix.selector,'[data-offer-field="modifier"]');assert.equal(fix.setting,undefined);
+ assert.equal(feedbackFix(d,p,'Enter a valid actual Mortimer point modifier.',origin).selector,'[data-offer-field="points"]');
+ assert.equal(feedbackFix(d,p,'Enter a valid actual Mortimer quantity modifier.',origin).selector,'[data-offer-field="quantity"]');
 });
 test('blocked-target conflicts and measured-method validation return to the relevant editable controls',()=>{
  const p=profile();assert.equal(feedbackFix(d,p,'A target cannot be blocked. Remove it from the target set first.',origin).selector,'[data-target-field="assignmentId"]');

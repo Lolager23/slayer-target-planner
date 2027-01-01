@@ -68,7 +68,25 @@ function matchesLevel(levels:string,combat:number|null):boolean{
   if(/^\d+\s*[-–]\s*\d+$/.test(levels)){const [a,b]=levels.split(/[-–]/).map(Number);return combat>=a&&combat<=b;}
   return (levels.match(/\d+/g)||[]).map(Number).includes(combat);
 }
+// Only enabled for a worker's immutable request. The editable UI never
+// retains a ranking across edits. Separate Wilderness and ordinary room lists.
+type Rankings=WeakMap<Profile,WeakMap<GuideRecord['locations'],Map<string,LocationPlan[]>>>;
+let rankings:Rankings|undefined;
+export function scopeLocationRankings(active:boolean):void{
+ rankings=active?new WeakMap():undefined;
+}
 export function rankLocations(record:GuideRecord,form:GuideForm,state:GuideState,p?:Profile):LocationPlan[]{
+ if(!p||!rankings)return scoreLocations(record,form,state,p);
+ let rooms=rankings.get(p);
+ if(!rooms){rooms=new WeakMap();rankings.set(p,rooms);}
+ let results=rooms.get(record.locations);
+ if(!results){results=new Map();rooms.set(record.locations,results);}
+ const key=JSON.stringify([record.id,form.id,form.combat,form.label,form.immunecannon,state.onTask,state.priority]);
+ let ranked=results.get(key);
+ if(!ranked){ranked=scoreLocations(record,form,state,p);results.set(key,ranked);}
+ return ranked.slice();
+}
+function scoreLocations(record:GuideRecord,form:GuideForm,state:GuideState,p?:Profile):LocationPlan[]{
   const extra=EXTRA_LOCATIONS[record.id]||(record.id.startsWith('reanimated-')?['Arceuus Dark Altar (reanimation area)']:[]);
   const candidates=record.locations.length?[...record.locations]:extra.map(name=>({name,page:null,region:null,levels:'',creature:record.name,caveat:'',taskOnly:false,limited:false}));
   if(record.id==='werewolf'&&form.combat===88)candidates.push({name:'Canifis (transformed townsfolk)',page:'Canifis',region:'Morytania',levels:'88',creature:'Werewolf',caveat:'Use a normal weapon to trigger the transformation; Wolfbane prevents it.',taskOnly:false,limited:false});

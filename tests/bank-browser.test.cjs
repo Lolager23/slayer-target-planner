@@ -74,6 +74,16 @@ test('irrelevant items do not invalidate combat identity and an intentional down
  p.gearOverrides.hellhound.melee.weapon=4223;assert.equal(c.bestOwnedGear(p,record,form,state).loadout.weapon,item('Abyssal whip').id);
 });
 
+test('single page banks keep sorting and row size while hiding both pagers',()=>{
+ for(const p of [profile(),profile(['Abyssal whip'])]){
+  const html=renderBankEquipment(p,view());
+  assert.doesNotMatch(html,/data-bank-page=|bank-pagination/);
+  assert.match(html,/bank-page-size/);assert.match(html,/bank-sort-quantity/);
+ }
+ const state={...view(),pageSize:10,filter:'Abyssal whip'};
+ assert.doesNotMatch(renderBankEquipment(largeBank(),state),/data-bank-page=/);
+});
+
 test('bank markup has accessible sorting, page controls, icon buttons and a bounded scrolling picker',()=>{
  const p=largeBank(),state={...view(),query:'rune'};const html=renderBankEquipment(p,state);
  assert.match(html,/data-bank-sort="quantity"/);assert.match(html,/aria-sort="ascending"/);assert.match(html,/id="bank-page-size"/);assert.match(html,/data-bank-page=/);

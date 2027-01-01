@@ -28,6 +28,7 @@ export class MethodPreview {
  private start(p:Profile,assignmentId:string,variantId:string):void{
   const cacheIdentity=combatCacheIdentity(p),key=this.key,id=++this.sequence;
   const worker=new CalculationWorker(this.source);
+  worker.combatSource={store:this.combatCache,identity:cacheIdentity,variantId};
   this.worker=worker;
   worker.onmessage=event=>{
    if(this.worker!==worker||event.data.id!==id||this.key!==key)return;
@@ -42,6 +43,6 @@ export class MethodPreview {
    this.changed();
   };
   worker.onerror=()=>{if(this.worker!==worker)return;worker.terminate();this.worker=undefined;this.view={...this.view,pending:false,error:'The method calculation failed. Retry the calculation.'};this.changed();};
-  worker.postMessage({id,kind:'method-timing',profile:structuredClone(p),assignmentId,variantId,combatCache:this.combatCache.snapshot(cacheIdentity)});
+  worker.postMessage({id,kind:'method-timing',profile:structuredClone(p),assignmentId,variantId});
  }
 }

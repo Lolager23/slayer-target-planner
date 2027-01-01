@@ -53,3 +53,29 @@ test('recording a reviewed task reuses its prepared row without another equipmen
  const expected=c.recordTask(data,p,input,'2026-11-22T19:00:00Z','test');c.clearCombatCache();let searches=0;c.observeCombatCache(()=>searches++);
  try{assert.deepEqual(c.recordTask(data,p,input,'2026-11-22T19:00:00Z','test',row),expected);assert.equal(searches,0);}finally{c.observeCombatCache(undefined);c.clearCombatCache();}
 });
+
+test('an exact plan hit avoids both combat hydration and background work',async()=>{
+ const q=request(),cached={id:q.id,kind:q.kind,plans:[]};
+ let starts=0,reads=0;
+ const {proxy,native,messages}=harness({available:true,load:async()=>[cached],combat:async()=>{reads++;}});
+ proxy.beforeStart=()=>starts++;
+ proxy.postMessage(q);await until(()=>messages.length>0);
+ assert.equal(starts,0);assert.equal(reads,0);assert.equal(native.length,0);
+});
+test('on a miss, hydrate once and only send the refreshed master keys without saving partial jobs',async()=>{
+ const q=request(),store=new c.CombatCacheStore(),identity=c.combatCacheIdentity(q.profile);
+ let loads=0,reads=0,saves=0;
+ const cache={available:true,load:async()=>{loads++;},combat:async()=>{reads++;return {identity,entries:[['a',c.emptyCombat('a')],['b',c.emptyCombat('b')]]};},save:()=>saves++};
+ const {proxy,native}=harness(cache);
+ proxy.combatSource={store,identity};
+ proxy.beforeStart=r=>{assert.ok(store.isHydrated(identity));r.provisionalCombat=true;};
+ proxy.postMessage(q);await until(()=>native.length);
+ assert.equal(native[0].request.combatCache.entries.length,2);
+ await native[0].onmessage({data:{kind:'plans',plans:[]}});proxy.terminate();
+ const part=harness(cache);
+ part.proxy.combatSource={store,identity,keys:new Set(['b'])};
+ part.proxy.postMessage({...q,refreshMasterIds:['konar']});await until(()=>part.native.length);
+ assert.deepEqual(part.native[0].request.combatCache.entries.map(e=>e[0]),['b']);
+ await part.native[0].onmessage({data:{kind:'plans',plans:[]}});
+ assert.equal(loads,1);assert.equal(reads,1);assert.equal(saves,0);
+});

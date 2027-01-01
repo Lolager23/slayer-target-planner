@@ -12,7 +12,7 @@ function harness(){
  const control=id=>{if(!controls.has(id))controls.set(id,{focus:()=>calls.focus.push(id),setSelectionRange:(start,end)=>calls.selection.push([id,start,end])});return controls.get(id);};
  const state={route:'plan',accessSearch:'',activeId:profile.id,display:{showCompletedAccess:false},gearKey:'same',gearResults:null,restrictedAreaQuery:'',questPreview:null,preserveQuestOverrides:true,questDraft:'',taskMaster:'nieve'};
  const context={...ui('page-sections'),mountSections(){},state,data:d,p:()=>profile,renderedRoute:'',lastOrigin:null,content,...require('../.desktop-build/guide.cjs'),guideState:{variantId:'basilisk-knight',location:''},gearSignature:()=> 'same',resetDepartedAccountFilter:filters.resetDepartedAccountFilter,renderAccountFilter:filters.renderAccountFilter,
-  travelAcceptance:{capture(){},pending:()=>new Map(),finishRender(){}},travelScope:()=>'',TELEPORTS:[],preservePage:()=>()=>{},methodPreview:{deactivate(){}},gearInspector:{refresh(){}},actionNotice:{refresh(){}},
+  travelAcceptance:{capture(){},pending:()=>new Map(),finishRender(){}},travelScope:()=>'',TELEPORTS:[],preservePage:()=>()=>{},methodPreview:{deactivate(){}},gearInspector:{refresh(){}},trips:{restore(){}},actionNotice:{refresh(){}},
   enhanceCreaturePickers(){},enhanceSelectionSurfaces(){},renderPlan:()=>'',renderTasks:()=>'',renderMethods:()=>'',renderCompare:()=>'',renderData:()=>'',renderCreatureGuide:()=>'',
   head:(_eyebrow,title)=>'<h1>'+title+'</h1>',esc:ui('html').escapeHtml,renderQuestImport:()=>'',renderQuestPoints:()=>'',input:()=>'',bool:()=>'',blockSlots:()=>({slots:0}),renderDiaryCards:ui('diary-cards').renderDiaryCards,visibleQuestNames:()=>[],relevantQuests:()=>[],renderSpecialAccess:()=>'',accessKeys:()=>[],
   renderElementalUnlocks:ui('elemental-unlocks').renderElementalUnlocks,renderAreaAccess:ui('account-import').renderAreaAccess,renderExtensionRewards:ui('extension-rewards').renderExtensionRewards,rewardCards,questLabel:()=>'',resolveAccess:c.resolveAccess,locationPoolKeys:()=>[],
@@ -81,5 +81,5 @@ test('tag derivation handles alternative requirements and weighting without gran
 });
 test('filter controls escape untrusted query text and keep clear controls adjacent to their inputs',()=>{
  const html=filters.renderAccountFilter('<img src=x onerror=alert(1)>','unlock-access-search');assert.match(html,/&lt;img/);assert.doesNotMatch(html,/<img/);assert.match(html,/data-clear-account-filter="unlock-access-search"/);
- assert.match(filters.renderAccountFilter('','access-search'),/disabled>Clear filter/);
+ for(const value of ['','   '])assert.doesNotMatch(filters.renderAccountFilter(value,'access-search'),/data-clear-account-filter|Clear filter/);
 });

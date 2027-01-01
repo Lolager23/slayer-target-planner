@@ -7,6 +7,10 @@ For XP rates, training hunts and gear/loot comparisons, see
 
 ## After an import
 
+Check the destination character and gear assumption in the review. Expand each container to see added, removed and changed quantities. The list compares imported snapshots. Manual totals still take priority. **Undo import** restores the previous character state before the next edit.
+
+After setup, try the suggested eligible task or keep your existing target. The practice skip spends only practice points. Expand the probability lesson if you want to understand the chance and wait columns.
+
 ![Account setup after a synthetic import, with Slayer points, reserve and normal task streak highlighted.](images/account-facts.png)
 
 1. **Current Slayer points:** enter the balance shown in game. An export supplies no balance; blank remains unknown. Zero is a real answer if you have no points.
@@ -31,6 +35,24 @@ Planner requirement links can open Account & access with a filter, such as **Bas
 The Windows export-folder picker starts in `.runelite/character-exporter`, or the closest existing parent. In supported browsers, folder and file selection share a remembered export location after you choose it once. A website cannot select your private RuneLite directory by path on the first visit; paste the displayed export path into the picker or use RuneLite's **Open Folder** to locate it. Other browsers use the standard file/folder chooser.
 
 Quest exports have three broad progress states, not detailed quest steps. Where the app cannot derive a partial quest stage or special requirement, review its named warning. Unknown quest names never invent access. Unanswered facts after a full import use conservative assumptions and warnings rather than requiring every account field before any hunt can run.
+
+## Controls that follow your setup
+
+The highlighted step in the character wizard marks your position. Choose another step to jump there. On **Account & access**, start typing to reveal **Clear filter**. The bank shows page controls only when the filtered results span multiple pages.
+
+Add a second acceptable target to set priorities. Choose Turael or Mazchna boosting to set the milestone. Under **Saved hunts**, select a saved hunt to reveal **Delete saved hunt**.
+
+In **Full simulation & strategy comparison**, open **Current assignment and cape state**. Choose an active task to enter remaining kills, or a pending offer to enter its options. Konar location checks appear for targets and Mortimer options ask for the appropriate modifier. For a fresh request with cape repeats enabled, supply your previous master and assignment.
+
+## Check an offer at a master
+
+Select your master and type the assignment into **Look up an offered task**. The balance shows your reserve and remaining spendable points. **Compare offers** holds up to three alternatives against the same starting balance. Check the actual location for Konar. Use the Mortimer XP chooser for modifiers.
+
+The current and proposed columns show the same strategy with each list already in place. A change of +0.50 pp means an increase from, for example, 2.00% to 2.50% per offer. The setup cost appears separately. Choose the block basis for the forecast below.
+
+**Quick complete** previews the new balance and streak. Confirm the action you took in game, or cancel. **Undo** reverses the latest edit. Paid skips and Mortimer modifiers have separate review steps.
+
+Use **Record completed task** for timing samples. For example, enter 100 kills, 16 active fighting minutes, 3 minutes gathering monsters and 1 waiting for respawns. This gives 300 kills/hour. Exclude travel and banking. Review the suggestion in the lookup or **Combat methods** before applying it. The planner combines kills and minutes across recorded completions of that assignment and variant. Check for different rooms and equipment before replacing a saved measurement.
 
 ## Read a full hunt forecast
 
@@ -64,6 +86,10 @@ For example, Vannaka proposes seven new blocks at 60 points each. With 500 point
 To replace a block on a full list, tick the new task and choose the one to remove. Cancelling leaves the list unchanged. If your target is already blocked, **Compare proposed blocks** lets you try a different list without changing your recorded one.
 
 When maximising Slayer XP, the comparison uses proposed blocks. **Best so far** covers only the masters checked. If you cancel, **Resume comparison** picks up the remaining masters. Check **Net Slayer points** to see whether the strategy spends more than it earns.
+
+## Trip checklist
+
+Tick supplies in **Creature guide → Trip kit**. They stay checked when you visit **Bank & gear** and return during the same session. Each character has a separate active checklist. Changing creature, form or location starts a new list. **Reset trip** clears your checks without changing bank quantities.
 
 ## Gear DPS and task time
 
@@ -102,6 +128,16 @@ The strict-upgrade filter applies only to reviewed permanent stat gear. A candid
 Task time combines combat with configured attack uptime, between-kill delay and travel/banking. If **Combat methods** retains a measured/manual timing, that can take precedence over a DPS estimate. Bosses, phases, switches and reanimation methods use calculated combat estimates by default as well. These estimates use the listed creature stats and do not infer extra encounter phases, summons or downtime; override the method when you want a measured full-fight rate.
 
 Estimates do not generally include special-attack rotations, thralls, healing, movement or every encounter mechanic. Multi-target throughput needs an appropriate location and pod size. Reviewed limitations are shown with the setup; changing a figure does not verify that it is achievable in game.
+
+## Conservative gear and supply estimates
+
+In **Creature guide**, compare the combined and single-target figures for your chosen room. **Conservative · single target** removes ideal stacking. Choose a style to save that preview. The guide shows combat-only XP. The hunt uses the saved timing method, including any measured override.
+
+In **Settings → Combat**, set a Wilderness equipment budget in GP. A blank or zero value clears it. The cap covers the entire recommended kit at the 8 December 2026 instant-buy snapshot, counting 100 projectiles per ammunition stack. Gear without a price is excluded. A pinned item can make the setup unaffordable. Example outfits, consumable supplies and charges are separate. The cap estimates equipment cost. Actual loss depends on skull status, item protection and death rules.
+
+In **Combat methods**, open **Steel cannon** for a confirmed room. The example assumes 900 balls per hour and 6 useful damage per shot, or 1.5 extra DPS. Replace both values with observations from that room. Include misses, shots at other creatures and wasted damage in the average. [Cannon placement and firing rules](https://oldschool.runescape.wiki/w/Dwarf_multicannon) limit the useful rate. The planner shortens only the calculated fighting time and preserves respawns and travel. Changing rooms suspends that preset. Manual and measured rates already include any damage you observed.
+
+Expand the variant's **rates, gear and economy assumptions** in **Compare variants** to choose an hourly food or potion preset. Edit the resulting GP value for your trip. The cost of a full hour of enabled cannon ammunition is added separately, so exclude it from other supply inputs. These costs affect net profit. Combat boosts are set independently.
 
 ## Blocks, skips and extensions
 

@@ -8,6 +8,7 @@ export const emptyBank=():BankState=>({version:1,account:null,snapshots:{},manua
 export const defaultCombat=():CombatSettings=>({...elementalFragmentDefaults(),prayerDpsValue:0,enabled:false,potions:'none',prayer:'none',uptime:100,rigour:false,augury:false,piety:false,zeal:false,soulMode:'fixed',soulGap:0,soulreaperStacks:5,allowUnknownRequirements:false,spellbook:'auto',markOfDarkness:false,style:'auto'});
 export function validateCombat(value:unknown):CombatSettings{
  const v={prayerDpsValue:0,markOfDarkness:false,style:'auto',zeal:false,soulreaperStacks:5,...(value as Partial<CombatSettings>)} as CombatSettings;if(!v||typeof v!=='object')throw Error('Invalid combat settings.');
+ if(v.wildernessBudget!==undefined&&(!Number.isSafeInteger(v.wildernessBudget)||v.wildernessBudget<0||v.wildernessBudget>1e12))throw Error('Enter a whole Wilderness equipment budget in GP.');
  if(v.soulMode!==undefined&&!['fixed','fresh','gap'].includes(v.soulMode)||v.soulGap!==undefined&&(!Number.isFinite(v.soulGap)||v.soulGap<0||v.soulGap>3600))throw Error('Invalid Soulreaper assumptions.');
  if(!Number.isFinite(v.prayerDpsValue)||v.prayerDpsValue!<0||v.prayerDpsValue!>100)throw Error('Prayer DPS value must be between 0 and 100.');
  for(const {key}of ELEMENTAL_FRAGMENTS)if(v[key]!==undefined&&typeof v[key]!=='boolean')throw Error('Invalid elemental fragment unlock.');

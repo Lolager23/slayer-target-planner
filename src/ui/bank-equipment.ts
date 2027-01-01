@@ -28,6 +28,7 @@ export function bankPage(p:Profile,view:BankView){
  return {rows:filtered.slice(page*size,(page+1)*size),count:filtered.length,hidden,page,pages,size};
 }
 function pagination(page:ReturnType<typeof bankPage>,position='top'):string{
+ if(page.pages<=1)return '';
  return `<div class="bank-pagination"><span>${page.count?`${page.page*page.size+1}–${Math.min((page.page+1)*page.size,page.count)} of ${page.count} items`:'No matching items'}</span><div class="tools"><button id="bank-page-${position}-first" data-bank-page="0" ${page.page===0?'disabled':''} aria-label="First equipment page">« First</button><button id="bank-page-${position}-previous" data-bank-page="${Math.max(0,page.page-1)}" ${page.page===0?'disabled':''}>Previous</button><span>Page ${page.page+1} of ${page.pages}</span><button id="bank-page-${position}-next" data-bank-page="${page.page+1}" ${page.page===page.pages-1?'disabled':''}>Next</button><button id="bank-page-${position}-last" data-bank-page="${page.pages-1}" ${page.page===page.pages-1?'disabled':''} aria-label="Last equipment page">Last »</button></div></div>`;
 }
 export function renderBankEquipment(p:Profile,view:BankView):string{

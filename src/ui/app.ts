@@ -1,3 +1,4 @@
+import {TripChecklist} from './trip-checklist';
 import {summary,diagnosticsPanel,diagnosticsText} from './diagnostics';
 import {creatureForm,bossControls} from './creature-form';
 import {filterTravel} from './travel';
@@ -13,6 +14,7 @@ import {DesktopUpdates,renderUpdateBanner,renderUpdateSettings,type UpdateBridge
 import {renderBrowserSettings} from './browser-settings';
 import {renderAccountFilter,resetDepartedAccountFilter} from './account-filter';
 import {BrowserExportPicker,type ExportPickerHost} from './export-picker';
+import {PlanRefresh} from './plan-refresh';
 import {CalculationWorker} from './calculation-worker';
 import {calculationCache} from '../state/calculation-cache';
 import {setTeleport,TELEPORTS,teleportState,travelIdentity} from '../state/travel';
@@ -62,6 +64,11 @@ import {creatureIcon,creatureName,assignmentName,creatureOptions} from './creatu
 import {enhanceCreaturePickers} from './creature-picker';
 import {interfaceIcon} from './interface-icons';
 import {renderCreatureGuide,changeGuide,chooseGuideLocation,prepareHuntGuide,guideState} from './creature-guide';
+import {refreshResults} from './background-refresh';
+import {firstOffer} from './first-offer';
+import {cannonPanel,supplyPresets} from './supply-presets';
+import {timingSetup} from '../combat/timing';
+import {compareBlocks} from './live-hunt';
 import {type HuntPanel,renderHuntUtilities,renderHuntNav,renderLookup,renderForecast,renderTaskHistory,renderTimingSuggestion} from './hunt-tools';
 import {renderMasterComparison} from './master-comparison';
 import {saveHuntDialog,applyHunt,deleteHuntDialog,reviewBlocks,recordTaskDialog,applyTimingDialog,type HuntContext} from './hunt-actions';
@@ -115,10 +122,12 @@ const gearSignature=(profile:Profile,guide:GuideState)=>JSON.stringify([profile.
 const routes:[string,string][]=[['plan','Hunt planner'],['guide','Creature guide'],['variants','Compare variants'],['bank','Bank & gear'],['settings','Settings'],['account','Account & access'],['tasks','Tasks & blocks'],['methods','Combat methods'],['compare','Compare characters'],['data','Data & sources']];
 const browserExportPicker=new BrowserExportPicker(window as unknown as ExportPickerHost);
 class AppState{
+  comparisonOffers:string[]=[]; offerScope='';
   huntPanel:HuntPanel='comparison';
   updatingMasters:string[]=[];
   planStop:''|'Paused'|'Cancelled'|'Interrupted'='';gearStopped=false;
   exportDiscovery:ExportDiscoveryView={busy:false,message:'',folders:[]};exportFolders:Record<string,File[]>={};exportSearched=new Set<string>();
+  importedProfile?:Profile; suggestStart=false;
   firstLaunch=false;exportPreview:AccountExportPreview|null=null;exportRequest=0;
   tutorialStep=0;tutorialProfile:Profile|undefined;tutorialPlans:Plan[]=[];tutorialMaster='duradel';tutorialStrategy:Profile['strategy']='sustainable';guideBeforeTutorial:GuideState|undefined;
 
@@ -126,6 +135,7 @@ class AppState{
   combatCache=new CombatCacheStore(5000);reusedCombat=false;restoredCalculations=false;
   lastReason='Startup';
   combatCounts?:CombatCounts;
+  planRefresh=new PlanRefresh();
   combatWorkIdentity='';combatCompleteIdentity='';combatRefreshTimer:ReturnType<typeof setTimeout>|undefined;
   liveOffer:OfferDraft={profileId:'',rolls:[]};
   xpPlans:XpPlan[]|undefined;xpMaster='';variantResult:AssignmentComparison|undefined;variantKey='';variantAssignment='basilisks';variantMaster='duradel';variantStyle='auto';variantSort='xp';
@@ -155,7 +165,7 @@ class AppState{
   persist():void{try{if(!this.saveError)localStorage.setItem(STORAGE,exportProfiles(this.profiles,this.activeId));}catch{this.saveError='Storage unavailable. Export your character to keep changes.';}}
   cancel(channel?:string):void{for(const [key,w]of this.workers)if(!channel||key===channel){w.terminate();this.workers.delete(key);delete this.busy[key];}}
   stopPlans(reason:'Cancelled'|'Interrupted'):void{
-    this.planStop=reason;this.updatingMasters=[];
+    this.planRefresh.clear();this.planStop=reason;this.updatingMasters=[];
     if(this.combatRefreshTimer){clearTimeout(this.combatRefreshTimer);this.combatRefreshTimer=undefined;}
     if(this.profile.huntMode==='xp')this.xpPlans??=[];
     // A gear edit invalidated these masters before their replacement rows arrived.
@@ -167,29 +177,51 @@ class AppState{
     if(!this.gearResults)this.gearStopped=true;
     this.cancel();
   }
-  warmCombat():void{
+  warmCombat(afterLookup=false):void{
     const profile=this.profile,identity=combatIdentity(profile);
     // XP compares all eligible variants itself. Avoid a simultaneous target queue.
     if(profile.huntMode==='xp'&&this.route!=='setup'&&this.route!=='tutorial'){this.cancel('combat');return;}
     if(!profile.combat?.enabled||!profile.bank&&!profile.assumeAllGear)return;
     if(this.combatCompleteIdentity===identity||this.workers.has('combat')&&this.combatWorkIdentity===identity)return;
+    // Normal planning checks for a complete saved answer first. Imports can start
+    // immediately while the character wizard or tutorial is still on screen.
+    if(!afterLookup&&this.route!=='setup'&&this.route!=='tutorial')return;
     this.cancel('combat');this.combatWorkIdentity=identity;this.run('combat','combat-warmup',profile);
   }
   refreshCombatPlans():void{
-    if(this.profile.huntMode==='xp'||this.combatRefreshTimer)return;
-    this.combatRefreshTimer=setTimeout(()=>{
+    if(!this.planRefresh.size||this.planStop||this.profile.huntMode==='xp'||this.route==='setup'||this.route==='tutorial'||this.workers.has('plans'))return;
+    const finished=!this.workers.has('combat');
+    const refresh=()=>{
       this.combatRefreshTimer=undefined;
-      if(this.profile.huntMode==='xp'||this.route==='setup'||this.route==='tutorial'||this.workers.has('plans'))return;
-      this.run('plans','plans',this.profile);renderStatus();
-    },1500);
+      if(this.planStop||this.profile.huntMode==='xp'||this.route==='setup'||this.route==='tutorial'||this.workers.has('plans'))return;
+      const identity=combatCacheIdentity(this.profile);
+      const ids=this.planRefresh.ready(key=>this.combatCache.has(identity,key),!this.workers.has('combat'));
+      if(ids.length){this.run('plans','plans',this.profile,undefined,undefined,undefined,ids);renderStatus();}
+    };
+    if(finished)refresh();
+    else if(!this.combatRefreshTimer)this.combatRefreshTimer=setTimeout(refresh,1500);
   }
-  run(channel:string,kind:'plans'|'simulation'|'strategies'|'hunt'|'gear'|'gear-selection'|'combat-warmup'|'xp-plans'|'assignment-comparison',profile:Profile,masterId?:string,guide?:GuideState,origin?:ActionOrigin):void{
+  saveCompletedPlans(id:number):void{
+    const {completed,choices}=this.planRefresh;
+    if(!this.planStop&&!this.planRefresh.size&&!this.busy.plans&&!this.busy['gear-selection']&&completed.size===data.masters.length)
+      void calculationCache.save({id,kind:'plans',profile:clone(this.profile)},[{id,kind:'plans',plans:[...completed.values()],proposalChoices:choices}]);
+  }
+  run(channel:string,kind:'plans'|'simulation'|'strategies'|'hunt'|'gear'|'gear-selection'|'combat-warmup'|'xp-plans'|'assignment-comparison',profile:Profile,masterId?:string,guide?:GuideState,origin?:ActionOrigin,refreshMasterIds?:string[]):void{
     if(kind==='plans'&&profile.huntMode==='xp')kind='xp-plans';
     const requestedPlan=this.plans.find(plan=>plan.master.id===masterId);
-    this.cancel(channel);const requestedGuide=guide||guideState,requestedGuideKey=gearSignature(profile,requestedGuide),identity=combatIdentity(profile),cacheIdentity=combatCacheIdentity(profile),combatCache=this.combatCache.snapshot(cacheIdentity);const id=++this.sequence,worker=new CalculationWorker(WORKER_SOURCE);
-    if(channel==='plans')this.planStop='';
+    this.cancel(channel);const requestedGuide=guide||guideState,requestedGuideKey=gearSignature(profile,requestedGuide),identity=combatIdentity(profile),cacheIdentity=combatCacheIdentity(profile);const id=++this.sequence,worker=new CalculationWorker(WORKER_SOURCE);
+    worker.combatSource={store:this.combatCache,identity:cacheIdentity,keys:refreshMasterIds?this.planRefresh.keys(refreshMasterIds):undefined,variantId:kind==='gear'?requestedGuide.variantId:undefined};
+    if(channel==='plans'){
+      this.planStop='';
+      if(!refreshMasterIds)this.planRefresh.clear(true);
+      if(kind==='plans')worker.beforeStart=request=>{
+        if(!refreshMasterIds&&Object.keys(this.planRefresh.choices).length!==data.masters.length)this.warmCombat(true);
+        request.provisionalCombat=this.workers.has('combat');
+        if(!request.provisionalCombat&&!refreshMasterIds&&!profile.applySetup)request.proposalChoices=this.planRefresh.choices;
+      };
+    }
     if(channel==='gear'||channel==='gear-selection')this.gearStopped=false;
-    this.workers.set(channel,worker);this.busy[channel]={done:0,total:kind==='plans'||kind==='xp-plans'?data.masters.length:kind==='gear'?5:kind==='strategies'?6:profile.simulation.trials,current:calculationCache.available?'Checking saved calculations':combatCache.entries.length?(kind==='plans'?'Updating hunt odds / reusing completed combat results':'Reusing completed combat results'):'Starting calculation'};
+    this.workers.set(channel,worker);this.busy[channel]={done:0,total:kind==='plans'||kind==='xp-plans'?refreshMasterIds?.length??data.masters.length:kind==='gear'?5:kind==='strategies'?6:profile.simulation.trials,current:calculationCache.available?'Checking saved calculations':this.combatCache.size(cacheIdentity)?(kind==='plans'?'Updating hunt odds / reusing completed combat results':'Reusing completed combat results'):'Starting calculation'};
     const failed=(message:string)=>{
       if(this.workers.get(channel)!==worker)return;
       this.cancel(channel);
@@ -224,7 +256,7 @@ class AppState{
       if(channel==='combat'){
         this.combatCompleteIdentity=identity;
         if(this.combatRefreshTimer){clearTimeout(this.combatRefreshTimer);this.combatRefreshTimer=undefined;}
-        if(this.profile.huntMode!=='xp'&&this.route!=='setup'&&this.route!=='tutorial')this.run('plans','plans',this.profile);
+        this.refreshCombatPlans();
         renderStatus();return;
       }
       if(result.kind==='xp-plans'){if(channel==='compare')this.xpComparison=result.plans;else this.xpPlans=result.plans;renderBackground();renderStatus();return;}
@@ -245,11 +277,19 @@ class AppState{
       if(channel==='gear')this.gearResults=result.result;
       else if(channel==='plans'){
         this.updatingMasters=[];this.reusedCombat=result.fromCache||result.combatRestored>0;
-        this.plans=[...result.plans.filter((plan:Plan)=>!this.gearPlanOverrides.has(plan.master.id)),...[...this.gearPlanOverrides.values()].filter((plan):plan is Plan=>!!plan)].sort((a:Plan,b:Plan)=>a.objectiveValue-b.objectiveValue||a.master.name.localeCompare(b.master.name));
+        for(const plan of result.plans)if(!this.gearPlanOverrides.has(plan.master.id))this.planRefresh.completed.set(plan.master.id,plan);
+        if(!this.gearPlanOverrides.size)Object.assign(this.planRefresh.choices,result.proposalChoices);
+        this.planRefresh.accept(result.plans.map((plan:Plan)=>plan.master.id),result.dependencies);
+        this.planRefresh.accept([...this.gearPlanOverrides.keys()]);
+        const incoming:Plan[]=refreshMasterIds?[...this.plans.filter(plan=>!refreshMasterIds.includes(plan.master.id)),...result.plans]:result.plans;
+        this.plans=[...incoming.filter((plan:Plan)=>!this.gearPlanOverrides.has(plan.master.id)),...[...this.gearPlanOverrides.values()].filter((plan):plan is Plan=>!!plan)].sort((a:Plan,b:Plan)=>a.objectiveValue-b.objectiveValue||a.master.name.localeCompare(b.master.name));
+        if(result.dependencies||refreshMasterIds||this.gearPlanOverrides.size)this.saveCompletedPlans(id);
+        this.refreshCombatPlans();
         if(!this.plans.some(p=>p.master.id===this.selected&&(this.showUnavailable||canShowAvailableMaster(data,p,profile))))this.selected=this.setupMaster=this.plans.find(plan=>canRankPlan(plan,profile))?.master.id||this.plans.find(plan=>canShowAvailableMaster(data,plan,profile))?.master.id||this.plans.find(plan=>plan.rows.some(r=>r.isTarget))?.master.id||this.plans[0]?.master.id||'';
       }else if(channel==='gear-selection'){
+        for(const plan of result.plans)this.planRefresh.completed.set(plan.master.id,plan);
         this.gearPendingVariants.clear();this.reusedCombat=true;
-        if(this.plans.length===data.masters.length&&!this.busy.plans)void calculationCache.save({id,kind:'plans',profile:clone(profile)},[{id,kind:'plans',plans:this.plans}]);
+        this.planRefresh.accept([...this.gearPlanOverrides.keys()]);this.saveCompletedPlans(id);
       }else if(channel==='compare')this.comparison=result.plans;
       else if(channel==='strategies'){
         this.strategyResults=result.results;
@@ -258,11 +298,11 @@ class AppState{
       }
       else {if(result.plan){this.plans=this.plans.map(p=>p.master.id===result.masterId?result.plan:p);}this.simulations.set(result.masterId,result.result);this.simulation=this.simulations.get(this.selected)||null;}
       if(channel==='plans'&&this.route==='guide'&&!this.gearResults&&!this.workers.has('gear'))this.run('gear','gear',this.profile,undefined,guideState);
-      if(channel==='plans')void this.restoreSelectedResults();
+      if(channel==='plans'&&!this.planRefresh.size)void this.restoreSelectedResults();
       renderBackground();renderStatus();
     };
     worker.onerror=()=>failed('Calculation worker failed. Try calculating again.');
-    worker.postMessage({id,kind,completedXp:kind==='xp-plans'&&channel==='plans'?this.xpPlans:undefined,assignmentId:kind==='assignment-comparison'?this.variantAssignment:undefined,style:kind==='assignment-comparison'?this.variantStyle:undefined,profile:clone(profile),combatCache,provisionalCombat:!['combat-warmup','gear','gear-selection','xp-plans','assignment-comparison'].includes(kind)&&this.workers.has('combat'),guide:kind==='plans'&&(this.gearResults||this.workers.has('gear'))&&this.gearKey===requestedGuideKey?undefined:clone(requestedGuide),guideFirst:this.route==='guide',masterId,variantId:requestedGuide.variantId,variantIds:[...this.gearPendingVariants],blocks:kind==='simulation'?this.plans.find(plan=>plan.master.id===masterId)?.blocks:undefined});
+    worker.postMessage({id,kind,completedXp:kind==='xp-plans'&&channel==='plans'?this.xpPlans:undefined,assignmentId:kind==='assignment-comparison'?this.variantAssignment:undefined,style:kind==='assignment-comparison'?this.variantStyle:undefined,profile:clone(profile),refreshMasterIds,provisionalCombat:channel!=='plans'&&!['combat-warmup','gear','gear-selection','xp-plans','assignment-comparison'].includes(kind)&&this.workers.has('combat'),guide:kind==='plans'&&(this.gearResults||this.workers.has('gear'))&&this.gearKey===requestedGuideKey?undefined:clone(requestedGuide),guideFirst:this.route==='guide',masterId,variantId:requestedGuide.variantId,variantIds:[...this.gearPendingVariants],blocks:kind==='simulation'?this.plans.find(plan=>plan.master.id===masterId)?.blocks:undefined});
   }
   async restoreSelectedResults():Promise<void>{
     const profile=this.profile,masterId=this.selected,plan=this.plans.find(p=>p.master.id===masterId);if(!plan)return;
@@ -276,6 +316,7 @@ class AppState{
     if(simulation||strategies){renderBackground();renderStatus();}
   }
   gearChanged(variantId:string):void{
+    this.planRefresh.choices={};
     this.cancel('spell-preview');methodPreview.deactivate();this.gearPendingVariants.add(variantId);
     for(const master of gearAffectedMasters(data,this.profile,variantId)){this.gearPlanOverrides.set(master.id,undefined);this.simulations.delete(master.id);}
     this.cancel('gear');this.cancel('strategies');this.cancel('compare');this.cancel('sim');this.cancel('hunt');
@@ -292,10 +333,13 @@ class AppState{
       if(!saved||JSON.stringify(saved.goal)!==JSON.stringify(this.profile.goal))this.selectedPresetId='';
     }
     if(record)this.lastReason=key?'Edited settings':'Character or plan changed';
-    this.gearPlanOverrides.clear();this.gearPendingVariants.clear();this.restoredCalculations=false;this.combatCounts=undefined;
+    // Only a direct switch between the two cost-free block views can carry
+    // a completed search forward. A funded proposal is a different objective.
+    const reuse=key===this.activeId+':blockBasis'&&!this.profile.applySetup&&!this.planStop&&!this.planRefresh.size&&!this.busy.plans&&!this.busy.combat&&!this.busy['gear-selection'];
+    this.planRefresh.clear(reuse);this.gearPlanOverrides.clear();this.gearPendingVariants.clear();this.restoredCalculations=false;this.combatCounts=undefined;
     methodPreview.deactivate();
     if(this.route==='setup'&&!this.profile.setup)this.route='account';
-    if(record)this.history.record({profiles:this.profiles,activeId:this.activeId},key);
+    if(record)this.history.record({profiles:this.profiles,activeId:this.activeId},key===this.activeId+':blockBasis'?'':key);
     const nextGearKey=gearSignature(this.profile,guideState),gearChanged=this.gearKey!==nextGearKey;
     for(const channel of [...this.workers.keys()])if(channel==='combat'?this.combatWorkIdentity!==combatIdentity(this.profile):channel!=='gear'||gearChanged)this.cancel(channel);
     if(gearChanged){gearInspector.invalidate();this.gearKey=nextGearKey;this.gearResults=undefined;}
@@ -308,6 +352,7 @@ class AppState{
 }
 installSelectionSurfaces();
 const state=new AppState();
+const trips=new TripChecklist();
 const travelAcceptance=new TravelAcceptance(()=>renderContent(),()=>state.display.animations&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',()=>{if(document.getElementById('travel-options'))renderContent();});
 const desktopUpdates=new DesktopUpdates(window.slayerDesktop?.updates&&window.slayerDesktop.onUpdateState?window.slayerDesktop as UpdateBridge:undefined,()=>{
@@ -315,7 +360,7 @@ const desktopUpdates=new DesktopUpdates(window.slayerDesktop?.updates&&window.sl
  if(state.route==='settings'&&document.getElementById('content'))renderContent();
 });
 const p=()=>state.profile;
-const gearInspector=new GearInspector(WORKER_SOURCE,()=>({profile:p(),guide:guideState,results:state.gearResults,key:state.gearKey}),applyGearSelection);
+const gearInspector=new GearInspector(WORKER_SOURCE,()=>({profile:p(),guide:guideState,results:state.gearResults,key:state.gearKey,store:state.combatCache}),applyGearSelection);
 function applyGearSelection(choice:GearSelection,context:{key:string;guide:GuideState},result:CombatResult):void{
   if(state.route==='tutorial'){reportActionError('Finish the tutorial before changing character gear.',lastOrigin||null);return;}
   if(context.key!==state.gearKey)return;
@@ -426,7 +471,10 @@ function renderContent(background=false):void{
   }
   const renderers:Record<string,()=>string>={setup:()=>renderCharacterSetup(data,p(),state.exportPreview,state.display.showCompletedAccess,state.exportDiscovery,!!window.slayerDesktop?.characterExports,acceptedTravel,state.setupMaster),tutorial:()=>renderFirstHunt(data,state.tutorialProfile!,state.tutorialPlans,state.tutorialStep,state.tutorialProfile!.strategy,state.tutorialMaster),plan:renderPlan,variants:()=>renderAssignmentComparison(data,p(),state.variantAssignment,state.variantMaster,state.variantStyle,state.variantResult,state.variantSort,!state.busy.variants),guide:()=>renderCreatureGuide(data,p(),state.gearResults,false,state.gearUndo,methodPreview,state.display,state.gearStopped),bank:()=>renderBank(p(),state.bankView,!!window.slayerDesktop?.characterExports),settings:()=>renderSettings(p(),state.display,state.theme,locationPoolKeys(data,p()),state.restrictedAreaQuery,acceptedTravel,renderBrowserSettings(!!window.slayerDesktop)+renderUpdateSettings(desktopUpdates.state),diagnosticsPanel(diagnosticsText(diagnostics()),data.variants,guideState.variantId)),account:renderAccount,tasks:renderTasks,methods:renderMethods,compare:renderCompare,data:renderData};
   const content=$('content'),routeChanged=renderedRoute!==state.route;renderedRoute=state.route;
-  content.innerHTML=renderers[state.route]();content.dataset.view=state.route;mountSections($('app'),state.activeId+':'+state.route);
+  const receipt=state.importedProfile===p()&&state.history.canUndo?'<div class="import-receipt notice" role="status">Imported into <strong>'+esc(p().name)+'</strong> · '+(p().assumeAllGear?'All gear assumed':'Owned gear')+' <button data-qol="undo">Undo import</button></div>':'';
+  const markup=receipt+renderers[state.route]();
+  if(background&&!routeChanged)refreshResults(content,markup);else content.innerHTML=markup;content.dataset.view=state.route;mountSections($('app'),state.activeId+':'+state.route);
+  if(state.route==='guide'||state.route==='tutorial')trips.restore(content,state.route+':'+state.activeId);
   gearInspector.refresh(!routeChanged);
   if(state.travelQuery){
     const travel=content.querySelector<HTMLInputElement>('#travel-filter');
@@ -449,12 +497,24 @@ function stoppedPlanNotice():string{
   const retry=p().huntMode==='xp'?'<button data-action="resume-xp">Resume comparison</button>':'<button data-action="recalculate">Recalculate</button>';
   return `<p class="notice" role="status">${state.planStop} · Any results shown are provisional. ${retry}</p>`;
 }
+function liveOffers(plan:Plan):string{
+ const choices=state.comparisonOffers;
+ if(!choices.length)return (state.huntSearch.trim()?'<button class="clear-lookup" data-qol="clear-offers">Clear</button>':'')+renderLookup(data,plan,p(),state.huntSearch,offerRolls,false);
+ const rows=[...plan.rows].sort((a,b)=>a.name.localeCompare(b.name));
+ return '<p class="small">Compare alternatives from the same master using current blocks. Each starts from the same balance. For Mortimer modifiers use the live XP chooser.</p><div class="live-columns">'+choices.map((id,index)=>{
+   const row=rows.find(r=>r.id===id);
+   return '<div><label>Offer '+(index+1)+'<select id="live-offer-'+index+'" data-live-index="'+index+'">'+options([['','Choose a task'],...rows.filter(r=>r.id===id||!choices.includes(r.id)).map(r=>[r.id,r.name] as [string,string])],id)+'</select></label>'+
+    (row?renderLookup(data,plan,p(),row.name,offerRolls,true,id):'')+'</div>';
+ }).join('')+'</div>';
+}
 function renderPlan():string{
   const paused=!!state.planStop;
   if(p().huntMode==='xp')return renderXpHunt(data,p(),state.xpPlans,state.xpMaster,paused||!state.busy.plans&&state.xpPlans!==undefined,state.liveOffer);
   const visiblePlans=state.plans.filter(r=>state.showUnavailable||canShowAvailableMaster(data,r,p()));
   const current=visiblePlans.find(r=>r.master.id===state.selected),best=recommendedPlan(state.plans,p());
-  const nav=renderHuntNav(data,p(),visiblePlans,state.selected,state.compact,state.history.canUndo,state.history.canRedo,state.selectedPresetId,!!window.slayerDesktop,state.pin,state.plans.length===data.masters.length,state.huntPanel,paused)+stoppedPlanNotice();
+  const scope=state.activeId+':'+state.selected;
+  if(state.offerScope!==scope||state.compact){state.comparisonOffers=[];if(state.offerScope!==scope)state.huntSearch='';state.offerScope=scope;}
+  const nav=renderHuntNav(data,p(),visiblePlans,state.selected,state.compact,state.history.canUndo,state.history.canRedo,state.selectedPresetId,!!window.slayerDesktop,state.pin,state.plans.length===data.masters.length,state.huntPanel,paused,state.huntSearch,!!state.comparisonOffers.length)+(state.compact?stoppedPlanNotice():'');
   const pendingRows=paused?'':data.masters.filter(m=>state.updatingMasters.includes(m.id)&&!state.plans.some(plan=>plan.master.id===m.id))
     .map(m=>`<tr class="master-updating"><td>${esc(m.name)}</td><td colspan="7">Updating…</td></tr>`).join('');
   const offered=alreadyOffered(p(),state.plans);
@@ -464,6 +524,8 @@ function renderPlan():string{
   const locked=current&&current.reason&&!current.simulationOnly&&!current.reason.startsWith('Cape repeat policies');
   const panel=state.huntPanel;
   let html=`<div class="hunt-title"><h1>Hunt planner</h1>${huntModePicker(p(),true)}${renderHuntUtilities(p(),state.selectedPresetId)}</div>`;
+  html+='<div class="decision-strip">'+nav+'<div id="hunt-task-results" aria-live="polite">'+(current?liveOffers(current):'')+'</div></div>'+stoppedPlanNotice();
+  if(state.suggestStart&&state.huntPanel==='comparison')html+=firstOffer(data,p(),state.plans)?.html||'';
   html+=renderSetupResume(p())+`<section class="hunt-config" aria-label="Hunt setup">
     <div class="hunt-subject">${renderHuntPicker(data,p())}${renderHuntPreparation(data,p())}</div>
     <div class="hunt-filters">${select('goal.kind','Finish when…',[['offer','Task offered'],['kills','Kill count reached'],['drop','Item drops']],p().goal.kind)}${select('objective','Rank by',[['time','Shortest wait'],['kills-hour','Most target kills / h'],['chance','Best chance per offer'],['points','Fewest points in session']],p().objective)}${select('strategy','Strategy',[['none','Complete tasks without skipping'],['sustainable','Sustainable skips (long-run)'],['funded','Spend available points'],['boost-turael','Turael milestone boosting'],['boost-mazchna','Mazchna milestone boosting'],['reset-turael','Turael resets (streak changes)']],p().strategy)}</div>`;
@@ -474,14 +536,14 @@ function renderPlan():string{
   }
   html+=`<div class="hunt-adjustments">
    <details class="extra-targets"><summary>Targets &amp; extensions</summary>
-    ${p().goal.targets.map((t,i)=>`<div class="targetrow"><label>Assignment<select data-creature-picker data-target="${i}" data-target-field="assignmentId">${creatureOptions(data,'assignment',data.assignments.map(a=>[a.id,a.name]),t.assignmentId)}</select></label><label>Desired monster variant<select data-creature-picker data-target="${i}" data-target-field="variantId">${creatureOptions(data,'variant',data.variants.filter(v=>v.assignmentIds.includes(t.assignmentId)).map(v=>[v.id,v.name]),t.variantId)}</select></label>${creatureForm(p(),t.variantId,t.assignmentId,state.selected==='krystilia')}<label>Priority<input data-target="${i}" data-target-field="priority" type="number" min="1" max="100" value="${t.priority}"></label><button data-remove-target="${i}" ${p().goal.targets.length===1?'disabled':''}>Remove</button></div>`).join('')}<div class="tools"><button data-action="add-target">Add acceptable target</button></div>${renderTargetExtensions(data,p())}
+    ${p().goal.targets.map((t,i)=>`<div class="targetrow"><label>Assignment<select data-creature-picker data-target="${i}" data-target-field="assignmentId">${creatureOptions(data,'assignment',data.assignments.map(a=>[a.id,a.name]),t.assignmentId)}</select></label><label>Desired monster variant<select data-creature-picker data-target="${i}" data-target-field="variantId">${creatureOptions(data,'variant',data.variants.filter(v=>v.assignmentIds.includes(t.assignmentId)).map(v=>[v.id,v.name]),t.variantId)}</select></label>${creatureForm(p(),t.variantId,t.assignmentId,state.selected==='krystilia')}${p().goal.targets.length>1?`<label>Priority<input data-target="${i}" data-target-field="priority" type="number" min="1" max="100" value="${t.priority}"></label><button data-remove-target="${i}">Remove</button>`:''}</div>`).join('')}<div class="tools"><button data-action="add-target">Add acceptable target</button></div>${renderTargetExtensions(data,p())}
    </details>
-   <details><summary>Points, streaks &amp; session</summary><div class="formgrid">${input('points','Starting points',p().points)}${input('reserve','Minimum point reserve',p().reserve)}${input('streaks.normal','Normal streak',p().streaks.normal)}${input('streaks.mortimer','Mortimer streak',p().streaks.mortimer)}${input('streaks.wilderness','Wilderness streak',p().streaks.wilderness)}${input('mortimerTasks','Mortimer tasks completed',p().mortimerTasks)}${input('milestone','Boost milestone (10 / 50 / 100 / 250 / 1000)',p().milestone,10,1000)}${input('simulation.sessionHours','Session / point-objective time limit (hours)',p().simulation.sessionHours,.01,10000,'any')}${input('skipSeconds','Seconds per skip / reset',p().skipSeconds,0,10000)}${input('requestMinutes','Minutes per task request',p().requestMinutes,0,10000,'.1')}</div>${p().useRecordedBlocks?'':bool('applySetup','Pay for new blocks before the hunt',p().applySetup)}<p class="small muted">Funded simulation never spends future rewards. Long-run sustainability is a separate model.</p></details>
+   <details><summary>Points, streaks &amp; session</summary><div class="formgrid">${input('points','Starting points',p().points)}${input('reserve','Minimum point reserve',p().reserve)}${input('streaks.normal','Normal streak',p().streaks.normal)}${input('streaks.mortimer','Mortimer streak',p().streaks.mortimer)}${input('streaks.wilderness','Wilderness streak',p().streaks.wilderness)}${input('mortimerTasks','Mortimer tasks completed',p().mortimerTasks)}${p().strategy.startsWith('boost-')?select('milestone','Boost milestone',[10,50,100,250,1000].map(n=>[String(n),String(n)]),p().milestone):''}${input('simulation.sessionHours','Session / point-objective time limit (hours)',p().simulation.sessionHours,.01,10000,'any')}${input('skipSeconds','Seconds per skip / reset',p().skipSeconds,0,10000)}${input('requestMinutes','Minutes per task request',p().requestMinutes,0,10000,'.1')}</div>${p().useRecordedBlocks?'':bool('applySetup','Pay for new blocks before the hunt',p().applySetup)}<p class="small muted">Funded simulation never spends future rewards. Long-run sustainability is a separate model.</p></details>
    ${renderCombatCoverage(current)}
   </div></section>`;
   if(p().useRecordedBlocks)html+='<div class="notice">Using current blocks. <button data-show-proposal>Compare proposed blocks (assume paid)</button></div>';
   if(!needsUnlock)html+=renderMasterSetup(data,p(),state.setupMaster,false,false);
-  html+='<div class="hunt-pane">'+nav;
+  html+='<div class="hunt-pane">'+(current&&!needsUnlock?compareBlocks(current,p()):'');
   if(panel==='comparison'){
     if(!paused&&state.plans.length&&!visiblePlans.length)html+=renderUnavailableHunt(data,state.plans,p());
     else if(!best&&state.plans.length===data.masters.length&&visiblePlans.some(plan=>requiredTargetUnlocks(data,plan,p()).length))html+=renderUnlockHuntNotice();
@@ -508,10 +570,39 @@ function planDetails(plan:Plan):string{
   const impacts=plan.review?.impacts||[];
   const blockDetails=plan.blocks.length?`<details><summary>Why these blocks?</summary><p class="small muted">Each delta removes one block from this proposal. Deltas are not additive.</p><div class="tablewrap"><table><thead><tr><th>Block</th><th>Chance gain</th><th>Hours saved</th><th>New cost</th></tr></thead><tbody>${impacts.map(i=>`<tr><td>${assignmentName(data,i.id)}</td><td>${pct(i.chanceDelta)}</td><td>${num(i.hoursSaved)}</td><td>${i.cost}</td></tr>`).join('')}</tbody></table></div></details>`:'';
   const unknownDetails=plan.unknown.length?`<details><summary>Unconfirmed requirements and modelling assumptions (${plan.unknown.length})</summary><ul class="issues">${plan.unknown.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></details>`:'';
-  return `<section class="card" id="selected-plan" tabindex="-1" aria-labelledby="selected-plan-title"><div class="eyebrow">SELECTED STRATEGY</div><h2 id="selected-plan-title">${esc(plan.master.name)}</h2>${plan.reason?`<div class="notice error">${esc(plan.reason)}</div>`:''}${renderPlanIssues(data,plan,p(),!!plan.reason)}${renderTargetUnlockWarning(data,plan,p())}<div class="task-lookup" id="hunt-task-lookup" tabindex="-1"><label>Look up an offered task<input id="hunt-task-search" type="search" placeholder="Assignment or monster variant" value="${esc(state.huntSearch)}"></label><div id="hunt-task-results" aria-live="polite">${renderLookup(data,plan,p(),state.huntSearch,offerRolls,state.compact)}</div></div><div class="split"><div><h3>${p().useRecordedBlocks?'Current blocks':'Proposed blocks'}</h3><div class="chips">${plan.blocks.map(id=>`<span class="chip">${assignmentName(data,id)}</span>`).join('')||'None'}</div>${p().useRecordedBlocks?'<button data-show-proposal>Compare proposed blocks</button>':'<div class="tools block-actions"><button data-action="use-proposal">Keep this list for future calculations</button><button data-action="clear-proposal">Return to automatic blocks</button><button data-action="apply-proposal">Review & record actual list</button></div>'}<p class="small muted">New blocks cost ${plan.setupCost} points. Removing a block is not treated as a refund.</p></div><div>${renderSkipPolicy(data,plan,p())}</div></div>${renderExtensionAdvice(data,plan,p())}<details><summary>Point budget &amp; strategy details</summary>${plan.master.id==='mortimer'?renderMortimerSummary(p()):''}${renderResetEstimate(plan)}${renderBoostEstimate(data,plan)}${renderKonarLocations(data,plan,p())}<p class="small muted">${esc(plan.quality)}</p>${renderForecast(plan,p(),state.simulations.get(plan.master.id)||null,alreadyOffered(p(),state.plans))}</details>${blockDetails}${unknownDetails}${renderTaskHistory(data,p())}</section>`;
+  return `<section class="card" id="selected-plan" tabindex="-1" aria-labelledby="selected-plan-title"><div class="eyebrow">SELECTED STRATEGY</div><h2 id="selected-plan-title">${esc(plan.master.name)}</h2>${plan.reason?`<div class="notice error">${esc(plan.reason)}</div>`:''}${renderPlanIssues(data,plan,p(),!!plan.reason)}${renderTargetUnlockWarning(data,plan,p())}<div class="split"><div><h3>${p().useRecordedBlocks?'Current blocks':'Proposed blocks'}</h3><div class="chips">${plan.blocks.map(id=>`<span class="chip">${assignmentName(data,id)}</span>`).join('')||'None'}</div>${p().useRecordedBlocks?'<button data-show-proposal>Compare proposed blocks</button>':'<div class="tools block-actions"><button data-action="use-proposal">Keep this list for future calculations</button><button data-action="clear-proposal">Return to automatic blocks</button><button data-action="apply-proposal">Review & record actual list</button></div>'}<p class="small muted">New blocks cost ${plan.setupCost} points. Removing a block is not treated as a refund.</p></div><div>${renderSkipPolicy(data,plan,p())}</div></div>${renderExtensionAdvice(data,plan,p())}<details><summary>Point budget &amp; strategy details</summary>${plan.master.id==='mortimer'?renderMortimerSummary(p()):''}${renderResetEstimate(plan)}${renderBoostEstimate(data,plan)}${renderKonarLocations(data,plan,p())}<p class="small muted">${esc(plan.quality)}</p>${renderForecast(plan,p(),state.simulations.get(plan.master.id)||null,alreadyOffered(p(),state.plans))}</details>${blockDetails}${unknownDetails}${renderTaskHistory(data,p())}</section>`;
+}
+const modifierChoices:[string,string][]=[['none','Choose modifier'],['points','Points'],['quantity','Quantity'],['clue','Clue'],['superior','Superior'],['xp','XP']];
+function taskChoices(masterId:string):[string,string][]{
+ const master=data.masters.find(m=>m.id===masterId);
+ return data.assignments.filter(a=>master?.tasks.some(t=>t.id===a.id)).map(a=>[a.id,a.name]);
+}
+function compatibility(path:string,label:string,value?:boolean){
+ return select(path,label,[['','Unknown / not applicable'],['yes','Yes'],['no','No']],value===undefined?'':value?'yes':'no');
 }
 function currentAssignmentControls():string{
-  return `<details><summary>Current assignment and cape state</summary><div class="formgrid">${select('current.kind','Starting situation',[['new','Requesting a new offer'],['task','Already assigned a task'],['offer','Pending offer (enter actual options below)']],p().current.kind)}${select('current.masterId','Current task master',[['','Choose master'],...data.masters.map(m=>[m.id,m.name] as [string,string])],p().current.masterId)}${select('current.assignmentId','Current assignment',[['','Choose assignment'],...data.assignments.map(a=>[a.id,a.name] as [string,string])],p().current.assignmentId,'assignment')}${input('current.remaining','Assignment count remaining',p().current.remaining,0,10000)}${select('current.targetCompatible','Current Konar task supports the target variant?',[['','Unknown / not applicable'],['yes','Yes'],['no','No']],p().current.targetCompatible===undefined?'':p().current.targetCompatible?'yes':'no')}${select('previousTask','Previous assignment for cape',[['','Choose previous assignment'],...data.assignments.map(a=>[a.id,a.name] as [string,string])],p().previousTask,'assignment')}</div>${pendingOfferEditor()}${select('current.modifier','Current task modifier',[['none','None'],['points','Points'],['quantity','Quantity'],['clue','Clue'],['superior','Superior'],['xp','XP']],p().current.modifier||'none')}${input('current.modifierPoints','Actual current-task point modifier',p().current.modifierPoints??0,0,10000)}${select('previousMasterId','Actual previous task master for cape',[['','Choose previous master'],...data.masters.map(m=>[m.id,m.name] as [string,string])],p().previousMasterId||'')}${select('previousTargetCompatible','Previous Konar task supports the target variant?',[['','Unknown / not applicable'],['yes','Yes'],['no','No']],p().previousTargetCompatible===undefined?'':p().previousTargetCompatible?'yes':'no')}${bool('cape','Always accept cape repeats when offered (10%; requires 99 Slayer)',p().cape)}</details>`;
+ const profile=p(),c=profile.current;
+ const masters=data.masters.map(m=>[m.id,m.name] as [string,string]);
+ const fields=[select('current.kind','Starting situation',[['new','Requesting a new offer'],['task','Already assigned a task'],['offer','Pending offer']],c.kind)];
+ if(c.kind!=='new')fields.push(select('current.masterId',c.kind==='task'?'Current task master':'Offering master',masters,c.masterId));
+ if(c.kind==='task'){
+  fields.push(select('current.assignmentId','Current assignment',taskChoices(c.masterId),c.assignmentId,'assignment'),
+   input('current.remaining','Assignment count remaining',c.remaining,0,10000));
+  if((c.masterId==='konar'||c.targetCompatible===false)&&profile.goal.targets.some(t=>t.assignmentId===c.assignmentId))
+   fields.push(compatibility('current.targetCompatible','Current Konar task supports the target variant?',c.targetCompatible));
+  if(c.masterId==='mortimer'){
+   fields.push(select('current.modifier','Current task modifier',modifierChoices,c.modifier||'none'));
+   if(c.modifier==='points')fields.push(input('current.modifierPoints','Actual current-task point modifier',c.modifierPoints??0,0,10000));
+  }
+ }
+ fields.push(bool('cape','Always accept cape repeats when offered (10%, requires 99 Slayer)',profile.cape));
+ if(profile.cape&&c.kind==='new'){
+  fields.push(select('previousMasterId','Actual previous task master for cape',[['','Choose previous master'],...masters],profile.previousMasterId||''));
+  if(profile.previousMasterId)fields.push(select('previousTask','Previous assignment for cape',[['','Choose previous assignment'],...taskChoices(profile.previousMasterId)],profile.previousTask,'assignment'));
+  if((profile.previousMasterId==='konar'||profile.previousTargetCompatible===false)&&profile.goal.targets.some(t=>t.assignmentId===profile.previousTask))
+   fields.push(compatibility('previousTargetCompatible','Previous Konar task supports the target variant?',profile.previousTargetCompatible));
+ }
+ return '<details><summary>Current assignment and cape state</summary><div class="formgrid">'+fields.join('')+'</div>'+pendingOfferEditor()+'</details>';
 }
 function simulationPanel(plan:Plan,offered=false):string{
   const result=state.simulation;
@@ -522,9 +613,24 @@ function simulationPanel(plan:Plan,offered=false):string{
   return html+'</details>'+renderStrategyResults();
 }
 function pendingOfferEditor():string{
-  if(p().current.kind!=='offer')return '';
-  const values=p().current.options||[];
-  return `<h3>Actual pending offer</h3><p class="small muted">Enter each option as displayed. Compatible target location records whether this particular offer can fulfil your hunt.</p>${values.map((o,i)=>`<div class="card formgrid"><label>Assignment<select data-creature-picker data-offer="${i}" data-offer-field="assignmentId">${creatureOptions(data,'assignment',data.assignments.map(a=>[a.id,a.name]),o.assignmentId)}</select></label><label>Modifier<select data-offer="${i}" data-offer-field="modifier">${options(['none','points','quantity','clue','superior','xp'].map(k=>[k,k]),o.modifier)}</select></label><label>Point value<input type="number" min="0" max="10000" data-offer="${i}" data-offer-field="points" value="${o.points}"></label><label>Quantity adjustment<input type="number" min="-1000" max="1000" data-offer="${i}" data-offer-field="quantity" value="${o.quantity}"></label><label class="check"><input type="checkbox" data-offer="${i}" data-offer-field="target" ${o.target?'checked':''}>Compatible target location</label><button data-action="remove-offer-${i}">Remove option</button></div>`).join('')}<button data-action="add-offer" ${values.length>=3?'disabled':''}>Add actual offer option</button>`;
+ const c=p().current;
+ if(c.kind!=='offer')return '';
+ const values=c.options||[],mortimer=c.masterId==='mortimer';
+ const cards=values.map((o,i)=>{
+  const field=(name:string)=>'data-offer="'+i+'" data-offer-field="'+name+'"';
+  const choices=taskChoices(c.masterId);
+  if(!choices.some(([id])=>id===o.assignmentId))choices.unshift([o.assignmentId,'Unavailable here · choose assignment']);
+  const fields=['<label>Assignment<select data-creature-picker '+field('assignmentId')+'>'+creatureOptions(data,'assignment',choices,o.assignmentId)+'</select></label>'];
+  if(mortimer){
+   fields.push('<label>Modifier<select '+field('modifier')+'>'+options(modifierChoices,o.modifier)+'</select></label>');
+   if(o.modifier==='points')fields.push('<label>Point value<input type="number" min="0" max="10000" '+field('points')+' value="'+o.points+'"></label>');
+   if(o.modifier==='quantity')fields.push('<label>Quantity adjustment<input type="number" min="-1000" max="1000" '+field('quantity')+' value="'+o.quantity+'"></label>');
+  }
+  if((c.masterId==='konar'||!o.target)&&p().goal.targets.some(t=>t.assignmentId===o.assignmentId))
+   fields.push('<label class="check"><input type="checkbox" '+field('target')+(o.target?' checked':'')+'>Compatible target location</label>');
+  return '<div class="card formgrid">'+fields.join('')+'<button data-action="remove-offer-'+i+'">Remove option</button></div>';
+ });
+ return '<h3>Actual pending offer</h3><p>Enter the options you received from this master.</p>'+cards.join('')+'<button data-action="add-offer" '+(values.length>=3?'disabled':'')+'>Add actual offer option</button>';
 }
 function successChart(result:Simulation):string{
   const max=result.curve.at(-1)?.hours||1;
@@ -590,7 +696,7 @@ function renderMethods():string{
   const mf=(field:string,label:string,value:unknown,min=0,max=1e6,step='any')=>`<label>${esc(label)}<input type="number" data-method="${esc(key)}" data-method-field="${field}" min="${min}" max="${max}" step="${step}" value="${value??''}"></label>`;
   const ms=(field:string,label:string,values:[string,string][],value:unknown)=>`<label>${esc(label)}<select data-method="${esc(key)}" data-method-field="${field}">${options(values,value)}</select></label>`;
   return head('MONSTER-SPECIFIC ESTIMATES','Combat methods','Set timing for one assignment and variant. Measured rates take priority over calculated DPS.')+`<section class="card"><div class="formgrid"><label>Assignment<select data-creature-picker id="method-assignment">${creatureOptions(data,'assignment',data.assignments.map(a=>[a.id,a.name]),aid)}</select></label><label>Monster variant<select data-creature-picker id="method-variant">${creatureOptions(data,'variant',a.variantIds.map(id=>[id,data.variants.find(v=>v.id===id)!.name]),vid)}</select></label></div><h2 class="group-title">${creatureName(v.id,v.name)}</h2>${renderTimingSuggestion(p(),aid,vid)}
-  ${creatureForm(p(),vid,aid)}${renderMethodCombat(v,m,aid)}${bossControls(m,key)}<div class="formgrid"><label>Preferred owned-gear style<select data-method="${esc(key)}" data-method-field="combatStyle">${options([['auto','Fastest available'],['melee','Melee'],['ranged','Ranged'],['magic','Magic']],m.combatStyle||'auto')}</select></label><label>Armour fallback priority<select data-method="${esc(key)}" data-method-field="combatDefence">${options([['','Recommended protection plan'],['tank','Defence first'],['prayer','Prayer bonus first']],m.combatDefence||'')}</select></label><label>Stacked targets (1–9)<input type="number" min="1" max="9" placeholder="Automatic" data-method="${esc(key)}" data-method-field="stackSize" value="${m.stackSize??''}"></label></div><div class="formgrid"><label class="check"><input type="checkbox" data-method="${esc(key)}" data-method-field="manualCombat" ${m.manualCombat?'checked':''}>Override calculated DPS</label>${ms('timing','Timing source',[['dps','HP / effective DPS + delay'],['kills-hour','Measured kills per hour'],['task-minutes','Measured combat minutes per whole task']],m.timing)}${mf('rate',measuredRateLabel(m.timing),m.rate,0)}${mf('dps',(p().combat?.enabled||m.useSelectedGear)&&m.timing==='dps'&&!m.manualCombat?'Manual fallback DPS':'Effective DPS',m.dps,.1,10000)}${mf('delay','Between-kill delay (seconds)',m.delay,0)}${mf('travel','Travel / banking per task (minutes)',m.travel,0)}${ms('bracelet','Bracelet',[['none','None'],['slaughter','Slaughter'],['expeditious','Expeditious']],m.bracelet)}</div><label class="check"><input type="checkbox" data-method="${esc(key)}" data-method-field="extended" ${m.extended?'checked':''}>Use this assignment’s extended quantity</label>
+  ${creatureForm(p(),vid,aid)}${renderMethodCombat(v,m,aid)}${bossControls(m,key)}${cannonPanel(p(),v,m,key)}<div class="formgrid"><label>Preferred owned-gear style<select data-method="${esc(key)}" data-method-field="combatStyle">${options([['auto','Fastest available'],['melee','Melee'],['ranged','Ranged'],['magic','Magic']],m.combatStyle||'auto')}</select></label><label>Armour fallback priority<select data-method="${esc(key)}" data-method-field="combatDefence">${options([['','Recommended protection plan'],['tank','Defence first'],['prayer','Prayer bonus first']],m.combatDefence||'')}</select></label><label>Stacked targets (1–9)<input type="number" min="1" max="9" placeholder="Automatic" data-method="${esc(key)}" data-method-field="stackSize" value="${m.stackSize??''}"></label></div><div class="formgrid"><label class="check"><input type="checkbox" data-method="${esc(key)}" data-method-field="manualCombat" ${m.manualCombat?'checked':''}>Override calculated DPS</label>${ms('timing','Timing source',[['dps','HP / effective DPS + delay'],['kills-hour','Measured kills per hour'],['task-minutes','Measured combat minutes per whole task']],m.timing)}${mf('rate',measuredRateLabel(m.timing),m.rate,0)}${mf('dps',(p().combat?.enabled||m.useSelectedGear)&&m.timing==='dps'&&!m.manualCombat?'Manual fallback DPS':'Effective DPS',m.dps,.1,10000)}${mf('delay','Between-kill delay (seconds)',m.delay,0)}${mf('travel','Travel / banking per task (minutes)',m.travel,0)}${ms('bracelet','Bracelet',[['none','None'],['slaughter','Slaughter'],['expeditious','Expeditious']],m.bracelet)}</div><label class="check"><input type="checkbox" data-method="${esc(key)}" data-method-field="extended" ${m.extended?'checked':''}>Use this assignment’s extended quantity</label>
   <details ${m.location||m.locationChance!=null?'open':''}><summary>Konar location overrides</summary><div class="formgrid">${mf('locationChance','Optional Konar-compatible location chance (0–1)',m.locationChance,0,1)}<label>Specific compatible Konar location (optional)<input type="text" data-method="${esc(key)}" data-method-field="location" value="${esc(m.location)}" placeholder="Exact location name"></label></div><p class="small muted">Konar’s location roll is separate from task weight. Unknown compatibility is a conditional assumption. A custom probability is labelled as an estimate.</p></details>
   <details ${Object.keys(p().methodPresets).length?'open':''}><summary>Save or load a preset</summary><div class="inline-form"><label>Preset name<input id="preset-name" type="text" maxlength="100" placeholder="e.g. Ranged Basilisk Knights"></label><button data-action="save-preset">Save method preset</button></div><div class="tools">${Object.keys(p().methodPresets).map(name=>`<button data-load-preset="${esc(name)}">${esc(name)}</button>`).join('')}</div></details>
   <details><summary>Requirements and source</summary><p>${GUIDE.records[vid]?.forms.find(f=>f.id===p().creatureForms?.[vid])?.hitpoints??v.hp} HP · ${esc(v.status)} · <a href="${esc(v.source.url)}" target="_blank" rel="noopener">Wiki source</a></p>${v.masterLocations?`<p class="small muted">${Object.entries(v.masterLocations).map(([id,locations])=>esc(data.masters.find(master=>master.id===id)?.name||id)+': '+locations.map(esc).join(' or ')).join(' · ')}</p>`:''}<p class="small muted">Eligibility: ${v.requirements.map(r=>`${r.label} ${r.min}`).join(' · ')||'Assignment rules apply'}. DPS multipliers and time estimates are planning inputs.</p></details></section>`;
@@ -633,9 +739,34 @@ function renderData():string{
 function download(name:string,text:string,mime='application/json'):void{
   const url=URL.createObjectURL(new Blob([text],{type:mime})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
-function update(mutate:(profile:Profile)=>void,key=''):boolean{
-  try{const copy=clone(p());mutate(copy);const valid=validateProfile(data,copy);state.profiles[state.profiles.findIndex(p=>p.id===state.activeId)]=valid;state.message='';if(state.route==='setup'){state.history.record({profiles:state.profiles,activeId:state.activeId},key?state.activeId+':'+key:'');state.persist();renderShell();}else state.changed(true,key?state.activeId+':'+key:'');return true;}
-  catch(error){reportActionError(error);return false;}
+/** These edits affect only a forecast. Keep its editor and master results
+ * available while the player fills the newly applicable fields. */
+function updateForecast(mutate:(profile:Profile)=>void,key=''):boolean{
+ return update(mutate,key,true);
+}
+function update(mutate:(profile:Profile)=>void,key='',forecastOnly=false):boolean{
+ try{
+  const copy=clone(p());mutate(copy);
+  const valid=validateProfile(data,copy);
+  state.profiles[state.profiles.findIndex(p=>p.id===state.activeId)]=valid;
+  state.message='';
+  const editKey=key?state.activeId+':'+key:'';
+  if(forecastOnly||state.route==='setup'){
+   state.history.record({profiles:state.profiles,activeId:state.activeId},editKey);
+   state.persist();
+   if(forecastOnly){
+    state.cancel('sim');state.cancel('strategies');state.simulation=null;
+    // A full-hunt search temporarily replaces an analytical row. Trial edits
+    // invalidate that winner too, without discarding ordinary master plans.
+    if(key.startsWith('simulation.')&&!state.busy.plans&&!state.busy['gear-selection']){
+      state.plans=state.plans.map(plan=>state.planRefresh.completed.get(plan.master.id)??plan);
+    }
+    state.simulations.clear();state.strategyResults=[];
+    renderContent();renderStatus();
+   }else renderShell();
+  }else state.changed(true,editKey);
+  return true;
+ }catch(error){reportActionError(error);return false;}
 }
 async function requestName(title:string,value:string):Promise<string|null>{
   const dialog=document.createElement('dialog');dialog.innerHTML=`<form method="dialog"><h2>${esc(title)}</h2><label>Name<input id="dialog-name" maxlength="100" required value="${esc(value)}"></label><div class="tools" style="margin-top:20px"><button value="save">Save</button><button value="cancel" formnovalidate>Cancel</button></div></form>`;
@@ -654,6 +785,7 @@ async function deleteActiveCharacter():Promise<void>{
   if(!await requestCharacterDeletion(target))return;
   if(state.activeId!==target.id)throw Error('The active character changed. Select the intended character and try again.');
   const next=persistCharacterRemoval({profiles:state.profiles,activeId:state.activeId},target.id,localStorage);
+  trips.forget('guide:'+target.id);trips.forget('tutorial:'+target.id);
   state.cancel();await calculationCache.removeCharacter(target.id);
   state.history.record({profiles:state.profiles,activeId:state.activeId});
   resetImportReviews();state.exportSearched.delete(target.id);
@@ -671,8 +803,8 @@ async function action(name:string,origin?:ActionOrigin):Promise<void>{
   if(selected&&['simulate','search-hunt','simulate-strategies'].includes(name)&&p().points===null)throw Error('Enter current points before simulating legal funded actions.');
   if(name==='review-location-pool'){state.route='account';state.accessSearch='';renderShell();focusCorrection($('area-access'));return;}
   if(name==='mortimer-rules'){state.route='data';renderShell();scrollSection('mortimer-modifiers');return;}
-  if(name==='add-offer')update(q=>(q.current.options||=[]).push({assignmentId:q.current.assignmentId||q.goal.targets[0].assignmentId,modifier:'none',points:0,quantity:0,target:true}));
-  if(name.startsWith('remove-offer-'))update(q=>q.current.options?.splice(Number(name.split('-').at(-1)),1));
+  if(name==='add-offer')updateForecast(q=>(q.current.options||=[]).push({assignmentId:q.current.assignmentId||q.goal.targets[0].assignmentId,modifier:'none',points:0,quantity:0,target:true}));
+  if(name.startsWith('remove-offer-'))updateForecast(q=>q.current.options?.splice(Number(name.split('-').at(-1)),1));
   if(name==='choose-quests')($('quest-file-import')as HTMLInputElement).click();
   if(name==='preview-quests'){
     resetQuestReview(($('quest-json')as HTMLTextAreaElement).value);
@@ -682,7 +814,7 @@ async function action(name:string,origin?:ActionOrigin):Promise<void>{
     const draft=($('quest-json')as HTMLTextAreaElement).value;
     if(draft!==state.questDraft){resetQuestReview(draft);renderContent();throw Error('Review the edited quest text before applying it.');}
     const valid=applyQuestImport(data,p(),state.questPreview,state.preserveQuestOverrides,new Date().toISOString());
-    state.profiles[state.profiles.findIndex(q=>q.id===state.activeId)]=valid;resetQuestReview();state.message='Quest import applied. Area access has been recalculated; manual area overrides were preserved.';state.changed();
+    state.profiles[state.profiles.findIndex(q=>q.id===state.activeId)]=valid;state.importedProfile=valid;resetQuestReview();state.message='Quest import applied. Area access has been recalculated; manual area overrides were preserved.';state.changed();
   }
   if(name==='cancel-quests'){resetQuestReview(state.questDraft);renderContent();}
   if(name==='quest-points-auto')update(q=>q.questPoints=null);
@@ -770,25 +902,39 @@ function setSetting(q:Profile,path:string,value:unknown):void{
   if(path==='applySetup')delete q.useRecordedBlocks;
   if(path==='huntMode'){state.huntPanel='comparison';q.huntMode=value as 'target'|'xp';if(value==='xp'&&!['none','sustainable','funded'].includes(q.strategy))q.strategy='sustainable';return;}
   if(path.startsWith('levels.')){setCharacterLevel(q,path.slice(7),value as number|null);return;}
-  if(path==='previousMasterId'){if(value)q.previousMasterId=String(value);else delete q.previousMasterId;return;}
+  if(path==='previousMasterId'){
+    if(value)q.previousMasterId=String(value);else delete q.previousMasterId;
+    if(!taskChoices(String(value)).some(([id])=>id===q.previousTask))q.previousTask='';
+    delete q.previousTargetCompatible;return;
+  }
+  if(path==='previousTask')delete q.previousTargetCompatible;
+  if(path==='current.assignmentId')delete q.current.targetCompatible;
+  if(path==='current.masterId'&&value!==q.current.masterId){
+    delete q.current.targetCompatible;
+    delete q.current.modifier;delete q.current.modifierPoints;
+    for(const option of q.current.options||[]){
+      option.modifier='none';option.points=0;option.quantity=0;option.target=true;
+    }
+  }
   if(path==='previousTargetCompatible'){if(value==='')delete q.previousTargetCompatible;else q.previousTargetCompatible=value==='yes';return;}
   if(path==='current.targetCompatible'){if(value==='')delete q.current.targetCompatible;else q.current.targetCompatible=value==='yes';return;}
   if(path.startsWith('combat.'))q.combat??=defaultCombat();
+  if(path==='combat.wildernessBudget'&&!value){delete q.combat!.wildernessBudget;return;}
   if(path.startsWith('combat.ammunitionMinimums.'))q.combat!.ammunitionMinimums??={};
   const parts=path.split('.');let object:any=q;for(const part of parts.slice(0,-1))object=object[part];object[parts.at(-1)!]=value;
-  if(path==='current.kind'&&value!=='new'){const master=data.masters.find(m=>m.id===q.current.masterId)||data.masters.find(m=>m.id===state.selected)||data.masters[0];q.current.masterId=master.id;if(!master.tasks.some(t=>t.id===q.current.assignmentId))q.current.assignmentId=master.tasks[0].id;}
+  if(path==='current.masterId'||path==='current.kind'&&value!=='new'){const master=data.masters.find(m=>m.id===q.current.masterId)||data.masters.find(m=>m.id===state.selected)||data.masters[0];q.current.masterId=master.id;if(!master.tasks.some(t=>t.id===q.current.assignmentId))q.current.assignmentId=master.tasks[0].id;}
 }
 
 function scrollSection(id:string):void{
   const target=document.getElementById(id);if(!target)return;
   revealSection(target);
   for(let item:HTMLElement|null=target;item;item=item.parentElement)if(item instanceof HTMLDetailsElement)item.open=true;
-  target.focus({preventScroll:true});const nav=document.querySelector('.hunt-nav');
+  target.focus({preventScroll:true});const nav=document.querySelector('.decision-strip,.hunt-nav');
   const offset=nav&&getComputedStyle(nav).position==='sticky'?nav.getBoundingClientRect().height:0;
   window.scrollTo({top:window.scrollY+target.getBoundingClientRect().top-offset-16,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
 }
 function selectMaster(id:string,panel:HuntPanel='lookup',jump=true):void{
-  state.selected=state.setupMaster=id;state.simulation=state.simulations.get(id)||null;
+  state.suggestStart=false;state.selected=state.setupMaster=id;state.simulation=state.simulations.get(id)||null;
   state.huntPanel=panel;state.strategyResults=[];renderContent();void state.restoreSelectedResults();
   if(jump)scrollSection(document.getElementById('forecast-requirement')?'forecast-requirement':'selected-plan');
 }
@@ -802,9 +948,9 @@ async function huntAction(name:string,button:HTMLButtonElement):Promise<void>{
   if(name==='undo'){restoreHistory();return;}if(name==='redo'){restoreHistory(true);return;}
   if(name==='lookup'||name==='forecast'||name==='comparison'){
     const pinned=button.closest('.hunt-switcher')?.getBoundingClientRect().top;
-    state.huntPanel=name;renderContent();
+    state.huntPanel=name;state.comparisonOffers=[];state.huntSearch='';renderContent();
     const active=document.querySelector<HTMLButtonElement>('.hunt-switcher [data-qol="'+name+'"]');
-    if(pinned!==undefined&&pinned<=1)active?.closest('.hunt-pane')?.scrollIntoView({block:'start',behavior:'instant'});
+    if(pinned!==undefined&&pinned<=12)document.querySelector('.hunt-pane')?.scrollIntoView({block:'start',behavior:'instant'});
     active?.focus({preventScroll:true});
     return;
   }
@@ -812,7 +958,32 @@ async function huntAction(name:string,button:HTMLButtonElement):Promise<void>{
     if(name==='compact')state.compact=!state.compact;else state.pin=!state.pin;
     await window.slayerDesktop?.compact?.(state.compact,state.pin);renderShell();if(state.compact)scrollSection('selected-plan');else window.scrollTo({top:0});return;
   }
+  if(name==='conservative'||name==='auto-stack'){
+    changeGuide({id:'guide-stack',value:name==='conservative'?'1':''} as HTMLSelectElement,state.route!=='tutorial');renderContent();return;
+  }
+  if(name==='cannon-on'||name==='cannon-off'){
+    const {key,method,vid}=editedMethod(),room=timingSetup(p(),data.variants.find(v=>v.id===vid)!,method).location;
+    if(name==='cannon-on'&&!room?.cannon)throw Error('Select a confirmed cannon room first.');
+    update(q=>{const m={...method};if(name==='cannon-on'){m.cannonRoom=room!.name;m.cannonBalls=900;m.cannonDamage=6;}
+     else{delete m.cannonRoom;delete m.cannonBalls;delete m.cannonDamage;}q.methods[key]=m;});return;
+  }
+  if(name==='dismiss-start'){state.suggestStart=false;renderContent();return;}
+  if(name==='start-eligible'){
+    const choice=firstOffer(data,p(),state.plans);
+    if(!choice?.master||choice.key!==button.dataset.choice)throw Error('The eligible task changed. Check the current suggestion.');
+    state.suggestStart=false;state.selected=state.setupMaster=choice.master;state.huntPanel='comparison';
+    update(q=>{q.goal={...q.goal,kind:'offer',targets:[choice.target],customDropRate:null,dropId:''};q.strategy='sustainable';q.useRecordedBlocks=true;q.applySetup=false;});return;
+  }
+  if(name==='clear-offers'){
+    state.huntSearch='';state.comparisonOffers=[];renderContent();document.getElementById('hunt-task-search')?.focus({preventScroll:true});return;
+  }
+  if(name==='compare-live'){
+    const match=state.plans.find(r=>r.master.id===state.selected)?.rows.find(r=>r.name.toLowerCase()===state.huntSearch.trim().toLowerCase());
+    state.comparisonOffers=state.comparisonOffers.length?[]:[match?.id||'','',''];
+    renderContent();return;
+  }
   const ctx=huntContext();
+  if(name==='quick-complete')await recordTaskDialog(ctx,button.dataset.task!,'complete',true);
   if(name==='save-hunt')await saveHuntDialog(ctx);
   if(name==='delete-hunt')await deleteHuntDialog(ctx,state.selectedPresetId);
   if(name==='record-task')await recordTaskDialog(ctx,button.dataset.task!,button.dataset.recordAction as 'complete'|'skip');
@@ -834,6 +1005,11 @@ document.addEventListener('click',event=>{
   const saved=document.querySelector<HTMLDetailsElement>('.toolbar-saved[open]');
   if(saved&&!saved.contains(event.target as Node))saved.open=false;
   const button=(event.target as HTMLElement).closest('button');if(!button)return;
+  if(button.dataset.supply!==undefined){
+    const input=$('reward-suppliesGpPerHour-'+button.dataset.supplyVariant) as HTMLInputElement;
+    input.value=String(supplyPresets[Number(button.dataset.supply)].gp);
+    input.dispatchEvent(new Event('input',{bubbles:true}));return;
+  }
   if(button.dataset.sectionView){
     const id=button.dataset.sectionView,content=$('content');
     const shortcut=!button.closest('.page-sections'),alreadyActive=button.getAttribute('aria-pressed')==='true';
@@ -979,8 +1155,8 @@ document.addEventListener('click',event=>{
     }
     return;
   }
-  if(button.hasAttribute('data-current-blocks')){update(q=>selectBlockBasis(q,'recorded'));return;}
-  if(button.hasAttribute('data-show-proposal')){update(q=>selectBlockBasis(q,'assumed'));return;}
+  if(button.hasAttribute('data-current-blocks')){update(q=>selectBlockBasis(q,'recorded'),'blockBasis');return;}
+  if(button.hasAttribute('data-show-proposal')){update(q=>selectBlockBasis(q,'assumed'),'blockBasis');return;}
   if(button.dataset.forecastMaster){
     const masterId=button.dataset.forecastMaster;if(state.busy.sim)return;
     state.selected=masterId;state.simulation=null;state.simulations.delete(masterId);state.strategyResults=[];
@@ -1052,12 +1228,13 @@ function changeInput(event:Event):void{
   }
   if(changeGuide(element,state.route!=='tutorial')){renderContent();return;}
   const basis=element.id==='comparison-blocks'?element.value:element.dataset.forecastMode;
-  if(basis==='buy'||basis==='assumed'||basis==='recorded'){update(q=>selectBlockBasis(q,basis));return;}
+  if(basis==='buy'||basis==='assumed'||basis==='recorded'){update(q=>selectBlockBasis(q,basis),'blockBasis');return;}
+  if(element.dataset.liveIndex!==undefined){state.comparisonOffers[Number(element.dataset.liveIndex)]=element.value;renderContent();return;}
   if(element.id==='hunt-master'){selectMaster(element.value,state.huntPanel==='comparison'?'lookup':state.huntPanel,false);return;}
   if(element.id==='hunt-preset'){state.selectedPresetId=element.value;if(element.value){try{
     const saved=element.closest('details');if(saved)saved.open=false;
     state.huntPanel='comparison';state.huntSearch='';applyHunt(huntContext(),element.value);
-  }catch(error){reportActionError(error);}}return;}
+  }catch(error){state.selectedPresetId='';renderContent();reportActionError(error);}}else renderContent();return;}
   if(element.id==='show-unavailable'){
     state.showUnavailable=(element as HTMLInputElement).checked;
     if(!state.showUnavailable&&!canShowAvailableMaster(data,state.plans.find(r=>r.master.id===state.selected),p())){
@@ -1072,14 +1249,14 @@ function changeInput(event:Event):void{
   if(element.id==='quest-file-import'){readQuestFile(element as HTMLInputElement).catch(error=>reportActionError(error,origin));return;}
   if(element.id==='show-travel-completed'){state.display.showCompletedAccess=(element as HTMLInputElement).checked;saveDisplay(state.display);renderContent();return;}
   if(element.id==='setup-master'){state.setupMaster=element.value;renderContent();return;}
-  if(element.id==='profile-select'){state.travelQuery='';resetTaskView();resetImportReviews();if(state.route==='tutorial')endTutorial('skipped');if(state.route==='setup')state.route='account';state.activeId=element.value;state.selected='';state.huntPanel='comparison';state.changed();return;}
+  if(element.id==='profile-select'){state.travelQuery='';resetTaskView();resetImportReviews();if(state.route==='tutorial')endTutorial('skipped');if(state.route==='setup')state.route='account';state.suggestStart=false;state.activeId=element.value;state.selected='';state.huntPanel='comparison';state.changed();return;}
   if(element.id==='task-filter'){state.taskFilter=element.value;state.taskPage=0;renderContent();return;}
   if(element.id==='task-master'){resetTaskView();state.taskMaster=element.value;renderContent();return;}
   if(element.id==='method-assignment'){state.methodAssignment=element.value;methodVariant='';renderContent();return;}
   if(element.id==='method-variant'){methodVariant=element.value;renderContent();return;}
   if(element.id==='compare-profile'){state.comparisonId=element.value;state.cancel('compare');state.comparison=[];state.xpComparison=[];renderContent();return;}
   if(element.id==='file-import'){readImport(element as HTMLInputElement).catch(error=>reportActionError(error,origin));return;}
-  if(element.dataset.offer!==undefined){update(q=>{const o=q.current.options![Number(element.dataset.offer)]as any,key=element.dataset.offerField!;o[key]=element.type==='checkbox'?(element as HTMLInputElement).checked:element.type==='number'?Number(element.value):element.value;});return;}
+  if(element.dataset.offer!==undefined){updateForecast(q=>{const o=q.current.options![Number(element.dataset.offer)]as any,key=element.dataset.offerField!;o[key]=element.type==='checkbox'?(element as HTMLInputElement).checked:element.type==='number'?Number(element.value):element.value;});return;}
   if(element.dataset.target!==undefined){
     const index=Number(element.dataset.target),field=element.dataset.targetField!;
     if(field!=='priority'){state.huntPanel='comparison';state.huntSearch='';}
@@ -1111,13 +1288,15 @@ function changeInput(event:Event):void{
     const {method,aid}=editedMethod(),field=element.dataset.methodField!;
     if(field==='extended'){update(q=>setTaskExtension(q,aid,(element as HTMLInputElement).checked));return;}
     if(field==='timing'&&(element.value==='kills-hour'||element.value==='task-minutes')&&method.rate<=0){const timing=element.value;requestRate(timing).then(rate=>{if(rate!==null)update(q=>q.methods[element.dataset.method!]={...method,timing,rate});else renderContent();});return;}
-    update(q=>{const m=clone(q.methods[element.dataset.method!]||method)as any;if((field==='stackSize'||field==='combatDefence'||field.startsWith('boss'))&&element.value===''){delete m[field];q.methods[element.dataset.method!]=m;return;}m[field]=element.type==='checkbox'?(element as HTMLInputElement).checked:element.type==='number'?(element.value===''?null:Number(element.value)):element.value;q.methods[element.dataset.method!]=m;},element.type==='number'?element.dataset.method+':'+field:'');return;
+    update(q=>{const m=clone(q.methods[element.dataset.method!]||method)as any;if((field==='stackSize'||field==='combatDefence'||field.startsWith('boss')||field.startsWith('cannon'))&&element.value===''){delete m[field];q.methods[element.dataset.method!]=m;return;}m[field]=element.type==='checkbox'?(element as HTMLInputElement).checked:element.type==='number'?(element.value===''?null:Number(element.value)):element.value;q.methods[element.dataset.method!]=m;},element.type==='number'?element.dataset.method+':'+field:'');return;
   }
   if(element.dataset.setting){
     const key=element.dataset.setting,current=fieldValue(key);let value:unknown=element.value;
     if(element.type==='checkbox')value=(element as HTMLInputElement).checked;
     else if(element.type==='number'||typeof current==='number'||key.startsWith('diaries.'))value=element.value===''?null:Number(element.value);
-    update(q=>setSetting(q,key,value),element.type==='number'?key:'');
+    const trialOnly=['simulation.trials','simulation.seed','simulation.horizonOffers'].includes(key)||key==='simulation.sessionHours'&&p().objective!=='points';
+    const commit=trialOnly||key.startsWith('current.')||key.startsWith('previous')?updateForecast:update;
+    commit(q=>setSetting(q,key,value),element.type==='number'?key:'');
   }
 }
 document.addEventListener('change',event=>{
@@ -1136,7 +1315,7 @@ document.addEventListener('input',event=>{
     document.querySelector('[data-action="apply-quests"]')?.closest('.notice')?.remove();
     return;
   }
-  if(element.id==='hunt-task-search'){state.huntSearch=element.value;const plan=state.plans.find(r=>r.master.id===state.selected);if(plan)$('hunt-task-results').innerHTML=renderLookup(data,plan,p(),state.huntSearch,offerRolls,state.compact);return;}
+  if(element.id==='hunt-task-search'){state.suggestStart=false;document.querySelector('.starter')?.remove();if(state.comparisonOffers.length){state.comparisonOffers=[];const toggle=document.querySelector('[data-qol="compare-live"]');if(toggle)toggle.textContent='Compare offers';}state.huntSearch=element.value;const plan=state.plans.find(r=>r.master.id===state.selected);if(plan)$('hunt-task-results').innerHTML=state.compact?renderLookup(data,plan,p(),state.huntSearch,offerRolls,true):liveOffers(plan);return;}
   if(element.type==='number')changeInput(event);
   if(element.id==='travel-filter'){state.travelQuery=element.value;filterTravel(element as HTMLInputElement,state.travelQuery);return;}
   if(element.id==='task-search'){state.taskPage=0;state.taskSearch=element.value;const cursor=element.selectionStart;renderContent();const next=$('task-search')as HTMLInputElement;next.focus();next.setSelectionRange(cursor,cursor);}
@@ -1218,7 +1397,7 @@ async function bankAction(name:string):Promise<void>{
   const timing=($('bank-enable-timing') as HTMLInputElement).checked;
   const levels=state.bankView.levels,previews=state.bankView.previews;
   const applied=update(q=>Object.assign(q,applyBankSnapshots(q,previews,levels,state.bankView.account,timing),{negativeUnknowns:true,assumeUnknown:false}));
-  if(applied){resetBankReview();renderContent();}
+  if(applied){state.importedProfile=p();resetBankReview();renderContent();}
  }
 }
 function renderCombatCoverage(plan:Plan|undefined):string{
@@ -1310,7 +1489,7 @@ async function chooseBrowserExports(kind:'folder'|'files'):Promise<void>{
 }
 
 function startTutorial():void{
- for(const channel of [...state.workers.keys()])if(channel!=='combat')state.cancel(channel);state.warmCombat();state.guideBeforeTutorial=clone(guideState);state.tutorialProfile=practiceCharacter(data);state.tutorialStrategy=state.tutorialProfile.strategy;state.tutorialPlans=practicePlans(data,state.tutorialProfile);state.tutorialStep=0;state.tutorialMaster='duradel';state.route='tutorial';state.message='';renderShell();
+ for(const channel of [...state.workers.keys()])if(channel!=='combat')state.cancel(channel);state.route='tutorial';state.warmCombat();state.guideBeforeTutorial=clone(guideState);state.tutorialProfile=practiceCharacter(data);state.tutorialStrategy=state.tutorialProfile.strategy;state.tutorialPlans=practicePlans(data,state.tutorialProfile);state.tutorialStep=0;state.tutorialMaster='duradel';state.message='';renderShell();
 }
 function endTutorial(status:'complete'|'skipped'):void{
  if(state.guideBeforeTutorial){Object.assign(guideState,state.guideBeforeTutorial);try{localStorage.setItem(GUIDE_KEY,JSON.stringify(guideState));}catch{/* Display persistence is optional. */}state.guideBeforeTutorial=undefined;}
@@ -1328,6 +1507,7 @@ async function onboardingAction(name:string):Promise<boolean>{
   const preview=state.exportPreview;
   const applied=update(q=>{Object.assign(q,applyAccountExports(data,q,preview,new Date().toISOString()));if(q.setup)q.setup.imports=[...new Set([...q.setup.imports,...preview.files])];});
   if(applied){
+   state.importedProfile=p();
    const message='Character exports imported. Manual overrides and owned-item edits were preserved.';
    state.exportPreview=null;state.exportDiscovery={busy:false,message:message+(state.route==='setup'?' Select Continue to review the remaining account facts.':''),folders:[]};
    state.message=state.route==='setup'?'':message;renderContent();renderMessage();
@@ -1339,6 +1519,7 @@ async function onboardingAction(name:string):Promise<boolean>{
  if(name==='start-tutorial'){startTutorial();return true;}
  if(name==='skip-tutorial'||name==='finish-tutorial'||name==='apply-tutorial-hunt'){
   if(name==='apply-tutorial-hunt'){state.selected='';state.huntPanel='comparison';const copy=clone(p());applyPracticeHunt(copy);state.profiles[state.profiles.findIndex(q=>q.id===state.activeId)]=validateProfile(data,copy);}
+  state.suggestStart=name!=='apply-tutorial-hunt';
   endTutorial(name==='skip-tutorial'?'skipped':'complete');return true;
  }
  if(name==='tutorial-next'||name==='tutorial-back'){

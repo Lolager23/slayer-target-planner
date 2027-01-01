@@ -1,7 +1,7 @@
 import {readingAnchor} from './viewport-anchor';
 
 const fieldAttributes=[
-  'data-setting','data-target','data-target-field',
+  'data-qol','data-action','data-task','data-record-action','data-master','data-live-index','data-setting','data-target','data-target-field',
   'data-method','data-method-field','data-offer','data-offer-field',
   'data-picker-for','data-block','data-master-id','data-assignment','data-forecast-mode','data-forecast-scope',
   'data-bank-sort','data-bank-page','data-section-view',
@@ -28,7 +28,7 @@ export class ViewNavigation {
     const top=reset?0:this.positions.get(scope)??0;
     return ()=>{
       document.querySelectorAll('details').forEach(detail=>{
-        if(rememberedOpen.has(detail.querySelector('summary')?.textContent||''))detail.open=true;
+        if(rememberedOpen.has(detail.dataset?.disclosure||detail.querySelector('summary')?.textContent||''))detail.open=true;
       });
       window.scrollTo({top,behavior:'instant'});
       const heading=document.querySelector<HTMLElement>('#content h1');
@@ -49,7 +49,7 @@ export function preserveView(anchor=false):()=>void{
   // Worker recalculation temporarily removes the selected plan. Retain its
   // disclosures while absent, and honour explicit closes while they exist.
   document.querySelectorAll('details').forEach(e=>{
-    const title=e.querySelector('summary')?.textContent;
+    const title=e.dataset?.disclosure||e.querySelector('summary')?.textContent;
     if(title){if(e.open)rememberedOpen.add(title);else rememberedOpen.delete(title);}
   });
   const opened=[...rememberedOpen];
@@ -61,7 +61,7 @@ export function preserveView(anchor=false):()=>void{
   return ()=>{
     for(const title of opened)rememberedOpen.add(title);
     document.querySelectorAll('details').forEach(e=>{
-      if(opened.includes(e.querySelector('summary')?.textContent||''))e.open=true;
+      if(opened.includes(e.dataset?.disclosure||e.querySelector('summary')?.textContent||''))e.open=true;
     });
     if(selector){
       let next=document.querySelectorAll(selector)[index]as HTMLElement|undefined;

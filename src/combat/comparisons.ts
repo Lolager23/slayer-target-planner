@@ -8,6 +8,7 @@ import type {Profile} from '../domain/types';
 import type {GuideState,Family} from '../guide/types';
 import type {CombatResult,EquipmentItem,EquipmentSlot} from './types';
 import {GUIDE,guideForm,fightPlan,selectedLocation} from '../guide/model';
+import {gearValue,kitValue} from './wilderness-budget';
 import {availableItems} from './availability';
 import {ownedItems,equipmentItem,equipmentDisplayName,canEquip,itemRequirements} from './equipment';
 import {calculateCombat,isWildernessCombat,candidateSpells} from './calculate';
@@ -36,6 +37,7 @@ export function compareOwnedSlot(p:Profile,state:GuideState,result:CombatResult,
 /** The inspector and worker share candidate selection. No combat is run until measure(). */
 export function prepareGearComparison(p:Profile,state:GuideState,result:CombatResult,slot:EquipmentSlot,options:ComparisonOptions={}){
  const record=GUIDE.records[state.variantId],form=guideForm(record,state),location=selectedLocation(record,form,state,p);
+ const cap=location?.wilderness?p.combat?.wildernessBudget:0;
  const required=requirementSlots(record,state,location,p),selectedId=result.loadout[slot]||0;
  const fallback=result.armourFallback?.includes(slot),priority=result.armourPriority==='prayer'?'prayer bonus, then relevant defence':'relevant defence, then prayer bonus';
  let reason=p.gearOverrides?.[record.id]?.[result.family as Family]?.[slot]===selectedId?'You selected this item for this creature/style. It is held fixed while the other slots are optimised. Reset this style’s gear choices to return to automatic selection.':required[slot]?'Required creature or location protection is selected automatically. You can choose an alternative with an equipment warning.':result.source==='example'?'Curated tier/style template, rather than a search of your bank. The comparison shows whether your available alternatives improve this example setup.':fallback?'This slot was not a DPS upgrade. Selected for '+priority+' from style-compatible available armour (or the least accuracy penalty when none is compatible).':'Selected by the bounded '+(prayerDpsValue(p)>0?'DPS/prayer preference':'DPS')+' search, with '+priority+' breaking equal-'+(prayerDpsValue(p)>0?'score':'DPS')+' ties.';
@@ -70,6 +72,7 @@ export function prepareGearComparison(p:Profile,state:GuideState,result:CombatRe
   if(removeShield)delete loadout.shield;
   if(weapon?.isTwoHanded&&loadout.shield)return {dps:null,aggregateDps:null,reason:'Two-handed weapon conflicts with the equipped off-hand. Other slots are held fixed.'};
   if(ammo&&weapon&&!usableAmmo(weapon,ammo,result.family))return {dps:null,aggregateDps:null,reason:'Ammunition is incompatible with this weapon/style.'};
+  if(cap&&kitValue(loadout)>cap)return {dps:null,aggregateDps:null,reason:'This setup exceeds the Wilderness equipment budget.'};
   const styles=slot==='weapon'?weaponStylesForFamily(item,result.family).filter(s=>!/defensive|longrange/i.test(s.stance)):[result.style];
   if(slot==='weapon'&&result.family==='magic'&&p.spellOverrides?.[record.id]&&/Powered/i.test(item.category))return {dps:null,aggregateDps:null,reason:'This powered staff uses its built-in spell. Select Automatic spell to use it.'};
   const spells=slot==='weapon'&&result.family==='magic'&&!/Powered/i.test(item.category)?candidateSpells(p,item,record):[slot==='weapon'?null:result.spell];
@@ -85,7 +88,7 @@ export function prepareGearComparison(p:Profile,state:GuideState,result:CombatRe
  const relevant=(item:EquipmentItem)=>combatCandidate(item,required[item.slot]?.(item));
  const permitted=(item:EquipmentItem)=>meetsCombatAmmunitionMinimum(p,item,result.family);
  const selectedMinimumValid=Object.values(result.loadout).every(id=>{const item=equipmentItem(id!);return !item||permitted(item);});
- const combatItems=availableItems(p).filter(item=>relevant(item)&&permitted(item));
+ const combatItems=availableItems(p).filter(item=>relevant(item)&&permitted(item)&&(!cap||gearValue(item.id)<=cap));
  const available=combatItems.filter(item=>slot!=='weapon'||weaponSupportsFamily(item,result.family)),usable=combatItems.filter(item=>canEquip(item,p));
  const currentWeapon=equipmentItem(result.loadout.weapon||0);
  const currentAmmo=equipmentItem(result.loadout.ammo||0);

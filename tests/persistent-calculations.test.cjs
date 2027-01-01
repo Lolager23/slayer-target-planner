@@ -31,8 +31,21 @@ test('hunt, gear, setup and simulation changes invalidate relevant jobs while co
  const cache=new CalculationCache(new MemoryStorage(),'one'),r=fixture();r.profile.questImport={states:{}};const original=await cache.key(r),p=r.profile;
  p.name='Renamed';p.notes=['cosmetic'];p.setup={version:2,step:6,complete:true,imports:[],tutorial:'complete'};p.questImport={states:{},at:'later'};p.bank.snapshots.bank={items:{},account:'Cache QA',at:'later',label:'new file'};
  assert.equal(await cache.key(r),original);
- for(const mutate of [q=>q.profile.levels.ranged++,q=>q.profile.combat={...c.defaultCombat(),potions:'standard'},q=>q.profile.bank.manual[9185]=1,q=>q.profile.goal.quantity++,q=>q.profile.simulation.seed++,q=>q.profile.strategy='funded',q=>q.profile.gearOverrides={hellhound:{ranged:{weapon:9185}}},q=>q.profile.bank.snapshots.bank.travelItems={2552:1}]){const q=structuredClone(r);mutate(q);assert.notEqual(await cache.key(q),original);}
+ for(const mutate of [q=>q.profile.levels.ranged++,q=>q.profile.combat={...c.defaultCombat(),potions:'standard'},q=>q.profile.bank.manual[9185]=1,q=>q.profile.goal.quantity++,q=>q.profile.strategy='funded',q=>q.profile.gearOverrides={hellhound:{ranged:{weapon:9185}}},q=>q.profile.bank.snapshots.bank.travelItems={2552:1}]){const q=structuredClone(r);mutate(q);assert.notEqual(await cache.key(q),original);}
  const other=structuredClone(r);other.guide.variantId='blue-dragon';other.variantId='blue-dragon';other.guideFirst=true;other.id=91;assert.equal(await cache.key(other),original);
+});
+
+test('only simulation jobs depend on the seed, trial count and horizon, while points plans still use session length',async()=>{
+ const cache=new CalculationCache(new MemoryStorage(),'one');
+ for(const kind of ['plans','simulation','hunt','strategies']){
+  const r=fixture(kind),before=await cache.key(r);
+  for(const field of ['trials','seed','horizonOffers','sessionHours']){
+   const q=structuredClone(r);q.profile.simulation[field]++;
+   assert.equal(await cache.key(q)===before,kind==='plans',kind+' '+field);
+  }
+ }
+ const p=fixture();p.profile.objective='points';const key=await cache.key(p);
+ p.profile.simulation.sessionHours++;assert.notEqual(await cache.key(p),key);
 });
 
 test('combat evidence follows effective equipment and quest facts instead of bank filenames, timestamps or quantities',()=>{

@@ -24,9 +24,11 @@ export function feedbackFix(data:Catalogue,p:Profile,message:string,origin?:Acti
  if(/previous.*location|previous.*supports.*variant/i.test(message))return setting('previousTargetCompatible','Confirm previous task location');
  if(/current.*location.*supports|current task location/i.test(message))return setting('current.targetCompatible','Confirm current task location');
  if(/previous.*master|previous master/i.test(message))return setting('previousMasterId','Review previous task master');
- if(/previous.*task/i.test(message))return setting('previousTask','Review previous assignment');
+ if(/previous.*(task|assignment)/i.test(message))return setting('previousTask','Review previous assignment');
  if(/pending.*master/i.test(message))return setting('current.masterId','Choose pending-offer master');
  if(/pending offer options/i.test(message))return {route:'plan',selector:'[data-action="add-offer"]',label:'Enter pending offer options'};
+ if(/actual Mortimer point modifier/i.test(message))return p.current.kind==='offer'?{route:'plan',selector:'[data-offer-field="points"]',label:'Enter offered points'}:setting('current.modifierPoints','Enter current modifier points');
+ if(/actual Mortimer quantity modifier/i.test(message))return {route:'plan',selector:'[data-offer-field="quantity"]',label:'Enter offered quantity adjustment'};
  if(/current.task modifier|actual Mortimer modifier|Mortimer offer.*modifier/i.test(message))return p.current.kind==='offer'?{route:'plan',selector:'[data-offer-field="modifier"]',label:'Review pending offer modifiers'}:setting('current.modifier','Review actual task modifiers');
  if(/cape.*disable|disable.*cape/i.test(message))return setting('cape','Review cape repeats');
  if(/boost.*normal streak|whole-number normal streak/i.test(message))return setting('strategy','Review boosting strategy');

@@ -18,7 +18,7 @@ export function loadHunt(data:Catalogue,p:Profile,id:string):{profile:Profile;ma
   if(h.extensions!==undefined)q.extensions=clone(h.extensions);else delete q.extensions;
   return {profile:validateProfile(data,q),masterId:h.masterId};
 }
-export interface TaskInput {masterId:string;assignmentId:string;action:'complete'|'skip';modifier:string;modifierPoints:number;combatMinutes:number|null;kills:number|null}
+export interface TaskInput {gatherMinutes?:number;respawnMinutes?:number;masterId:string;assignmentId:string;action:'complete'|'skip';modifier:string;modifierPoints:number;combatMinutes:number|null;kills:number|null}
 /** Applies a reviewed observation, never inferred completion or future rewards. */
 export function recordTask(data:Catalogue,p:Profile,input:TaskInput,at:string,id:string,preparedRow?:Row):Profile{
   const q=clone(p),m=data.masters.find(m=>m.id===input.masterId);
@@ -54,6 +54,8 @@ export function recordTask(data:Catalogue,p:Profile,input:TaskInput,at:string,id
 }
 export function timingSuggestion(p:Profile,assignmentId:string,variantId:string){
   const rows=(p.taskHistory||[]).filter(r=>r.action==='complete'&&r.assignmentId===assignmentId&&r.variantId===variantId&&r.combatMinutes!==null&&r.kills!==null);
-  const minutes=rows.reduce((s,r)=>s+r.combatMinutes!,0),kills=rows.reduce((s,r)=>s+r.kills!,0);
-  return minutes>0?{rate:kills/minutes*60,samples:rows.length,minutes,kills}:null;
+  const sum=(key:'combatMinutes'|'gatherMinutes'|'respawnMinutes')=>rows.reduce((s,r)=>s+(r[key]??0),0);
+  const combat=sum('combatMinutes'),gather=sum('gatherMinutes'),respawn=sum('respawnMinutes');
+  const minutes=combat+gather+respawn,kills=rows.reduce((s,r)=>s+r.kills!,0);
+  return minutes>0?{rate:kills/minutes*60,samples:rows.length,minutes,kills,...(gather||respawn?{combat,gather,respawn}:{})}:null;
 }

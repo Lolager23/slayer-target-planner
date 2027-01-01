@@ -1,4 +1,5 @@
 import type {Catalogue,Plan,Profile,Simulation} from '../domain/types';
+import {sourceLine} from './live-hunt';
 import {alreadyOffered} from '../analysis/observed-goal';
 import {renderPracticalForecast,huntGoalLabel} from './hunt-summary';
 import {renderRecommendationMetric} from './planner-ranking';
@@ -23,7 +24,7 @@ export function renderSelectedHunt(data:Catalogue,p:Profile,plan:Plan,result:Sim
   const name=data.variants.find(v=>v.id===target.variantId)?.name||target.variantId;
   return `<li><strong>${esc(name)}</strong> · ${esc(method?.combatStyle&&method.combatStyle!=='auto'?method.combatStyle:'Fastest available style')} · ${esc(method?.location||'Configured / automatic location')}</li>`;
  }).join('');
- return `<section class="card hero selected-hunt-summary" tabindex="-1" aria-label="Selected hunt summary"><div class="eyebrow">YOUR SELECTED HUNT</div><h2>${esc(plan.master.name)}</h2>${p.assumeUnknown?'<p class="badge">Conditional assumptions enabled</p>':''}${renderPracticalForecast(plan,p,result,busy,time,huntGoalLabel(data,p),offered)}<details class="selected-preparation"><summary>Preparation for this hunt</summary><ul>${methods}</ul><p class="small muted">These are the hunt’s saved completion methods. Guide changes apply here when you choose a style for this creature.</p></details><details><summary>Analytical offer estimate and ranking</summary>${renderRecommendationMetric(plan,p,time)}<p class="small muted">${esc(plan.quality)}</p></details>${renderExtensionAdvice(data,plan,p,true)}</section>`;
+ return `<section class="card hero selected-hunt-summary" tabindex="-1" aria-label="Selected hunt summary"><div class="eyebrow">YOUR SELECTED HUNT</div><h2>${esc(plan.master.name)}</h2>${p.assumeUnknown?'<p class="badge">Conditional assumptions enabled</p>':''}${renderPracticalForecast(plan,p,result,busy,time,huntGoalLabel(data,p),offered)}<p class="small">${plan.rows.filter(r=>r.isTarget).map(r=>esc(r.variant.name)+' · '+sourceLine(p,r)).join('<br>')}</p><details class="selected-preparation"><summary>Preparation for this hunt</summary><ul>${methods}</ul><p class="small muted">These are the hunt’s saved completion methods. Guide changes apply here when you choose a style for this creature.</p></details><details><summary>Analytical offer estimate and ranking</summary>${renderRecommendationMetric(plan,p,time)}<p class="small muted">${esc(plan.quality)}</p></details>${renderExtensionAdvice(data,plan,p,true)}</section>`;
 }
 
 export function renderMasterAlternative(best:Plan|undefined,selected:Plan|undefined,p:Profile,time:(hours:number|null)=>string):string{

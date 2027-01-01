@@ -5,6 +5,7 @@ import {renderMortimerChooser,mortimerRates,type OfferDraft} from './mortimer-ch
 import {repriceXpPlan} from '../analysis/xp-hunts';
 import type {XpPlan} from '../analysis/xp-hunts';
 import type {AssignmentComparison,AssignmentComparisonRow} from '../analysis/assignment-comparison';
+import {supplyButtons} from './supply-presets';
 import {timingSource} from './timing-source';
 import {renderCompareHunt} from './hunt-summary';
 import {REWARD_DATA,lootValue,creatureRates} from '../analysis/creature-rewards';
@@ -45,11 +46,12 @@ function variantDetails(p:Profile,row:AssignmentComparisonRow,other:Rate[],maxXp
   <dl class="variant-more-rates">${other.map(key=>`<dt>${rateLabels[key]}</dt><dd>${metric(row,key,maxXp)}</dd>`).join('')}</dl>
   <strong>${esc(row.style)}</strong>
   ${row.available&&row.reason?`<p class="small muted">${esc(row.reason)}</p>`:''}
+  ${supplyButtons(row.variantId)}${row.cannonCost?'<p>Steel cannonballs · '+row.cannonCost.toLocaleString()+' GP / h included separately.</p>':''}
   <ul>${Object.entries(row.gear?.loadout||{}).map(([slot,id])=>`<li>${esc(slotNames[slot as keyof typeof slotNames])}: ${ownedItemLink(equipmentItem(id!)!)}</li>`).join('')}</ul>${[['lootGpPerKill','Gross loot GP per kill (override)'],['suppliesGpPerKill','Supply GP per kill'],['suppliesGpPerHour','Additional supply GP per hour']].map(([field,label])=>`<label>${label}<input id="reward-${field}-${row.variantId}" type="number" min="0" max="1000000000000" step="any" data-reward-variant="${row.variantId}" data-reward-field="${field}" value="${cost?.[field as keyof typeof cost]??''}" placeholder="${field==='lootGpPerKill'?loot.value??'Unknown':'Unknown; enter 0 if none'}"></label>`).join('')}<p class="small">Blank removes that override. Net = gross - supplies per kill - additional hourly supplies. <a href="${esc(loot.source)}" target="_blank" rel="noopener noreferrer">Creature and drop source</a></p><button data-reward-method="${row.variantId}">Edit in Combat methods</button>
   </details>`;
 }
 function variantTable(p:Profile,result:AssignmentComparison,sort:string):string{
- const rows=result.rows.map(row=>({...row,...creatureRates(p,row.variantId,row.killsPerHour,row.method.resolvedForm)}));
+ const rows=result.rows.map(row=>({...row,...creatureRates(p,row.variantId,row.killsPerHour,row.method.resolvedForm,true,row.cannonCost)}));
  const selected:Rate=sort==='gold'||sort==='profit'||sort==='kills'?sort:'xp';
  const value=(row:AssignmentComparisonRow)=>selected==='gold'?row.grossGpPerHour:selected==='profit'?row.netGpPerHour:selected==='kills'?row.killsPerHour:row.slayerXpPerHour;
  rows.sort((a,b)=>sort==='name'?a.name.localeCompare(b.name):(value(b)??-Infinity)-(value(a)??-Infinity)||a.name.localeCompare(b.name));
@@ -62,7 +64,7 @@ function variantTable(p:Profile,result:AssignmentComparison,sort:string):string{
    ${row.wilderness?'<span class="badge pvp-warning">Wilderness PvP</span>':''}</td>
    <td class="variant-primary" data-metric="${selected}"><span class="variant-label">${rateLabels[selected]}</span>${metric(row,selected,maxXp)}</td>
    ${other.map(key=>`<td class="variant-secondary" data-metric="${key}">${metric(row,key,maxXp)}</td>`).join('')}
-   <td class="variant-info">${row.available?`<strong class="active-timing">${esc(timingSource(p,row.method))}</strong>`:`<p class="small notice error">${esc(row.reason)}</p>`}
+   <td class="variant-info">${row.available?`<strong class="active-timing">${esc(timingSource(p,row.method))}</strong><small>${p.assumeAllGear?'All gear assumed':'Owned gear'} · XP from creature form${row.cannonCost?' · Cannon costs included':''}</small>`:`<p class="small notice error">${esc(row.reason)}</p>`}
    <small>${esc(row.location)}</small><button data-reward-guide="${esc(row.variantId)}">Open creature guide</button>
    ${variantDetails(p,row,other,maxXp)}</td>
  </tr>`).join('')}</tbody></table></div>`;

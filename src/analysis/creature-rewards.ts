@@ -15,12 +15,12 @@ export function lootValue(p:Profile,variantId:string):{value:number|null;status:
  const manual=p.economy?.[variantId]?.lootGpPerKill,record=records[variantId];
  return {value:manual??record?.lootGpPerKill??null,status:manual!==undefined?'manual':record?.lootStatus??'unreviewed',source:record?.source.url??''};
 }
-export function creatureRates(p:Profile,variantId:string,killsPerHour:number|null,formId?:string,onTask=true){
+export function creatureRates(p:Profile,variantId:string,killsPerHour:number|null,formId?:string,onTask=true,cannonCost=0){
  const xp=creatureXp(variantId,formId,onTask),loot=lootValue(p,variantId),cost=p.economy?.[variantId];
- const knownCost=cost?.suppliesGpPerKill!==undefined||cost?.suppliesGpPerHour!==undefined;
+ const knownCost=cannonCost>0||cost?.suppliesGpPerKill!==undefined||cost?.suppliesGpPerHour!==undefined;
  const gross=killsPerHour!==null&&loot.value!==null?killsPerHour*loot.value:null;
  return {killsPerHour,xpPerKill:xp,slayerXpPerHour:killsPerHour!==null&&xp!==null?killsPerHour*xp:null,grossGpPerHour:gross,
-  netGpPerHour:gross!==null&&knownCost?gross-(cost?.suppliesGpPerKill??0)*(killsPerHour??0)-(cost?.suppliesGpPerHour??0):null,lootStatus:loot.status};
+  netGpPerHour:gross!==null&&knownCost?gross-(cost?.suppliesGpPerKill??0)*(killsPerHour??0)-(cost?.suppliesGpPerHour??0)-cannonCost:null,lootStatus:loot.status};
 }
 export function combatKillRate(p:Profile,result:CombatResult,delay=0):number|null{
  const seconds=(result.effectiveTtk??result.ttk)/((p.combat?.uptime??100)/100)+delay;
