@@ -76,10 +76,10 @@ export class CalculationCache {
    return {identity,entries:rows.filter(row=>Array.isArray(row)&&typeof row[0]==='string'&&typeof row[1]?.supported==='boolean').slice(-5000)};
   }catch{this.fail();}
  }
- async saveCombat(profile:Profile,key:string,result:unknown):Promise<void>{
+ async saveCombat(profile:Profile,key:string,result:unknown,identity?:string):Promise<void>{
   if(!this.available)return;
   const epoch=this.ownerEpochs.get(profile.id);
-  try{const context=this.version+':combat:'+await digest(canonical([profile.id,combatCacheIdentity(profile)])),entry=context+':'+await digest(key);if(this.ownerEpochs.get(profile.id)!==epoch)return;await this.write(entry,profile.id,context,[key,result]);}catch{this.fail();}
+  try{const context=this.version+':combat:'+await digest(canonical([profile.id,identity??combatCacheIdentity(profile)])),entry=context+':'+await digest(key);if(this.ownerEpochs.get(profile.id)!==epoch)return;await this.write(entry,profile.id,context,[key,result]);}catch{this.fail();}
  }
  async removeCharacter(id:string,variant?:string):Promise<void>{this.ownerEpochs.set(id,(this.ownerEpochs.get(id)||0)+1);try{await this.storage?.removeOwner(id,variant);}catch{this.fail();}}
  private async write(key:string,owner:string,context:string,value:unknown):Promise<void>{

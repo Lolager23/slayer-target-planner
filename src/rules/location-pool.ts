@@ -19,7 +19,11 @@ const spellings=new Map<string,string[]>();
 for(const name of [...AREA_RULES,...HARD_AREAS,...OPEN_AREAS].map(r=>r.key.slice(9)).concat(locations.flatMap(l=>[l.page||l.name,l.name]))){
  const group=spellings.get(normal(name))||[];if(!group.includes(name))group.push(name);spellings.set(normal(name),group);
 }
-function equivalentNames(name:string):string[]{return aliases.find(group=>group.some(n=>normal(n)===normal(name)))||spellings.get(normal(name))||[name];}
+const equivalent=new Map(aliases.flatMap(group=>group.map(n=>[normal(n),group] as const)));
+function equivalentNames(name:string):string[]{
+ const key=normal(name);
+ return equivalent.get(key)||spellings.get(key)||[name];
+}
 export function locationControlKey(key:string):string{
  const name=key.startsWith('location:')?key.slice(9):key;
  return 'location:'+equivalentNames(name)[0];

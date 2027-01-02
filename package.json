@@ -1,12 +1,13 @@
 {
   "name": "slayer-target-planner",
-  "version": "4.7.0",
+  "version": "4.8.0",
   "private": true,
   "license": "GPL-3.0-only",
   "scripts": {
     "test": "node tools/build.mjs && node --test",
     "start": "node tools/serve.cjs",
     "package:windows": "node tools/release/package-windows.mjs",
+    "build:kits": "node tools/build_dps_engine.mjs && node tools/maxed-kits.mjs --generate-maxed-kits",
     "build:data": "python tools/build_catalogue.py",
     "typecheck": "tsc --noEmit",
     "build": "node tools/build.mjs",

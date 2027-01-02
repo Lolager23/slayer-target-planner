@@ -1,13 +1,18 @@
 import './build_dps_engine.mjs';
+import {maxedKitDefine} from './maxed-kits.mjs';
 import {build} from 'esbuild';
 import {createHash} from 'node:crypto';
 import {mkdir,readFile,writeFile,copyFile} from 'node:fs/promises';
 await mkdir('dist',{recursive:true});await mkdir('.desktop-build',{recursive:true});
-const worker=await build({entryPoints:['src/worker.ts'],bundle:true,write:false,format:'iife',target:'es2022',minify:true,define:{LOCATION_REVIEW_DETAILS:'false'}});
+const MAXED_KITS=await maxedKitDefine();
+const worker=await build({entryPoints:['src/worker.ts'],bundle:true,write:false,format:'iife',target:'es2022',minify:true,define:{LOCATION_REVIEW_DETAILS:'false',MAXED_KITS}});
 const calculationVersion=createHash('sha256').update(worker.outputFiles[0].text).digest('hex');
 await build({entryPoints:['src/core.ts'],bundle:true,format:'cjs',platform:'node',target:'node20',outfile:'.desktop-build/core.cjs'});
 await build({entryPoints:['src/guide/index.ts'],bundle:true,format:'cjs',platform:'node',target:'node20',outfile:'.desktop-build/guide.cjs'});
-await build({entryPoints:['src/ui/app.ts'],bundle:true,format:'iife',target:'es2022',minify:true,outfile:'dist/planner.js',define:{WORKER_SOURCE:JSON.stringify(worker.outputFiles[0].text),CALCULATION_BUILD:JSON.stringify(calculationVersion)}});
+// Keep one shared copy of the worker. Defining a string literal via esbuild
+// duplicates the entire engine at each UI call site and exceeds the Pages limit.
+const workerBanner='(()=>{const WORKER_SOURCE='+JSON.stringify(worker.outputFiles[0].text)+';';
+await build({banner:{js:workerBanner},footer:{js:'})();'},entryPoints:['src/ui/app.ts'],bundle:true,format:'iife',target:'es2022',minify:true,outfile:'dist/planner.js',define:{MAXED_KIT_CONTEXT:MAXED_KITS==='undefined'?'undefined':JSON.stringify(JSON.parse(MAXED_KITS).identity),CALCULATION_BUILD:JSON.stringify(calculationVersion)}});
 for(const [entry,output]of [['receiver','legacy-import'],['sender','legacy-transfer']])await build({entryPoints:[`src/web-migration/${entry}.ts`],bundle:true,format:'iife',target:'es2022',minify:true,outfile:`dist/${output}.js`});
 for(const file of ['legacy-import.html','transfer.html','migration.css'])await copyFile('src/web-migration/'+file,'dist/'+file);
 await copyFile('src/ui/index.html','dist/index.html');await copyFile('src/ui/style.css','dist/style.css');await copyFile('desktop/icon.png','dist/app-icon.png');

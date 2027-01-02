@@ -13,7 +13,9 @@ export const AREA_RULES:AreaRule[]=raw.rules;
 const normalArea=(value:string)=>value.toLowerCase().replace(/[’‘]/g,"'").replace(/\s+/g,' ').trim();
 const rulesByKey=new Map(AREA_RULES.map(rule=>[normalArea(rule.key),rule]));
 export const OPEN_AREAS=openAreas.areas;
-export const isOpenArea=(key:string)=>key.startsWith('location:')&&!hasReviewedGate(locationReview(key))&&!rulesByKey.has(normalArea(key))&&!HARD_AREAS.some(r=>normalArea(r.key)===normalArea(key));
+const baselineAreas=new Map(OPEN_AREAS.map(area=>[normalArea(area.key),area]));
+const hardAreaNames=new Set(HARD_AREAS.map(area=>normalArea(area.key)));
+export const isOpenArea=(key:string)=>key.startsWith('location:')&&!hasReviewedGate(locationReview(key))&&!rulesByKey.has(normalArea(key))&&!hardAreaNames.has(normalArea(key));
 export interface AccessResult {value:Fact;origin:'manual'|'quest'|'unknown'|'baseline';reason:string;source?:Source}
 /** These entrances are decided by facts, not a second area purchase/checkbox. */
 export function isDerivedArea(key:string):boolean{
@@ -45,11 +47,27 @@ export function resolveAccess(key:string,p:Profile):AccessResult {
   const result=rawAccess(key,p);
   return result.value===null&&negativeUnknowns(p)?{...result,value:0,reason:result.reason+' Unconfirmed: assumed unavailable until enabled or verified.'}:result;
 }
+// Location checks recur across forms and XP options. Discard the snapshot
+// at job completion so toggles and character changes always take effect.
+let accessByProfile:WeakMap<Profile,Map<string,AccessResult>>|undefined;
+export function scopeAccessChecks(active:boolean):void{
+ accessByProfile=active?new WeakMap():undefined;
+}
 function rawAccess(key:string,p:Profile):AccessResult {
+ if(!accessByProfile)return readAccess(key,p);
+ let rows=accessByProfile.get(p);
+ if(!rows){rows=new Map();accessByProfile.set(p,rows);}
+ const saved=rows.get(key);
+ if(saved)return saved;
+ const result=readAccess(key,p);
+ rows.set(key,result);
+ return result;
+}
+function readAccess(key:string,p:Profile):AccessResult {
   if(key==='boss-pool-method')return {value:p.restrictBasicAccess&&p.access[key]===0?0:1,origin:p.restrictBasicAccess&&p.access[key]===0?'manual':'baseline',reason:p.restrictBasicAccess&&p.access[key]===0?'Mixed boss assignment: disabled by this character’s manual method restriction.':'Mixed boss assignment: planning assumes a suitable method for each rolled boss. Configure measured full-encounter timing; specific boss secondary rolls are not modelled.'};
   const creature=resolveCreatureAccess(key,p,resolveAccess,questState);if(creature)return creature;
   const reviewed=key.startsWith('location:')?reviewedLocationState(key,p,q=>questState(p,q)):undefined;if(reviewed)return reviewed;
-  const baseline=OPEN_AREAS.find(area=>normalArea(area.key)===normalArea(key));
+  const baseline=baselineAreas.get(normalArea(key));
   if(isOpenArea(key)&&!p.restrictBasicAccess)return {value:1,origin:'baseline',reason:'Ordinary entrance defaults to Yes. '+(baseline?.note||'No hard quest, miniquest or skill entrance restriction is recorded. Tools, fees, travel shortcuts and creature/task restrictions remain separate.'),source:baseline?.source};
   const rule=rulesByKey.get(normalArea(key));
   const manual=p.access[rule?.key??key]??p.access[key];

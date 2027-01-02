@@ -28,7 +28,9 @@ export function xpSkipPolicy(rows:XpTask[],p:Profile,master:Master):void{
  }
 }
 export function evaluateXp(master:Master,p:Profile,prepared:XpTask[],blocks:string[]):XpPlan{
- const rows=structuredClone(prepared),weights=new Map(rows.filter(r=>!r.reason&&!blocks.includes(r.id)).map(r=>[r.id,r.weight]));
+ // Only probability, skip and block flags are candidate-specific. Nested
+ // gear, variant and location details stay read-only during scoring.
+ const rows=prepared.map(row=>({...row})),weights=new Map(rows.filter(r=>!r.reason&&!blocks.includes(r.id)).map(r=>[r.id,r.weight]));
  const total=[...weights.values()].reduce((a,b)=>a+b,0);
  for(const row of rows){row.blocked=blocks.includes(row.id);row.probability=!row.reason&&!row.blocked&&total?row.weight/total*(row.locationOutcomes?.[0]?.weight??1):0;}
  xpSkipPolicy(rows,p,master);

@@ -1,3 +1,5 @@
+import type {Setup} from './combat/planner-queue';
+import {scopeAccessChecks} from './rules/access';
 import {combatSummary,preparePlannerCombat,type CombatCounts} from './combat/planner-queue';
 import {optimiseXpMaster} from './analysis/xp-hunts';
 import {compareAssignment} from './analysis/assignment-comparison';
@@ -13,8 +15,8 @@ import type {CombatResult,EquipmentSlot} from './combat/types';
 import {compareOwnedSlot,prepareGearComparison} from './combat/comparisons';
 import {compareWeapons} from './combat/gear-queue';
 import {preparePriorityCombat,prioritisedMasters} from './combat/priority';
-import {combatCacheIdentity,type CombatCacheSnapshot} from './combat/cache';
-import {observeDeferredGear,observeCombatCache,restoreCombatCache} from './combat/optimise';
+import {scopeCombatIdentities,combatCacheIdentity,type CombatCacheSnapshot} from './combat/cache';
+import {bestOwnedGear,clearCombatCache,observeDeferredGear,observeCombatCache,restoreCombatCache} from './combat/optimise';
 import {catalogue,evaluate,optimise,simulate,searchHunt,prepareRows} from './core';
 import {withExtensionComparisons} from './analysis/extensions';
 import type {Profile} from './domain/types';
@@ -27,12 +29,26 @@ self.onmessage=async(event:MessageEvent)=>{
   const reviewed=(plan:ReturnType<typeof evaluate>,p:Profile)=>withPlanReview(catalogue,withExtensionComparisons(catalogue,plan,p),p,plannerSearchLimit(plan.master.id),choices);
   const {id,kind,profile,masterId,blocks,guide,guideFirst,combat,slot,combatCache,assignmentId,variantId,variantIds,provisionalCombat}=event.data as {id:number;kind:string;profile:Profile;masterId?:string;blocks?:string[];guide?:GuideState;guideFirst?:boolean;combat?:CombatResult;slot?:EquipmentSlot;combatCache?:CombatCacheSnapshot;assignmentId?:string;variantId?:string;variantIds?:string[];provisionalCombat?:boolean};
   try{
+    // A parked worker retains code and static data only. The caller owns
+    // cache invalidation and supplies the exact snapshot for this job.
+    clearCombatCache();
     scopeLocationRankings(true);
+    scopeAccessChecks(true);
+    scopeCombatIdentities(true);
     restoreCombatCache(profile,combatCache);
     deferCombatTiming(provisionalCombat===true);
     const identity=combatCacheIdentity(profile),newKeys=new Set<string>(),reusedKeys=new Set<string>();let calculated=0;
+    if(kind==='combat-batch'){
+      for(const {record,form,state,location,priority} of event.data.batch as Setup[]){
+        const start=Date.now();
+        observeCombatCache((_,key,result)=>publish({id,kind:'combat-cache',key,result,elapsedMs:Date.now()-start}));
+        bestOwnedGear(profile,record,form,state,location,priority);
+      }
+      publish({id,kind});return;
+    }
+    const received=(key:string,result:CombatResult)=>{calculated++;newKeys.add(key);publish({id,kind:'combat-cache',key,result});};
     observeCombatCache((signature,key,result)=>{
-      if(signature===identity){calculated++;newKeys.add(key);publish({id,kind:'combat-cache',key,result});}
+      if(signature===identity)received(key,result);
     },(signature,key)=>{
       if(signature===identity&&!newKeys.has(key))reusedKeys.add(key);
     });
@@ -43,14 +59,14 @@ self.onmessage=async(event:MessageEvent)=>{
         publish({id,kind:'progress',done:extraSteps+counts.computed,total:Math.max(1,extraSteps+searches+masterSteps),
           current:combatSummary(counts)+' / '+current,combatCounts:counts});
       };
-      return preparePlannerCombat(catalogue,profile,masters,kind==='xp-plans',progress,newKeys,reusedKeys);
+      return preparePlannerCombat(catalogue,profile,masters,kind==='xp-plans',progress,newKeys,reusedKeys,received);
     };
     if(kind==='xp-plans'){
       // A cancelled comparison may already have completed several masters.
       // AppState discards these snapshots on every change to the inputs.
       const plans:ReturnType<typeof optimiseXpMaster>[]=[...(event.data.completedXp||[])];
       const remaining=catalogue.masters.filter(master=>!plans.some(plan=>plan.master.id===master.id));
-      const counts=prepareDps(remaining,plans.length,remaining.length);
+      const work=prepareDps(remaining,plans.length,remaining.length),counts=work instanceof Promise?await work:work;
       for(const master of remaining){
         const index=plans.length;
         plans.push(optimiseXpMaster(catalogue,master,profile,(fraction,current)=>publish({id,kind:'progress',done:counts.computed+index+fraction,total:counts.computed+catalogue.masters.length,current:master.name+' / '+current})));
@@ -61,7 +77,7 @@ self.onmessage=async(event:MessageEvent)=>{
       const result=compareAssignment(catalogue,profile,assignmentId!,masterId,event.data.style||'auto',(done,total,current)=>publish({id,kind:'progress',done,total,current}));publish({id,kind,result});
     }else if(kind==='combat-warmup'){
       const offset=preparePriorityCombat(catalogue,profile,guide,guideFirst===true,(done,total,current)=>publish({id,kind:'progress',done,total,current}),result=>publish({id,kind:'priority-gear',result}));
-      const counts=prepareDps(prioritisedMasters(catalogue,profile),offset,0);
+      const work=prepareDps(prioritisedMasters(catalogue,profile),offset,0),counts=work instanceof Promise?await work:work;
       publish({id,kind,combatCalculated:calculated,combatCounts:counts});
     }else if(kind==='method-timing'){
       const name=catalogue.variants.find(v=>v.id===variantId)?.name||'selected method';
@@ -98,7 +114,7 @@ self.onmessage=async(event:MessageEvent)=>{
       const priority=provisionalCombat||refresh?0:preparePriorityCombat(catalogue,profile,guide,guideFirst===true,(done,total,current)=>publish({id,kind:'progress',done,total,current}),result=>publish({id,kind:'priority-gear',result}));
       const masters=prioritisedMasters(catalogue,profile).filter(master=>!refresh||refresh.includes(master.id));
       const prioritySearches=newKeys.size;
-      const counts=provisionalCombat?undefined:prepareDps(masters,priority,masters.length);
+      const work=provisionalCombat?undefined:prepareDps(masters,priority,masters.length),counts=work instanceof Promise?await work:work;
       const plans=[],offset=priority-prioritySearches+(counts?.computed??0),total=offset+masters.length;
       for(const [index,master]of masters.entries()){
         // Observe actual timing lookups, including replacement masters and location outcomes.
@@ -132,5 +148,5 @@ self.onmessage=async(event:MessageEvent)=>{
       publish({id,kind:'simulation',result,masterId});
     }
   }catch(error){publish({id,kind:'error',message:error instanceof Error?error.message:String(error)});}
-  finally{observeDeferredGear();scopeLocationRankings(false);observeCombatCache(undefined);deferCombatTiming(false);}
+  finally{scopeCombatIdentities(false);scopeAccessChecks(false);observeDeferredGear();scopeLocationRankings(false);observeCombatCache(undefined);deferCombatTiming(false);}
 };

@@ -19,7 +19,7 @@ const flow=transformSync([
  'Object.setPrototypeOf(state,AppState.prototype);'
 ].join('\n'),{loader:'ts',target:'es2022'}).code;
 const ui={exports:{}};
-const modules=['../core','plan-refresh','../analysis/observed-goal','../guide/model','creature-guide','export-picker','block-editor','hunt-tools','live-hunt','master-comparison','reward-views','calculation-status','timing-source','account-import','bank'];
+const modules=['../core','setup-preparation','plan-refresh','../analysis/observed-goal','../guide/model','creature-guide','export-picker','block-editor','hunt-tools','live-hunt','master-comparison','reward-views','calculation-status','timing-source','account-import','bank'];
 const code=buildSync({stdin:{contents:modules.map(name=>"export * from './"+name+"'").join('\n'),resolveDir:'src/ui'},bundle:true,write:false,format:'cjs',platform:'node',define:{LOCATION_REVIEW_DETAILS:'false'}}).outputFiles[0].text;
 new Function('module','exports',code)(ui,ui.exports);
 const c=ui.exports,data=c.catalogue,noop=()=>'';
@@ -29,6 +29,7 @@ function fixture(route='account'){
   busy:{},workers:new Map(),history:{},taskMaster:'duradel',taskPage:0,taskSearch:'Dust',taskFilter:'',selected:'vannaka',huntPanel:'lookup',
   questRequest:0,bankRequest:0,exportRequest:0,bankView:{kind:'auto',previews:[],query:'',group:false},exportDiscovery:{folders:[]},exportSearched:new Set(),
   changed(){},sequence:0,planRefresh:new c.PlanRefresh(),combatCache:new c.CombatCacheStore()};
+ state.preparation=new c.SetupPreparation('',state.combatCache,noop);
  const field={value:''},copy={},button={dataset:{}},status={querySelector:key=>key==='[data-calculation-status]'?copy:button};
  const view={html:'',errors:[],stopped:[],requests:[],copy,button},listeners={};
  const context={...c,state,data,view,p:()=>state.profile,window:{},lastOrigin:null,calculationCache:{},guideState:{},gearSignature:noop,WORKER_SOURCE:'',
@@ -123,7 +124,9 @@ test('cancelling a target refresh stops its timer and clears lookup, comparison 
  }
 });
 test('a full set of provisional rows stays visibly provisional when combat is cancelled',async()=>{
- const h=fixture('compare');h.state.plans=data.masters.map(master=>({master}));h.start('combat');await h.action('cancel');
+ const h=fixture('compare');h.state.plans=data.masters.map(master=>({master}));h.start('combat');
+ h.state.preparation.status='Preparing XP';await h.action('cancel');
+ assert.equal(h.state.preparation.status,'');
  assert.match(h.view.copy.textContent,/Cancelled.*provisional/);assert.equal(h.view.button.dataset.action,'recalculate');
  assert.equal(h.state.plans.length,data.masters.length);
 });
