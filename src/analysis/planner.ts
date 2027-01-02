@@ -139,8 +139,20 @@ export function copyCandidateRows(source:Row[]):Row[]{
   return copy;
  });
 }
+// Access, quest-derived block capacity and alternative methods are invariant
+// during a block search. Rebind alternatives to each candidate's copied rows.
+function evaluationInputs(data:Catalogue,m:Master,p:Profile,rows:Row[]){
+ const alternatives=completionFallbacks(data,m,p,rows);
+ const fallbacks:Array<[number,Row]>=[];
+ rows.forEach((row,index)=>{const other=alternatives.get(row);if(other)fallbacks.push([index,other]);});
+ return {status:masterEligibility(m,p),slots:blockSlots(m,p),targets:targetAssignments(data,p),fallbacks};
+}
 export function evaluate(data:Catalogue,m:Master,p:Profile,blocks:string[],quality='Evaluated configuration',asFiller=false,baseRows?:Row[],fillers?:FillerCache):Plan{
-  const rows=baseRows?copyCandidateRows(baseRows):prepareRows(data,m,p),status=masterEligibility(m,p),slots=blockSlots(m,p),targets=targetAssignments(data,p);
+  const rows=baseRows?copyCandidateRows(baseRows):prepareRows(data,m,p);
+  return scoreCandidate(data,m,p,blocks,quality,asFiller,rows,evaluationInputs(data,m,p,rows),fillers);
+}
+function scoreCandidate(data:Catalogue,m:Master,p:Profile,blocks:string[],quality:string,asFiller:boolean,rows:Row[],inputs:ReturnType<typeof evaluationInputs>,fillers?:FillerCache):Plan{
+  const {status,slots,targets}=inputs;
   const conflicts:string[]=[];
   if(blocks.length>slots.slots&&!slots.unknown)conflicts.push(`Block list exceeds ${slots.slots} slots.`);
   if(blocks.length>7)conflicts.push('Block list exceeds the maximum of 7 slots.');
@@ -153,7 +165,8 @@ export function evaluate(data:Catalogue,m:Master,p:Profile,blocks:string[],quali
   balanceSkips(active,m,p,data);
   for(const row of rows)if(row.locationOutcomes)row.skip=row.locationOutcomes.reduce((s,o)=>s+o.weight*o.row.skip,0);
   const fillerMaster=data.masters.find(master=>master.id==='turael')!;
-  const fallback=completionFallbacks(data,m,p,rows);
+  const fallback=new Map<Row,Row>();
+  for(const [index,other] of inputs.fallbacks)fallback.set(rows[index],other);
   const boosting=p.strategy.startsWith('boost')&&!asFiller;
   const resets=(r:Row)=>p.strategy==='reset-turael'&&(!r.isTarget||r.targetFraction<1)&&shouldReset(m,fallback.get(r)||r,p,fillerMaster);
   const rowUnknown=(r:Row):string[]=>{
@@ -233,10 +246,11 @@ export function evaluate(data:Catalogue,m:Master,p:Profile,blocks:string[],quali
   return {...xp,targetKillsPerHour,targetRateReason,boost,simulationOnly,pointsRateReason,reset,master:m,rows,blocks,setupCost,chance,hours,noSkipHours:!reason&&targetProb?(noSkip+p.requestMinutes)/targetProb/60:null,offers:chance?1/chance:null,average:kept?sum(active,r=>r.probability*(1-r.skip)*r.minutes)/kept:0,skipRate:boost&&boost.requests&&boost.paidSkips!==null?boost.paidSkips/boost.requests:reset?reset.paidSkipsPerCycle/reset.requestsPerCycle:sum(active,r=>r.probability*r.skip),pointsEarned:pointsRateReason?null:boost?boost.pointsEarnedPerHour:cycle?sum(active,r=>r.probability*(1-r.skip)*r.reward)*60/cycle:0,pointsSpent:pointsRateReason?null:boost?boost.pointsSpentPerHour:cycle?sum(active,r=>r.probability*r.skip*m.skipCost)*60/cycle:0,boundary:active.filter(r=>r.skip>1e-9&&r.skip<1-1e-9).map(r=>`${r.name}: ${(r.skip*100).toFixed(1)}%`).join(', '),unknown:[...new Set(unknown)],reason,quality,objectiveValue,searchEvaluations:1,conflicts};
 }
 export function optimise(data:Catalogue,m:Master,p:Profile,maxEvaluations=700,progress?:(fraction:number,current:string)=>void,prepared?:Row[]):Plan{
-  const rows=prepared??prepareRows(data,m,p,(done,total,current)=>progress?.(.7*done/Math.max(1,total),'Gear / '+current)),targets=targetAssignments(data,p),slots=blockSlots(m,p).slots;
+  const rows=prepared??prepareRows(data,m,p,(done,total,current)=>progress?.(.7*done/Math.max(1,total),'Gear / '+current));
+  const inputs=evaluationInputs(data,m,p,rows),targets=inputs.targets,slots=inputs.slots.slots;
   const fillers:FillerCache=new Map();
   let reported=0;
-  const scorePlan=(blocks:string[],quality='Evaluated configuration')=>{progress?.(.7+.29*Math.min(1,reported++/maxEvaluations),'Blocks and skips / candidate '+reported);return evaluate(data,m,p,blocks,quality,false,rows,fillers);};
+  const scorePlan=(blocks:string[],quality='Evaluated configuration')=>{progress?.(.7+.29*Math.min(1,reported++/maxEvaluations),'Blocks and skips / candidate '+reported);return scoreCandidate(data,m,p,blocks,quality,false,copyCandidateRows(rows),inputs,fillers);};
   if(p.useRecordedBlocks)return scorePlan([...(p.blocks[m.group]||[])],'Recorded in-game block list');
   const fixed=p.proposed[m.group]||[];
   if(Object.hasOwn(p.proposed,m.group))return scorePlan([...fixed],'Fixed proposed list');
@@ -286,7 +300,7 @@ export function optimise(data:Catalogue,m:Master,p:Profile,maxEvaluations=700,pr
   if(best.boost)best.quality+='; periodic boosting estimate includes filler tasks and current streak; point rates use a 1000-completion cycle';
   if(best.reset)best.quality+='; reset renewal model includes recorded Turael blocks and replacement tasks; simulate points and streaks';
   best.searchEvaluations=evaluations;
-  if(blockSlots(m,p).unknown)best.quality+='; baseline uses confirmed block capacity only — enter quest points and Lumbridge Elite status to optimise additional slots';
+  if(inputs.slots.unknown)best.quality+='; baseline uses confirmed block capacity only — enter quest points and Lumbridge Elite status to optimise additional slots';
   if(m.id==='mortimer')best.quality+='; modifier-aware policies evaluated by simulation';
   if(rateObjective)best.quality+='; ranked by selected target creatures killed per hour over repeated full task cycles';
   if(!rateObjective&&(p.strategy==='funded'||p.goal.kind!=='offer'||p.objective==='points'))best.quality+='; analytical offer estimate only — use strategy simulation for this objective';

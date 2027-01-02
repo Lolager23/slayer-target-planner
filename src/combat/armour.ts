@@ -28,8 +28,12 @@ export function defenceBasis(form:GuideForm):string{
  return keys.length?keys.map(key=>key[0].toUpperCase()+key.slice(1)).join(' / ')+' defence':'No listed incoming attacks';
 }
 /** Equipment-bonus ranking against listed accuracy rolls, not a damage model. */
+const defenceByStyle=new Map<string,string[]>();
 export function defenceScore(item:EquipmentItem,form:GuideForm):number{
- const keys=defenceTypes(form);if(!keys.length)return 0;
+ const style=form['attack style']||'';
+ let keys=defenceByStyle.get(style);
+ if(!keys){keys=defenceTypes(form);defenceByStyle.set(style,keys);}
+ if(!keys.length)return 0;
  return keys.reduce((sum,key)=>sum+(item.defensive[key]||0),0)/keys.length;
 }
 function offence(item:EquipmentItem,family:Family):number{

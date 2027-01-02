@@ -10,10 +10,17 @@ export const KONAR_VERSION=raw.version;
 export const KONAR_AUDIT=raw.assignments as unknown as Record<string,LocationAudit>;
 const normal=(s:string)=>s.toLowerCase().replace(/[^a-z0-9]/g,'');
 const guideAreas=new Map(Object.values(guide.records).flatMap(r=>r.locations.filter(l=>l.page&&l.name!==l.page).map(l=>[normal(l.name),l.page] as [string,string])));
+// Normalise the catalogue once. The first matching group owns an alias.
+const aliasIndex=new Map<string,string>();
+for(const [group,aliases] of Object.entries(raw.aliases)){
+  for(const name of [group,...aliases]){
+    const key=normal(name);
+    if(!aliasIndex.has(key))aliasIndex.set(key,group);
+  }
+}
 export function konarLocation(s:string):string{
-  const aliases=raw.aliases as Record<string,string[]>;
-  s=guideAreas.get(normal(s))||s;
-  return Object.keys(aliases).find(k=>[k,...aliases[k]].some(a=>normal(a)===normal(s)))||s;
+  const page=guideAreas.get(normal(s))||s;
+  return aliasIndex.get(normal(page))||page;
 }
 export function sameKonarLocation(a:string,b:string):boolean{return normal(konarLocation(a))===normal(konarLocation(b));}
 export function konarLocationAccess(location:string,p:Profile){

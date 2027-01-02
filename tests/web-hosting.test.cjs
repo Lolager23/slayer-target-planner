@@ -44,3 +44,7 @@ test('bank export selection uses browser wording while desktop retains automatic
  assert.match(browser,/data-action="find-account-exports">Choose RuneLite character folder/);assert.doesNotMatch(browser,/Find RuneLite character exports/);
  assert.match(desktop,/data-action="find-account-exports">Find RuneLite character exports/);
 });
+test('the actual browser bundle fits the Pages per-file limit',async()=>{
+ const bundle=await fs.stat(path.resolve(__dirname,'../dist/planner.js'));
+ assert.ok(bundle.size<=25*1024*1024,'Oversized planner bundle. Check for duplicate embedded workers.');
+});

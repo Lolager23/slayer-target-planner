@@ -32,8 +32,15 @@ export function additionalCombatForm(record:GuideRecord,npcId:number,level:numbe
   elementalweaknesstype:npc.weakness?.element??null,elementalweaknesspercent:npc.weakness?.severity??null};
 }
 const npcCache=new WeakMap<GuideForm,Record<string,any>>();
+// The pinned NPC schema has flat stat records and one nested reductions
+// record. Isolate each trial without serialising the NPC on every slot swap.
+function copyMonster(m:Record<string,any>){
+ return {...m,skills:{...m.skills},offensive:{...m.offensive},defensive:{...m.defensive},
+  attributes:m.attributes.slice(),weakness:m.weakness?{...m.weakness}:m.weakness,immunities:{...m.immunities},
+  inputs:{...m.inputs,defenceReductions:{...m.inputs.defenceReductions}}};
+}
 export function monsterFor(record:GuideRecord,form:GuideForm):Record<string,any>|undefined{
- const cached=npcCache.get(form);if(cached)return structuredClone(cached);
+ const cached=npcCache.get(form);if(cached)return copyMonster(cached);
  const candidates=[...new Set([...(npcIndex.get(normal(record.source.title))||[]),...(npcIndex.get(normal(record.name))||[])])];
  const hp=candidates.filter(m=>m.skills.hp===form.hitpoints);
  const version=hp.filter(m=>!!m.version&&(normal(m.version)===normal(form.label)||normal(form.label).includes(normal(m.version))));
@@ -44,7 +51,7 @@ export function monsterFor(record:GuideRecord,form:GuideForm):Record<string,any>
  const element=(form.elementalweaknesstype||'').toLowerCase();
  m.weakness=['air','water','earth','fire'].includes(element)&&form.elementalweaknesspercent!==null?{element,severity:form.elementalweaknesspercent}:null;
  for(const [key,value]of Object.entries({stab:form.dstab,slash:form.dslash,crush:form.dcrush,magic:form.dmagic,light:form.dlight,standard:form.dstandard,heavy:form.dheavy}))if(value!==null)m.defensive[key]=value;
- m.inputs={...structuredClone(monsterInputs),monsterCurrentHp:form.hitpoints};npcCache.set(form,m);return structuredClone(m);
+ m.inputs={...structuredClone(monsterInputs),monsterCurrentHp:form.hitpoints};npcCache.set(form,m);return copyMonster(m);
 }
 export function combatStyles(id:number):CombatStyle[]{const item=equipmentItem(id);return item?styles(item.category):styles('Unarmed');}
 export function familyOf(style:CombatStyle):Family{return style.type==='magic'?'magic':style.type==='ranged'?'ranged':'melee';}
@@ -112,7 +119,8 @@ export function calculateCombat(p:Profile,record:GuideRecord,form:GuideForm,load
   const issues=calc.userIssues.filter(issue=>!specialOnlyIssue(issue,equipment.weapon?.name,equipment.shield?.name)&&!(eclipse&&issue.type==='equipment_slot_body_unsupported_set_effect')).map(issue=>issue.type);
   const invalid=issues.some(n=>/ammo_missing|ammo_wrong|spell_wrong|weapon_wrong|unsupported_effect|unsupported_set_effect/.test(n));
   if(!Number.isFinite(dps)||dps<=0||invalid)return emptyCombat(invalid?(calc.userIssues.find(issue=>issues.includes(issue.type)&&/ammo_missing|ammo_wrong|spell_wrong|weapon_wrong|unsupported_effect|unsupported_set_effect/.test(issue.type))?.message||'The engine reports incompatible or unsupported equipment/ammunition.'):'This setup cannot damage the selected creature.',loadout);
-  if(!Number.isFinite(calc.getHitChance())||calc.getHitChance()<0||calc.getHitChance()>1||!Number.isFinite(calc.getMax())||calc.getMax()<0||!Number.isFinite(calc.getExpectedAttackSpeed())||calc.getExpectedAttackSpeed()<=0)return emptyCombat('DPS sanity check failed: invalid hit chance, max hit or attack speed.',loadout);
+  const hitChance=calc.getHitChance(),maxHit=calc.getMax(),ticksPerAttack=calc.getExpectedAttackSpeed();
+  if(!Number.isFinite(hitChance)||hitChance<0||hitChance>1||!Number.isFinite(maxHit)||maxHit<0||!Number.isFinite(ticksPerAttack)||ticksPerAttack<=0)return emptyCombat('DPS sanity check failed: invalid hit chance, max hit or attack speed.',loadout);
   const hpDependent=calc.distIsCurrentHpDependent(player,monster);
   let ttk=full?calc.getTtk():0;
   if(full&&hpDependent){
@@ -145,7 +153,7 @@ export function calculateCombat(p:Profile,record:GuideRecord,form:GuideForm,load
   }
   if(/chinchompa/i.test(weapon?.name||''))notes.push('Chinchompa accuracy assumes four-tile distance. Area estimates use identical stacked creatures and the same primary-target accuracy; mixed-defence target lures are not modelled.');
   if(hpDependent)notes.push('DPS is measured at full NPC HP. Kill time recalculates HP-dependent effects after every hit.');
-  return {targetSize:form.size??1,targetHp:form.hitpoints??undefined,dps,ttk,maxHit:calc.getMax(),hitChance:calc.getHitChance(),attackSeconds:calc.getExpectedAttackSpeed()*.6,style,spell:spellName,loadout:{...loadout},notes,supported:true,reason:'',source:'bank',family,hpDependent,...(burn?{burn}:{})};
+  return {targetSize:form.size??1,targetHp:form.hitpoints??undefined,dps,ttk,maxHit,hitChance,attackSeconds:ticksPerAttack*.6,style,spell:spellName,loadout:{...loadout},notes,supported:true,reason:'',source:'bank',family,hpDependent,...(burn?{burn}:{})};
  }catch(error){return emptyCombat('DPS engine could not evaluate this combination: '+(error instanceof Error?error.message:'invalid inputs'),loadout);}
 }
 

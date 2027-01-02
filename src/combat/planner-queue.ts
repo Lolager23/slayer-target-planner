@@ -1,3 +1,5 @@
+import {parallelSearch} from './parallel-search';
+import type {CombatResult} from './types';
 import type {Catalogue,Master,Profile,Method,Variant} from '../domain/types';
 import type {GuideRecord,GuideForm,GuideState,LocationPlan} from '../guide/types';
 import {KONAR_AUDIT} from '../rules/konar-locations';
@@ -11,7 +13,7 @@ import {configuredTimingReason,timingSetup} from './timing';
 import {prioritisedTasks} from './priority';
 import type {WildernessChoice} from './wilderness';
 
-interface Setup {
+export interface Setup {
  record:GuideRecord; form:GuideForm; state:GuideState; location?:LocationPlan; priority:'tank'|'prayer';
 }
 export interface CombatCounts {elapsedMs?:number;slowest?:{id:string;ms:number}[];remaining:number;computed:number;cached:number;shared:number}
@@ -22,7 +24,7 @@ export function combatSummary(counts:CombatCounts):string{
 /** Enumerate actual methods before computing any master-specific durations.
  * A cached setup counts once. Further references to the same key count as shared. */
 export function preparePlannerCombat(data:Catalogue,profile:Profile,masters:Master[],xp:boolean,
- report:(counts:CombatCounts,current:string)=>void,priorityKeys:ReadonlySet<string>,restoredPriority:ReadonlySet<string>):CombatCounts{
+ report:(counts:CombatCounts,current:string)=>void,priorityKeys:ReadonlySet<string>,restoredPriority:ReadonlySet<string>,received:(key:string,result:CombatResult)=>void):CombatCounts|Promise<CombatCounts>{
  const p=xp?{...profile,goal:{...profile.goal,targets:[]}}:profile;
  const identity=combatCacheIdentity(p),seen=new Set([...priorityKeys,...restoredPriority]),pending:Setup[]=[];
  const started=Date.now();
@@ -56,14 +58,24 @@ export function preparePlannerCombat(data:Catalogue,profile:Profile,masters:Mast
   }
  }
  counts.remaining=pending.length;
- for(const {record,form,state,location,priority} of pending){
-  report({...counts},record.name+(location?' / '+location.name:''));
-  const before=Date.now();
-  bestOwnedGear(p,record,form,state,location,priority);
+ function done(setup:Setup,ms:number){
   counts.elapsedMs=Date.now()-started;
-  counts.slowest=[...(counts.slowest||[]),{id:record.id,ms:Date.now()-before}].sort((a,b)=>b.ms-a.ms).slice(0,5);
+  counts.slowest=[...(counts.slowest||[]),{id:setup.record.id,ms}].sort((a,b)=>b.ms-a.ms).slice(0,5);
   counts.computed++;counts.remaining--;
  }
- report({...counts},'Combat ready');
- return counts;
+ const describe=({record,location}:Setup)=>record.name+(location?' / '+location.name:'');
+ function local(setup:Setup){
+  const {record,form,state,location,priority}=setup;
+  report({...counts},describe(setup));
+  const before=Date.now();
+  bestOwnedGear(p,record,form,state,location,priority);
+  done(setup,Date.now()-before);
+ }
+ const finish=()=>{report({...counts},'Combat ready');return counts;};
+ const parallel=parallelSearch(p,identity,pending,local,(key,result,setup,ms)=>{
+  received(key,result);done(setup,ms);report({...counts},describe(setup));
+ });
+ if(parallel)return parallel.then(finish);
+ pending.forEach(local);
+ return finish();
 }

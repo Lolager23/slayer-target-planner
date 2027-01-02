@@ -7,10 +7,18 @@ import {isOpenArea} from '../rules/access';
 import {creatureAccessRule} from '../rules/creature-access';
 
 export interface CombatCacheSnapshot {identity:string;entries:[string,CombatResult][]}
+// A worker operates on a structured-cloned, read-only character snapshot.
+// The UI mutates profiles in place, so memoisation is opt-in per worker job.
+let identities:WeakMap<Profile,string>|undefined;
+export function scopeCombatIdentities(active:boolean):void{
+ identities=active?new WeakMap():undefined;
+}
 /** Hunt goals/method preferences do not change the underlying combat inputs. */
 export function combatIdentity(p:Profile):string{return JSON.stringify([combatCacheIdentity(p),ammunitionMinimumKey(p)]);}
 /** Slot searches key ranged floors separately so melee/magic survive a policy edit. */
 export function combatCacheIdentity(p:Profile):string{
+ const known=identities?.get(p);
+ if(known!==undefined)return known;
  const {ammunitionMinimums,...combat}={...defaultCombat(),...p.combat};
  const gear=p.assumeAllGear?[]:availableItems(p).map(item=>item.id).sort((a,b)=>a-b),questKeys=new Set([...Object.keys(p.quests),...Object.keys(p.questImport?.states||{})]);
  const sorted=(value:Record<string,unknown>)=>Object.fromEntries(Object.entries(value).sort(([a],[b])=>a.localeCompare(b)));
@@ -18,7 +26,9 @@ export function combatCacheIdentity(p:Profile):string{
  // Ordinary entrance overrides are dormant outside restricted-account mode.
  // Retired creature confirmations are also dormant; actual gated routes still matter.
  const access=Object.fromEntries(Object.entries(p.access).filter(([key])=>p.restrictBasicAccess||!isOpenArea(key)&&key!=='boss-pool-method'&&!(key.startsWith('variant:')&&creatureAccessRule(key))));
- return JSON.stringify([p.id,p.assumeAllGear===true,gear,sorted(p.levels),sorted(combat),p.diaries.kourend,quests,p.restrictBasicAccess===true,sorted(access),p.negativeUnknowns??!!p.questImport]);
+ const identity=JSON.stringify([p.id,p.assumeAllGear===true,gear,sorted(p.levels),sorted(combat),p.diaries.kourend,quests,p.restrictBasicAccess===true,sorted(access),p.negativeUnknowns??!!p.questImport]);
+ identities?.set(p,identity);
+ return identity;
 }
 /** In-memory LRU, restored from disposable calculation storage by UI workers. */
 export class CombatCacheStore {
